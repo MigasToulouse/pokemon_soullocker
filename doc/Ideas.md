@@ -16,3 +16,7 @@ Redefinition of features:
     - Configuration layout: Configuration now shall include all static paths to directories or hardcoded names.
     - Init mode: make a selection list of accumulated generations (with the total pokemon number in brackets) so the user can select up to which generation they want to download the pokemon.
     - Init mode: When selecting a base pokemon game, download all the leaders for that game. Elite four shall be an image composition of the four leaders and the champion.
+    - Settings must be a .json for easy editing and sharing. The settings file shall include all static paths to directories or hardcoded names.
+---
+
+Create a mode remove, which removes all files except soullocke.py and config.json.

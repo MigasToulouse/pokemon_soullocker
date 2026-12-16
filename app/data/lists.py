@@ -1,0 +1,105 @@
+"""The Excel lists in soullocke_data: pokemon_list.xlsx (Pokemon 1 | Nickname | Pokemon 2 | Location)
+and gym_list.xlsx (the same columns + Leader). First sheet, first row = headers."""
+import os
+import sys
+
+import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
+
+from ..settings import GYM_LIST, GYM_LIST_HEADERS, POKEMON_LIST, POKEMON_LIST_HEADERS, ROOT
+
+LISTS = {POKEMON_LIST: POKEMON_LIST_HEADERS, GYM_LIST: GYM_LIST_HEADERS}
+COLUMN_WIDTHS = {"Location": 18, "Leader": 18}
+
+
+def rel(path):
+    return os.path.relpath(path, ROOT)
+
+
+def retry_if_locked(action, path):
+    """Runs action(); while the file is open in another program (e.g. Excel), asks to close it and retries."""
+    while True:
+        try:
+            return action()
+        except PermissionError:
+            input(f"{rel(path)} is open in another program (Excel?). Close it and press Enter to retry...")
+
+
+# ---------- creating ----------
+def _create(path, headers):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(headers)
+    for cell in ws[1]:
+        cell.font = Font(name="Arial", bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="225A37")
+        cell.alignment = Alignment(horizontal="center")
+    for cell in ws[1]:
+        ws.column_dimensions[cell.column_letter].width = COLUMN_WIDTHS.get(cell.value, 16)
+    ws.freeze_panes = "A2"
+    note = ws.cell(row=1, column=len(headers) + 2, value="* after a Pokémon name = shiny")
+    note.font = Font(name="Arial", italic=True, color="666666")
+    wb.save(path)
+
+
+def create_lists():
+    """Creates the missing lists with headers only. Existing lists are never overwritten (only warned).
+    Returns the paths of the lists created now."""
+    created = []
+    for path, headers in LISTS.items():
+        if os.path.exists(path):
+            print(f"WARNING: {rel(path)} already exists. It won't be overwritten or changed.")
+            continue
+        retry_if_locked(lambda: _create(path, headers), path)
+        print(f"Created {rel(path)} (headers only)")
+        created.append(path)
+    return created
+
+
+# ---------- updating ----------
+def add_locations(path, names):
+    """Appends one row per location (only the Location column filled).
+    Locations already in the list are not repeated, and existing rows are never changed."""
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(path), path)
+    ws = wb.worksheets[0]
+    loc_col = POKEMON_LIST_HEADERS.index("Location") + 1
+    present = {str(row[0]).strip().lower() for row in ws.iter_rows(min_row=2, min_col=loc_col, max_col=loc_col,
+                                                                      values_only=True) if row[0] is not None}
+    last = max((c.row for row in ws.iter_rows() for c in row if c.value not in (None, "")), default=1)
+    added = 0
+    for name in names:
+        if name.lower() in present:
+            continue
+        last += 1
+        ws.cell(row=last, column=loc_col, value=name).font = Font(name="Arial")
+        added += 1
+    retry_if_locked(lambda: wb.save(path), path)
+    print(f"Added {added} locations to {rel(path)}")
+
+
+# ---------- reading ----------
+def load_rows(path=POKEMON_LIST):
+    """Reads the pairs: (Pokémon 1, Nickname, Pokémon 2, Location).
+    Rows without a nickname are skipped. "*" after a Pokémon name = shiny.
+    In a row with a nickname, an empty Pokémon cell is drawn as Unown "!"."""
+    if not os.path.exists(path):
+        sys.exit(f'Can\'t find {rel(path)}. Run "python soullocke.py init" first.')
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(path, read_only=True, data_only=True), path)
+    ws = wb.worksheets[0]
+    rows, pending = [], 0
+    for values in ws.iter_rows(min_row=2, max_col=4, values_only=True):
+        cells = ["" if v is None else str(v).strip() for v in values]
+        cells += [""] * (4 - len(cells))
+        if not any(cells):
+            continue
+        if not cells[1]:          # e.g. a location filled in by init with no catch yet
+            pending += 1
+            continue
+        rows.append(tuple(cells))
+    wb.close()
+    if pending:
+        print(f"{pending} rows without a nickname yet (not shown)")
+    if not rows:
+        sys.exit(f"{rel(path)} has no Pokémon rows (the first row is read as headers).")
+    print(f"Read {len(rows)} rows from {rel(path)}")
+    return rows

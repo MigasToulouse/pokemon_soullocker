@@ -1,0 +1,89 @@
+"""The VS banner with the gym leader, drawn under the table in gym mode."""
+import math
+
+from PIL import Image, ImageDraw
+
+from ..imaging import fit_sprite, vertical_gradient
+from ..naming import ordinal
+from .text import load_font
+
+
+def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number):
+    m = 8
+    x1, y1 = x0 + w - m, y0 + h - m
+    x0, y0 = x0 + m, y0 + m
+    bw, bh = x1 - x0, y1 - y0
+    split = int(bw * 0.48)          # where the diagonal cut sits (top edge)
+    slant = 110                     # how much the cut leans
+
+    # --- two-tone background split by a lightning-shaped cut ---
+    mask = Image.new("L", (bw, bh), 0)                   # rounded banner shape
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, bw - 1, bh - 1), 26, fill=255)
+    steps = 7
+    cut_pts = []
+    for i in range(steps + 1):
+        t = i / steps
+        zig = (22 if i % 2 else -22) if 0 < i < steps else 0
+        cut_pts.append((split + slant - 2 * slant * t + zig, bh * t))
+    cut = Image.new("L", (bw, bh), 0)
+    ImageDraw.Draw(cut).polygon([(0, 0)] + cut_pts + [(0, bh)], fill=255)
+
+    left = vertical_gradient(bw, bh, (255, 140, 40), (200, 30, 40))
+    vs_cx, vs_cy = split // 2 + 10, bh // 2
+    lines = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+    dl = ImageDraw.Draw(lines)
+    for k in range(28):                                  # speed lines behind the VS
+        a = k * (2 * math.pi / 28)
+        r0, r1 = 150, 900
+        dl.line((vs_cx + r0 * math.cos(a), vs_cy + r0 * math.sin(a),
+                 vs_cx + r1 * math.cos(a), vs_cy + r1 * math.sin(a)),
+                fill=(255, 235, 160, 80), width=10 if k % 2 else 4)
+    left.alpha_composite(lines)
+    banner = vertical_gradient(bw, bh, (40, 50, 110), (15, 20, 50))
+    banner.paste(left, (0, 0), cut)
+    db = ImageDraw.Draw(banner)
+    db.line(cut_pts, fill=(255, 255, 255, 255), width=12, joint="curve")   # lightning edge
+    db.line(cut_pts, fill=(255, 220, 60, 255), width=5, joint="curve")
+    banner.putalpha(mask)
+    img.alpha_composite(banner, (x0, y0))
+
+    # --- the "VS" letters: slanted, gradient fill, outline and shadow ---
+    vs_font = load_font(230)
+    tw, th = 600, 360
+    txt_mask = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(txt_mask).text((tw // 2, th // 2), "VS", font=vs_font, fill=255, anchor="mm")
+    outline = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(outline).text((tw // 2, th // 2), "VS", font=vs_font, fill=255, anchor="mm",
+                                 stroke_width=14, stroke_fill=255)
+    shear = (1, 0.22, -0.22 * th / 2, 0, 1, 0)
+    txt_mask = txt_mask.transform((tw, th), Image.AFFINE, shear, Image.BICUBIC)
+    outline = outline.transform((tw, th), Image.AFFINE, shear, Image.BICUBIC)
+    vs = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    vs.paste((0, 0, 0, 110), (16, 16), outline)                       # drop shadow
+    shadow_only = vs.copy()
+    vs = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    vs.alpha_composite(shadow_only)
+    vs.paste((25, 15, 40, 255), (0, 0), outline)                      # dark outline
+    vs.paste(vertical_gradient(tw, th, (255, 250, 170), (255, 150, 20)), (0, 0), txt_mask)
+    img.alpha_composite(vs, (int(x0 + vs_cx - tw / 2), int(y0 + vs_cy - th / 2)))
+
+    # --- leader image + texts on the right ---
+    right_x0 = x0 + split + slant
+    right_w = x1 - right_x0
+    text_area = 130
+    cx = right_x0 + right_w / 2
+    d = ImageDraw.Draw(img)
+    if leader_img is not None:
+        glow = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+        r = min(right_w, bh - text_area) / 2 - 10
+        gcy = y0 + (bh - text_area) / 2 + 10
+        ImageDraw.Draw(glow).ellipse((cx - x0 - r, gcy - y0 - r, cx - x0 + r, gcy - y0 + r),
+                                     fill=(255, 255, 255, 45))
+        img.alpha_composite(glow, (x0, y0))
+        sp = fit_sprite(leader_img, right_w - 40, bh - text_area - 20)
+        img.alpha_composite(sp, (int(cx - sp.width / 2), int(y0 + bh - text_area - sp.height)))
+    name_font, rank_font = load_font(56), load_font(40)
+    d.text((cx, y1 - 70), leader_name, font=name_font, fill="white", anchor="ms",
+           stroke_width=4, stroke_fill=(10, 10, 30))
+    d.text((cx, y1 - 22), f"{ordinal(number)} leader", font=rank_font, fill=(255, 210, 60), anchor="ms",
+           stroke_width=4, stroke_fill=(10, 10, 30))

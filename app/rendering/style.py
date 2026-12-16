@@ -1,0 +1,20 @@
+"""Layout sizes and colours of the rendered images (config.json -> "style")."""
+from ..settings import STYLE
+
+COL_W = STYLE["col_w"]
+W = sum(COL_W)
+ROW_H = STYLE["row_h"]                    # row height (the sprite fits whole inside SPRITE_BOX)
+SPRITE_BOX = STYLE["sprite_box"]
+HEADER_H = STYLE["header_h"]
+ROWS_PER_BLOCK = STYLE["rows_per_block"]  # a new set of columns starts every this many rows
+BLOCK_GAP = STYLE["block_gap"]            # gap between sets of columns
+NICK_SIZE = STYLE["nick_size"]            # maximum nickname text size
+LOC_SIZE = STYLE["loc_size"]              # maximum location text size
+TEXT_MARGIN = STYLE["text_margin"]        # margin on each side of the text inside its column
+VS_H = STYLE["vs_h"]                      # height of the VS banner (gym mode)
+
+_colors = STYLE["colors"]
+DARK_GREEN = tuple(_colors["dark_green"])
+TEXT_COLOR = tuple(_colors["text"])
+BLOOD_RED = tuple(_colors["blood_red"])    # nickname colour of a dead pair
+MISSED_GREY = tuple(_colors["missed_grey"])

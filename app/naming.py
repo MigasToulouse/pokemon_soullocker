@@ -1,0 +1,36 @@
+"""Name normalisation shared by downloads, file names and user input."""
+import unicodedata
+
+
+def slug(name):
+    """'Mr. Mime' -> 'mr-mime', 'Nidoran♀' -> 'nidoran-f', 'Farfetch'd' -> 'farfetchd'."""
+    n = name.strip().lower().replace("♀", "-f").replace("♂", "-m")
+    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    n = n.replace(". ", "-").replace(" ", "-")
+    n = "".join(c for c in n if c.isalnum() or c == "-")
+    while "--" in n:
+        n = n.replace("--", "-")
+    return n.strip("-")
+
+
+def leader_slugs(name):
+    """'Tate & Liza' -> ['tateandliza', 'tate-liza', 'tate'], 'Norman' -> ['norman']."""
+    base = slug(name.replace("&", " and "))
+    options = [base.replace("-", ""), base.replace("-and-", "-"), base.split("-")[0]]
+    return list(dict.fromkeys(o for o in options if o))
+
+
+def game_key(text):
+    t = slug(text).replace("-", "")
+    return t[len("pokemon"):] if t.startswith("pokemon") else t
+
+
+def safe_filename(text):
+    keep = "".join(c if c.isalnum() or c in "-_" else "_" for c in text.replace("&", "and").replace(" ", "_"))
+    return "_".join(p for p in keep.split("_") if p)
+
+
+def ordinal(n):
+    if 10 <= n % 100 <= 20:
+        return f"{n}th"
+    return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"

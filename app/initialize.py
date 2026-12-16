@@ -1,0 +1,132 @@
+"""Init mode: sets up a new run. In order:
+1. folders + pokemon_list.xlsx / gym_list.xlsx (existing lists are kept, with a warning)
+2. game -> gym leaders, Elite Four + champion, and the game's locations in the new lists
+3. generations -> every Pokémon sprite up to that generation
+4. players
+5. player trainer sprites (always downloaded again)
+6. static images (kept if they exist)
+7. run_config.json with everything chosen and generated (always written last)
+(The Python dependencies are checked before this module is imported: see cli.main.)"""
+import os
+from datetime import datetime
+
+from .data import lists, run_config
+from .data.assets import download_all_pokemon, download_leaders, download_static_images, download_trainers
+from .data.locations import POKEAPI, fetch_locations
+from .naming import game_key, ordinal
+from .settings import FOLDERS, GAMES, GENERATIONS, GYM_LIST, POKEMON_LIST, ROOT, TRAINER_SPRITE, TRAINER_SPRITES
+
+
+def rel(path):
+    return os.path.relpath(path, ROOT)
+
+
+# ---------- 1. structure ----------
+def create_structure():
+    """Creates the missing folders and lists. Returns the lists created now."""
+    for folder in FOLDERS:
+        if not os.path.isdir(folder):
+            os.makedirs(folder)
+            print("Created folder", rel(folder))
+    return lists.create_lists()
+
+
+# ---------- 2. game ----------
+def ask_game():
+    names = ", ".join(g["name"] for g in GAMES.values())
+    while True:
+        typed = input("Which Pokémon game will be played? (e.g. Emerald): ").strip()
+        key = game_key(typed)
+        if key in GAMES:
+            return key
+        print(f"  Unknown game. Supported: {names}")
+
+
+def fill_locations(game, new_lists):
+    """Adds the game's locations to the lists created in this init (existing lists are left alone)."""
+    if not new_lists:
+        print("No new lists, so no locations were added.")
+        return
+    names, source = fetch_locations(game)
+    if not names:
+        print("WARNING: couldn't get the game's locations. Fill in the Location column yourself.")
+        return
+    if source == POKEAPI:
+        print("WARNING: the Nuzlocke Tracker data wasn't available, so the locations come from PokeAPI. "
+              "They aren't in play order and may include places where no Pokémon can be obtained.")
+    for path in new_lists:
+        lists.add_locations(path, names)
+    return source
+
+
+# ---------- 3. generations ----------
+def ask_generations(default):
+    """Up to which generation the run includes. Enter keeps the game's own generation."""
+    print("Which generations does the run include?")
+    for gen, total in GENERATIONS.items():
+        print(f"  {gen} - {ordinal(gen)} gen ({total})")
+    while True:
+        typed = input(f"Select a number from {min(GENERATIONS)} to {max(GENERATIONS)} "
+                      f"(Enter = {default}, the game's generation): ").strip()
+        if not typed:
+            return default
+        if typed.isdigit() and int(typed) in GENERATIONS:
+            return int(typed)
+        print("  That isn't one of the options.")
+
+
+# ---------- 4. players ----------
+def ask_player(n):
+    while True:
+        gender = input(f"Player {n} gender (boy / girl): ").strip().lower()
+        if gender in ("boy", "girl"):
+            break
+        print("  Please type 'boy' or 'girl'.")
+    while True:
+        name = input(f"Player {n} name: ").strip()
+        if name:
+            return gender, name
+        print("  The name can't be empty.")
+
+
+# ---------- init ----------
+def init_mode():
+    print("== 1. Folders and lists")
+    new_lists = create_structure()
+
+    print("== 2. Game")
+    game = ask_game()
+    leaders, elite_four = download_leaders(game)
+    locations_source = fill_locations(game, new_lists)
+
+    print("== 3. Generations")
+    generations = ask_generations(GAMES[game]["generation"])
+    download_all_pokemon(GENERATIONS[generations])
+
+    print("== 4. Players")
+    players = []
+    for n in (1, 2):
+        gender, name = ask_player(n)
+        players.append({"name": name, "gender": gender, "image": TRAINER_SPRITE.format(game=game, gender=gender)})
+
+    print("== 5. Trainer sprites")
+    download_trainers(game, players, TRAINER_SPRITES)
+
+    print("== 6. Static images")
+    download_static_images()
+
+    print("== 7. Run config")
+    run_config.save({
+        "created": datetime.now().isoformat(timespec="seconds"),
+        "game": game,
+        "game_name": GAMES[game]["name"],
+        "generations": generations,
+        "total_pokemon": GENERATIONS[generations],
+        "players": players,
+        "leaders": leaders,
+        "elite_four": elite_four,
+        "lists": {"pokemon_list": rel(POKEMON_LIST), "gym_list": rel(GYM_LIST),
+                  "created_now": [rel(p) for p in new_lists], "locations_source": locations_source},
+    })
+    print(f"Ready: {' / '.join(p['name'] for p in players)} - {GAMES[game]['name']} "
+          f"(up to {ordinal(generations)} gen, {GENERATIONS[generations]} Pokémon)")

@@ -1,0 +1,101 @@
+# Pokémon Soullocker
+
+Builds the Soullocke table, `Pokémon 1 | Nickname | Pokémon 2 | Location`, as an image for a two-player Soul Link Nuzlocke.
+
+## Run
+
+```bash
+python soullocke.py             # asks which mode to use (or just double-click soullocke.py)
+python soullocke.py init        # sets up a new run (see below)
+python soullocke.py box         # every row in the list -> box.png
+python soullocke.py gym         # asks for 6 nicknames and the gym leader -> Gyms/gym<n>_<name>.png
+```
+
+You only need Python 3.8+. The required packages (`pillow`, `openpyxl`) are installed automatically when missing. `init` also offers the optional `rembg[cpu]`, which gives much better background removal.
+
+Run `init` first. `box` and `gym` stop with a message until it has been run.
+
+## Folder layout
+
+```
+soullocke.py                    <- the launcher: run this
+config.json                     <- settings: paths, file names, download sources, generations, style, games
+app/                            <- the program (python -m app also works)
+resources/
+    soullocke_data/
+        pokemon_list.xlsx       <- the Pokémon list (see below)
+        gym_list.xlsx           <- same columns + "Leader"
+        run_config.json         <- everything init chose and generated for this run
+    sprites/
+        pokemon/                <- Pokémon sprites (+ pokedex.json with their numbers)
+        leaders/                <- gym<n>_<leader>.png and elite_four.png
+        trainers/               <- <game>_trainer_<gender>.png
+    static/                     <- pokeball.png, pokemon_center.png, tombstone.png, unown_exclamation.png,
+                                   hierba.png (optional background tile)
+Gyms/                           <- gym images are saved here
+box.png                         <- box image
+```
+
+## config.json
+
+`config.json` holds every path, file name and setting, grouped into sections:
+
+| Section | What it holds |
+|---|---|
+| `paths` | Folders, relative to the project folder. |
+| `files` | File names and patterns. |
+| `lists` | Column headers of the two Excel lists. |
+| `outputs` | Output image names and the gym size. |
+| `dependencies` | Required and optional Python packages. |
+| `static_images` | Static image file names and where they're downloaded from. |
+| `urls` | Download sources. |
+| `downloads` | Download settings. |
+| `generations` | Total Pokémon for each generation. |
+| `style` | Sizes and colours of the images. |
+| `games` | For each game: the trainers, its default generation, the location source, the gym leaders, the Elite Four and the champion. |
+
+A gym can be `{"name": ..., "sprites": [...]}` to put several leaders in one image, e.g. Black/White's Cilan, Chili & Cress.
+
+## pokemon_list.xlsx
+
+The first sheet is read. The first row is headers, then there is one Pokémon pair per row, with the columns `Pokemon 1 | Nickname | Pokemon 2 | Location`.
+
+- `*` after a Pokémon name means it's shiny.
+- A nickname ending in `+` (e.g. `Kaladink+`) means the pair is dead. Both Pokémon are drawn as a tombstone and the nickname is shown in blood red without the `+`. In gym mode, type nicknames without the `+`.
+- A nickname of exactly `MISSED` (in capitals) is a missed encounter. It's shown in grey with Unown "!" in both Pokémon cells. MISSED rows can't be picked in gym mode.
+- Rows without a nickname aren't drawn. In a row with a nickname, an empty Pokémon cell is drawn as Unown "!".
+
+A Pokémon that isn't in `sprites/pokemon` yet is downloaded the first time it's drawn. That covers shinies, forms such as `Rotom-Wash`, and Pokémon from later generations. If no sprite can be found, an empty slot with the name is drawn instead.
+
+## Modes
+
+### init
+
+1. **Dependencies, folders and lists.** Installs missing packages and creates the folders. Creates `pokemon_list.xlsx` and `gym_list.xlsx` with headers only. An existing list is never overwritten: you get a warning and it's left untouched.
+2. **Game.** Asks which game will be played.
+   - Downloads every gym leader as `sprites/leaders/gym<n>_<leader>.png`.
+   - Downloads the Elite Four and champion together in one image, `elite_four.png`.
+   - Fills the Location column of the newly created lists with every place where Pokémon can be obtained (wild, gift or trade), in play order, from the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). If that fails it uses PokeAPI and warns you, because that list isn't in play order and may include places without Pokémon.
+   - If a list is open in Excel, it asks you to close it and retries.
+3. **Generations.** Shows the options vertically, e.g. `3 - 3rd gen (386)`. Type a number, or press Enter to keep the game's own generation. It then downloads every Pokémon sprite up to that generation.
+4. **Players.** Asks each player's gender (boy / girl) and name.
+5. **Trainer sprites.** Downloads the game's main character for each player's gender into `sprites/trainers`, replacing any previous file.
+6. **Static images.** Downloads the Poké Ball, the Pokémon Center, the tombstone and Unown "!" into `static/`, with their backgrounds removed. An image that already exists is kept, so you can replace them with your own.
+7. **Run config.** Writes `soullocke_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last and replaces any previous run config.
+
+In Sun/Moon and Ultra Sun/Ultra Moon the "gyms" are the four island kahunas. In Sword/Shield the "Elite Four" image shows the Champion Cup opponents and Leon.
+
+### box
+
+Renders every Pokémon row and saves it as `box.png`.
+
+### gym
+
+1. Asks for 6 nicknames separated by `, ` and the gym leader as `<number> <name>` (e.g. `5 Norman`).
+2. Renders those 6 rows in the order given, followed by a VS banner with the leader's image.
+3. Saves it as `Gyms/gym<number>_<name>.png`.
+
+How the leader's image is found:
+- It's taken from `sprites/leaders/gym<number>_<name>.png`, or else from the image `init` saved for that gym number.
+- Use `Elite Four` as the name (e.g. `9 Elite Four`) to show `elite_four.png`.
+- To use your own image, save it as `sprites/leaders/gym<number>_<name>.png`. White backgrounds are removed automatically.
