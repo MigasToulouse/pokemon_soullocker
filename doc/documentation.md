@@ -14,7 +14,7 @@ The software:
 It needs only Python 3.8 or newer. Missing packages are installed automatically the first time it runs.
 
 ```
-python soullocke.py [init | box | gym]
+python soullocke.py [init | box | gym | reset]
 ```
 
 If no mode is given, the program asks for one. You can also double-click `soullocke.py`.
@@ -27,8 +27,8 @@ If no mode is given, the program asks for one. You can also double-click `soullo
 
 | How | What happens |
 |---|---|
-| `python soullocke.py init` (or `box` / `gym`) | Starts that mode directly. |
-| `python soullocke.py` | Asks for the mode (`init / box / gym`). |
+| `python soullocke.py init` (or `box` / `gym` / `reset`) | Starts that mode directly. |
+| `python soullocke.py` | Asks for the mode (`init / box / gym / reset`). |
 | Double-click `soullocke.py` | Same as above, in a new window. The window stays open at the end (*Press Enter to close…*) so the messages can be read. |
 | `python C:\path\to\soullocke.py box` | Works from any folder. All files are found relative to the project folder, not the current folder. |
 | `python -m app <mode>` | Runs the package directly, without the launcher. This is equivalent, and useful for development. |
@@ -53,7 +53,7 @@ If no mode is given, the program asks for one. You can also double-click `soullo
 
 `cli.main()` always does three things, in this order:
 
-1. **Picks the mode:** the first `init`, `box` or `gym` argument, otherwise it asks.
+1. **Picks the mode:** the first `init`, `box`, `gym` or `reset` argument, otherwise it asks.
 2. **Checks the dependencies** (`app/dependencies.py`):
    - Missing **required** packages (`pillow`, `openpyxl`) are installed with pip.
    - In Init mode, it also offers each missing **optional** package (`rembg[cpu]`, which gives better background removal). The user can decline.
@@ -138,19 +138,19 @@ Init mode prepares a new run. It asks four questions (game, generations, and the
         │
  4. Players ───────────── ask gender and name of player 1 and player 2
         │
- 5. Trainer sprites ───── download each player's trainer (overwrites)
+ 5. Trainer sprites ───── download each player's trainer
         │
- 6. Run config ────────── write run_config.json (always last, overwrites)
+ 6. Run config ────────── write run_config.json (always last)
 ```
 
 | Step | What happens | Rules |
 |---|---|---|
-| **1. Folders and lists** | Creates any missing folders (§4.2). Creates `pokemon_list.xlsx` (`Pokemon 1 \| Nickname \| Pokemon 2 \| Location`) and `gym_list.xlsx` (the same columns plus `Leader`), with the headers and, to their right, hints on how to fill in the list. | An existing list is **never overwritten**: you get a warning and the file is left untouched. |
+| **1. Folders and lists** | Creates any missing folders (§4.2). Creates `pokemon_list.xlsx` (`Pokemon 1 \| Nickname \| Pokemon 2 \| Location`) and `gym_list.xlsx` (the same columns plus `Leader`), with the headers and, to their right, hints on how to fill in the list. | Init only starts if there's no run yet (§4.5). |
 | **2. Game** | Asks for the game. Loose names are accepted ("emerald", "Pokémon Emerald", "Omega Ruby") and it asks again until the name is recognised. Then it does three things: <br>• Downloads each gym leader as `sprites/leaders/gym<n>_<leader>.png`, e.g. `gym7_tate_and_liza.png`. <br>• Downloads the Elite Four and the champion and joins them side by side in one image, `elite_four.png`. <br>• Fills the **Location** column of `pokemon_list.xlsx`, if step 1 created it, with every place where Pokémon can be obtained (wild, gift or trade), in play order. In `gym_list.xlsx` that column stays empty. | The locations come from the Nuzlocke Tracker data. If that fails, they come from PokeAPI, with a **warning** that they aren't in play order and may include places without Pokémon. If a list is open in Excel, it asks you to close it and retries. |
 | **3. Generations** | Shows the options vertically, e.g. `3 - 3rd gen (386)`, and asks for a number. Enter keeps the default, which matches the Pokémon that can be caught in the game. Remakes use the original game's generation, e.g. FireRed is 1 (151). Then it downloads every Pokémon sprite up to that generation into `sprites/pokemon`, and records each Pokémon's name and number in `pokedex.json`. | Sprites already downloaded are kept. The downloads run in parallel. Shiny sprites aren't bulk-downloaded: they're fetched the first time they're needed. |
 | **4. Players** | For each player, asks the gender (`boy` or `girl`, or just `b` or `g`) and the name. | It asks again until the answer is valid. Both players may have the same gender. |
-| **5. Trainer sprites** | Downloads the game's main character for each player's gender into `sprites/trainers`, as `<game>_trainer_<gender>.png`. If both players have the same gender, it's downloaded once. | Always downloaded again, **overwriting** any previous file. |
-| **6. Run config** | Writes `run_data/run_config.json` (§4.4). | Always written **last** and replaces any previous run config. If Init is interrupted, no run config is written and Box and Gym won't start. |
+| **5. Trainer sprites** | Downloads the game's main character for each player's gender into `sprites/trainers`, as `<game>_trainer_<gender>.png`. If both players have the same gender, it's downloaded once. | If a download fails, the run continues with a warning. |
+| **6. Run config** | Writes `run_data/run_config.json` (§4.4). | Always written **last**. If Init is interrupted, no run config is written and Box and Gym won't start: run Reset and then Init again. |
 
 ### 4.2 Folders and files it creates
 
@@ -209,15 +209,9 @@ This file records everything Init mode chose and generated. Box and Gym modes re
 
 ### 4.5 Running Init again
 
-Init can be run again at any time, for example to start a new run or to change the players:
+Init only starts on a clean project. If `resources/` or `output/` exists, it shows a warning and stops before asking or changing anything. This includes a run whose Init was interrupted.
 
-- **Kept:**
-  - Existing Excel lists. You get a warning, and no locations are added to them.
-  - Pokémon sprites already downloaded.
-- **Overwritten:**
-  - The trainer sprites.
-  - The current game's leader images.
-  - `run_config.json`.
-- **Not removed:** leader images from a previous game stay in `sprites/leaders`. Gym mode still uses the right ones, because it reads them from `run_config.json`.
+To start a new run, or to set up the current one differently:
 
-To start a run completely from scratch, delete or rename the lists in `resources/run_data` before running Init.
+1. Run `python soullocke.py reset`. It removes the current run and can keep a backup of its lists and images.
+2. Run `python soullocke.py init`.

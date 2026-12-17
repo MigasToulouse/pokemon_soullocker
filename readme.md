@@ -9,6 +9,7 @@ python soullocke.py             # asks which mode to use (or just double-click s
 python soullocke.py init        # sets up a new run (see below)
 python soullocke.py box         # every row in the list -> output/box.png
 python soullocke.py gym         # asks for 6 nicknames and the gym leader -> output/gyms/gym<n>_<name>.png
+python soullocke.py reset       # removes the current run to start a new one, with an optional backup
 ```
 
 You only need Python 3.8+. The required packages (`pillow`, `openpyxl`) are installed automatically when missing. `init` also offers the optional `rembg[cpu]`, which gives much better background removal.
@@ -37,6 +38,7 @@ resources/
 output/                         <- the images the program makes
     box.png                     <- box image
     gyms/                       <- gym images
+backups/                        <- lists and images of old runs, kept by reset as <yyyymmdd>_<name>_backup
 ```
 
 ## config.json
@@ -77,16 +79,18 @@ A Pokémon that isn't in `sprites/pokemon` yet is downloaded the first time it's
 
 ### init
 
-1. **Dependencies, folders and lists.** Installs missing packages and creates the folders. Creates `pokemon_list.xlsx` and `gym_list.xlsx` with headers only. An existing list is never overwritten: you get a warning and it's left untouched.
+It needs a clean project. If there's already a run, even one whose `init` was interrupted, it warns you and stops without changing anything: run `reset` first.
+
+1. **Dependencies, folders and lists.** Installs missing packages and creates the folders. Creates `pokemon_list.xlsx` and `gym_list.xlsx` with headers only.
 2. **Game.** Asks which game will be played.
    - Downloads every gym leader as `sprites/leaders/gym<n>_<leader>.png`.
    - Downloads the Elite Four and champion together in one image, `elite_four.png`.
-   - Fills the Location column of `pokemon_list.xlsx`, if it was just created, with every place where Pokémon can be obtained (wild, gift or trade), in play order, from the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). If that fails it uses PokeAPI and warns you, because that list isn't in play order and may include places without Pokémon. In `gym_list.xlsx` the Location column is left empty, with only its header.
+   - Fills the Location column of `pokemon_list.xlsx` with every place where Pokémon can be obtained (wild, gift or trade), in play order, from the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). If that fails it uses PokeAPI and warns you, because that list isn't in play order and may include places without Pokémon. In `gym_list.xlsx` the Location column is left empty, with only its header.
    - If a list is open in Excel, it asks you to close it and retries.
 3. **Generations.** Shows the options vertically, e.g. `3 - 3rd gen (386)`. Type a number, or press Enter to keep the default, which matches the Pokémon that can be caught in the game. Remakes use the original game's generation, e.g. FireRed is 1 (151). It then downloads every Pokémon sprite up to that generation.
 4. **Players.** Asks each player's gender (`boy` / `girl`, or just `b` / `g`) and name.
-5. **Trainer sprites.** Downloads the game's main character for each player's gender into `sprites/trainers`, replacing any previous file.
-6. **Run config.** Writes `run_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last and replaces any previous run config.
+5. **Trainer sprites.** Downloads the game's main character for each player's gender into `sprites/trainers`.
+6. **Run config.** Writes `run_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last.
 
 In Sun/Moon and Ultra Sun/Ultra Moon the "gyms" are the four island kahunas. In Sword/Shield the "Elite Four" image shows the Champion Cup opponents and Leon.
 
@@ -108,3 +112,13 @@ How the leader's image is found:
 - It's taken from `sprites/leaders/gym<number>_<name>.png`, or else from the image `init` saved for that gym number.
 - Use `Elite Four` as the name (e.g. `9 Elite Four`) to show `elite_four.png`.
 - To use your own image, save it as `sprites/leaders/gym<number>_<name>.png`. White backgrounds are removed automatically.
+
+### reset
+
+Removes the current run so you can start a new one with `init`. It only touches `resources/` (including the downloaded sprites) and `output/`.
+
+1. Shows the run: game, players, number of pairs and images.
+2. Asks if you want a backup, and its name. The backup is `backups/<yyyymmdd>_<name>_backup`, e.g. `backups/20261217_Emerald_backup`. It keeps `run_data` (the lists and the run config) and the whole `output` folder, so you can look back at the run. The sprites aren't kept. Without a backup, everything is deleted for good.
+3. Asks you to type `reset`. Anything else cancels without changing anything.
+
+If a file is open in another program, you're asked to close it and press Enter to retry.

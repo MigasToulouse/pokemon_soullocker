@@ -39,6 +39,7 @@ CEMETERY_SPRITES = _path("cemetery_sprites")         # greyscale sprites of dead
 STATIC = _path("static")                             # shipped with the program
 OUTPUT = _path("output")
 GYMS = _path("gyms")
+BACKUPS = _path("backups")                           # created by reset, when a backup is wanted
 FOLDERS = [RESOURCES, RUN_DATA, SPRITES, POKEMON_SPRITES, SHINY_SPRITES, LEADER_SPRITES, TRAINER_SPRITES,
            CEMETERY_SPRITES, OUTPUT, GYMS]           # created by init
 
@@ -51,6 +52,7 @@ POKEDEX = os.path.join(POKEMON_SPRITES, _files["pokedex"])
 TRAINER_SPRITE = _files["trainer_sprite"]          # {game}, {gender}
 LEADER_SPRITE = _files["leader_sprite"]            # {number}, {name}
 ELITE_FOUR_SPRITE = _files["elite_four_sprite"]
+BACKUP_NAME = _files["backup"]                     # {date} = yyyymmdd, {name}
 
 POKEMON_LIST_HEADERS = CONFIG["lists"]["pokemon_list_headers"]
 GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]

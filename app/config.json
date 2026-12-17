@@ -10,7 +10,8 @@
     "cemetery_sprites": "resources/sprites/cemetery",
     "static": "app/static_im",
     "output": "output",
-    "gyms": "output/gyms"
+    "gyms": "output/gyms",
+    "backups": "backups"
   },
 
   "files": {
@@ -20,7 +21,8 @@
     "pokedex": "pokedex.json",
     "trainer_sprite": "{game}_trainer_{gender}.png",
     "leader_sprite": "gym{number}_{name}.png",
-    "elite_four_sprite": "elite_four.png"
+    "elite_four_sprite": "elite_four.png",
+    "backup": "{date}_{name}_backup"
   },
 
   "lists": {

@@ -32,7 +32,8 @@ def retry_if_locked(action, path):
         try:
             return action()
         except PermissionError:
-            input(f"{rel(path)} is locked (open in another program?). Close it and press Enter to retry...")
+            what = f"A file in {rel(path)}" if os.path.isdir(path) else rel(path)
+            input(f"{what} is locked (open in another program?). Close it and press Enter to retry...")
 
 
 # ---------- creating ----------
@@ -92,10 +93,11 @@ def add_locations(path, names):
 
 
 # ---------- reading ----------
-def load_rows(path=POKEMON_LIST):
+def load_rows(path=POKEMON_LIST, quiet=False):
     """Reads the pairs: (Pokémon 1, Nickname, Pokémon 2, Location).
     Rows without a nickname are skipped. "*" after a Pokémon name = shiny.
-    In a row with a nickname, an empty or "?" Pokémon cell is drawn as Unown "?"."""
+    In a row with a nickname, an empty or "?" Pokémon cell is drawn as Unown "?".
+    quiet = only return the rows: no messages, and no stop if there are none."""
     if not os.path.exists(path):
         sys.exit(f'Can\'t find {rel(path)}. Run "python soullocke.py init" first.')
     wb = retry_if_locked(lambda: openpyxl.load_workbook(path, read_only=True, data_only=True), path)
@@ -111,6 +113,8 @@ def load_rows(path=POKEMON_LIST):
             continue
         rows.append(tuple(cells))
     wb.close()
+    if quiet:
+        return rows
     if pending:
         print(f"{pending} rows without a nickname yet (not shown)")
     if not rows:

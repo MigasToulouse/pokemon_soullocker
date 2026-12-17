@@ -25,4 +25,4 @@ def load():
     except FileNotFoundError:
         sys.exit(NOT_SET_UP)
     except Exception as e:
-        sys.exit(f'{os.path.relpath(RUN_CONFIG, ROOT)} is not valid ({e}). Run "python soullocke.py init" again.')
+        sys.exit(f'{os.path.relpath(RUN_CONFIG, ROOT)} is not valid ({e}). Run "python soullocke.py reset" and then "init".')

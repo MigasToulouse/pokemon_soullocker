@@ -1,4 +1,4 @@
-"""Init mode: sets up a new run. In order:
+"""Init mode: sets up a new run. It needs a clean project: cli.check_no_run asks for a reset otherwise. In order:
 1. folders + pokemon_list.xlsx / gym_list.xlsx (existing lists are kept, with a warning)
 2. game -> gym leaders, Elite Four + champion, and the game's locations in pokemon_list.xlsx if it's new
 3. generations -> every Pokémon sprite up to that generation
@@ -31,14 +31,25 @@ def create_structure():
 
 
 # ---------- 2. game ----------
+def game_columns(names, rows=10):
+    """Lay the names out top to bottom in columns of `rows` names each."""
+    width = max(len(n) for n in names) + 4
+    lines = []
+    for r in range(min(rows, len(names))):
+        cells = [f"- {n}" for n in names[r::rows]]
+        lines.append("    " + "".join(c.ljust(width) for c in cells).rstrip())
+    return "\n".join(lines)
+
+
 def ask_game():
-    names = ", ".join(g["name"] for g in GAMES.values())
+    names = game_columns([g["name"] for g in GAMES.values()])
+    print(f"Supported games:\n{names}")
     while True:
         typed = input("Which Pokémon game will be played? (e.g. Emerald): ").strip()
         key = game_key(typed)
         if key in GAMES:
             return key
-        print(f"  Unknown game. Supported: {names}")
+        print(f"  Unknown game. Supported games:\n{names}")
 
 
 def fill_locations(game, new_lists):
