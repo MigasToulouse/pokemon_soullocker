@@ -2,7 +2,7 @@
 import json
 import urllib.request
 
-from ..settings import UA
+from .settings import UA
 
 
 def _open(url):

@@ -1,0 +1,143 @@
+"""Pokémon sprites: downloaded from PokeAPI to sprites/pokemon (shinies to sprites/shiny), with their ids
+cached in pokedex.json, and the greyscale sprites of dead Pokémon (sprites/cemetery).
+Single downloads raise an exception saying why they failed; the batch functions report their
+progress on one line and list the failures at the end, without stopping."""
+import json
+import os
+import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+from PIL import Image
+
+from ..core.naming import slug
+from ..core.progress import Progress
+from ..core.settings import (CEMETERY_SPRITES, POKEAPI_POKEMON_URL, POKEAPI_SPECIES_LIST_URL, POKEDEX,
+                             POKEMON_SPRITE_URLS, POKEMON_SPRITES, POKEMON_THREADS, SHINY_SPRITES)
+from ..core.web import download_url, get_json
+from ..imaging import greyscale
+
+
+_pokedex_lock = threading.Lock()
+
+
+def _load_pokedex():
+    if os.path.exists(POKEDEX):
+        with open(POKEDEX, encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def _save_pokedex(pokedex):
+    with open(POKEDEX, "w", encoding="utf-8") as f:
+        json.dump(pokedex, f, indent=1)
+
+
+def pokemon_id(base):
+    """Pokédex (or form) id of a Pokémon name, from pokedex.json or else PokeAPI (then cached)."""
+    key = slug(base)
+    with _pokedex_lock:
+        pid = _load_pokedex().get(key)
+    if pid is None:
+        try:
+            pid = get_json(POKEAPI_POKEMON_URL.format(key))["id"]
+        except Exception as e:
+            raise RuntimeError(f"not found on PokeAPI as '{key}' ({e})")
+        with _pokedex_lock:
+            pokedex = _load_pokedex()
+            pokedex[key] = pid
+            _save_pokedex(pokedex)
+    return pid
+
+
+def sprite_path(base, shiny=False):
+    if shiny:
+        return os.path.join(SHINY_SPRITES, f"{slug(base)}_shiny.png")
+    return os.path.join(POKEMON_SPRITES, f"{slug(base)}.png")
+
+
+def download_pokemon_sprite(pid, dest, shiny=False):
+    """Tries each source in POKEMON_SPRITE_URLS (HOME render first)."""
+    for url in POKEMON_SPRITE_URLS:
+        try:
+            download_url(url.format(id=pid, shiny="shiny/" if shiny else ""), dest)
+            return
+        except Exception:
+            if os.path.exists(dest):
+                os.remove(dest)
+    raise RuntimeError(f"no {'shiny ' if shiny else ''}sprite found for #{pid}")
+
+
+def _download_sprites(items, label, already=0):
+    """items = [(shown name, job)] where job() downloads one sprite or raises. Runs them in parallel."""
+    progress = Progress(label, already + len(items), done=already)
+
+    def run(item):
+        name, job = item
+        try:
+            job()
+            progress.success()
+        except Exception as e:
+            progress.fail(name, e)
+
+    with ThreadPoolExecutor(POKEMON_THREADS) as pool:
+        list(pool.map(run, items))
+    progress.finish()
+
+
+def download_all_pokemon(total):
+    """Downloads the sprites of Pokédex #1..total (the ones already there are kept) and
+    writes their names and numbers to pokedex.json."""
+    os.makedirs(POKEMON_SPRITES, exist_ok=True)
+    try:
+        species = get_json(POKEAPI_SPECIES_LIST_URL.format(total))["results"]
+    except Exception as e:
+        print(f"WARNING: couldn't get the Pokédex from PokeAPI ({e}). "
+              "Sprites will be downloaded when they're first drawn.")
+        return
+    with _pokedex_lock:
+        pokedex = _load_pokedex()
+        for s in species:
+            pokedex[s["name"]] = int(re.search(r"/(\d+)/?$", s["url"]).group(1))
+        _save_pokedex(pokedex)
+
+    todo = [s["name"] for s in species if not os.path.exists(os.path.join(POKEMON_SPRITES, s["name"] + ".png"))]
+    jobs = [(name.capitalize(), lambda name=name: download_pokemon_sprite(
+             pokedex[name], os.path.join(POKEMON_SPRITES, name + ".png"))) for name in todo]
+    _download_sprites(jobs, "Pokémon sprites", already=len(species) - len(todo))
+
+
+def prefetch_sprites(names):
+    """Downloads the missing sprites of these list names ("*" at the end = shiny). Silent if none is missing."""
+    missing = {}
+    for name in names:
+        base, shiny = name.rstrip("*"), name.endswith("*")
+        if base and not os.path.exists(sprite_path(base, shiny)):
+            missing[(slug(base), shiny)] = (base, shiny)
+    if not missing:
+        return
+    for folder in (POKEMON_SPRITES, SHINY_SPRITES):
+        os.makedirs(folder, exist_ok=True)
+    jobs = [(base + (" (shiny)" if shiny else ""),
+             lambda base=base, shiny=shiny: download_pokemon_sprite(pokemon_id(base), sprite_path(base, shiny), shiny))
+            for base, shiny in missing.values()]
+    _download_sprites(jobs, "Pokémon sprites")
+
+
+def get_sprite(name):
+    """Sprite of a Pokémon name from the list ("*" at the end = shiny), or None if it isn't there
+    (download it first with prefetch_sprites)."""
+    path = sprite_path(name.rstrip("*"), name.endswith("*"))
+    return Image.open(path).convert("RGBA") if os.path.exists(path) else None
+
+
+def get_dead_sprite(name):
+    """Greyscale version of get_sprite(name). It's made the first time and kept in sprites/cemetery."""
+    path = os.path.join(CEMETERY_SPRITES, os.path.basename(sprite_path(name.rstrip("*"), name.endswith("*"))))
+    if not os.path.exists(path):
+        sprite = get_sprite(name)
+        if sprite is None:
+            return None
+        os.makedirs(CEMETERY_SPRITES, exist_ok=True)
+        greyscale(sprite).save(path, "PNG")
+    return Image.open(path).convert("RGBA")

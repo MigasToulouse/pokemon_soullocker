@@ -9,15 +9,14 @@
 import os
 from datetime import datetime
 
-from .data import lists, run_config
-from .data.assets import download_all_pokemon, download_leaders, download_trainers
-from .data.locations import POKEAPI, fetch_locations
-from .naming import game_key, ordinal
-from .settings import FOLDERS, GAMES, GENERATIONS, GYM_LIST, POKEMON_LIST, ROOT, TRAINER_SPRITE, TRAINER_SPRITES
-
-
-def rel(path):
-    return os.path.relpath(path, ROOT)
+from ..core.files import rel
+from ..core.naming import game_key, ordinal
+from ..core.settings import FOLDERS, GAMES, GENERATIONS, GYM_LIST, POKEMON_LIST, TRAINER_SPRITE, TRAINER_SPRITES
+from ..downloads.leaders import download_leaders
+from ..downloads.locations import POKEAPI, fetch_locations
+from ..downloads.pokemon import download_all_pokemon
+from ..downloads.showdown import download_trainers
+from ..run import lists, run_config
 
 
 # ---------- 1. structure ----------
@@ -104,7 +103,7 @@ def ask_player(n):
 
 
 # ---------- init ----------
-def init_mode():
+def run():
     print("== 1. Folders and lists")
     new_lists = create_structure()
 

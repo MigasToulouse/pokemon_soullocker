@@ -50,23 +50,24 @@ If no mode is given, the program asks for one. You can also double-click `soullo
 | `soullocke.py` | The launcher described above. |
 | `app/__main__.py` | The same entry point for `python -m app`. It only calls `cli.main()`. |
 | `app/cli.py` | Reads the mode from the command line (or asks for it) and starts that mode. |
+| `app/modes/` | One module per mode (`init.py`, `box.py`, `gym.py`, `reset.py`), each with a `run()` function. |
 
 `cli.main()` always does three things, in this order:
 
 1. **Picks the mode:** the first `init`, `box`, `gym` or `reset` argument, otherwise it asks.
-2. **Checks the dependencies** (`app/dependencies.py`):
+2. **Checks the dependencies** (`app/core/dependencies.py`):
    - Missing **required** packages (`pillow`, `openpyxl`) are installed with pip.
    - In Init mode, it also offers each missing **optional** package (`rembg[cpu]`, which gives better background removal). The user can decline.
    - If any install fails, **the program stops** and prints the exact `pip install` command to run by hand.
-3. **Starts the mode.** The modules that need those packages are imported only now. Box and Gym stop with a message if Init hasn't been run yet, which they detect because `run_config.json` is missing.
+3. **Starts the mode:** imports `app/modes/<mode>.py` and calls its `run()`. The modules that need those packages are imported only now. Box and Gym stop with a message if Init hasn't been run yet, which they detect because `run_config.json` is missing.
 
-The settings are read before anything else, from `app/config.json`, by `app/settings.py`. That module uses only the standard library, so it works even before the dependencies are installed.
+The settings are read before anything else, from `app/config.json`, by `app/core/settings.py`. Everything in `app/core/` uses only the standard library, so it works even before the dependencies are installed.
 
 ## 3. `config.json`: project settings
 
 `config.json` sits inside the `app/` package. It holds **every fixed value** the program uses: paths, file names, URLs, game data and render style. Changing a folder, a download source or a game's leaders means editing this file, not the code.
 
-- `settings.py` loads it once and exposes its values as constants to the rest of the program.
+- `core/settings.py` loads it once and exposes its values as constants to the rest of the program.
 - Keys that start with `_` (e.g. `"_comment"`) are notes for whoever edits the file. The program ignores them.
 - All paths are relative to the project folder and use `/`. They work on any operating system.
 

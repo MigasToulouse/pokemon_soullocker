@@ -29,7 +29,7 @@ There are no tests, linter, build step or offline mode: every mode can download.
   - `python -m app` (`app/__main__.py`) is equivalent.
 
 - **`app/config.json`** is the single source of every path, file name, URL, dependency, generation count, render style value and game's data.
-  - `app/settings.py` loads it with the stdlib only and exposes constants. Other modules import those constants and never read the JSON directly.
+  - `app/core/settings.py` loads it with the stdlib only and exposes constants. Other modules import those constants and never read the JSON directly.
   - Keys starting with `_` are comments.
   - Each game entry holds:
     - the trainer characters, plus their Showdown `trainer_tags`, which are sprite variants and not generations;
@@ -37,23 +37,23 @@ There are no tests, linter, build step or offline mode: every mode can download.
     - `route_file` and `pokeapi_version` for fetching locations;
     - `gyms`, `elite_four` and `champion`.
   - A gym entry may be `{"name", "sprites": [...]}`, which is composed into one image.
-- **Dependency bootstrap:** `cli.main` calls `dependencies.ensure()`, which pip-installs any missing `config.dependencies.required`. Only after that does it import the modules that need Pillow or openpyxl. Keep `settings`, `dependencies`, `pairs` and `cli`'s top-level imports free of third-party packages.
-- **`initialize.py`** is the ordered `init` flow, documented in its module docstring and in `readme.md`. `run_config.json` is written last and holds everything later modes need: game, generations, players, leader images and the Elite Four.
-- **`reset.py`** removes only `paths.resources` and `paths.output`, after a typed confirmation. The optional backup keeps `run_data` and `output` as a record of the run; restoring it isn't supported. `check_folders` refuses paths that would remove the program or anything outside the project.
-- **`data/`** reads, creates or updates files.
-  - `lists.py` handles both Excel lists. `retry_if_locked` asks the user to close the file and retries; rendering uses it for the output image too.
-  - `run_config.py` handles `run_config.json`.
-  - `assets.py` covers:
-    - Pokémon sprites, saved by species slug (shinies in `sprites/shiny` as `<slug>_shiny.png`) with ids cached in `sprites/pokemon/pokedex.json` (falling back to the PokeAPI `/pokemon/` endpoint for forms);
-    - Showdown trainer and leader sprites, picked from Showdown's sprite index: the game's tags first, then the bare name, then any variant;
-    - the Elite Four composite;
-    - greyscale sprites of dead Pokémon, made once and cached in `sprites/cemetery`;
-    - static images, which are committed in `app/static_im` and never downloaded.
-  - `locations.py` uses nuzlocke.data and falls back to PokeAPI.
-  - `web.py` makes all HTTP requests.
-- **`imaging.py`** holds the image operations shared by `data` and `rendering`: background removal, `fit` and `compose_row`.
+- **Layout:** imports go one way, `core <- run, imaging <- downloads <- rendering <- modes <- cli`.
+- **Dependency bootstrap:** `cli.main` calls `core.dependencies.ensure()`, which pip-installs any missing `config.dependencies.required`. Only after that does it import `modes.<mode>` and call its `run()`. Everything in `core/` and `cli.py`'s imports must stay standard-library only; that's why `cli.check_no_run` lives in `cli.py` and not in `modes/init.py`.
+- **`core/`** (standard library only): `settings`, `dependencies`, `naming`, `progress`, `web` (makes all HTTP requests), `files` (`rel` for paths in messages; `retry_if_locked` asks the user to close a locked file or folder and retries, used for the lists, the output image and reset's moves) and `pairs`.
+- **`core/pairs.py`** holds the nickname-column conventions: a trailing `+` means dead and `MISSED` means a missed encounter (drawn with `missed.png`). An empty or `?` Pokémon cell is drawn as Unown "?", while `Unown` is a normal sprite. Rendering treats a `*` suffix as shiny and adds stars (`rendering/sparkles.py`).
+- **`modes/`** has one module per mode, each exposing `run()`.
+  - `init.py` is the ordered `init` flow, documented in its module docstring and in `readme.md`. `run_config.json` is written last and holds everything later modes need: game, generations, players, leader images and the Elite Four.
+  - `box.py` and `gym.py` load the run config and the list, then call `rendering.render`; `gym.py` also asks for the nicknames and the leader.
+  - `reset.py` removes only `paths.resources` and `paths.output`, after a typed confirmation. The optional backup keeps `run_data` and `output` as a record of the run; restoring it isn't supported. `check_folders` refuses paths that would remove the program or anything outside the project.
+- **`run/`** holds the run's own files: `lists.py` (both Excel lists) and `run_config.py` (`run_config.json`).
+- **`downloads/`** holds everything fetched from outside and cached in `resources/`:
+  - `pokemon.py`: Pokémon sprites, saved by species slug (shinies in `sprites/shiny` as `<slug>_shiny.png`) with ids cached in `sprites/pokemon/pokedex.json` (falling back to the PokeAPI `/pokemon/` endpoint for forms), plus greyscale sprites of dead Pokémon, made once and cached in `sprites/cemetery`;
+  - `showdown.py`: Showdown trainer sprites, picked from Showdown's sprite index: the game's tags first, then the bare name, then any variant;
+  - `leaders.py`: gym leaders and the Elite Four composite;
+  - `locations.py`: uses nuzlocke.data and falls back to PokeAPI;
+  - `static.py`: static images, which are committed in `app/static_im` and never downloaded.
+- **`imaging.py`** holds the image operations shared by `downloads` and `rendering`: background removal, `fit` and `compose_row`. It stays at the top level because `rendering` imports `downloads`.
 - **`rendering/`:** `table.render(rows, output_name, leader=None)` draws both modes, and gym mode adds `vs_banner`. Style values come from `config.json`.
-- **`pairs.py`** holds the nickname-column conventions: a trailing `+` means dead and `MISSED` means a missed encounter (drawn with `missed.png`). An empty or `?` Pokémon cell is drawn as Unown "?", while `Unown` is a normal sprite. Rendering treats a `*` suffix as shiny and adds stars (`rendering/sparkles.py`).
 - `resources/` and `output/` (rendered images) and `backups/` (old runs) are runtime output and are gitignored.
 
 ## Planned direction

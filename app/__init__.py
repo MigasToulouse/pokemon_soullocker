@@ -2,12 +2,13 @@
 
 Run with "python soullocke.py [init|box|gym|reset]". See readme.md for usage.
 
-Modules:
-    settings      loads config.json (paths, file names, download sources, generations, style, games)
-    dependencies  checks / installs the Python packages
-    initialize    init mode (folders, lists, leaders, Pokémon sprites, players, run_config.json)
-    reset         reset mode (removes resources/ and output/, with an optional backup)
-    data/         project files and their sources: Excel lists, run_config.json, images, locations
+Packages (imports go one way: core <- run, imaging <- downloads <- rendering <- modes <- cli):
+    cli           picks the mode, checks the dependencies, then runs modes/<mode>.py
+    core/         standard library only, safe before the dependencies are installed:
+                  settings (loads config.json), dependencies, naming, pairs, progress, web, files
+    modes/        init, box, gym, reset: one module per mode, each with run()
+    run/          the run's own files: the Excel lists and run_config.json
+    downloads/    Pokémon, trainer and leader sprites, the game's locations, and the static images
+    imaging       image operations shared by downloads/ and rendering/ (Pillow)
     rendering/    drawing the box / gym images
-    cli           mode selection and gym-mode questions
 """

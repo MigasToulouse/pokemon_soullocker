@@ -1,5 +1,5 @@
 """Layout sizes and colours of the rendered images (config.json -> "style")."""
-from ..settings import STYLE
+from ..core.settings import STYLE
 
 COL_W = STYLE["col_w"]
 W = sum(COL_W)

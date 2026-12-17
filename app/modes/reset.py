@@ -12,9 +12,10 @@ import shutil
 import sys
 from datetime import date
 
-from .data.lists import load_rows, rel, retry_if_locked
-from .naming import safe_filename
-from .settings import APP, BACKUP_NAME, BACKUPS, OUTPUT, POKEMON_LIST, RESOURCES, ROOT, RUN_CONFIG, RUN_DATA
+from ..core.files import rel, retry_if_locked
+from ..core.naming import safe_filename
+from ..core.settings import APP, BACKUP_NAME, BACKUPS, OUTPUT, POKEMON_LIST, RESOURCES, ROOT, RUN_CONFIG, RUN_DATA
+from ..run.lists import load_rows
 
 CONFIRM_WORD = "reset"
 
@@ -83,7 +84,7 @@ def ask_backup():
 
 
 # ---------- reset ----------
-def reset_mode():
+def run():
     check_folders([RESOURCES, OUTPUT])
     folders = [f for f in (RESOURCES, OUTPUT) if os.path.isdir(f)]
     if not folders:

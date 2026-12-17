@@ -6,8 +6,9 @@ import sys
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from ..pairs import DEAD_MARK, MISSED, UNKNOWN
-from ..settings import GYM_LIST, GYM_LIST_HEADERS, POKEMON_LIST, POKEMON_LIST_HEADERS, ROOT
+from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN
+from ..core.files import rel, retry_if_locked
+from ..core.settings import GYM_LIST, GYM_LIST_HEADERS, POKEMON_LIST, POKEMON_LIST_HEADERS
 
 LISTS = {POKEMON_LIST: POKEMON_LIST_HEADERS, GYM_LIST: GYM_LIST_HEADERS}
 COLUMN_WIDTHS = {"Location": 18, "Leader": 18}
@@ -19,21 +20,6 @@ HINTS = [                    # written to the right of the columns of a new list
     f"{UNKNOWN} or an empty Pokémon cell = Pokémon not known yet",
     "No nickname = the row isn't drawn",
 ]
-
-
-def rel(path):
-    return os.path.relpath(path, ROOT)
-
-
-def retry_if_locked(action, path):
-    """Runs action(); while the file is open in another program (Excel, an image editor...), asks to
-    close it and retries when the user presses Enter."""
-    while True:
-        try:
-            return action()
-        except PermissionError:
-            what = f"A file in {rel(path)}" if os.path.isdir(path) else rel(path)
-            input(f"{what} is locked (open in another program?). Close it and press Enter to retry...")
 
 
 # ---------- creating ----------

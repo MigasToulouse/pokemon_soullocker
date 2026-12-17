@@ -4,7 +4,7 @@ import math
 from PIL import Image, ImageDraw
 
 from ..imaging import fit_sprite, vertical_gradient
-from ..naming import ordinal
+from ..core.naming import ordinal
 from .text import load_font
 
 

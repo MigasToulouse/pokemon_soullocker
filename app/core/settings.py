@@ -5,7 +5,7 @@ import json
 import os
 import sys
 
-APP = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # app/ (this file is in app/core)
 ROOT = os.path.dirname(APP)                          # project folder: every path in config.json starts here
 CONFIG_FILE = os.path.join(APP, "config.json")
 

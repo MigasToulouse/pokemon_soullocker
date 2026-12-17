@@ -1,6 +1,6 @@
 """Locations of a game where Pokémon can be obtained (wild encounters, gifts and trades)."""
-from ..settings import GAMES, POKEAPI_VERSION_URL, ROUTES_URL
-from .web import get_json, get_text
+from ..core.settings import GAMES, POKEAPI_VERSION_URL, ROUTES_URL
+from ..core.web import get_json, get_text
 
 NUZLOCKE_DATA = "Nuzlocke Tracker data"
 POKEAPI = "PokeAPI"
