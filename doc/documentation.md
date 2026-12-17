@@ -60,11 +60,11 @@ If no mode is given, the program asks for one. You can also double-click `soullo
    - If any install fails, **the program stops** and prints the exact `pip install` command to run by hand.
 3. **Starts the mode.** The modules that need those packages are imported only now. Box and Gym stop with a message if Init hasn't been run yet, which they detect because `run_config.json` is missing.
 
-The settings are read before anything else, from `config.json`, by `app/settings.py`. That module uses only the standard library, so it works even before the dependencies are installed.
+The settings are read before anything else, from `app/config.json`, by `app/settings.py`. That module uses only the standard library, so it works even before the dependencies are installed.
 
 ## 3. `config.json`: project settings
 
-`config.json` sits in the project folder, next to the `app/` package. It holds **every fixed value** the program uses: paths, file names, URLs, game data and render style. Changing a folder, a download source or a game's leaders means editing this file, not the code.
+`config.json` sits inside the `app/` package. It holds **every fixed value** the program uses: paths, file names, URLs, game data and render style. Changing a folder, a download source or a game's leaders means editing this file, not the code.
 
 - `settings.py` loads it once and exposes its values as constants to the rest of the program.
 - Keys that start with `_` (e.g. `"_comment"`) are notes for whoever edits the file. The program ignores them.
@@ -79,7 +79,7 @@ It's split into sections:
 | `lists` | The column headers of `pokemon_list.xlsx` and `gym_list.xlsx`. |
 | `outputs` | Output images and the gym team size (6). |
 | `dependencies` | Python packages, as `required` and `optional` lists. Each entry maps the pip name to the module it provides. |
-| `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "!", optional grass tile), with their download URLs. |
+| `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "!", missed encounter): their file names in `app/static_im`. They come with the program and are never downloaded. |
 | `urls` | Download sources: PokeAPI, the PokeAPI sprite repository, Pokémon Showdown trainer sprites, the Nuzlocke Tracker route data, and the User-Agent sent with every request. |
 | `downloads` | Download settings, e.g. how many sprites are downloaded in parallel. |
 | `generations` | The total number of Pokémon when a run includes generations 1..N, e.g. `"3": 386`. |
@@ -106,7 +106,7 @@ Each game in `games` describes everything Init mode needs for that game. Emerald
 |---|---|
 | `name` | The name shown to the user. |
 | `boy` / `girl` | The main character for each gender (the Pokémon Showdown sprite name). |
-| `generation` | The game's own generation. This is only the **default** offered in Init mode; the players choose how many generations their run includes. |
+| `generation` | The generation of the Pokémon that can be caught in the game. Remakes have the original game's: FireRed/LeafGreen 1, HeartGold/SoulSilver 2, Omega Ruby/Alpha Sapphire 3, Brilliant Diamond/Shining Pearl 4. This is only the **default** offered in Init mode; the players choose how many generations their run includes. |
 | `trainer_tags` | Pokémon Showdown sprite variants, tried in order, so the trainers and leaders match the game's art style. These are not generations. |
 | `route_file` | The game's file in the Nuzlocke Tracker data, used for the location list. |
 | `pokeapi_version` | The game's PokeAPI name, used as a fallback for locations. |
@@ -140,39 +140,37 @@ Init mode prepares a new run. It asks four questions (game, generations, and the
         │
  5. Trainer sprites ───── download each player's trainer (overwrites)
         │
- 6. Static images ─────── download the missing static images (keeps existing ones)
-        │
- 7. Run config ────────── write run_config.json (always last, overwrites)
+ 6. Run config ────────── write run_config.json (always last, overwrites)
 ```
 
 | Step | What happens | Rules |
 |---|---|---|
 | **1. Folders and lists** | Creates any missing folders (§4.2). Creates `pokemon_list.xlsx` (`Pokemon 1 \| Nickname \| Pokemon 2 \| Location`) and `gym_list.xlsx` (the same columns plus `Leader`), with headers only. | An existing list is **never overwritten**: you get a warning and the file is left untouched. |
-| **2. Game** | Asks for the game. Loose names are accepted ("emerald", "Pokémon Emerald", "Omega Ruby") and it asks again until the name is recognised. Then it does three things: <br>• Downloads each gym leader as `sprites/leaders/gym<n>_<leader>.png`, e.g. `gym7_tate_and_liza.png`. <br>• Downloads the Elite Four and the champion and joins them side by side in one image, `elite_four.png`. <br>• Fills the **Location** column of the lists created in step 1 with every place where Pokémon can be obtained (wild, gift or trade), in play order. | The locations come from the Nuzlocke Tracker data. If that fails, they come from PokeAPI, with a **warning** that they aren't in play order and may include places without Pokémon. If a list is open in Excel, it asks you to close it and retries. |
-| **3. Generations** | Shows the options vertically, e.g. `3 - 3rd gen (386)`, and asks for a number. Enter keeps the game's own generation. Then it downloads every Pokémon sprite up to that generation into `sprites/pokemon`, and records each Pokémon's name and number in `pokedex.json`. | Sprites already downloaded are kept. The downloads run in parallel. Shiny sprites aren't bulk-downloaded: they're fetched the first time they're needed. |
-| **4. Players** | For each player, asks the gender (`boy` or `girl`) and the name. | It asks again until the answer is valid. Both players may have the same gender. |
+| **2. Game** | Asks for the game. Loose names are accepted ("emerald", "Pokémon Emerald", "Omega Ruby") and it asks again until the name is recognised. Then it does three things: <br>• Downloads each gym leader as `sprites/leaders/gym<n>_<leader>.png`, e.g. `gym7_tate_and_liza.png`. <br>• Downloads the Elite Four and the champion and joins them side by side in one image, `elite_four.png`. <br>• Fills the **Location** column of `pokemon_list.xlsx`, if step 1 created it, with every place where Pokémon can be obtained (wild, gift or trade), in play order. In `gym_list.xlsx` that column stays empty. | The locations come from the Nuzlocke Tracker data. If that fails, they come from PokeAPI, with a **warning** that they aren't in play order and may include places without Pokémon. If a list is open in Excel, it asks you to close it and retries. |
+| **3. Generations** | Shows the options vertically, e.g. `3 - 3rd gen (386)`, and asks for a number. Enter keeps the default, which matches the Pokémon that can be caught in the game. Remakes use the original game's generation, e.g. FireRed is 1 (151). Then it downloads every Pokémon sprite up to that generation into `sprites/pokemon`, and records each Pokémon's name and number in `pokedex.json`. | Sprites already downloaded are kept. The downloads run in parallel. Shiny sprites aren't bulk-downloaded: they're fetched the first time they're needed. |
+| **4. Players** | For each player, asks the gender (`boy` or `girl`, or just `b` or `g`) and the name. | It asks again until the answer is valid. Both players may have the same gender. |
 | **5. Trainer sprites** | Downloads the game's main character for each player's gender into `sprites/trainers`, as `<game>_trainer_<gender>.png`. If both players have the same gender, it's downloaded once. | Always downloaded again, **overwriting** any previous file. |
-| **6. Static images** | Downloads the Poké Ball, Pokémon Center, tombstone and Unown "!" into `static/`. Their backgrounds are removed and they're trimmed. | An image that already exists is **kept**, so you can replace any of them with your own. |
-| **7. Run config** | Writes `soullocke_data/run_config.json` (§4.4). | Always written **last** and replaces any previous run config. If Init is interrupted, no run config is written and Box and Gym won't start. |
+| **6. Run config** | Writes `soullocke_data/run_config.json` (§4.4). | Always written **last** and replaces any previous run config. If Init is interrupted, no run config is written and Box and Gym won't start. |
 
 ### 4.2 Folders and files it creates
 
 ```
 <project>/
 ├── soullocke.py                     (the launcher, §2)
-├── config.json                      (settings, §3; not created by Init)
-├── app/                             (the program)
+├── app/                             (the program; not created by Init)
+│   ├── config.json                  (settings, §3)
+│   └── static_im/                   (images that come with the program)
 ├── resources/
 │   ├── soullocke_data/
 │   │   ├── pokemon_list.xlsx        step 1, Location column filled in step 2
-│   │   ├── gym_list.xlsx            step 1, Location column filled in step 2
-│   │   └── run_config.json          step 7
-│   ├── sprites/
-│   │   ├── pokemon/                 step 3: <pokemon>.png + pokedex.json
-│   │   ├── leaders/                 step 2: gym<n>_<leader>.png + elite_four.png
-│   │   └── trainers/                step 5: <game>_trainer_<gender>.png
-│   └── static/                      step 6: pokeball, pokemon_center, tombstone, unown_exclamation
-└── Gyms/                            (empty; Gym mode saves its images here)
+│   │   ├── gym_list.xlsx            step 1, headers only
+│   │   └── run_config.json          step 6
+│   └── sprites/
+│       ├── pokemon/                 step 3: <pokemon>.png + pokedex.json
+│       ├── leaders/                 step 2: gym<n>_<leader>.png + elite_four.png
+│       └── trainers/                step 5: <game>_trainer_<gender>.png
+└── output/                          (empty; Box mode saves box.png here)
+    └── gyms/                        (empty; Gym mode saves its images here)
 ```
 
 ### 4.3 Downloads and errors
@@ -189,7 +187,7 @@ Init mode downloads from public sources:
 How a trainer's sprite is chosen: the program reads Showdown's sprite index and picks the best match. That's the game's own art style first (`trainer_tags`), then the plain sprite, then any other version of that trainer.
 
 How downloads are reported:
-- **One self-updating line per group.** The groups are: gym leaders and Elite Four, Pokémon sprites, trainer sprites, and static images. For example: `Pokémon sprites: 213/386 downloaded (1 failed)`.
+- **One self-updating line per group.** The groups are: gym leaders and Elite Four, Pokémon sprites, and trainer sprites. For example: `Pokémon sprites: 213/386 downloaded (1 failed)`.
 - **Failures don't stop the run.** At the end of the group, a warning lists exactly which item failed and why, and how to provide it yourself (e.g. save your own image with that name).
 - **One case does stop the program:** a failed install of a Python package (§2).
 
@@ -213,7 +211,6 @@ Init can be run again at any time, for example to start a new run or to change t
 
 - **Kept:**
   - Existing Excel lists. You get a warning, and no locations are added to them.
-  - Existing static images.
   - Pokémon sprites already downloaded.
 - **Overwritten:**
   - The trainer sprites.

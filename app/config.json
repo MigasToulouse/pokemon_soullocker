@@ -6,8 +6,9 @@
     "pokemon_sprites": "resources/sprites/pokemon",
     "leader_sprites": "resources/sprites/leaders",
     "trainer_sprites": "resources/sprites/trainers",
-    "static": "resources/static",
-    "gyms": "Gyms"
+    "static": "app/static_im",
+    "output": "output",
+    "gyms": "output/gyms"
   },
 
   "files": {
@@ -26,8 +27,9 @@
   },
 
   "outputs": {
+    "_comment": "box is saved in paths.output and gym in paths.gyms.",
     "box": "box.png",
-    "gym": "Gyms/gym{number}_{name}.png",
+    "gym": "gym{number}_{name}.png",
     "gym_size": 6
   },
 
@@ -38,15 +40,12 @@
   },
 
   "static_images": {
-    "_comment": "Saved in paths.static. Downloaded (background removed) only if missing, so your own files win.",
-    "pokeball": {"file": "pokeball.png", "urls": ["https://e7.pngegg.com/pngimages/282/195/png-clipart-pokemon-pokeball-illustration-sphere-pokeball-games-pokemon.png"]},
-    "pokemon_center": {"file": "pokemon_center.png", "urls": ["https://i.pinimg.com/originals/e7/d3/aa/e7d3aa7b576ec0234bd353ccacd58507.png"]},
-    "tombstone": {"file": "tombstone.png", "urls": ["https://i.etsystatic.com/6574567/r/il/45fc20/7060887406/il_1588xN.7060887406_mrje.jpg"]},
-    "unown": {"file": "unown_exclamation.png", "urls": [
-      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/201-exclamation.png",
-      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/201-exclamation.png"
-    ]},
-    "grass_tile": {"file": "hierba.png", "urls": []}
+    "_comment": "File names in paths.static. They're part of the program, never downloaded.",
+    "pokeball": "pokeball.png",
+    "pokemon_center": "pokemon_center.png",
+    "tombstone": "tombstone.png",
+    "unown": "unown_exclamation.png",
+    "missed": "missed.png"
   },
 
   "urls": {
@@ -94,7 +93,7 @@
   },
 
   "games": {
-    "_comment": "generation = default offered by init. trainer_tags = Showdown sprite variants tried in order (players and leaders). route_file = nuzlocke.data routes/<file>.txt. pokeapi_version = PokeAPI fallback for locations. A gym can be {\"name\", \"sprites\"} to combine several leaders in one image.",
+    "_comment": "generation = default offered by init: the generation of the Pokémon that can be caught, so a remake has its original game's (FireRed = 1). trainer_tags = Showdown sprite variants tried in order (players and leaders). route_file = nuzlocke.data routes/<file>.txt. pokeapi_version = PokeAPI fallback for locations. A gym can be {\"name\", \"sprites\"} to combine several leaders in one image.",
     "red": {"name": "Red", "boy": "red", "girl": "leaf", "generation": 1, "trainer_tags": ["gen1", "gen1rb", "gen3"],
       "route_file": "red", "pokeapi_version": "red",
       "gyms": ["Brock", "Misty", "Lt. Surge", "Erika", "Koga", "Sabrina", "Blaine", "Giovanni"],
@@ -134,11 +133,11 @@
       "route_file": "em", "pokeapi_version": "emerald",
       "gyms": ["Roxanne", "Brawly", "Wattson", "Flannery", "Norman", "Winona", "Tate & Liza", "Juan"],
       "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Wallace"},
-    "firered": {"name": "FireRed", "boy": "red", "girl": "leaf", "generation": 3, "trainer_tags": ["gen3"],
+    "firered": {"name": "FireRed", "boy": "red", "girl": "leaf", "generation": 1, "trainer_tags": ["gen3"],
       "route_file": "fr", "pokeapi_version": "firered",
       "gyms": ["Brock", "Misty", "Lt. Surge", "Erika", "Koga", "Sabrina", "Blaine", "Giovanni"],
       "elite_four": ["Lorelei", "Bruno", "Agatha", "Lance"], "champion": "Blue"},
-    "leafgreen": {"name": "LeafGreen", "boy": "red", "girl": "leaf", "generation": 3, "trainer_tags": ["gen3"],
+    "leafgreen": {"name": "LeafGreen", "boy": "red", "girl": "leaf", "generation": 1, "trainer_tags": ["gen3"],
       "route_file": "lg", "pokeapi_version": "leafgreen",
       "gyms": ["Brock", "Misty", "Lt. Surge", "Erika", "Koga", "Sabrina", "Blaine", "Giovanni"],
       "elite_four": ["Lorelei", "Bruno", "Agatha", "Lance"], "champion": "Blue"},
@@ -154,12 +153,12 @@
       "route_file": "pt", "pokeapi_version": "platinum",
       "gyms": ["Roark", "Gardenia", "Fantina", "Maylene", "Crasher Wake", "Byron", "Candice", "Volkner"],
       "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia"},
-    "heartgold": {"name": "HeartGold", "boy": "ethan", "girl": "lyra", "generation": 4, "trainer_tags": ["gen4", "gen4hgss"],
+    "heartgold": {"name": "HeartGold", "boy": "ethan", "girl": "lyra", "generation": 2, "trainer_tags": ["gen4", "gen4hgss"],
       "route_file": "hg", "pokeapi_version": "heartgold",
       "gyms": ["Falkner", "Bugsy", "Whitney", "Morty", "Chuck", "Jasmine", "Pryce", "Clair",
                "Brock", "Misty", "Lt. Surge", "Erika", "Janine", "Sabrina", "Blaine", "Blue"],
       "elite_four": ["Will", "Koga", "Bruno", "Karen"], "champion": "Lance"},
-    "soulsilver": {"name": "SoulSilver", "boy": "ethan", "girl": "lyra", "generation": 4, "trainer_tags": ["gen4", "gen4hgss"],
+    "soulsilver": {"name": "SoulSilver", "boy": "ethan", "girl": "lyra", "generation": 2, "trainer_tags": ["gen4", "gen4hgss"],
       "route_file": "ss", "pokeapi_version": "soulsilver",
       "gyms": ["Falkner", "Bugsy", "Whitney", "Morty", "Chuck", "Jasmine", "Pryce", "Clair",
                "Brock", "Misty", "Lt. Surge", "Erika", "Janine", "Sabrina", "Blaine", "Blue"],
@@ -190,11 +189,11 @@
       "route_file": "y", "pokeapi_version": "y",
       "gyms": ["Viola", "Grant", "Korrina", "Ramos", "Clemont", "Valerie", "Olympia", "Wulfric"],
       "elite_four": ["Malva", "Siebold", "Wikstrom", "Drasna"], "champion": "Diantha"},
-    "omegaruby": {"name": "Omega Ruby", "boy": "brendan", "girl": "may", "generation": 6, "trainer_tags": ["gen6", "gen6oras"],
+    "omegaruby": {"name": "Omega Ruby", "boy": "brendan", "girl": "may", "generation": 3, "trainer_tags": ["gen6", "gen6oras"],
       "route_file": "or", "pokeapi_version": "omega-ruby",
       "gyms": ["Roxanne", "Brawly", "Wattson", "Flannery", "Norman", "Winona", "Tate & Liza", "Wallace"],
       "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Steven"},
-    "alphasapphire": {"name": "Alpha Sapphire", "boy": "brendan", "girl": "may", "generation": 6, "trainer_tags": ["gen6", "gen6oras"],
+    "alphasapphire": {"name": "Alpha Sapphire", "boy": "brendan", "girl": "may", "generation": 3, "trainer_tags": ["gen6", "gen6oras"],
       "route_file": "as", "pokeapi_version": "alpha-sapphire",
       "gyms": ["Roxanne", "Brawly", "Wattson", "Flannery", "Norman", "Winona", "Tate & Liza", "Wallace"],
       "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Steven"},
@@ -222,11 +221,11 @@
       "route_file": "sh", "pokeapi_version": "shield",
       "gyms": ["Milo", "Nessa", "Kabu", "Allister", "Opal", "Melony", "Piers", "Raihan"],
       "elite_four": ["Marnie", "Hop", "Bede", "Nessa", "Allister", "Raihan"], "champion": "Leon"},
-    "brilliantdiamond": {"name": "Brilliant Diamond", "boy": "lucas", "girl": "dawn", "generation": 8, "trainer_tags": ["gen8bdsp", "gen4dp", "gen4"],
+    "brilliantdiamond": {"name": "Brilliant Diamond", "boy": "lucas", "girl": "dawn", "generation": 4, "trainer_tags": ["gen8bdsp", "gen4dp", "gen4"],
       "route_file": "bd", "pokeapi_version": "brilliant-diamond",
       "gyms": ["Roark", "Gardenia", "Maylene", "Crasher Wake", "Fantina", "Byron", "Candice", "Volkner"],
       "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia"},
-    "shiningpearl": {"name": "Shining Pearl", "boy": "lucas", "girl": "dawn", "generation": 8, "trainer_tags": ["gen8bdsp", "gen4dp", "gen4"],
+    "shiningpearl": {"name": "Shining Pearl", "boy": "lucas", "girl": "dawn", "generation": 4, "trainer_tags": ["gen8bdsp", "gen4dp", "gen4"],
       "route_file": "sp", "pokeapi_version": "shining-pearl",
       "gyms": ["Roark", "Gardenia", "Maylene", "Crasher Wake", "Fantina", "Byron", "Candice", "Volkner"],
       "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia"},

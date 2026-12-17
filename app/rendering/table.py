@@ -19,7 +19,6 @@ from .vs_banner import draw_vs_banner
 def load_icon(filename):
     path = static_image(filename)
     if path is None:
-        print(f"Missing resources/static/{filename} - that header will have no icon")
         return None
     im = Image.open(path).convert("RGBA")
     if im.width < 64:   # small pixel-art sprite: scale up without blurring

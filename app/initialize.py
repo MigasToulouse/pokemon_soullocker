@@ -1,17 +1,16 @@
 """Init mode: sets up a new run. In order:
 1. folders + pokemon_list.xlsx / gym_list.xlsx (existing lists are kept, with a warning)
-2. game -> gym leaders, Elite Four + champion, and the game's locations in the new lists
+2. game -> gym leaders, Elite Four + champion, and the game's locations in pokemon_list.xlsx if it's new
 3. generations -> every Pokémon sprite up to that generation
 4. players
 5. player trainer sprites (always downloaded again)
-6. static images (kept if they exist)
-7. run_config.json with everything chosen and generated (always written last)
+6. run_config.json with everything chosen and generated (always written last)
 (The Python dependencies are checked before this module is imported: see cli.main.)"""
 import os
 from datetime import datetime
 
 from .data import lists, run_config
-from .data.assets import download_all_pokemon, download_leaders, download_static_images, download_trainers
+from .data.assets import download_all_pokemon, download_leaders, download_trainers
 from .data.locations import POKEAPI, fetch_locations
 from .naming import game_key, ordinal
 from .settings import FOLDERS, GAMES, GENERATIONS, GYM_LIST, POKEMON_LIST, ROOT, TRAINER_SPRITE, TRAINER_SPRITES
@@ -43,9 +42,10 @@ def ask_game():
 
 
 def fill_locations(game, new_lists):
-    """Adds the game's locations to the lists created in this init (existing lists are left alone)."""
-    if not new_lists:
-        print("No new lists, so no locations were added.")
+    """Adds the game's locations to pokemon_list.xlsx if it was created in this init (an existing list
+    is left alone). The Location column of gym_list.xlsx always starts empty."""
+    if POKEMON_LIST not in new_lists:
+        print(f"{rel(POKEMON_LIST)} isn't new, so no locations were added.")
         return
     names, source = fetch_locations(game)
     if not names:
@@ -54,20 +54,20 @@ def fill_locations(game, new_lists):
     if source == POKEAPI:
         print("WARNING: the Nuzlocke Tracker data wasn't available, so the locations come from PokeAPI. "
               "They aren't in play order and may include places where no Pokémon can be obtained.")
-    for path in new_lists:
-        lists.add_locations(path, names)
+    lists.add_locations(POKEMON_LIST, names)
     return source
 
 
 # ---------- 3. generations ----------
 def ask_generations(default):
-    """Up to which generation the run includes. Enter keeps the game's own generation."""
+    """Up to which generation the run includes. Enter keeps the default: the
+    generation of the Pokémon that can be caught in the game (remakes: the original game's)."""
     print("Which generations does the run include?")
     for gen, total in GENERATIONS.items():
         print(f"  {gen} - {ordinal(gen)} gen ({total})")
     while True:
         typed = input(f"Select a number from {min(GENERATIONS)} to {max(GENERATIONS)} "
-                      f"(Enter = {default}, the game's generation): ").strip()
+                      f"(Enter = {default}, the Pokémon in this game): ").strip()
         if not typed:
             return default
         if typed.isdigit() and int(typed) in GENERATIONS:
@@ -76,12 +76,15 @@ def ask_generations(default):
 
 
 # ---------- 4. players ----------
+GENDERS = {"boy": "boy", "b": "boy", "girl": "girl", "g": "girl"}
+
+
 def ask_player(n):
     while True:
-        gender = input(f"Player {n} gender (boy / girl): ").strip().lower()
-        if gender in ("boy", "girl"):
+        gender = GENDERS.get(input(f"Player {n} gender (boy / girl, or b / g): ").strip().lower())
+        if gender:
             break
-        print("  Please type 'boy' or 'girl'.")
+        print("  Please type 'boy' or 'girl' (or just 'b' or 'g').")
     while True:
         name = input(f"Player {n} name: ").strip()
         if name:
@@ -112,10 +115,7 @@ def init_mode():
     print("== 5. Trainer sprites")
     download_trainers(game, players, TRAINER_SPRITES)
 
-    print("== 6. Static images")
-    download_static_images()
-
-    print("== 7. Run config")
+    print("== 6. Run config")
     run_config.save({
         "created": datetime.now().isoformat(timespec="seconds"),
         "game": game,

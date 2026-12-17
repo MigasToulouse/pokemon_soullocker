@@ -10,14 +10,14 @@ A Python CLI (launcher `soullocke.py` + package `app/`) that renders PNG tables 
 
 ```bash
 python soullocke.py init   # interactive: game, generation, both players (installs missing pip deps first)
-python soullocke.py box    # all rows -> box.png
-python soullocke.py gym    # interactive: 6 nicknames + "<n> <Leader>" -> Gyms/gym<n>_<Leader>.png
+python soullocke.py box    # all rows -> output/box.png
+python soullocke.py gym    # interactive: 6 nicknames + "<n> <Leader>" -> output/gyms/gym<n>_<Leader>.png
 ```
 
 There are no tests, linter, build step or offline mode: every mode can download.
 - `box` and `gym` exit unless `resources/soullocke_data/run_config.json` exists.
 - `init`, `gym`, and running with no mode read from stdin, so drive them with piped input. For example, `printf 'Emerald\n1\nboy\nA\ngirl\nB\n' | python soullocke.py init`. Generation 1 keeps the sprite download short.
-- Test in a scratch folder holding a copy of `soullocke.py`, `app/` and `config.json`. All paths resolve from the package's parent folder, so the copy gets its own `resources/`.
+- Test in a scratch folder holding a copy of `soullocke.py` and `app/`. All paths resolve from the package's parent folder, so the copy gets its own `resources/`.
 
 ## Architecture
 
@@ -26,12 +26,12 @@ There are no tests, linter, build step or offline mode: every mode can download.
   - When started without a mode (menu or double-click), it pauses before closing and shows errors instead of losing them.
   - `python -m app` (`app/__main__.py`) is equivalent.
 
-- **`config.json` (project root)** is the single source of every path, file name, URL, dependency, generation count, render style value and game's data.
+- **`app/config.json`** is the single source of every path, file name, URL, dependency, generation count, render style value and game's data.
   - `app/settings.py` loads it with the stdlib only and exposes constants. Other modules import those constants and never read the JSON directly.
   - Keys starting with `_` are comments.
   - Each game entry holds:
     - the trainer characters, plus their Showdown `trainer_tags`, which are sprite variants and not generations;
-    - the game's own `generation`, which is only the default offered by `init`;
+    - `generation`, the default offered by `init`: the generation of the Pokémon that can be caught, so remakes have the original game's (FireRed = 1);
     - `route_file` and `pokeapi_version` for fetching locations;
     - `gyms`, `elite_four` and `champion`.
   - A gym entry may be `{"name", "sprites": [...]}`, which is composed into one image.
@@ -44,13 +44,13 @@ There are no tests, linter, build step or offline mode: every mode can download.
     - Pokémon sprites, saved by species slug with ids cached in `sprites/pokemon/pokedex.json` (falling back to the PokeAPI `/pokemon/` endpoint for forms);
     - Showdown trainer and leader sprites, picked from Showdown's sprite index: the game's tags first, then the bare name, then any variant;
     - the Elite Four composite;
-    - static images.
+    - static images, which are committed in `app/static_im` and never downloaded.
   - `locations.py` uses nuzlocke.data and falls back to PokeAPI.
   - `web.py` makes all HTTP requests.
 - **`imaging.py`** holds the image operations shared by `data` and `rendering`: background removal, `fit` and `compose_row`.
 - **`rendering/`:** `table.render(rows, output_name, leader=None)` draws both modes, and gym mode adds `vs_banner`. Style values come from `config.json`.
 - **`pairs.py`** holds the nickname-column conventions: a trailing `+` means dead and `MISSED` means a missed encounter. Rendering treats a `*` suffix as shiny and draws an empty or `Unown` cell as Unown "!".
-- `resources/`, `Gyms/` and `box.png` are runtime output and are gitignored.
+- `resources/` and `output/` (rendered images) are runtime output and are gitignored.
 
 ## Planned direction
 

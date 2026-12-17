@@ -1,10 +1,7 @@
 """Tiled grass background."""
-import os
 import random
 
 from PIL import Image
-
-from ..settings import GRASS_IMG, STATIC
 
 
 def grass_tile(scale=5):
@@ -22,13 +19,7 @@ def grass_tile(scale=5):
 
 
 def grass_background(w, h):
-    path = os.path.join(STATIC, GRASS_IMG)
-    if os.path.exists(path):
-        t = Image.open(path).convert("RGB")
-        if t.width < 64:
-            t = t.resize((t.width * 4, t.height * 4), Image.NEAREST)
-    else:
-        t = grass_tile()
+    t = grass_tile()
     bg = Image.new("RGBA", (w, h))
     for y in range(0, h, t.height):
         for x in range(0, w, t.width):

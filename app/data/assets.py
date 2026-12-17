@@ -1,4 +1,5 @@
-"""Images under resources/: Pokémon sprites, trainers, gym leaders, the Elite Four and static icons.
+"""Images: Pokémon sprites, trainers, gym leaders and the Elite Four (downloaded to resources/), and the
+static images that come with the program (app/static_im).
 Single downloads raise an exception saying why they failed; the batch functions report their
 progress on one line and list the failures at the end, without stopping."""
 import json
@@ -9,12 +10,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
-from ..imaging import compose_row, remove_background, trim
+from ..imaging import compose_row, remove_background
 from ..naming import leader_slugs, safe_filename, slug
 from ..progress import Progress
 from ..settings import (ELITE_FOUR_SPRITE, GAMES, LEADER_SPRITE, LEADER_SPRITES, POKEAPI_POKEMON_URL,
                         POKEAPI_SPECIES_LIST_URL, POKEDEX, POKEMON_SPRITE_URLS, POKEMON_SPRITES, POKEMON_THREADS,
-                        ROOT, SHOWDOWN_TRAINER_INDEX, SHOWDOWN_TRAINER_URL, STATIC, STATIC_URLS, STYLE, UNOWN_IMG)
+                        ROOT, SHOWDOWN_TRAINER_INDEX, SHOWDOWN_TRAINER_URL, STATIC, STYLE, UNOWN_IMG)
 from .web import download_url, get_json, get_text
 
 
@@ -137,48 +138,14 @@ def get_sprite(name):
     return Image.open(path).convert("RGBA") if os.path.exists(path) else None
 
 
-# ---------- static images (resources/static) ----------
-def download_static(filename):
-    """Downloads one of STATIC_URLS, removes its background and saves it as PNG."""
-    os.makedirs(STATIC, exist_ok=True)
-    dest = os.path.join(STATIC, filename)
-    tmp = dest + ".download"
-    errors = []
-    for url in STATIC_URLS.get(filename, []):
-        try:
-            download_url(url, tmp)
-            trim(remove_background(Image.open(tmp))).save(dest, "PNG")
-            return
-        except Exception as e:
-            errors.append(str(e))
-        finally:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-    raise RuntimeError("; ".join(errors) or "no download source in config.json")
-
-
-def download_static_images():
-    """Downloads the static images that are missing (existing ones are kept)."""
-    missing = [f for f in STATIC_URLS if not os.path.exists(os.path.join(STATIC, f))]
-    progress = Progress("Static images", len(STATIC_URLS), done=len(STATIC_URLS) - len(missing))
-    for filename in missing:
-        try:
-            download_static(filename)
-            progress.success()
-        except Exception as e:
-            progress.fail(filename, e)
-    progress.finish(hint=f"Save your own images with those names in {rel(STATIC)}.")
-
-
+# ---------- static images (app/static_im) ----------
 def static_image(filename):
-    """Path of a static image, downloading it first if it's missing (None if unavailable)."""
+    """Path of a static image, or None (with a warning) if it's missing."""
     path = os.path.join(STATIC, filename)
-    if not os.path.exists(path) and filename in STATIC_URLS:
-        try:
-            download_static(filename)
-        except Exception as e:
-            print(f"WARNING: couldn't download {filename}: {e}")
-    return path if os.path.exists(path) else None
+    if os.path.exists(path):
+        return path
+    print(f"WARNING: {rel(path)} is missing. It comes with the program: restore it from the repository.")
+    return None
 
 
 # ---------- Showdown trainer sprites (players and leaders) ----------

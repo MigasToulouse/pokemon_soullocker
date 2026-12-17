@@ -1,20 +1,21 @@
-"""Project setup, loaded from config.json in the project folder (paths, file names, download
+"""Project setup, loaded from app/config.json (paths, file names, download
 sources, generations, render style and game data). Only the standard library is used here,
 so it can be imported before the dependencies are checked."""
 import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # project folder
-CONFIG_FILE = os.path.join(ROOT, "config.json")
+APP = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(APP)                          # project folder: every path in config.json starts here
+CONFIG_FILE = os.path.join(APP, "config.json")
 
 try:
     with open(CONFIG_FILE, encoding="utf-8") as _f:
         CONFIG = json.load(_f)
 except FileNotFoundError:
-    sys.exit(f"Can't find {CONFIG_FILE}. It must be in the project folder, next to the app folder.")
+    sys.exit(f"Can't find {CONFIG_FILE}. It comes with the program: restore it from the repository.")
 except ValueError as e:
-    sys.exit(f"config.json is not valid JSON: {e}")
+    sys.exit(f"{CONFIG_FILE} is not valid JSON: {e}")
 
 
 def _path(key):
@@ -33,9 +34,10 @@ SPRITES = _path("sprites")
 POKEMON_SPRITES = _path("pokemon_sprites")
 LEADER_SPRITES = _path("leader_sprites")
 TRAINER_SPRITES = _path("trainer_sprites")
-STATIC = _path("static")
+STATIC = _path("static")                             # shipped with the program
+OUTPUT = _path("output")
 GYMS = _path("gyms")
-FOLDERS = [RESOURCES, SOULLOCKE_DATA, SPRITES, POKEMON_SPRITES, LEADER_SPRITES, TRAINER_SPRITES, STATIC, GYMS]
+FOLDERS = [RESOURCES, SOULLOCKE_DATA, SPRITES, POKEMON_SPRITES, LEADER_SPRITES, TRAINER_SPRITES, OUTPUT, GYMS]     # created by init
 
 # ---------- files ----------
 _files = CONFIG["files"]
@@ -50,9 +52,9 @@ ELITE_FOUR_SPRITE = _files["elite_four_sprite"]
 POKEMON_LIST_HEADERS = CONFIG["lists"]["pokemon_list_headers"]
 GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]
 
-# ---------- outputs ----------
-OUTPUT_BOX = CONFIG["outputs"]["box"]
-OUTPUT_GYM = os.path.join(*CONFIG["outputs"]["gym"].split("/"))
+# ---------- outputs (relative to the project folder) ----------
+OUTPUT_BOX = os.path.join(*CONFIG["paths"]["output"].split("/"), CONFIG["outputs"]["box"])
+OUTPUT_GYM = os.path.join(*CONFIG["paths"]["gyms"].split("/"), CONFIG["outputs"]["gym"])   # {number}, {name}
 GYM_SIZE = CONFIG["outputs"]["gym_size"]
 
 # ---------- dependencies (pip package -> module) ----------
@@ -61,12 +63,10 @@ OPTIONAL_DEPENDENCIES = CONFIG["dependencies"]["optional"]
 
 # ---------- static images (paths.static) ----------
 STATIC_IMAGES = _public(CONFIG["static_images"])
-POKEBALL_IMG = STATIC_IMAGES["pokeball"]["file"]
-CENTER_IMG = STATIC_IMAGES["pokemon_center"]["file"]
-TOMBSTONE_IMG = STATIC_IMAGES["tombstone"]["file"]   # drawn instead of both Pokémon when the pair is dead
-UNOWN_IMG = STATIC_IMAGES["unown"]["file"]
-GRASS_IMG = STATIC_IMAGES["grass_tile"]["file"]      # optional: if present, used as the background tile
-STATIC_URLS = {s["file"]: s["urls"] for s in STATIC_IMAGES.values() if s["urls"]}
+POKEBALL_IMG = STATIC_IMAGES["pokeball"]
+CENTER_IMG = STATIC_IMAGES["pokemon_center"]
+TOMBSTONE_IMG = STATIC_IMAGES["tombstone"]   # drawn instead of both Pokémon when the pair is dead
+UNOWN_IMG = STATIC_IMAGES["unown"]
 
 # ---------- download sources ----------
 _urls = CONFIG["urls"]
