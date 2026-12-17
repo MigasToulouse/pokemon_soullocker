@@ -1,11 +1,13 @@
 {
   "paths": {
     "resources": "resources",
-    "soullocke_data": "resources/soullocke_data",
+    "run_data": "resources/run_data",
     "sprites": "resources/sprites",
     "pokemon_sprites": "resources/sprites/pokemon",
+    "shiny_sprites": "resources/sprites/shiny",
     "leader_sprites": "resources/sprites/leaders",
     "trainer_sprites": "resources/sprites/trainers",
+    "cemetery_sprites": "resources/sprites/cemetery",
     "static": "app/static_im",
     "output": "output",
     "gyms": "output/gyms"
@@ -44,7 +46,7 @@
     "pokeball": "pokeball.png",
     "pokemon_center": "pokemon_center.png",
     "tombstone": "tombstone.png",
-    "unown": "unown_exclamation.png",
+    "unown": "unown_question.png",
     "missed": "missed.png"
   },
 
@@ -78,8 +80,13 @@
     "sprite_box": 220,
     "header_h": 470,
     "rows_per_block": 10,
+    "blocks_per_row": 5,
     "block_gap": 40,
     "nick_size": 60,
+    "tombstone_h": 140,
+    "_shiny_stars": "stars around a shiny Pokémon: [angle (0 = right, 90 = up), size]",
+    "shiny_stars": [[38, 27], [152, 20], [-28, 16]],
+    "shiny_star_gap": 8,
     "loc_size": 60,
     "text_margin": 16,
     "vs_h": 520,
@@ -88,7 +95,9 @@
       "dark_green": [20, 70, 48],
       "text": [30, 40, 35],
       "blood_red": [138, 3, 3],
-      "missed_grey": [125, 125, 125]
+      "missed_grey": [125, 125, 125],
+      "star_gold": [255, 208, 40],
+      "star_shadow": [186, 112, 0]
     }
   },
 

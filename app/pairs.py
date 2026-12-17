@@ -1,11 +1,16 @@
-"""Conventions encoded in the nickname column of pokemon_list.xlsx."""
+"""Conventions encoded in the nickname and Pokémon columns of pokemon_list.xlsx."""
 
 DEAD_MARK = "+"        # a nickname ending in "+" means the pair is dead
 MISSED = "MISSED"      # nickname of a missed encounter (exact, in capitals)
+UNKNOWN = "?"          # Pokémon cell not known yet (same as leaving it empty)
 
 
 def is_dead(nick):
     return nick.rstrip().endswith(DEAD_MARK)
+
+
+def is_unknown(pokemon):
+    return pokemon in ("", UNKNOWN)
 
 
 def clean_nick(nick):

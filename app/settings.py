@@ -29,21 +29,24 @@ def _public(section):
 
 # ---------- paths ----------
 RESOURCES = _path("resources")
-SOULLOCKE_DATA = _path("soullocke_data")
+RUN_DATA = _path("run_data")
 SPRITES = _path("sprites")
 POKEMON_SPRITES = _path("pokemon_sprites")
+SHINY_SPRITES = _path("shiny_sprites")
 LEADER_SPRITES = _path("leader_sprites")
 TRAINER_SPRITES = _path("trainer_sprites")
+CEMETERY_SPRITES = _path("cemetery_sprites")         # greyscale sprites of dead Pokémon
 STATIC = _path("static")                             # shipped with the program
 OUTPUT = _path("output")
 GYMS = _path("gyms")
-FOLDERS = [RESOURCES, SOULLOCKE_DATA, SPRITES, POKEMON_SPRITES, LEADER_SPRITES, TRAINER_SPRITES, OUTPUT, GYMS]     # created by init
+FOLDERS = [RESOURCES, RUN_DATA, SPRITES, POKEMON_SPRITES, SHINY_SPRITES, LEADER_SPRITES, TRAINER_SPRITES,
+           CEMETERY_SPRITES, OUTPUT, GYMS]           # created by init
 
 # ---------- files ----------
 _files = CONFIG["files"]
-RUN_CONFIG = os.path.join(SOULLOCKE_DATA, _files["run_config"])
-POKEMON_LIST = os.path.join(SOULLOCKE_DATA, _files["pokemon_list"])
-GYM_LIST = os.path.join(SOULLOCKE_DATA, _files["gym_list"])
+RUN_CONFIG = os.path.join(RUN_DATA, _files["run_config"])
+POKEMON_LIST = os.path.join(RUN_DATA, _files["pokemon_list"])
+GYM_LIST = os.path.join(RUN_DATA, _files["gym_list"])
 POKEDEX = os.path.join(POKEMON_SPRITES, _files["pokedex"])
 TRAINER_SPRITE = _files["trainer_sprite"]          # {game}, {gender}
 LEADER_SPRITE = _files["leader_sprite"]            # {number}, {name}
@@ -65,8 +68,9 @@ OPTIONAL_DEPENDENCIES = CONFIG["dependencies"]["optional"]
 STATIC_IMAGES = _public(CONFIG["static_images"])
 POKEBALL_IMG = STATIC_IMAGES["pokeball"]
 CENTER_IMG = STATIC_IMAGES["pokemon_center"]
-TOMBSTONE_IMG = STATIC_IMAGES["tombstone"]   # drawn instead of both Pokémon when the pair is dead
-UNOWN_IMG = STATIC_IMAGES["unown"]
+TOMBSTONE_IMG = STATIC_IMAGES["tombstone"]   # drawn above the nickname when the pair is dead
+UNOWN_IMG = STATIC_IMAGES["unown"]           # Unown "?": Pokémon not known yet
+MISSED_IMG = STATIC_IMAGES["missed"]         # both Pokémon cells of a missed encounter
 
 # ---------- download sources ----------
 _urls = CONFIG["urls"]

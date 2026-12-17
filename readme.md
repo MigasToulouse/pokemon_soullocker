@@ -22,16 +22,18 @@ soullocke.py                    <- the launcher: run this
 app/                            <- the program (python -m app also works)
     config.json                 <- settings: paths, file names, download sources, generations, style, games
     static_im/                  <- images that come with the program: pokeball.png, pokemon_center.png,
-                                   tombstone.png, unown_exclamation.png, missed.png (not drawn by any mode yet)
+                                   tombstone.png, unown_question.png, missed.png
 resources/
-    soullocke_data/
+    run_data/
         pokemon_list.xlsx       <- the Pokémon list (see below)
         gym_list.xlsx           <- same columns + "Leader"
         run_config.json         <- everything init chose and generated for this run
     sprites/
         pokemon/                <- Pokémon sprites (+ pokedex.json with their numbers)
+        shiny/                  <- <pokemon>_shiny.png, downloaded the first time they're drawn
         leaders/                <- gym<n>_<leader>.png and elite_four.png
         trainers/               <- <game>_trainer_<gender>.png
+        cemetery/               <- greyscale sprites of dead Pokémon, made the first time they're drawn
 output/                         <- the images the program makes
     box.png                     <- box image
     gyms/                       <- gym images
@@ -61,10 +63,13 @@ A gym can be `{"name": ..., "sprites": [...]}` to put several leaders in one ima
 
 The first sheet is read. The first row is headers, then there is one Pokémon pair per row, with the columns `Pokemon 1 | Nickname | Pokemon 2 | Location`.
 
-- `*` after a Pokémon name means it's shiny.
-- A nickname ending in `+` (e.g. `Kaladink+`) means the pair is dead. Both Pokémon are drawn as a tombstone and the nickname is shown in blood red without the `+`. In gym mode, type nicknames without the `+`.
-- A nickname of exactly `MISSED` (in capitals) is a missed encounter. It's shown in grey with Unown "!" in both Pokémon cells. MISSED rows can't be picked in gym mode.
-- Rows without a nickname aren't drawn. In a row with a nickname, an empty Pokémon cell is drawn as Unown "!".
+The lists `init` creates include these rules as hints, to the right of the columns.
+
+- `*` after a Pokémon name means it's shiny. It's drawn with its shiny sprite and stars around it.
+- A nickname ending in `+` (e.g. `Kaladink+`) means the pair is dead. Both Pokémon are drawn in greyscale, and the nickname is shown in blood red under a tombstone, without the `+`. In gym mode, type nicknames without the `+`.
+- A nickname of exactly `MISSED` (in capitals) is a missed encounter. It's shown in grey with the Team Rocket balloon in both Pokémon cells. MISSED rows can't be picked in gym mode.
+- Rows without a nickname aren't drawn. In a row with a nickname, an empty Pokémon cell, or one with `?`, is drawn as Unown "?".
+- `Unown` is a normal Pokémon, drawn with its "A" sprite.
 
 A Pokémon that isn't in `sprites/pokemon` yet is downloaded the first time it's drawn. That covers shinies, forms such as `Rotom-Wash`, and Pokémon from later generations. If no sprite can be found, an empty slot with the name is drawn instead.
 
@@ -81,13 +86,17 @@ A Pokémon that isn't in `sprites/pokemon` yet is downloaded the first time it's
 3. **Generations.** Shows the options vertically, e.g. `3 - 3rd gen (386)`. Type a number, or press Enter to keep the default, which matches the Pokémon that can be caught in the game. Remakes use the original game's generation, e.g. FireRed is 1 (151). It then downloads every Pokémon sprite up to that generation.
 4. **Players.** Asks each player's gender (`boy` / `girl`, or just `b` / `g`) and name.
 5. **Trainer sprites.** Downloads the game's main character for each player's gender into `sprites/trainers`, replacing any previous file.
-6. **Run config.** Writes `soullocke_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last and replaces any previous run config.
+6. **Run config.** Writes `run_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last and replaces any previous run config.
 
 In Sun/Moon and Ultra Sun/Ultra Moon the "gyms" are the four island kahunas. In Sword/Shield the "Elite Four" image shows the Champion Cup opponents and Leon.
 
 ### box
 
-Renders every Pokémon row and saves it as `output/box.png`.
+Renders every Pokémon row and saves it as `output/box.png`. Rows without a nickname are skipped.
+
+- Every 10 pairs start a new block to the right, and every 5 blocks start a new row of blocks below.
+- If `box.png` is locked by another program, you're asked to close it and press Enter to retry. Gym mode does the same.
+- The greyscale sprites are only made once. If you replace a Pokémon's sprite, delete its file in `sprites/cemetery` too.
 
 ### gym
 

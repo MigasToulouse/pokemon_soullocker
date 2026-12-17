@@ -10,12 +10,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
-from ..imaging import compose_row, remove_background
+from ..imaging import compose_row, greyscale, remove_background
 from ..naming import leader_slugs, safe_filename, slug
 from ..progress import Progress
-from ..settings import (ELITE_FOUR_SPRITE, GAMES, LEADER_SPRITE, LEADER_SPRITES, POKEAPI_POKEMON_URL,
+from ..settings import (CEMETERY_SPRITES, ELITE_FOUR_SPRITE, GAMES, LEADER_SPRITE, LEADER_SPRITES, POKEAPI_POKEMON_URL,
                         POKEAPI_SPECIES_LIST_URL, POKEDEX, POKEMON_SPRITE_URLS, POKEMON_SPRITES, POKEMON_THREADS,
-                        ROOT, SHOWDOWN_TRAINER_INDEX, SHOWDOWN_TRAINER_URL, STATIC, STYLE, UNOWN_IMG)
+                        ROOT, SHINY_SPRITES, SHOWDOWN_TRAINER_INDEX, SHOWDOWN_TRAINER_URL, STATIC, STYLE)
 from .web import download_url, get_json, get_text
 
 
@@ -23,7 +23,7 @@ def rel(path):
     return os.path.relpath(path, ROOT)
 
 
-# ---------- Pokémon sprites (sprites/pokemon/<slug>[_shiny].png) ----------
+# ---------- Pokémon sprites (sprites/pokemon/<slug>.png, sprites/shiny/<slug>_shiny.png) ----------
 _pokedex_lock = threading.Lock()
 
 
@@ -57,7 +57,9 @@ def pokemon_id(base):
 
 
 def sprite_path(base, shiny=False):
-    return os.path.join(POKEMON_SPRITES, f"{slug(base)}{'_shiny' if shiny else ''}.png")
+    if shiny:
+        return os.path.join(SHINY_SPRITES, f"{slug(base)}_shiny.png")
+    return os.path.join(POKEMON_SPRITES, f"{slug(base)}.png")
 
 
 def download_pokemon_sprite(pid, dest, shiny=False):
@@ -116,11 +118,12 @@ def prefetch_sprites(names):
     missing = {}
     for name in names:
         base, shiny = name.rstrip("*"), name.endswith("*")
-        if base and base != "Unown" and not os.path.exists(sprite_path(base, shiny)):
+        if base and not os.path.exists(sprite_path(base, shiny)):
             missing[(slug(base), shiny)] = (base, shiny)
     if not missing:
         return
-    os.makedirs(POKEMON_SPRITES, exist_ok=True)
+    for folder in (POKEMON_SPRITES, SHINY_SPRITES):
+        os.makedirs(folder, exist_ok=True)
     jobs = [(base + (" (shiny)" if shiny else ""),
              lambda base=base, shiny=shiny: download_pokemon_sprite(pokemon_id(base), sprite_path(base, shiny), shiny))
             for base, shiny in missing.values()]
@@ -130,12 +133,20 @@ def prefetch_sprites(names):
 def get_sprite(name):
     """Sprite of a Pokémon name from the list ("*" at the end = shiny), or None if it isn't there
     (download it first with prefetch_sprites)."""
-    base = name.rstrip("*")
-    if base == "Unown":                                  # always the "!" form
-        path = static_image(UNOWN_IMG)
-        return remove_background(Image.open(path)) if path else None
-    path = sprite_path(base, name.endswith("*"))
+    path = sprite_path(name.rstrip("*"), name.endswith("*"))
     return Image.open(path).convert("RGBA") if os.path.exists(path) else None
+
+
+def get_dead_sprite(name):
+    """Greyscale version of get_sprite(name). It's made the first time and kept in sprites/cemetery."""
+    path = os.path.join(CEMETERY_SPRITES, os.path.basename(sprite_path(name.rstrip("*"), name.endswith("*"))))
+    if not os.path.exists(path):
+        sprite = get_sprite(name)
+        if sprite is None:
+            return None
+        os.makedirs(CEMETERY_SPRITES, exist_ok=True)
+        greyscale(sprite).save(path, "PNG")
+    return Image.open(path).convert("RGBA")
 
 
 # ---------- static images (app/static_im) ----------

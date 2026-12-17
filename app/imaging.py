@@ -101,6 +101,11 @@ def trim(im):
     return im.crop(bbox) if bbox else im
 
 
+def greyscale(im):
+    """Greyscale version that keeps the transparency."""
+    return im.convert("RGBA").convert("LA").convert("RGBA")
+
+
 def fit(im, max_w, max_h):
     im = trim(im)
     scale = min(max_w / im.width, max_h / im.height)
