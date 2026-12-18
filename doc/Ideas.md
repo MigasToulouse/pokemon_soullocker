@@ -5,10 +5,3 @@ Redefinition of features:
 
 ---
 
-Create a mode remove, which removes all files except soullocke.py and config.json and app directory
-
-Bug:
-
-When creating gym_list, location is filled. It should be empty.
-Default is 3 for firered for example for generation.
-

@@ -9,6 +9,7 @@ python soullocke.py             # asks which mode to use (or just double-click s
 python soullocke.py init        # sets up a new run (see below)
 python soullocke.py box         # every row in the list -> output/box.png
 python soullocke.py gym         # asks for 6 nicknames and the gym leader -> output/gyms/gym<n>_<name>.png
+python soullocke.py encounters  # the encounters still to be done -> output/encounters_left.png
 python soullocke.py reset       # removes the current run to start a new one, with an optional backup
 ```
 
@@ -37,6 +38,7 @@ resources/
         cemetery/               <- greyscale sprites of dead Pokémon, made the first time they're drawn
 output/                         <- the images the program makes
     box.png                     <- box image
+    encounters_left.png         <- encounters image
     gyms/                       <- gym images
 backups/                        <- lists and images of old runs, kept by reset as <yyyymmdd>_<name>_backup
 ```
@@ -50,7 +52,7 @@ backups/                        <- lists and images of old runs, kept by reset a
 | `paths` | Folders, relative to the project folder. |
 | `files` | File names and patterns. |
 | `lists` | Column headers of the two Excel lists. |
-| `outputs` | Output image names and the gym size. |
+| `outputs` | Output image names, the gym size and the range of the level cap. |
 | `dependencies` | Required and optional Python packages. |
 | `static_images` | File names of the images in `app/static_im`. |
 | `urls` | Download sources. |
@@ -70,7 +72,7 @@ The lists `init` creates include these rules as hints, to the right of the colum
 - `*` after a Pokémon name means it's shiny. It's drawn with its shiny sprite and stars around it.
 - A nickname ending in `+` (e.g. `Kaladink+`) means the pair is dead. Both Pokémon are drawn in greyscale, and the nickname is shown in blood red under a tombstone, without the `+`. In gym mode, type nicknames without the `+`.
 - A nickname of exactly `MISSED` (in capitals) is a missed encounter. It's shown in grey with the Team Rocket balloon in both Pokémon cells. MISSED rows can't be picked in gym mode.
-- Rows without a nickname aren't drawn. In a row with a nickname, an empty Pokémon cell, or one with `?`, is drawn as Unown "?".
+- Rows without a nickname are only drawn in encounters mode. An empty Pokémon cell, or one with `?`, is drawn as Unown "?" (left blank in encounters mode).
 - `Unown` is a normal Pokémon, drawn with its "A" sprite.
 
 A Pokémon that isn't in `sprites/pokemon` yet is downloaded the first time it's drawn. That covers shinies, forms such as `Rotom-Wash`, and Pokémon from later generations. If no sprite can be found, an empty slot with the name is drawn instead.
@@ -81,23 +83,33 @@ A Pokémon that isn't in `sprites/pokemon` yet is downloaded the first time it's
 
 It needs a clean project. If there's already a run, even one whose `init` was interrupted, it warns you and stops without changing anything: run `reset` first.
 
-1. **Dependencies, folders and lists.** Installs missing packages and creates the folders. Creates `pokemon_list.xlsx` and `gym_list.xlsx` with headers only.
-2. **Game.** Asks which game will be played.
+First it checks the packages: it installs the missing ones and offers the optional `rembg[cpu]`. Then it asks everything it needs, so you can answer and leave it running. No folder is created and nothing is downloaded for the run until you've answered, so cancelling during the questions leaves the project clean.
+
+**Questions:**
+
+1. **Game.** Which game will be played.
+2. **Generations.** Shows the options vertically, e.g. `3 - 3rd gen (386)`. Type a number, or press Enter to keep the default, which matches the Pokémon that can be caught in the game. Remakes use the original game's generation, e.g. FireRed is 1 (151).
+3. **Players.** Each player's gender (`boy` / `girl`, or just `b` / `g`) and name.
+
+**Then, without asking anything more:**
+
+4. **Folders and lists.** Creates the folders. Creates `pokemon_list.xlsx` and `gym_list.xlsx` with headers only.
+5. **Gym leaders and locations.**
    - Downloads every gym leader as `sprites/leaders/gym<n>_<leader>.png`.
    - Downloads the Elite Four and champion together in one image, `elite_four.png`.
    - Fills the Location column of `pokemon_list.xlsx` with every place where Pokémon can be obtained (wild, gift or trade), in play order, from the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). If that fails it uses PokeAPI and warns you, because that list isn't in play order and may include places without Pokémon. In `gym_list.xlsx` the Location column is left empty, with only its header.
-   - If a list is open in Excel, it asks you to close it and retries.
-3. **Generations.** Shows the options vertically, e.g. `3 - 3rd gen (386)`. Type a number, or press Enter to keep the default, which matches the Pokémon that can be caught in the game. Remakes use the original game's generation, e.g. FireRed is 1 (151). It then downloads every Pokémon sprite up to that generation.
-4. **Players.** Asks each player's gender (`boy` / `girl`, or just `b` / `g`) and name.
-5. **Trainer sprites.** Downloads the game's main character for each player's gender into `sprites/trainers`.
-6. **Run config.** Writes `run_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last.
+   - If you open a list in Excel meanwhile, it asks you to close it and retries.
+6. **Pokémon sprites.** Downloads every Pokémon sprite up to the chosen generation.
+7. **Trainer sprites.** Downloads the game's main character for each player's gender into `sprites/trainers`.
+8. **Run config.** Writes `run_data/run_config.json` with everything chosen and generated: game, generations, players, leaders, Elite Four and lists. It's always written last.
 
 In Sun/Moon and Ultra Sun/Ultra Moon the "gyms" are the four island kahunas. In Sword/Shield the "Elite Four" image shows the Champion Cup opponents and Leon.
 
 ### box
 
-Renders every Pokémon row and saves it as `output/box.png`. Rows without a nickname are skipped.
+Asks for the level cap, then renders every Pokémon row and saves it as `output/box.png`. Rows without a nickname are skipped.
 
+- The level cap is a whole number from 1 to 100, shown as `Lvl cap <n>` across the top of the image. It's saved in `run_config.json`, so next time you can press Enter to keep it or type a new one.
 - Every 10 pairs start a new block to the right, and every 5 blocks start a new row of blocks below.
 - If `box.png` is locked by another program, you're asked to close it and press Enter to retry. Gym mode does the same.
 - The greyscale sprites are only made once. If you replace a Pokémon's sprite, delete its file in `sprites/cemetery` too.
@@ -112,6 +124,14 @@ How the leader's image is found:
 - It's taken from `sprites/leaders/gym<number>_<name>.png`, or else from the image `init` saved for that gym number.
 - Use `Elite Four` as the name (e.g. `9 Elite Four`) to show `elite_four.png`.
 - To use your own image, save it as `sprites/leaders/gym<number>_<name>.png`. White backgrounds are removed automatically.
+
+### encounters
+
+Renders the encounters you still have to do and saves them as `output/encounters_left.png`, in the same style as box mode.
+
+- A row is drawn if Pokémon 1, Pokémon 2 or both are empty or `?`, whether or not it has a nickname. The missing Pokémon are left blank.
+- Rows with both Pokémon aren't drawn, and neither are `MISSED` rows, because that encounter is already used.
+- If no encounters are left, it says so and makes no image. An earlier `encounters_left.png` isn't removed.
 
 ### reset
 

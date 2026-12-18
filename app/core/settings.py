@@ -59,8 +59,10 @@ GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]
 
 # ---------- outputs (relative to the project folder) ----------
 OUTPUT_BOX = os.path.join(*CONFIG["paths"]["output"].split("/"), CONFIG["outputs"]["box"])
+OUTPUT_ENCOUNTERS = os.path.join(*CONFIG["paths"]["output"].split("/"), CONFIG["outputs"]["encounters"])
 OUTPUT_GYM = os.path.join(*CONFIG["paths"]["gyms"].split("/"), CONFIG["outputs"]["gym"])   # {number}, {name}
 GYM_SIZE = CONFIG["outputs"]["gym_size"]
+LEVEL_MIN, LEVEL_MAX = CONFIG["outputs"]["level_range"]         # accepted level caps
 
 # ---------- dependencies (pip package -> module) ----------
 REQUIRED_DEPENDENCIES = CONFIG["dependencies"]["required"]

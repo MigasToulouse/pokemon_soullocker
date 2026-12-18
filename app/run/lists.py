@@ -18,7 +18,7 @@ HINTS = [                    # written to the right of the columns of a new list
     f"Kaladink{DEAD_MARK} = dead pair ({DEAD_MARK} after the nickname)",
     f"{MISSED} as the nickname, in capitals = missed encounter",
     f"{UNKNOWN} or an empty Pokémon cell = Pokémon not known yet",
-    "No nickname = the row isn't drawn",
+    "No nickname = the row is only drawn in encounters mode",
 ]
 
 
@@ -79,10 +79,10 @@ def add_locations(path, names):
 
 
 # ---------- reading ----------
-def load_rows(path=POKEMON_LIST, quiet=False):
+def load_rows(path=POKEMON_LIST, quiet=False, need_nickname=True):
     """Reads the pairs: (Pokémon 1, Nickname, Pokémon 2, Location).
-    Rows without a nickname are skipped. "*" after a Pokémon name = shiny.
-    In a row with a nickname, an empty or "?" Pokémon cell is drawn as Unown "?".
+    Rows without a nickname are skipped, unless need_nickname=False. "*" after a Pokémon name = shiny.
+    An empty or "?" Pokémon cell is drawn as Unown "?" (blank in encounters mode).
     quiet = only return the rows: no messages, and no stop if there are none."""
     if not os.path.exists(path):
         sys.exit(f'Can\'t find {rel(path)}. Run "python soullocke.py init" first.')
@@ -94,7 +94,7 @@ def load_rows(path=POKEMON_LIST, quiet=False):
         cells += [""] * (4 - len(cells))
         if not any(cells):
             continue
-        if not cells[1]:          # e.g. a location filled in by init with no catch yet
+        if need_nickname and not cells[1]:          # e.g. a location filled in by init with no catch yet
             pending += 1
             continue
         rows.append(tuple(cells))

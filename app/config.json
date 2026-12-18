@@ -31,10 +31,12 @@
   },
 
   "outputs": {
-    "_comment": "box is saved in paths.output and gym in paths.gyms.",
+    "_comment": "box and encounters are saved in paths.output and gym in paths.gyms.",
     "box": "box.png",
     "gym": "gym{number}_{name}.png",
-    "gym_size": 6
+    "encounters": "encounters_left.png",
+    "gym_size": 6,
+    "level_range": [1, 100]
   },
 
   "dependencies": {
@@ -80,6 +82,8 @@
     "col_w": [340, 300, 340, 300],
     "row_h": 250,
     "sprite_box": 220,
+    "title_h": 170,
+    "title_size": 110,
     "header_h": 470,
     "rows_per_block": 10,
     "blocks_per_row": 5,

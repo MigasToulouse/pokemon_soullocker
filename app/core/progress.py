@@ -29,9 +29,10 @@ class Progress:
         """Ends the line and warns about each failure (hint = what the user can do about them)."""
         print()
         if self.failed:
-            print(f"WARNING: {self.label} - {len(self.failed)} of {self.total} couldn't be downloaded:")
+            print(f"\nWARNING: {self.label} - {len(self.failed)} of {self.total} couldn't be downloaded:")
             for item, reason in self.failed:
                 print(f"  - {item}: {reason}")
             if hint:
-                print(f"  {hint}")
+                print(f"\n  {hint}")
+            print()
         return not self.failed

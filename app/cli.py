@@ -1,4 +1,4 @@
-"""Command line: picks the mode (init / box / gym / reset) and runs it from modes/."""
+"""Command line: picks the mode (init / box / gym / encounters / reset) and runs it from modes/."""
 import importlib
 import os
 import sys
@@ -6,15 +6,15 @@ import sys
 from .core import dependencies
 from .core.settings import OUTPUT, RESOURCES
 
-MODES = ("init", "box", "gym", "reset")
+MODES = ("init", "box", "gym", "encounters", "reset")
 
 
 def ask_mode():
     while True:
-        mode = input("Mode (init / box / gym / reset): ").strip().lower()
+        mode = input("Mode (init / box / gym / encounters / reset): ").strip().lower()
         if mode in MODES:
             return mode
-        print("Please type 'init', 'box', 'gym' or 'reset'.")
+        print("\n  Please type 'init', 'box', 'gym', 'encounters' or 'reset'.\n")
 
 
 def check_no_run():

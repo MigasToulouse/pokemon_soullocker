@@ -15,8 +15,9 @@ def ask_gym_rows(rows):
         if not chosen:
             prompt = f"Enter {GYM_SIZE} nicknames separated by ', ': "
         else:
-            print("So far:", ", ".join(clean_nick(r[1]) for r in chosen))
+            print("\nSo far:", ", ".join(clean_nick(r[1]) for r in chosen))
             prompt = f"{missing} missing. Enter {missing} more nickname{'s' if missing > 1 else ''}: "
+        print()
         typed = [n.strip() for n in input(prompt).split(",") if n.strip()]
         for nick in typed:
             row = by_nick.get(clean_nick(nick).lower())
@@ -33,11 +34,12 @@ def ask_gym_rows(rows):
 
 def ask_leader():
     """Asks for the gym leader as '<number> <name>' (e.g. '5 Norman')."""
+    print()
     while True:
         parts = input("Gym leader (number and name, e.g. '5 Norman'): ").strip().split(maxsplit=1)
         if len(parts) == 2 and parts[0].isdigit() and int(parts[0]) > 0:
             return int(parts[0]), parts[1].strip()
-        print("Please type the gym number followed by the leader's name, e.g. '5 Norman'.")
+        print("\n  Please type the gym number followed by the leader's name, e.g. '5 Norman'.\n")
 
 
 def run():

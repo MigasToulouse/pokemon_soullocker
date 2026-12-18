@@ -5,6 +5,7 @@
     python soullocke.py init       -> sets up a new run
     python soullocke.py box        -> box image
     python soullocke.py gym        -> gym image
+    python soullocke.py encounters -> image of the encounters left
     python soullocke.py reset      -> removes the current run (with an optional backup)
 
 It can also be double-clicked: with no mode given it asks for one and keeps the window

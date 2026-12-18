@@ -10,15 +10,16 @@ A Python CLI (launcher `soullocke.py` + package `app/`) that renders PNG tables 
 
 ```bash
 python soullocke.py init   # interactive: game, generation, both players (installs missing pip deps first)
-python soullocke.py box    # all rows -> output/box.png
+python soullocke.py box    # interactive: level cap; all rows -> output/box.png
 python soullocke.py gym    # interactive: 6 nicknames + "<n> <Leader>" -> output/gyms/gym<n>_<Leader>.png
+python soullocke.py encounters  # rows missing a Pokémon -> output/encounters_left.png
 python soullocke.py reset  # interactive: deletes resources/ and output/, optionally keeping run_data/ and output/ in backups/
 ```
 
 There are no tests, linter, build step or offline mode: every mode can download.
-- `box` and `gym` exit unless `resources/run_data/run_config.json` exists.
+- `box`, `gym` and `encounters` exit unless `resources/run_data/run_config.json` exists.
 - `init` stops if `resources/` or `output/` exists (`cli.check_no_run`): `reset` has to be run first.
-- `init`, `gym`, `reset`, and running with no mode read from stdin, so drive them with piped input. For example, `printf 'Emerald\n1\nboy\nA\ngirl\nB\n' | python soullocke.py init`. Generation 1 keeps the sprite download short.
+- `init`, `box` (level cap), `gym`, `reset`, and running with no mode read from stdin, so drive them with piped input. For example, `printf 'Emerald\n1\nboy\nA\ngirl\nB\n' | python soullocke.py init`. Generation 1 keeps the sprite download short.
 - Test in a scratch folder holding a copy of `soullocke.py` and `app/`. All paths resolve from the package's parent folder, so the copy gets its own `resources/`.
 
 ## Architecture
@@ -40,10 +41,11 @@ There are no tests, linter, build step or offline mode: every mode can download.
 - **Layout:** imports go one way, `core <- run, imaging <- downloads <- rendering <- modes <- cli`.
 - **Dependency bootstrap:** `cli.main` calls `core.dependencies.ensure()`, which pip-installs any missing `config.dependencies.required`. Only after that does it import `modes.<mode>` and call its `run()`. Everything in `core/` and `cli.py`'s imports must stay standard-library only; that's why `cli.check_no_run` lives in `cli.py` and not in `modes/init.py`.
 - **`core/`** (standard library only): `settings`, `dependencies`, `naming`, `progress`, `web` (makes all HTTP requests), `files` (`rel` for paths in messages; `retry_if_locked` asks the user to close a locked file or folder and retries, used for the lists, the output image and reset's moves) and `pairs`.
-- **`core/pairs.py`** holds the nickname-column conventions: a trailing `+` means dead and `MISSED` means a missed encounter (drawn with `missed.png`). An empty or `?` Pokémon cell is drawn as Unown "?", while `Unown` is a normal sprite. Rendering treats a `*` suffix as shiny and adds stars (`rendering/sparkles.py`).
+- **`core/pairs.py`** holds the nickname-column conventions: a trailing `+` means dead and `MISSED` means a missed encounter (drawn with `missed.png`). An empty or `?` Pokémon cell is drawn as Unown "?" (blank in encounters mode), while `Unown` is a normal sprite. Rendering treats a `*` suffix as shiny and adds stars (`rendering/sparkles.py`).
 - **`modes/`** has one module per mode, each exposing `run()`.
-  - `init.py` is the ordered `init` flow, documented in its module docstring and in `readme.md`. `run_config.json` is written last and holds everything later modes need: game, generations, players, leader images and the Elite Four.
-  - `box.py` and `gym.py` load the run config and the list, then call `rendering.render`; `gym.py` also asks for the nicknames and the leader.
+  - `init.py` is the ordered `init` flow, documented in its module docstring and in `readme.md`. It asks every question first, then creates the folders and downloads unattended: don't add questions after that point. `run_config.json` is written last and holds everything later modes need: game, generations, players, leader images and the Elite Four.
+  - `box.py` and `gym.py` load the run config and the list, then call `rendering.render`; `gym.py` also asks for the nicknames and the leader. `box.py` asks for the level cap, keeps it as `level_cap` in `run_config.json` (the only key written after `init`) and passes it as `render(title=...)`.
+  - `encounters.py` draws the rows where either Pokémon cell is empty or `?`, with or without a nickname (`load_rows(need_nickname=False)`), except `MISSED` ones. Missing Pokémon are left blank (`render(draw_unknown=False)`). With none left it makes no image.
   - `reset.py` removes only `paths.resources` and `paths.output`, after a typed confirmation. The optional backup keeps `run_data` and `output` as a record of the run; restoring it isn't supported. `check_folders` refuses paths that would remove the program or anything outside the project.
 - **`run/`** holds the run's own files: `lists.py` (both Excel lists) and `run_config.py` (`run_config.json`).
 - **`downloads/`** holds everything fetched from outside and cached in `resources/`:
@@ -53,7 +55,7 @@ There are no tests, linter, build step or offline mode: every mode can download.
   - `locations.py`: uses nuzlocke.data and falls back to PokeAPI;
   - `static.py`: static images, which are committed in `app/static_im` and never downloaded.
 - **`imaging.py`** holds the image operations shared by `downloads` and `rendering`: background removal, `fit` and `compose_row`. It stays at the top level because `rendering` imports `downloads`.
-- **`rendering/`:** `table.render(rows, output_name, leader=None)` draws both modes, and gym mode adds `vs_banner`. Style values come from `config.json`.
+- **`rendering/`:** `table.render(rows, output_name, leader=None, draw_unknown=True, title=None)` draws the box, gym and encounters images, and gym mode adds `vs_banner`. Style values come from `config.json`.
 - `resources/` and `output/` (rendered images) and `backups/` (old runs) are runtime output and are gitignored.
 
 ## Planned direction

@@ -39,7 +39,7 @@ def check_folders(folders):
 
 # ---------- 1. summary ----------
 def show_summary(folders):
-    print("This run will be removed:")
+    print("\nThis run will be removed:\n")
     try:
         with open(RUN_CONFIG, encoding="utf-8") as f:
             run = json.load(f)
@@ -55,6 +55,7 @@ def show_summary(folders):
     images = sum(f.lower().endswith(".png") for _, _, files in os.walk(OUTPUT) for f in files)
     print(f"  Images made: {images}")
     print("  Folders:", ", ".join(rel(f) for f in folders))
+    print()
 
 
 # ---------- 2. backup ----------
@@ -65,7 +66,7 @@ def ask_yes_no(question):
             return True
         if answer in ("n", "no"):
             return False
-        print("  Please type 'y' or 'n'.")
+        print("\n  Please type 'y' or 'n'.\n")
 
 
 def ask_backup():
@@ -75,12 +76,12 @@ def ask_backup():
     while True:
         name = safe_filename(input("Backup name (e.g. Emerald): ").strip())
         if not name:
-            print("  Please type a name with letters or numbers.")
+            print("\n  Please type a name with letters or numbers.\n")
             continue
         folder = os.path.join(BACKUPS, BACKUP_NAME.format(date=date.today().strftime("%Y%m%d"), name=name))
         if not os.path.exists(folder):
             return folder
-        print(f"  {rel(folder)} already exists. Choose another name.")
+        print(f"\n  {rel(folder)} already exists. Choose another name.\n")
 
 
 # ---------- reset ----------
@@ -94,12 +95,13 @@ def run():
     keep = [f for f in (RUN_DATA, OUTPUT) if os.path.isdir(f)]
     backup = ask_backup() if keep else None
     if backup:
-        print(f"{' and '.join(rel(f) for f in keep)} will be moved to {rel(backup)}. The rest is deleted.")
+        print(f"\n{' and '.join(rel(f) for f in keep)} will be moved to {rel(backup)}. The rest is deleted.\n")
     else:
-        print("WARNING: without a backup, the lists and images are deleted for good.")
+        print("\nWARNING: without a backup, the lists and images are deleted for good.\n")
     if input(f"Type '{CONFIRM_WORD}' to continue, or anything else to cancel: ").strip().lower() != CONFIRM_WORD:
-        print("Cancelled. Nothing was changed.")
+        print("\nCancelled. Nothing was changed.")
         return
+    print()
 
     if backup:
         os.makedirs(backup)
@@ -110,4 +112,4 @@ def run():
         if os.path.isdir(folder):           # output/ is already gone if it was moved to the backup
             retry_if_locked(lambda: shutil.rmtree(folder), folder)
             print("Deleted", rel(folder))
-    print('Done. Run "python soullocke.py init" to start a new run.')
+    print('\nDone. Run "python soullocke.py init" to start a new run.')

@@ -1,4 +1,4 @@
-"""The Soullocke table: Pokémon 1 | Nickname | Pokémon 2 | Location (box and gym modes)."""
+"""The Soullocke table: Pokémon 1 | Nickname | Pokémon 2 | Location (box, gym and encounters modes)."""
 import os
 
 from PIL import Image, ImageDraw
@@ -16,7 +16,7 @@ from .background import grass_background
 from .sparkles import add_sparkles
 from .style import (BLOCK_GAP, BLOCKS_PER_ROW, BLOOD_RED, COL_W, DARK_GREEN, HEADER_H, LOC_SIZE,
                     MISSED_GREY, NICK_SIZE, ROW_H, ROWS_PER_BLOCK, SPRITE_BOX, TEXT_COLOR, TEXT_MARGIN,
-                    TOMBSTONE_H, VS_H, W)
+                    TITLE_H, TITLE_SIZE, TOMBSTONE_H, VS_H, W)
 from .text import cached_font, draw_baseline_text, draw_fitted_text, load_font
 from .vs_banner import draw_vs_banner
 
@@ -63,24 +63,29 @@ def draw_placeholder(d, cx, cy, name):
            font=cached_font(24, True), fill=(120, 150, 130), anchor="mm")
 
 
-def render(rows, output_name, leader=None):
+def render(rows, output_name, leader=None, draw_unknown=True, title=None):
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name (relative to the project folder).
-    leader = (number, name) adds the VS banner below."""
+    leader = (number, name) adds the VS banner below.
+    draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
+    title = text in a strip across the top, above every block."""
     blocks = [rows[k:k + ROWS_PER_BLOCK] for k in range(0, len(rows), ROWS_PER_BLOCK)] or [[]]
     across = min(len(blocks), BLOCKS_PER_ROW)
     total_w = across * W + (across - 1) * BLOCK_GAP
     # every row of blocks is full height, except the last one if all its blocks are shorter
     block_row_h = HEADER_H + ROW_H * ROWS_PER_BLOCK + BLOCK_GAP
     last_row = (len(blocks) - 1) // BLOCKS_PER_ROW
-    rows_h = last_row * block_row_h + HEADER_H + ROW_H * len(blocks[last_row * BLOCKS_PER_ROW])
-    origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), b // BLOCKS_PER_ROW * block_row_h) for b in range(len(blocks))]
+    top = TITLE_H if title else 0
+    rows_h = top + last_row * block_row_h + HEADER_H + ROW_H * len(blocks[last_row * BLOCKS_PER_ROW])
+    origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), top + b // BLOCKS_PER_ROW * block_row_h) for b in range(len(blocks))]
     H = rows_h + (VS_H if leader else 0) + 30
     img = grass_background(total_w, H)
 
     # ---- translucent layers (header and cards of each block) ----
     layer = Image.new("RGBA", (total_w, H), (0, 0, 0, 0))
     dl = ImageDraw.Draw(layer)
+    if title:
+        dl.rectangle((0, 0, total_w, top), fill=(12, 55, 35, 235))
     for (ox, oy), block in zip(origins, blocks):
         dl.rectangle((ox, oy, ox + W, oy + HEADER_H), fill=(20, 90, 55, 205))
         for i in range(len(block)):
@@ -90,6 +95,8 @@ def render(rows, output_name, leader=None):
                                  fill=(255, 255, 255, 185 if i % 2 == 0 else 165))
     img.alpha_composite(layer)
     d = ImageDraw.Draw(img)
+    if title:
+        d.text((total_w / 2, top / 2), title, font=load_font(TITLE_SIZE), fill="white", anchor="mm")
     xs = [sum(COL_W[:i]) for i in range(4)]
     base_cxs = [xs[i] + COL_W[i] / 2 for i in range(4)]
 
@@ -140,6 +147,8 @@ def render(rows, output_name, leader=None):
             missed = nick == MISSED
             dead = is_dead(nick)
             for col, name in ((0, p1), (2, p2)):
+                if not draw_unknown and not missed and is_unknown(name):
+                    continue
                 key = (name, missed, dead)
                 if key not in cache:
                     cache[key] = cell_image(name, nick)
@@ -168,4 +177,4 @@ def render(rows, output_name, leader=None):
     os.makedirs(os.path.dirname(output), exist_ok=True)
     final = img.convert("RGB")
     retry_if_locked(lambda: final.save(output), output)
-    print("Done:", output, img.size)
+    print("\nDone:", output, img.size)
