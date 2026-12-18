@@ -67,4 +67,4 @@ There are no tests, linter, build step or offline mode: every mode can download.
 
 ## Planned direction
 
-`doc/Ideas.md` lists upcoming features. One still open: render a captured Unown with its real letter instead of always "A".
+`doc/Ideas.md` lists upcoming features or changes.
