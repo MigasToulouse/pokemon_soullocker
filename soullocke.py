@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Pokémon Soullocker - Copyright (C) 2026 Juan Francisco Mateo
+# Licensed under the GNU General Public License, version 3. See LICENSE.
 """Launcher: runs the Soullocke program (the app/ package next to this file).
 
     python soullocke.py            -> asks which mode to use

@@ -169,3 +169,17 @@ Removes the current run so you can start a new one with `init`. It only touches 
 3. Asks you to type `reset`. Anything else cancels without changing anything.
 
 If a file is open in another program, you're asked to close it and press Enter to retry.
+
+## License and credits
+
+Copyright (C) 2026 Juan Francisco Mateo
+
+The code and documentation of this project are free software under the [GNU General Public License, version 3](LICENSE) (GPL-3.0). You can use, change and share them, but if you share a modified version it must have the same license and include its source code. They come without any warranty.
+
+This is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names, characters and images belong to them.
+
+The license doesn't cover what isn't part of this project's own work, which belongs to its owners:
+- **Images in `app/static/images`**, and the ones the program downloads: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com) and 3D renders of the trainers (from Pokémon Masters) from [Serebii](https://www.serebii.net).
+- **Locations and levels in `app/static/data`**, based on the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). The levels were checked against [Pokémon Database](https://pokemondb.net).
+
+If something here is yours and you want it credited differently or removed, please open an issue.
