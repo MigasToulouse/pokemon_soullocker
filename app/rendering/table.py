@@ -6,17 +6,18 @@ from PIL import Image, ImageDraw
 from ..core.files import retry_if_locked
 from ..core.pairs import MISSED, clean_nick, is_dead, is_unknown
 from ..core.settings import (CENTER_IMG, MISSED_IMG, POKEBALL_IMG, ROOT, TOMBSTONE_IMG, TRAINER_SPRITES,
-                             UNOWN_IMG)
+                             UNOWN_IMG, WINNER_IMG)
+from ..core.static import static_image
 from ..downloads.leaders import get_leader_image
-from ..downloads.pokemon import get_dead_sprite, get_sprite, prefetch_sprites
-from ..downloads.static import static_image
+from ..downloads.medals import get_medal
+from ..downloads.pokemon import get_dead_sprite, get_sprite, get_winner_sprite, prefetch_sprites
 from ..imaging import fit, fit_sprite, greyscale
 from ..run import run_config
 from .background import grass_background
 from .sparkles import add_sparkles
-from .style import (BLOCK_GAP, BLOCKS_PER_ROW, BLOOD_RED, COL_W, DARK_GREEN, HEADER_H, LOC_SIZE,
-                    MISSED_GREY, NICK_SIZE, ROW_H, ROWS_PER_BLOCK, SPRITE_BOX, TEXT_COLOR, TEXT_MARGIN,
-                    TITLE_H, TITLE_SIZE, TOMBSTONE_H, VS_H, W)
+from .style import (BLOCKS_PER_ROW, BLOCK_GAP, BLOOD_RED, COL_W, DARK_GREEN, HEADER_H, LOC_SIZE,
+                    MISSED_GREY, NICK_SIZE, ROWS_PER_BLOCK, ROW_H, SPRITE_BOX, TEXT_COLOR, TEXT_MARGIN,
+                    TITLE_H, TITLE_SIZE, TOMBSTONE_H, VS_H, W, WINNER_GOLD, WINNER_H)
 from .text import cached_font, draw_baseline_text, draw_fitted_text, load_font
 from .vs_banner import draw_vs_banner
 
@@ -37,14 +38,14 @@ def load_static(filename):
     return Image.open(path).convert("RGBA") if path else None
 
 
-def cell_image(name, nick):
+def cell_image(name, nick, winner=False):
     """Image of a Pokémon cell, fitted to SPRITE_BOX (None if there isn't one). Shinies get stars around them."""
     if nick == MISSED:
         im = load_static(MISSED_IMG)
     elif is_unknown(name):
         im = load_static(UNOWN_IMG)
     else:
-        im = get_dead_sprite(name) if is_dead(nick) else get_sprite(name)
+        im = (get_dead_sprite if is_dead(nick) else get_winner_sprite if winner else get_sprite)(name)
     if im is None:
         return None
     im = fit(im, SPRITE_BOX, SPRITE_BOX)
@@ -63,11 +64,12 @@ def draw_placeholder(d, cx, cy, name):
            font=cached_font(24, True), fill=(120, 150, 130), anchor="mm")
 
 
-def render(rows, output_name, leader=None, draw_unknown=True, title=None):
+def render(rows, output_name, leader=None, draw_unknown=True, title=None, winners=()):
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name (relative to the project folder).
-    leader = (number, name) adds the VS banner below.
+    leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
     draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
+    winners = nicknames of the pairs that have won a gym, drawn in gold unless they're dead.
     title = text in a strip across the top, above every block."""
     blocks = [rows[k:k + ROWS_PER_BLOCK] for k in range(0, len(rows), ROWS_PER_BLOCK)] or [[]]
     across = min(len(blocks), BLOCKS_PER_ROW)
@@ -122,6 +124,11 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None):
     tombstone = load_static(TOMBSTONE_IMG) if any(is_dead(row[1]) for row in rows) else None
     if tombstone:
         tombstone = fit(tombstone, COL_W[1] - 2 * TEXT_MARGIN, TOMBSTONE_H)
+    won = {clean_nick(nick).lower() for nick in winners}
+    won = {row[1] for row in rows if row[1] != MISSED and not is_dead(row[1]) and clean_nick(row[1]).lower() in won}
+    trophy = load_static(WINNER_IMG) if won else None
+    if trophy:
+        trophy = fit(trophy, COL_W[1] - 2 * TEXT_MARGIN, WINNER_H)
     prefetch_sprites(name for row in rows if row[1] != MISSED for name in (row[0], row[2]) if not is_unknown(name))
     cache = {}
 
@@ -145,13 +152,13 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None):
         for i, (p1, nick, p2, loc) in enumerate(block):
             cy = oy + HEADER_H + i * ROW_H + ROW_H / 2
             missed = nick == MISSED
-            dead = is_dead(nick)
+            dead, winner = is_dead(nick), nick in won
             for col, name in ((0, p1), (2, p2)):
                 if not draw_unknown and not missed and is_unknown(name):
                     continue
-                key = (name, missed, dead)
+                key = (name, missed, dead, winner)
                 if key not in cache:
-                    cache[key] = cell_image(name, nick)
+                    cache[key] = cell_image(name, nick, winner)
                 sp = cache[key]
                 if sp is None:
                     draw_placeholder(d, cxs[col], cy, MISSED if missed else name or "?")
@@ -159,19 +166,21 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None):
                     img.alpha_composite(sp, (int(cxs[col] - sp.width / 2), int(cy - sp.height / 2)))
             max_h = ROW_H - 2 * TEXT_MARGIN - 16
             nick_cy, nick_h = cy, max_h
-            if dead and tombstone:              # tombstone with the nickname below
+            above = tombstone if dead else trophy if winner else None
+            if above:                           # the nickname goes below it
                 top = cy - max_h / 2
-                img.alpha_composite(tombstone, (int(cxs[1] - tombstone.width / 2), int(top)))
-                nick_h = max_h - tombstone.height - 10
+                img.alpha_composite(above, (int(cxs[1] - above.width / 2), int(top)))
+                nick_h = max_h - above.height - 10
                 nick_cy = top + max_h - nick_h / 2
             draw_fitted_text(d, cxs[1], nick_cy, clean_nick(nick), NICK_SIZE, COL_W[1] - 2 * TEXT_MARGIN, nick_h,
-                             MISSED_GREY if missed else BLOOD_RED if dead else DARK_GREEN, bold=True)
+                             MISSED_GREY if missed else BLOOD_RED if dead else WINNER_GOLD if winner else DARK_GREEN, bold=True)
             draw_fitted_text(d, cxs[3], cy, loc, LOC_SIZE, COL_W[3] - 2 * TEXT_MARGIN, max_h,
                              TEXT_COLOR, bold=False)
 
     if leader:
         number, name = leader
-        draw_vs_banner(img, 0, rows_h, W, VS_H, get_leader_image(number, name, run), name, number)
+        draw_vs_banner(img, 0, rows_h, W, VS_H, get_leader_image(number, name, run), name, number,
+                       get_medal(run["game"], number, name))
 
     output = os.path.join(ROOT, output_name)
     os.makedirs(os.path.dirname(output), exist_ok=True)

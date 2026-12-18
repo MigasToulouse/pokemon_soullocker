@@ -1,6 +1,6 @@
 """Reset mode: goes back to how the project was before init, to start a new run. In order:
 1. shows what is there (game, players, pairs and images)
-2. asks if a backup is wanted, and its name
+2. asks if a backup is wanted (default: yes) and its name (default: the game's)
 3. asks to type the word "reset"
 4. with a backup, moves run_data/ and output/ to backups/<yyyymmdd>_<name>_backup
 5. deletes what is left of resources/ and output/
@@ -14,6 +14,7 @@ from datetime import date
 
 from ..core.files import rel, retry_if_locked
 from ..core.naming import safe_filename
+from ..core.prompts import ask_yes_no
 from ..core.settings import APP, BACKUP_NAME, BACKUPS, OUTPUT, POKEMON_LIST, RESOURCES, ROOT, RUN_CONFIG, RUN_DATA
 from ..run.lists import load_rows
 
@@ -39,11 +40,14 @@ def check_folders(folders):
 
 # ---------- 1. summary ----------
 def show_summary(folders):
+    """Shows the run and returns the game's name (None if it isn't known)."""
+    game = None
     print("\nThis run will be removed:\n")
     try:
         with open(RUN_CONFIG, encoding="utf-8") as f:
             run = json.load(f)
-        print(f"  Game: {run['game_name']}")
+        game = run["game_name"]
+        print(f"  Game: {game}")
         print(f"  Players: {' / '.join(p['name'] for p in run['players'])}")
     except Exception:           # init was never finished, or the file is broken
         print("  (no valid run config: init wasn't finished)")
@@ -56,29 +60,29 @@ def show_summary(folders):
     print(f"  Images made: {images}")
     print("  Folders:", ", ".join(rel(f) for f in folders))
     print()
+    return game
 
 
 # ---------- 2. backup ----------
-def ask_yes_no(question):
-    while True:
-        answer = input(question).strip().lower()
-        if answer in ("y", "yes"):
-            return True
-        if answer in ("n", "no"):
-            return False
-        print("\n  Please type 'y' or 'n'.\n")
+def backup_folder(name):
+    return os.path.join(BACKUPS, BACKUP_NAME.format(date=date.today().strftime("%Y%m%d"), name=name))
 
 
-def ask_backup():
-    """Folder for the backup, or None if it isn't wanted."""
-    if not ask_yes_no("Do you want to keep a backup of its lists and images? (y/n): "):
+def ask_backup(game):
+    """Folder for the backup, or None if it isn't wanted. Its default name is the game's, unless today's
+    backup already has it."""
+    if not ask_yes_no("Do you want to keep a backup of its lists and images? (yes / no, Enter = yes): ", default=True):
         return None
+    default = safe_filename(game or "")
+    if default and os.path.exists(backup_folder(default)):
+        default = ""
     while True:
-        name = safe_filename(input("Backup name (e.g. Emerald): ").strip())
+        typed = input(f"Backup name ({f'Enter = {default}' if default else 'e.g. Emerald'}): ").strip()
+        name = safe_filename(typed or default)
         if not name:
             print("\n  Please type a name with letters or numbers.\n")
             continue
-        folder = os.path.join(BACKUPS, BACKUP_NAME.format(date=date.today().strftime("%Y%m%d"), name=name))
+        folder = backup_folder(name)
         if not os.path.exists(folder):
             return folder
         print(f"\n  {rel(folder)} already exists. Choose another name.\n")
@@ -91,9 +95,9 @@ def run():
     if not folders:
         print("There's nothing to reset: the project is already clean.")
         return
-    show_summary(folders)
+    game = show_summary(folders)
     keep = [f for f in (RUN_DATA, OUTPUT) if os.path.isdir(f)]
-    backup = ask_backup() if keep else None
+    backup = ask_backup(game) if keep else None
     if backup:
         print(f"\n{' and '.join(rel(f) for f in keep)} will be moved to {rel(backup)}. The rest is deleted.\n")
     else:

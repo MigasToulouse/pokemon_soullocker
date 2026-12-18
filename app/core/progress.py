@@ -35,4 +35,3 @@ class Progress:
             if hint:
                 print(f"\n  {hint}")
             print()
-        return not self.failed

@@ -1,0 +1,54 @@
+"""The medal each gym leader gives (sprites/medals), from the PokeAPI sprites: badges or, in Alola, where
+there are none, the Z-Crystal of the kahuna. The Elite Four gives no medal."""
+import os
+
+from PIL import Image
+
+from ..core.files import rel
+from ..core.progress import Progress
+from ..core.settings import GAMES, MEDAL_SPRITES, MEDAL_URL
+from ..core.web import download_url
+from .leaders import gym_entries, leader_path
+
+
+def medal_path(number, name):
+    """Same file name as the leader's image, in the medals folder."""
+    return os.path.join(MEDAL_SPRITES, os.path.basename(leader_path(number, name)))
+
+
+def _download_medal(game, number, dest):
+    os.makedirs(MEDAL_SPRITES, exist_ok=True)
+    try:
+        download_url(MEDAL_URL.format(GAMES[game]["gyms"][number - 1]["medal"]), dest)
+        Image.open(dest).verify()
+    except Exception:
+        if os.path.exists(dest):
+            os.remove(dest)
+        raise
+
+
+def download_medals(game):
+    """Downloads the medal of every gym of the game."""
+    entries = gym_entries(game)
+    progress = Progress("Medals", len(entries))
+    for number, name, _ in entries:
+        try:
+            _download_medal(game, number, medal_path(number, name))
+            progress.success()
+        except Exception as e:
+            progress.fail(f"gym {number}: {name}", e)
+    progress.finish(hint=f"Save your own images in {rel(MEDAL_SPRITES)} with the same names as in the leaders folder.")
+
+
+def get_medal(game, number, name):
+    """The medal of a gym leader, downloaded if init couldn't. None for the Elite Four or if there isn't one."""
+    if number is None:
+        return None
+    path = medal_path(number, name)
+    if not os.path.exists(path):
+        try:
+            _download_medal(game, number, path)
+        except Exception as e:
+            print(f"WARNING: couldn't download {name}'s medal ({e}). Save one as {rel(path)} and run again.")
+            return None
+    return Image.open(path).convert("RGBA")

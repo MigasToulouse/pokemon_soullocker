@@ -3,12 +3,35 @@ import math
 
 from PIL import Image, ImageDraw
 
-from ..imaging import fit_sprite, vertical_gradient
+from ..imaging import fit_in_circle, fit_sprite, vertical_gradient
 from ..core.naming import ordinal
+from .style import CUT_YELLOW, EMBLEM_COLORS, MEDAL_SIZE
 from .text import load_font
 
 
-def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number):
+EMBLEM = MEDAL_SIZE + 70       # diameter of the medal's emblem
+
+
+def medal_emblem(medal):
+    """The medal on a dark disc with the same white and yellow outline as the cut."""
+    k = 4                       # drawn bigger and scaled down, so the edges are smooth
+    size = EMBLEM * k
+    disc = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(disc)
+    for margin, colour in ((0, "white"), (4, CUT_YELLOW), (9, "white")):
+        d.ellipse((margin * k, margin * k, size - 1 - margin * k, size - 1 - margin * k), fill=colour)
+    inner = size - 2 * 13 * k
+    mask = Image.new("L", (inner, inner), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, inner - 1, inner - 1), fill=255)
+    disc.paste(vertical_gradient(inner, inner, *EMBLEM_COLORS), (13 * k, 13 * k), mask)
+    disc = disc.resize((EMBLEM, EMBLEM), Image.LANCZOS)
+    medal = fit_sprite(medal, MEDAL_SIZE, MEDAL_SIZE)
+    disc.alpha_composite(medal, ((EMBLEM - medal.width) // 2, (EMBLEM - medal.height) // 2))
+    return disc
+
+
+def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number, medal=None):
+    """number = None for the Elite Four. medal = image drawn as an emblem on the cut between both sides, or None."""
     m = 8
     x1, y1 = x0 + w - m, y0 + h - m
     x0, y0 = x0 + m, y0 + m
@@ -43,7 +66,7 @@ def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number):
     banner.paste(left, (0, 0), cut)
     db = ImageDraw.Draw(banner)
     db.line(cut_pts, fill=(255, 255, 255, 255), width=12, joint="curve")   # lightning edge
-    db.line(cut_pts, fill=(255, 220, 60, 255), width=5, joint="curve")
+    db.line(cut_pts, fill=CUT_YELLOW, width=5, joint="curve")
     banner.putalpha(mask)
     img.alpha_composite(banner, (x0, y0))
 
@@ -67,6 +90,9 @@ def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number):
     vs.paste(vertical_gradient(tw, th, (255, 250, 170), (255, 150, 20)), (0, 0), txt_mask)
     img.alpha_composite(vs, (int(x0 + vs_cx - tw / 2), int(y0 + vs_cy - th / 2)))
 
+    if medal is not None:
+        img.alpha_composite(medal_emblem(medal), (int(x0 + split - EMBLEM / 2), int(y0 + bh / 2 - EMBLEM / 2)))
+
     # --- leader image + texts on the right ---
     right_x0 = x0 + split + slant
     right_w = x1 - right_x0
@@ -80,10 +106,12 @@ def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number):
         ImageDraw.Draw(glow).ellipse((cx - x0 - r, gcy - y0 - r, cx - x0 + r, gcy - y0 + r),
                                      fill=(255, 255, 255, 45))
         img.alpha_composite(glow, (x0, y0))
-        sp = fit_sprite(leader_img, right_w - 40, bh - text_area - 20)
-        img.alpha_composite(sp, (int(cx - sp.width / 2), int(y0 + bh - text_area - sp.height)))
+        sp = fit_in_circle(leader_img, round(2 * r), whole=number is None)     # never crosses the circle
+        img.alpha_composite(sp, (int(cx - sp.width / 2), int(gcy - sp.height / 2)))
     name_font, rank_font = load_font(56), load_font(40)
-    d.text((cx, y1 - 70), leader_name, font=name_font, fill="white", anchor="ms",
+    # the Elite Four has no number: only its name, in the middle of the text area
+    d.text((cx, y1 - 70 if number else y1 - 45), leader_name, font=name_font, fill="white", anchor="ms",
            stroke_width=4, stroke_fill=(10, 10, 30))
-    d.text((cx, y1 - 22), f"{ordinal(number)} leader", font=rank_font, fill=(255, 210, 60), anchor="ms",
-           stroke_width=4, stroke_fill=(10, 10, 30))
+    if number:
+        d.text((cx, y1 - 22), f"{ordinal(number)} leader", font=rank_font, fill=(255, 210, 60), anchor="ms",
+               stroke_width=4, stroke_fill=(10, 10, 30))

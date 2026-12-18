@@ -1,0 +1,353 @@
+{
+  "_comment": "The games. The key is also the game's key in the other files of this folder. generation = default offered by init: the generation of the Pokémon that can be caught, so a remake has its original game's (FireRed = 1). trainer_tags = Showdown sprite variants, tried in order (players and leaders). renders = true in the games with 3D characters: 3D renders are used for the trainers, and the sprite only for those without one.",
+  "_gyms": "In the order they're fought. medal = its image in urls.medals (Alola has no badges: the kahuna's Z-Crystal). sprites = the trainers to draw together, when the gym has several leaders.",
+  "_elite_four": "elite_four_after = gym the Elite Four comes after, if it isn't the last one. elite_four_name = what the game calls it, if it isn't Elite Four (also its name in leaders_levels.json and level_fixes).",
+  "_same_as": "Paired versions: the game has everything of the other one, except what's written here.",
+  "_rebuild": "route_file, league_file (nuzlocke.data files) and level_fixes ([min, max], where that data is wrong) are only used to make the other files again if they're missing.",
+  "red": {
+    "name": "Red", "generation": 1,
+    "boy": "red", "girl": "leaf",
+    "trainer_tags": ["gen1", "gen1rb", "gen3"],
+    "gyms": [
+      {"name": "Brock", "medal": "badges/1"},
+      {"name": "Misty", "medal": "badges/2"},
+      {"name": "Lt. Surge", "medal": "badges/3"},
+      {"name": "Erika", "medal": "badges/4"},
+      {"name": "Koga", "medal": "badges/5"},
+      {"name": "Sabrina", "medal": "badges/6"},
+      {"name": "Blaine", "medal": "badges/7"},
+      {"name": "Giovanni", "medal": "badges/8"}
+    ],
+    "elite_four": ["Lorelei", "Bruno", "Agatha", "Lance"], "champion": "Blue",
+    "route_file": "red", "league_file": "rb"
+  },
+  "blue": {"same_as": "red", "name": "Blue", "route_file": "blue"},
+  "yellow": {"same_as": "red", "name": "Yellow", "route_file": "yel", "league_file": "yel"},
+  "gold": {
+    "name": "Gold", "generation": 2,
+    "boy": "ethan", "girl": "kris",
+    "trainer_tags": ["gen2", "gen4"],
+    "gyms": [
+      {"name": "Falkner", "medal": "badges/9"},
+      {"name": "Bugsy", "medal": "badges/10"},
+      {"name": "Whitney", "medal": "badges/11"},
+      {"name": "Morty", "medal": "badges/12"},
+      {"name": "Chuck", "medal": "badges/13"},
+      {"name": "Jasmine", "medal": "badges/14"},
+      {"name": "Pryce", "medal": "badges/15"},
+      {"name": "Clair", "medal": "badges/16"},
+      {"name": "Brock", "medal": "badges/1"},
+      {"name": "Misty", "medal": "badges/2"},
+      {"name": "Lt. Surge", "medal": "badges/3"},
+      {"name": "Erika", "medal": "badges/4"},
+      {"name": "Janine", "medal": "badges/5"},
+      {"name": "Sabrina", "medal": "badges/6"},
+      {"name": "Blaine", "medal": "badges/7"},
+      {"name": "Blue", "medal": "badges/8"}
+    ],
+    "elite_four": ["Will", "Koga", "Bruno", "Karen"], "champion": "Lance", "elite_four_after": 8,
+    "route_file": "gold", "league_file": "gsc"
+  },
+  "silver": {"same_as": "gold", "name": "Silver", "route_file": "silv"},
+  "crystal": {"same_as": "gold", "name": "Crystal", "route_file": "crys"},
+  "ruby": {
+    "name": "Ruby", "generation": 3,
+    "boy": "brendan", "girl": "may",
+    "trainer_tags": ["gen3rs", "gen3"],
+    "gyms": [
+      {"name": "Roxanne", "medal": "badges/17"},
+      {"name": "Brawly", "medal": "badges/18"},
+      {"name": "Wattson", "medal": "badges/19"},
+      {"name": "Flannery", "medal": "badges/20"},
+      {"name": "Norman", "medal": "badges/21"},
+      {"name": "Winona", "medal": "badges/22"},
+      {"name": "Tate & Liza", "medal": "badges/23"},
+      {"name": "Wallace", "medal": "badges/24"}
+    ],
+    "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Steven",
+    "route_file": "ruby", "league_file": "rs"
+  },
+  "sapphire": {"same_as": "ruby", "name": "Sapphire", "route_file": "saph"},
+  "emerald": {
+    "name": "Emerald", "generation": 3,
+    "boy": "brendan", "girl": "may",
+    "trainer_tags": ["gen3", "gen3rs"],
+    "gyms": [
+      {"name": "Roxanne", "medal": "badges/17"},
+      {"name": "Brawly", "medal": "badges/18"},
+      {"name": "Wattson", "medal": "badges/19"},
+      {"name": "Flannery", "medal": "badges/20"},
+      {"name": "Norman", "medal": "badges/21"},
+      {"name": "Winona", "medal": "badges/22"},
+      {"name": "Tate & Liza", "medal": "badges/23"},
+      {"name": "Juan", "medal": "badges/24"}
+    ],
+    "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Wallace",
+    "route_file": "em", "league_file": "em"
+  },
+  "firered": {
+    "name": "FireRed", "generation": 1,
+    "boy": "red", "girl": "leaf",
+    "trainer_tags": ["gen3"],
+    "gyms": [
+      {"name": "Brock", "medal": "badges/1"},
+      {"name": "Misty", "medal": "badges/2"},
+      {"name": "Lt. Surge", "medal": "badges/3"},
+      {"name": "Erika", "medal": "badges/4"},
+      {"name": "Koga", "medal": "badges/5"},
+      {"name": "Sabrina", "medal": "badges/6"},
+      {"name": "Blaine", "medal": "badges/7"},
+      {"name": "Giovanni", "medal": "badges/8"}
+    ],
+    "elite_four": ["Lorelei", "Bruno", "Agatha", "Lance"], "champion": "Blue",
+    "route_file": "fr", "league_file": "frlg"
+  },
+  "leafgreen": {"same_as": "firered", "name": "LeafGreen", "route_file": "lg"},
+  "diamond": {
+    "name": "Diamond", "generation": 4,
+    "boy": "lucas", "girl": "dawn",
+    "trainer_tags": ["gen4dp", "gen4"],
+    "gyms": [
+      {"name": "Roark", "medal": "badges/25"},
+      {"name": "Gardenia", "medal": "badges/26"},
+      {"name": "Maylene", "medal": "badges/27"},
+      {"name": "Crasher Wake", "medal": "badges/28"},
+      {"name": "Fantina", "medal": "badges/29"},
+      {"name": "Byron", "medal": "badges/30"},
+      {"name": "Candice", "medal": "badges/31"},
+      {"name": "Volkner", "medal": "badges/32"}
+    ],
+    "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia",
+    "route_file": "d", "league_file": "dp"
+  },
+  "pearl": {"same_as": "diamond", "name": "Pearl", "route_file": "p"},
+  "platinum": {
+    "name": "Platinum", "generation": 4,
+    "boy": "lucas", "girl": "dawn",
+    "trainer_tags": ["gen4pt", "gen4"],
+    "gyms": [
+      {"name": "Roark", "medal": "badges/25"},
+      {"name": "Gardenia", "medal": "badges/26"},
+      {"name": "Fantina", "medal": "badges/29"},
+      {"name": "Maylene", "medal": "badges/27"},
+      {"name": "Crasher Wake", "medal": "badges/28"},
+      {"name": "Byron", "medal": "badges/30"},
+      {"name": "Candice", "medal": "badges/31"},
+      {"name": "Volkner", "medal": "badges/32"}
+    ],
+    "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia",
+    "route_file": "pt", "league_file": "plat", "level_fixes": {"Candice": [40, 44]}
+  },
+  "heartgold": {
+    "name": "HeartGold", "generation": 2,
+    "boy": "ethan", "girl": "lyra",
+    "trainer_tags": ["gen4", "gen4hgss"],
+    "gyms": [
+      {"name": "Falkner", "medal": "badges/9"},
+      {"name": "Bugsy", "medal": "badges/10"},
+      {"name": "Whitney", "medal": "badges/11"},
+      {"name": "Morty", "medal": "badges/12"},
+      {"name": "Chuck", "medal": "badges/13"},
+      {"name": "Jasmine", "medal": "badges/14"},
+      {"name": "Pryce", "medal": "badges/15"},
+      {"name": "Clair", "medal": "badges/16"},
+      {"name": "Brock", "medal": "badges/1"},
+      {"name": "Misty", "medal": "badges/2"},
+      {"name": "Lt. Surge", "medal": "badges/3"},
+      {"name": "Erika", "medal": "badges/4"},
+      {"name": "Janine", "medal": "badges/5"},
+      {"name": "Sabrina", "medal": "badges/6"},
+      {"name": "Blaine", "medal": "badges/7"},
+      {"name": "Blue", "medal": "badges/8"}
+    ],
+    "elite_four": ["Will", "Koga", "Bruno", "Karen"], "champion": "Lance", "elite_four_after": 8,
+    "route_file": "hg", "league_file": "hgss", "level_fixes": {"Elite Four": [40, 50]}
+  },
+  "soulsilver": {"same_as": "heartgold", "name": "SoulSilver", "route_file": "ss"},
+  "black": {
+    "name": "Black", "generation": 5,
+    "boy": "hilbert", "girl": "hilda",
+    "trainer_tags": ["gen5", "gen5bw"],
+    "gyms": [
+      {"name": "Cilan, Chili & Cress", "medal": "badges/33", "sprites": ["Cilan", "Chili", "Cress"]},
+      {"name": "Lenora", "medal": "badges/34"},
+      {"name": "Burgh", "medal": "badges/36"},
+      {"name": "Elesa", "medal": "badges/37"},
+      {"name": "Clay", "medal": "badges/38"},
+      {"name": "Skyla", "medal": "badges/39"},
+      {"name": "Brycen", "medal": "badges/40"},
+      {"name": "Drayden", "medal": "badges/41"}
+    ],
+    "elite_four": ["Shauntal", "Grimsley", "Caitlin", "Marshal"], "champion": "Alder",
+    "route_file": "bl", "league_file": "bw", "level_fixes": {"Elite Four": [48, 50]}
+  },
+  "white": {
+    "name": "White", "generation": 5,
+    "boy": "hilbert", "girl": "hilda",
+    "trainer_tags": ["gen5", "gen5bw"],
+    "gyms": [
+      {"name": "Cilan, Chili & Cress", "medal": "badges/33", "sprites": ["Cilan", "Chili", "Cress"]},
+      {"name": "Lenora", "medal": "badges/34"},
+      {"name": "Burgh", "medal": "badges/36"},
+      {"name": "Elesa", "medal": "badges/37"},
+      {"name": "Clay", "medal": "badges/38"},
+      {"name": "Skyla", "medal": "badges/39"},
+      {"name": "Brycen", "medal": "badges/40"},
+      {"name": "Iris", "medal": "badges/41"}
+    ],
+    "elite_four": ["Shauntal", "Grimsley", "Caitlin", "Marshal"], "champion": "Alder",
+    "route_file": "wh", "league_file": "bw", "level_fixes": {"Elite Four": [48, 50]}
+  },
+  "black2": {
+    "name": "Black 2", "generation": 5,
+    "boy": "nate", "girl": "rosa",
+    "trainer_tags": ["gen5", "gen5b2w2"],
+    "gyms": [
+      {"name": "Cheren", "medal": "badges/34"},
+      {"name": "Roxie", "medal": "badges/35"},
+      {"name": "Burgh", "medal": "badges/36"},
+      {"name": "Elesa", "medal": "badges/37"},
+      {"name": "Clay", "medal": "badges/38"},
+      {"name": "Skyla", "medal": "badges/39"},
+      {"name": "Drayden", "medal": "badges/41"},
+      {"name": "Marlon", "medal": "badges/42"}
+    ],
+    "elite_four": ["Shauntal", "Grimsley", "Caitlin", "Marshal"], "champion": "Iris",
+    "route_file": "bl2", "league_file": "b2w2"
+  },
+  "white2": {"same_as": "black2", "name": "White 2", "route_file": "wh2"},
+  "x": {
+    "name": "X", "generation": 6,
+    "boy": "calem", "girl": "serena",
+    "trainer_tags": ["gen6", "gen6xy"], "renders": true,
+    "gyms": [
+      {"name": "Viola", "medal": "badges/43"},
+      {"name": "Grant", "medal": "badges/44"},
+      {"name": "Korrina", "medal": "badges/45"},
+      {"name": "Ramos", "medal": "badges/46"},
+      {"name": "Clemont", "medal": "badges/47"},
+      {"name": "Valerie", "medal": "badges/48"},
+      {"name": "Olympia", "medal": "badges/49"},
+      {"name": "Wulfric", "medal": "badges/50"}
+    ],
+    "elite_four": ["Malva", "Siebold", "Wikstrom", "Drasna"], "champion": "Diantha",
+    "route_file": "x", "league_file": "xy"
+  },
+  "y": {"same_as": "x", "name": "Y", "route_file": "y"},
+  "omegaruby": {
+    "name": "Omega Ruby", "generation": 3,
+    "boy": "brendan", "girl": "may",
+    "trainer_tags": ["gen6", "gen6oras"], "renders": true,
+    "gyms": [
+      {"name": "Roxanne", "medal": "badges/17"},
+      {"name": "Brawly", "medal": "badges/18"},
+      {"name": "Wattson", "medal": "badges/19"},
+      {"name": "Flannery", "medal": "badges/20"},
+      {"name": "Norman", "medal": "badges/21"},
+      {"name": "Winona", "medal": "badges/22"},
+      {"name": "Tate & Liza", "medal": "badges/23", "sprites": ["Tate", "Liza"]},
+      {"name": "Wallace", "medal": "badges/24"}
+    ],
+    "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Steven",
+    "route_file": "or", "league_file": "oras"
+  },
+  "alphasapphire": {"same_as": "omegaruby", "name": "Alpha Sapphire", "route_file": "as"},
+  "sun": {
+    "name": "Sun", "generation": 7,
+    "boy": "elio", "girl": "selene",
+    "trainer_tags": ["gen7", "gen7sm"], "renders": true,
+    "gyms": [
+      {"name": "Hala", "medal": "items/fightinium-z--bag"},
+      {"name": "Olivia", "medal": "items/rockium-z--bag"},
+      {"name": "Nanu", "medal": "items/darkinium-z--bag"},
+      {"name": "Hapu", "medal": "items/groundium-z--bag"}
+    ],
+    "elite_four": ["Hala", "Olivia", "Acerola", "Kahili"], "champion": "Kukui",
+    "route_file": "sun", "league_file": "sm", "level_fixes": {"Olivia": [26, 27]}
+  },
+  "moon": {"same_as": "sun", "name": "Moon", "route_file": "moon"},
+  "ultrasun": {
+    "name": "Ultra Sun", "generation": 7,
+    "boy": "elio", "girl": "selene",
+    "trainer_tags": ["gen7", "gen7usum"], "renders": true,
+    "gyms": [
+      {"name": "Hala", "medal": "items/fightinium-z--bag"},
+      {"name": "Olivia", "medal": "items/rockium-z--bag"},
+      {"name": "Nanu", "medal": "items/darkinium-z--bag"},
+      {"name": "Hapu", "medal": "items/groundium-z--bag"}
+    ],
+    "elite_four": ["Molayne", "Olivia", "Acerola", "Kahili"], "champion": "Hau",
+    "route_file": "usun", "league_file": "usum"
+  },
+  "ultramoon": {"same_as": "ultrasun", "name": "Ultra Moon", "route_file": "umoon"},
+  "sword": {
+    "name": "Sword", "generation": 8,
+    "boy": "victor", "girl": "gloria",
+    "trainer_tags": ["gen8", "masters"], "renders": true,
+    "gyms": [
+      {"name": "Milo", "medal": "badges/51"},
+      {"name": "Nessa", "medal": "badges/52"},
+      {"name": "Kabu", "medal": "badges/53"},
+      {"name": "Bea", "medal": "badges/54"},
+      {"name": "Opal", "medal": "badges/56"},
+      {"name": "Gordie", "medal": "badges/57"},
+      {"name": "Piers", "medal": "badges/59"},
+      {"name": "Raihan", "medal": "badges/60"}
+    ],
+    "elite_four": ["Marnie", "Hop", "Bede", "Nessa", "Bea", "Raihan"], "champion": "Leon", "elite_four_name": "Champion Cup",
+    "route_file": "sw", "league_file": "swsh"
+  },
+  "shield": {
+    "name": "Shield", "generation": 8,
+    "boy": "victor", "girl": "gloria",
+    "trainer_tags": ["gen8", "masters"], "renders": true,
+    "gyms": [
+      {"name": "Milo", "medal": "badges/51"},
+      {"name": "Nessa", "medal": "badges/52"},
+      {"name": "Kabu", "medal": "badges/53"},
+      {"name": "Allister", "medal": "badges/55"},
+      {"name": "Opal", "medal": "badges/56"},
+      {"name": "Melony", "medal": "badges/58"},
+      {"name": "Piers", "medal": "badges/59"},
+      {"name": "Raihan", "medal": "badges/60"}
+    ],
+    "elite_four": ["Marnie", "Hop", "Bede", "Nessa", "Allister", "Raihan"], "champion": "Leon", "elite_four_name": "Champion Cup",
+    "route_file": "sh", "league_file": "swsh"
+  },
+  "brilliantdiamond": {
+    "name": "Brilliant Diamond", "generation": 4,
+    "boy": "lucas", "girl": "dawn",
+    "trainer_tags": ["gen8bdsp", "gen4dp", "gen4"], "renders": true,
+    "gyms": [
+      {"name": "Roark", "medal": "badges/25"},
+      {"name": "Gardenia", "medal": "badges/26"},
+      {"name": "Maylene", "medal": "badges/27"},
+      {"name": "Crasher Wake", "medal": "badges/28"},
+      {"name": "Fantina", "medal": "badges/29"},
+      {"name": "Byron", "medal": "badges/30"},
+      {"name": "Candice", "medal": "badges/31"},
+      {"name": "Volkner", "medal": "badges/32"}
+    ],
+    "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia",
+    "route_file": "bd", "league_file": "bdsp"
+  },
+  "shiningpearl": {"same_as": "brilliantdiamond", "name": "Shining Pearl", "route_file": "sp"},
+  "scarlet": {
+    "name": "Scarlet", "generation": 9,
+    "boy": "florian", "girl": "juliana",
+    "trainer_tags": ["gen9", "masters"], "renders": true,
+    "gyms": [
+      {"name": "Katy", "medal": "badges/70"},
+      {"name": "Brassius", "medal": "badges/71"},
+      {"name": "Iono", "medal": "badges/72"},
+      {"name": "Kofu", "medal": "badges/73"},
+      {"name": "Larry", "medal": "badges/74"},
+      {"name": "Ryme", "medal": "badges/75"},
+      {"name": "Tulip", "medal": "badges/76"},
+      {"name": "Grusha", "medal": "badges/77"}
+    ],
+    "elite_four": ["Rika", "Poppy", "Larry", "Hassel"], "champion": "Geeta",
+    "route_file": "sc", "league_file": "sv"
+  },
+  "violet": {"same_as": "scarlet", "name": "Violet", "route_file": "vi"}
+}

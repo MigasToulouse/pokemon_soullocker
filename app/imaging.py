@@ -1,6 +1,8 @@
 """Generic image operations: background removal, cropping and scaling."""
 from collections import deque
-from PIL import Image
+from math import cos, radians, sin
+
+from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 _rembg_session = None
 
@@ -106,6 +108,14 @@ def greyscale(im):
     return im.convert("RGBA").convert("LA").convert("RGBA")
 
 
+def gold_scale(im, dark, middle, light):
+    """Version in shades of gold that keeps the transparency. The tones are RGB colours."""
+    im = im.convert("RGBA")
+    gold = ImageOps.colorize(im.convert("L"), dark, light, mid=middle).convert("RGBA")
+    gold.putalpha(im.getchannel("A"))
+    return gold
+
+
 def fit(im, max_w, max_h):
     im = trim(im)
     scale = min(max_w / im.width, max_h / im.height)
@@ -142,3 +152,151 @@ def vertical_gradient(w, h, top, bottom):
         t = y / max(1, h - 1)
         g.putpixel((0, y), tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,))
     return g.resize((w, h))
+
+
+# ---------- inside a circle (VS banner) ----------
+def _largest_inside(im, area, spots, max_h):
+    """(size, top left corner) of im as big as possible (up to max_h high) with every visible pixel inside
+    area (a mask) and its middle at one of spots, the first ones preferred. Worked out by trying."""
+    alpha = im.getchannel("A").point(lambda a: 255 if a > 60 else 0)
+    outside = ImageChops.invert(area)
+    x0, y0, x1, y1 = area.getbbox()
+
+    def place(scale):
+        size = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
+        shape = alpha.resize(size, Image.BILINEAR).point(lambda a: 255 if a > 60 else 0)
+        for cx, cy in spots:
+            x, y = round(cx - size[0] / 2), round(cy - size[1] / 2)
+            if x < x0 or y < y0 or x + size[0] > x1 or y + size[1] > y1:
+                continue
+            if ImageChops.multiply(shape, outside.crop((x, y, x + size[0], y + size[1]))).getbbox() is None:
+                return size, (x, y)
+        return None
+
+    low, high, best = 0, min((x1 - x0) / im.width, (y1 - y0) / im.height, max_h / im.height), None
+    for _ in range(8):
+        scale = (low + high) / 2
+        found = place(scale)
+        if found:
+            low, best = scale, found
+        else:
+            high = scale
+    return best
+
+
+def fit_in_circle(im, diameter, whole=False):
+    """Transparent square of that diameter with im as big as possible and no visible pixel outside the circle.
+    It's moved a little off the centre if that lets it be bigger. whole = im is already drawn for the circle
+    (the Elite Four's wheel): it's only resized, unless it crosses it."""
+    work = 240                              # the size and position are worked out on a small mask
+    if whole and im.width == im.height:
+        outside = Image.new("L", (work, work), 255)
+        ImageDraw.Draw(outside).ellipse((-1, -1, work, work), fill=0)      # its lines end right at the edge
+        shape = im.getchannel("A").resize((work, work), Image.BILINEAR).point(lambda a: 255 if a > 60 else 0)
+        if ImageChops.multiply(shape, outside).getbbox() is None:
+            return im.resize((diameter, diameter), Image.LANCZOS)
+    im = trim(im)
+    area = Image.new("L", (work, work), 0)
+    ImageDraw.Draw(area).ellipse((4, 4, work - 5, work - 5), fill=255)     # a little space to the edge
+    middle, shift = work / 2, range(-20, 21, 2)
+    spots = sorted(((middle + x, middle + y) for x in shift for y in shift),
+                   key=lambda p: (p[0] - middle) ** 2 + (p[1] - middle) ** 2)
+    canvas = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
+    found = _largest_inside(im, area, spots, work)
+    if found:
+        k = diameter / work
+        (w, h), (x, y) = found
+        size = (max(1, round(w * k)), max(1, round(h * k)))
+        if size[0] > im.width:              # pixel art: enlarged by whole steps first, so it stays sharp
+            step = -(-size[0] // im.width)
+            im = im.resize((im.width * step, im.height * step), Image.NEAREST)
+        canvas.alpha_composite(im.resize(size, Image.LANCZOS), (round(x * k), round(y * k)))
+    return canvas
+
+
+# ---------- wheel (Elite Four) ----------
+WHEEL_INNER = 0.42          # radius of the centre circle, relative to the wheel's
+WHEEL_MAX_H = 0.68          # highest image around it, also relative, so they're all similar in size
+WHEEL_ZIGZAG = 4.0          # how far the lines between sectors zigzag (the wheel is 240 wide)
+WHEEL_LINE = 3.6            # their width
+WHEEL_OUTLINE = 0.8         # width of their black outline
+
+
+def _zigzag(middle, angle, start, end):
+    """Points of a zigzag line from radius start to end, like the cut of the VS banner."""
+    along, across = (cos(radians(angle)), sin(radians(angle))), (-sin(radians(angle)), cos(radians(angle)))
+    points = []
+    steps = 4
+    for n in range(steps + 1):
+        radius = start + (end - start) * n / steps
+        zig = (WHEEL_ZIGZAG if n % 2 else -WHEEL_ZIGZAG) if 0 < n < steps else 0
+        points.append((middle + radius * along[0] + zig * across[0], middle + radius * along[1] + zig * across[1]))
+    return points
+
+
+def compose_wheel(images, centre, size, line, edge, fill):
+    """Square image of a wheel: centre in the inner circle and the images around it, each in an equal sector,
+    clockwise from the top, with zigzag lines between them. line and edge = colours of the lines and of
+    their outline. fill = colours at the top and bottom of the inner circle. The outer circle isn't drawn:
+    it's the one in the VS banner. centre can be None."""
+    work = 240                              # sizes and positions are worked out on a small mask
+    r, k = work / 2, size / work
+    count = max(1, len(images))
+    gap = 5                                 # space between the sprites and the centre circle
+
+    def point(angle, radius):
+        return r + radius * cos(radians(angle)), r + radius * sin(radians(angle))
+
+    def disc(draw, radius, fill):
+        draw.ellipse((r - radius, r - radius, r + radius, r + radius), fill=fill)
+
+    cuts = [-90 + (n + 0.5) * 360 / count for n in range(count)] if count > 1 else []
+    inner = r * WHEEL_INNER
+    jobs = []
+    for n, im in enumerate(images):
+        area = Image.new("L", (work, work), 0)
+        d = ImageDraw.Draw(area)
+        middle = -90 + n * 360 / count
+        d.pieslice((1, 1, work - 1, work - 1), middle - 180 / count, middle + 180 / count, fill=255)
+        for angle in cuts:
+            d.line(_zigzag(r, angle, inner, r + 4), fill=0, width=round(WHEEL_LINE) + 4, joint="curve")
+        disc(d, inner + gap, 0)
+        # along the middle line of the sector, starting halfway between both circles
+        radii = sorted(range(round(inner), round(r)), key=lambda radius: abs(radius - (inner + r) / 2))
+        jobs.append((im, area, [point(middle, radius) for radius in radii], r * WHEEL_MAX_H))
+    if centre is not None:
+        area = Image.new("L", (work, work), 0)
+        disc(ImageDraw.Draw(area), inner - gap, 255)
+        jobs.append((centre, area, [(r, r + dy) for dy in (0, -2, 2, -4, 4, -6, 6)], work))
+
+    # zigzag lines and centre circle, drawn bigger and scaled down so they're smooth
+    s = 2 * size
+    unit = s / work
+    canvas = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(canvas)
+    c = s / 2
+    yellow = WHEEL_LINE * 5 / 12            # same proportions as the cut of the VS banner
+    # from the widest to the thinnest, lines and ring together, so they join cleanly
+    for colour, width in (("black", WHEEL_LINE + 2 * WHEEL_OUTLINE), (edge, WHEEL_LINE), (line, yellow)):
+        for angle in cuts:
+            points = [(x * unit, y * unit) for x, y in _zigzag(r, angle, inner, r + 4)]
+            d.line(points, fill=colour, width=round(width * unit), joint="curve")
+        radius = (inner + width / 2) * unit
+        d.ellipse((c - radius, c - radius, c + radius, c + radius), outline=colour, width=round(width * unit))
+    circle = Image.new("L", (s, s), 0)      # the lines end exactly at the outer circle
+    ImageDraw.Draw(circle).ellipse((0, 0, s - 1, s - 1), fill=255)
+    canvas.putalpha(ImageChops.multiply(canvas.getchannel("A"), circle))
+    side = round(2 * (inner - WHEEL_LINE / 2 - WHEEL_OUTLINE) * unit)
+    mask = Image.new("L", (side, side), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, side - 1, side - 1), fill=255)
+    canvas.paste(vertical_gradient(side, side, *fill), ((s - side) // 2,) * 2, mask)
+    canvas = canvas.resize((size, size), Image.LANCZOS)
+
+    for im, area, spots, max_h in jobs:
+        im = trim(im)
+        found = _largest_inside(im, area, spots, max_h)
+        if found:
+            (w, h), (x, y) = found
+            im = im.resize((round(w * k), round(h * k)), Image.NEAREST if w * k > im.width else Image.LANCZOS)
+            canvas.alpha_composite(im, (round(x * k), round(y * k)))
+    return canvas

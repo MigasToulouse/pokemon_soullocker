@@ -1,7 +1,9 @@
+# ToDo List
 
-Redefinition of features:
-    - Gym mode: There shall be a
-    - Unown handling: There shall be 2 unown renders. The 1st one is the actual captured unown, which will show for example the letter "A". The 2nd one is the unown render that will show the exclamation mark "!" to indicate that the unown is not captured yet. The last one is already working withing the code. Its mark will be "?" or empty cell if there is a nickname for that location in the pokemon_list file
-
----
+- Create functional documentation of the project.
+- Create some architecture diagrams to visualize the system design.
+- Update Readme for users to understand the project better (not developer)
+- Create tests and reports -> Check for bugs, dead code and code coverage.
+- Improve efficiency
+- Start front-end
 

@@ -1,23 +1,35 @@
 """Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in output/box.png, with the cap on top.
-The cap is kept in run_config.json, as the default for the next time."""
-from ..core.settings import LEVEL_MAX, LEVEL_MIN, OUTPUT_BOX
+The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
+next leader's Pokémon, or the lowest if upper_cap is false."""
+import os
+
+from ..core.settings import GYM_LIST, LEVEL_MAX, LEVEL_MIN, OUTPUT_BOX
 from ..rendering import render
 from ..run import lists, run_config
 
 
-def valid_level(value):
-    return type(value) is int and LEVEL_MIN <= value <= LEVEL_MAX
+def default_level_cap(config):
+    """(level, why): the next leader's highest or lowest level or, if it isn't known, the saved cap. (None, "") without one."""
+    cap, name = ("max", "highest") if config["rules"].get("upper_cap", True) else ("min", "lowest")
+    if os.path.exists(GYM_LIST):
+        following = lists.next_leader(run_config.leader_order(config), lists.load_teams())
+        level = next((leader.get("levels", {}).get(cap) for leader in config["leaders"]
+                      if following and leader["name"] == following[1]), None)
+        if run_config.valid_level(level):
+            return level, f"{following[1]}'s {name} level"
+    saved = run_config.level_cap(config)
+    return saved, "the last one used" if saved else ""
 
 
-def ask_level_cap(current):
-    """Asks for the level cap. Enter keeps the current one, if there is one."""
-    keep = f", Enter = {current}" if current else ""
+def ask_level_cap(default, why):
+    """Asks for the level cap. Enter = default, if there is one."""
+    enter = f", Enter = {default}, {why}" if default else ""
     print()
     while True:
-        typed = input(f"Lvl cap ({LEVEL_MIN} to {LEVEL_MAX}{keep}): ").strip()
-        if not typed and current:
-            return current
-        if typed.isdecimal() and valid_level(int(typed)):
+        typed = input(f"Lvl cap ({LEVEL_MIN} to {LEVEL_MAX}{enter}): ").strip()
+        if not typed and default:
+            return default
+        if typed.isdecimal() and run_config.valid_level(int(typed)):
             return int(typed)
         print(f"\n  Please type a whole number from {LEVEL_MIN} to {LEVEL_MAX}.\n")
 
@@ -25,9 +37,9 @@ def ask_level_cap(current):
 def run():
     config = run_config.load()          # stops if init hasn't been run
     rows = lists.load_rows()
-    saved = config.get("level_cap")
-    level_cap = ask_level_cap(saved if valid_level(saved) else None)
-    if level_cap != saved:
-        config["level_cap"] = level_cap
+    level_cap = ask_level_cap(*default_level_cap(config))
+    progress = config["progress"]
+    if level_cap != progress.get("level_cap"):
+        progress["level_cap"] = level_cap
         run_config.save(config)
-    render(rows, OUTPUT_BOX, title=f"Lvl cap {level_cap}")
+    render(rows, OUTPUT_BOX, title=f"Lvl cap {level_cap}", winners=progress.get("winners", ()))

@@ -13,9 +13,10 @@ from PIL import Image
 from ..core.naming import slug
 from ..core.progress import Progress
 from ..core.settings import (CEMETERY_SPRITES, POKEAPI_POKEMON_URL, POKEAPI_SPECIES_LIST_URL, POKEDEX,
-                             POKEMON_SPRITE_URLS, POKEMON_SPRITES, POKEMON_THREADS, SHINY_SPRITES)
+                             POKEMON_SPRITE_URLS, POKEMON_SPRITES, POKEMON_THREADS, SHINY_SPRITES, STYLE, WINNER_SPRITE,
+                             WINNER_SPRITES)
 from ..core.web import download_url, get_json
-from ..imaging import greyscale
+from ..imaging import gold_scale, greyscale
 
 
 _pokedex_lock = threading.Lock()
@@ -87,14 +88,14 @@ def _download_sprites(items, label, already=0):
 
 def download_all_pokemon(total):
     """Downloads the sprites of Pokédex #1..total (the ones already there are kept) and
-    writes their names and numbers to pokedex.json."""
+    writes their names and numbers to pokedex.json. Returns the names ([] if the Pokédex wasn't available)."""
     os.makedirs(POKEMON_SPRITES, exist_ok=True)
     try:
         species = get_json(POKEAPI_SPECIES_LIST_URL.format(total))["results"]
     except Exception as e:
         print(f"WARNING: couldn't get the Pokédex from PokeAPI ({e}). "
               "Sprites will be downloaded when they're first drawn.")
-        return
+        return []
     with _pokedex_lock:
         pokedex = _load_pokedex()
         for s in species:
@@ -105,6 +106,7 @@ def download_all_pokemon(total):
     jobs = [(name.capitalize(), lambda name=name: download_pokemon_sprite(
              pokedex[name], os.path.join(POKEMON_SPRITES, name + ".png"))) for name in todo]
     _download_sprites(jobs, "Pokémon sprites", already=len(species) - len(todo))
+    return [s["name"] for s in species]
 
 
 def prefetch_sprites(names):
@@ -131,13 +133,28 @@ def get_sprite(name):
     return Image.open(path).convert("RGBA") if os.path.exists(path) else None
 
 
-def get_dead_sprite(name):
-    """Greyscale version of get_sprite(name). It's made the first time and kept in sprites/cemetery."""
-    path = os.path.join(CEMETERY_SPRITES, os.path.basename(sprite_path(name.rstrip("*"), name.endswith("*"))))
+def _recoloured_sprite(name, path, effect):
+    """get_sprite(name) with effect applied. It's made the first time and kept in path."""
     if not os.path.exists(path):
         sprite = get_sprite(name)
         if sprite is None:
             return None
-        os.makedirs(CEMETERY_SPRITES, exist_ok=True)
-        greyscale(sprite).save(path, "PNG")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        effect(sprite).save(path, "PNG")
     return Image.open(path).convert("RGBA")
+
+
+def _file_name(name):
+    return os.path.basename(sprite_path(name.rstrip("*"), name.endswith("*")))
+
+
+def get_dead_sprite(name):
+    """Greyscale version of get_sprite(name), kept in sprites/cemetery."""
+    return _recoloured_sprite(name, os.path.join(CEMETERY_SPRITES, _file_name(name)), greyscale)
+
+
+def get_winner_sprite(name):
+    """Golden version of get_sprite(name), kept in sprites/winners."""
+    file_name = WINNER_SPRITE.format(name=os.path.splitext(_file_name(name))[0])
+    tones = [tuple(tone) for tone in STYLE["colors"]["gold_scale"]]
+    return _recoloured_sprite(name, os.path.join(WINNER_SPRITES, file_name), lambda im: gold_scale(im, *tones))
