@@ -39,12 +39,14 @@ shared_sprites/                     the Pokémon, shared by every run; filled by
 
 .active_run                         the run in use, written by init_run and switch_run
 
+soullocker.log                      the technical details of the errors, to find their cause
+
 .venv/                              the project's own Python environment, with its packages; created by init
 
 history/                            created by reset, if the old run is kept; only to look back at
     <yyyymmdd>_<name>_history/      run_data/ and images/ of an old run
 ```
 
-`<name>_run_generated`, `shared_sprites`, `.active_run`, `.venv` and `history` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.
+`<name>_run_generated`, `shared_sprites`, `.active_run`, `soullocker.log`, `.venv` and `history` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.
 
 [Modules](modules.md) explains how the code is split, and [Data flow](data-flow.md) which mode uses each file. The names and locations are set in [config.json](config.md).

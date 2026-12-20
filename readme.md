@@ -180,6 +180,8 @@ You only need these if the program asks for them or you want something more. The
 
 **`init_run` was interrupted.** Use `reset`, then `init_run` again.
 
+**It says something went wrong.** It's an error in the program. The details are in the file `soullocker.log`, in the folder of the program: send it to whoever helps you. It can have your computer's user name, in the names of the folders.
+
 More in [Errors and warnings](doc/sw_description/functional/errors.md).
 
 ## Games

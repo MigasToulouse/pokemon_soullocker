@@ -12,6 +12,7 @@
     "_active_run": "the name of the folder of the run in use, when there are several",
     "active_run": ".active_run",
     "history": "history",
+    "log": "soullocker.log",
     "doc_site": "doc/doc_site",
     "venv": ".venv"
   },
@@ -61,9 +62,10 @@
   },
 
   "limits": {
-    "_comment": "gym_size = maximum pairs in a team. level_range = level caps accepted.",
+    "_comment": "gym_size = maximum pairs in a team. level_range = level caps accepted. log_size = bytes of the log before it starts again, keeping one old copy.",
     "gym_size": 6,
-    "level_range": [1, 100]
+    "level_range": [1, 100],
+    "log_size": 500000
   },
 
   "dependencies": {

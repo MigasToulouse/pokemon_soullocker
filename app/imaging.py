@@ -4,6 +4,8 @@ from math import cos, radians, sin
 
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
+from .core.log import log
+
 _rembg_session = None
 
 
@@ -21,6 +23,7 @@ def remove_background_ai(im):
             _rembg_session = new_session("isnet-general-use")
         return remove(im.convert("RGBA"), session=_rembg_session).convert("RGBA")
     except Exception as e:
+        log.exception("rembg failed")
         print("  rembg failed, using the simple method:", e)
         return None
 

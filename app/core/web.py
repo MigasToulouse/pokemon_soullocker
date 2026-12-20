@@ -3,6 +3,7 @@ import json
 import urllib.request
 
 from .files import save_whole
+from .log import log
 from .settings import UA
 
 
@@ -10,10 +11,19 @@ def _open(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30)
 
 
+def _read(url):
+    log.debug("Downloading %s", url)
+    try:
+        with _open(url) as r:
+            return r.read()
+    except Exception as e:
+        log.warning("%s: %s", url, e)       # here, as some callers just try another address
+        raise
+
+
 def download_url(url, dest):
     """Saves the file in dest, whole or not at all."""
-    with _open(url) as r:
-        content = r.read()
+    content = _read(url)
 
     def save(path):
         with open(path, "wb") as f:
@@ -23,10 +33,8 @@ def download_url(url, dest):
 
 
 def get_json(url):
-    with _open(url) as r:
-        return json.load(r)
+    return json.loads(_read(url))
 
 
 def get_text(url):
-    with _open(url) as r:
-        return r.read().decode("utf-8")
+    return _read(url).decode("utf-8")

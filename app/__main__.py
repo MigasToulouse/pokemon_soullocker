@@ -10,7 +10,10 @@ import sys
 if sys.version_info < (3, 8):
     sys.exit("Python 3.8 or newer is needed. Download it from https://www.python.org/downloads/")
 
-from .cli import COMMANDS, LAUNCHER, main  # noqa: E402
+from .cli import COMMANDS, DEBUG, LAUNCHER, main  # noqa: E402
+from .core.files import rel  # noqa: E402
+from .core.log import log, log_started  # noqa: E402
+from .core.settings import LOG_FILE  # noqa: E402
 
 
 def run():
@@ -20,12 +23,19 @@ def run():
     except SystemExit as e:              # the program stopped on purpose, with a message
         if e.code in (None, 0):
             return 0
+        log.warning("Stopped: %s", e.code)
         print(e.code if isinstance(e.code, str) else "")
     except (KeyboardInterrupt, EOFError):  # Ctrl+C, or the input ended in the middle of a question
+        log.info("Cancelled")
         print("\nCancelled.")
-    except Exception:                    # unexpected error: show it instead of closing the window
-        import traceback
-        traceback.print_exc()
+    except Exception as e:               # unexpected error: the details go to the log
+        log.exception("Unexpected error")
+        if log_started():
+            print(f"\nSomething went wrong: {type(e).__name__}: {e}\n"
+                  f"The details are in {rel(LOG_FILE)}: send that file if you ask for help.")
+        else:                            # not in .venv yet, or the log can't be written
+            import traceback
+            traceback.print_exc()
     return 1
 
 
@@ -44,7 +54,7 @@ def script():
 
 if __name__ == "__main__":
     code = run()
-    if sys.argv[1:] in ([], [LAUNCHER]):
+    if not set(sys.argv[1:]) - {LAUNCHER, DEBUG}:
         try:
             input("\nPress Enter to close...")
         except (KeyboardInterrupt, EOFError):

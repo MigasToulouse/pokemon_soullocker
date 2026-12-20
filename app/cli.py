@@ -4,6 +4,7 @@ import importlib
 import sys
 
 from .core import dependencies, environment, paths
+from .core.log import start_log
 from .core.settings import DOCS_DEPENDENCIES, REQUIRED_DEPENDENCIES
 
 MODES = {
@@ -23,6 +24,7 @@ COMMANDS = {
 COMMAND_PACKAGES = {"init": {}, "install_dependencies": {}, "build_docsite": DOCS_DEPENDENCIES}
 
 LAUNCHER = "--launcher"         # added by the files that open the program: see prepare
+DEBUG = "--debug"               # writes every step in the log, not only what goes wrong
 
 
 def ask_name():
@@ -62,7 +64,8 @@ def main():
     From a launcher, init goes first if it's needed, and without a run it starts init_run instead of asking."""
     args = [a.lower() for a in sys.argv[1:]]
     launcher = LAUNCHER in args
-    args = [a for a in args if a != LAUNCHER]
+    debug = DEBUG in args
+    args = [a for a in args if a not in (LAUNCHER, DEBUG)]
     name = next((a for a in args if a in MODES or a in COMMANDS), None)
     words = args[args.index(name) + 1:] if name == "switch_run" else []     # the run to change to
     if launcher and name not in ("init", "install_dependencies"):      # they would ask the same twice
@@ -78,7 +81,8 @@ def main():
             environment.create()
         else:
             environment.check()
-        return environment.run_again(name, *words)
+        return environment.run_again(name, *words, *([DEBUG] if debug else []))
+    start_log(f"{name}, {'run: ' + paths.run_name() if paths.active_run() else 'no active run'}", debug)
     if name in MODES and name not in ("init_run", "switch_run"):
         check_active()
     dependencies.check(COMMAND_PACKAGES.get(name, REQUIRED_DEPENDENCIES))

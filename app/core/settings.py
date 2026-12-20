@@ -44,6 +44,7 @@ SHARED_SPRITES = _path("shared_sprites")             # the folder with those fou
 ACTIVE_RUN = _path("active_run")                     # file with the run in use, when there are several
 SHARED_FOLDERS = [POKEMON_SPRITES, SHINY_SPRITES, CEMETERY_SPRITES, WINNER_SPRITES]
 HISTORY = _path("history")                           # created by reset, when the old run is kept
+LOG_FILE = _path("log")                              # technical details of the errors
 DOC_SITE = _path("doc_site")                         # settings of the website of the documentation
 VENV = _path("venv")                                 # the project's own Python environment
 
@@ -67,6 +68,7 @@ GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]
 # ---------- limits ----------
 GYM_SIZE = CONFIG["limits"]["gym_size"]                         # maximum pairs in a team
 LEVEL_MIN, LEVEL_MAX = CONFIG["limits"]["level_range"]          # accepted level caps
+LOG_SIZE = CONFIG["limits"]["log_size"]                         # bytes
 
 # ---------- dependencies (package -> module; the versions are in pyproject.toml) ----------
 UV_VERSION = CONFIG["dependencies"]["uv_version"]

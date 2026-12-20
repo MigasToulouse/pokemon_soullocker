@@ -8,6 +8,7 @@ import re
 from PIL import Image
 
 from ..core.files import rel
+from ..core.log import log
 from ..core.naming import leader_slugs, slug
 from ..core.progress import Progress
 from ..core.settings import (
@@ -52,8 +53,9 @@ def _download_image(url, dest):
         download_url(url, dest)
         Image.open(dest).verify()
         return True
-    except Exception:
+    except Exception as e:
         if os.path.exists(dest):
+            log.warning("%s isn't a valid image: %s", url, e)
             os.remove(dest)
         return False
 

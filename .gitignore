@@ -6,6 +6,7 @@ __pycache__/
 shared_sprites/
 .active_run
 history/
+soullocker.log*
 
 # the project's own Python environment, with its packages
 .venv/

@@ -38,5 +38,22 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | `couldn't install` a package | Check the messages above it and your internet connection, then try again. |
 | `couldn't build the website` | Check the messages above it. The first time it needs internet. |
 | `Can't find` or `is not valid JSON`, about a file in `app` | Restore that file from the repository. |
+| `Something went wrong` | An error the program didn't expect. The details are in [the log](#the-log). |
 
 When started with a double-click, the window stays open at the end so the message can be read.
+
+## The log
+
+The technical details are written in `soullocker.log`, in the project folder. It's the file to look at, or to send, when asking for help.
+
+| Level | What it has |
+|---|---|
+| `INFO` | Each time the program is used: the mode or command, the run, and the versions of Python and the system |
+| `WARNING` | What failed without stopping the program, such as each download with its address, and the messages of the table above |
+| `ERROR` | Unexpected errors, with the place in the code |
+| `DEBUG` | Every download, only when adding `--debug`: `box --debug` |
+
+- **It stays on your computer:** the program never sends it. Before sharing it, note that it can have the names of your folders, which often include your user name.
+- **One file for every run:** `reset` doesn't delete it. You can delete it at any moment.
+- **It doesn't keep growing:** at 500 KB it's renamed to `soullocker.log.1` and a new one starts. Only one old file is kept.
+- **Before `.venv` is ready** there's no log, so unexpected errors are shown whole in the terminal. The messages of uv when installing packages aren't in the log either.

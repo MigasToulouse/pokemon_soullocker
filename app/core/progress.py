@@ -2,6 +2,8 @@
 followed by a warning that lists exactly what failed and why."""
 import threading
 
+from .log import log
+
 
 class Progress:
     """Progress of a list of downloads in one line of the terminal. Several threads can use it at once."""
@@ -23,6 +25,7 @@ class Progress:
             self._show()
 
     def fail(self, item, reason):
+        log.warning("%s - %s: %s", self.label, item, str(reason) or type(reason).__name__)
         with self._lock:
             self.failed.append((item, str(reason) or type(reason).__name__))
             self._show()

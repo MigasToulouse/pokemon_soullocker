@@ -980,6 +980,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#the-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The log
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1620,6 +1631,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#the-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The log
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1746,9 +1768,47 @@
 <td><code>Can't find</code> or <code>is not valid JSON</code>, about a file in <code>app</code></td>
 <td>Restore that file from the repository.</td>
 </tr>
+<tr>
+<td><code>Something went wrong</code></td>
+<td>An error the program didn't expect. The details are in <a href="#the-log">the log</a>.</td>
+</tr>
 </tbody>
 </table>
 <p>When started with a double-click, the window stays open at the end so the message can be read.</p>
+<h2 id="the-log">The log<a class="headerlink" href="#the-log" title="Permanent link">&para;</a></h2>
+<p>The technical details are written in <code>soullocker.log</code>, in the project folder. It's the file to look at, or to send, when asking for help.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What it has</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INFO</code></td>
+<td>Each time the program is used: the mode or command, the run, and the versions of Python and the system</td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>What failed without stopping the program, such as each download with its address, and the messages of the table above</td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>Unexpected errors, with the place in the code</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td>Every download, only when adding <code>--debug</code>: <code>box --debug</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>It stays on your computer:</strong> the program never sends it. Before sharing it, note that it can have the names of your folders, which often include your user name.</li>
+<li><strong>One file for every run:</strong> <code>reset</code> doesn't delete it. You can delete it at any moment.</li>
+<li><strong>It doesn't keep growing:</strong> at 500 KB it's renamed to <code>soullocker.log.1</code> and a new one starts. Only one old file is kept.</li>
+<li><strong>Before <code>.venv</code> is ready</strong> there's no log, so unexpected errors are shown whole in the terminal. The messages of uv when installing packages aren't in the log either.</li>
+</ul>
 
 
 

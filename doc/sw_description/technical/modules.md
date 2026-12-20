@@ -13,7 +13,7 @@ flowchart TD
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
     imaging["imaging.py<br/>image operations"]
     run["run/<br/>lists, run_config"]
-    core["core/<br/>settings, paths, environment, terminal, dependencies, naming,<br/>pairs, prompts, progress, files, static, web"]
+    core["core/<br/>settings, paths, environment, terminal, dependencies, naming,<br/>pairs, prompts, progress, files, static, web, log"]
     data[("app/config.json<br/>app/static/")]
 
     launcher -->|"python -m app"| main
@@ -33,13 +33,14 @@ flowchart TD
     downloads --> imaging
     downloads --> run
     downloads --> core
+    imaging --> core
     run --> core
     core --> data
 ```
 
 ## Rules
 
-- **Imports only go down.** `core` imports nothing else from the program, and `imaging` only Pillow.
+- **Imports only go down.** `core` imports nothing else from the program, and `imaging` only Pillow and the log.
 - **`cli.py`, `core/`, `commands/init.py` and `commands/install_dependencies.py` use only the standard library.** They run when Pillow and openpyxl may not be installed, which is why `cli` imports the mode or command at the last moment.
 - **The program always runs with the Python of `.venv`.** `cli.py` runs the mode or command with that one if another Python started the program, so the packages never go in the system's.
 - **Only `core/settings.py` reads `config.json` and `games.json`.** The rest import its constants.
@@ -49,7 +50,7 @@ flowchart TD
 
 | Package | Responsibility | Outside libraries |
 |---|---|---|
-| `core/` | Settings, names, the marks in the list, questions, downloads | None |
+| `core/` | Settings, names, the marks in the list, questions, downloads, the log | None |
 | `run/` | The run's files: both lists and `run_config.json` | openpyxl |
 | `imaging.py` | Backgrounds, resizing, recolouring and joining images | Pillow, rembg (optional) |
 | `downloads/` | Getting images and keeping them in `resources/sprites` and `shared_sprites` | Pillow |
