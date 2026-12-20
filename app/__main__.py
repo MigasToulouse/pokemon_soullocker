@@ -1,3 +1,52 @@
-from .cli import main
+"""Entry point: "python -m app [mode or command]", from the project folder. The launchers in the project folder
+(soullocke_windows.bat, soullocke_linux, soullocke_macos) run it after finding Python.
+Any Python can start it: cli.main runs the mode or command with the one in .venv.
+With --launcher, which they add, init and init_run start by themselves if they're needed.
+"uv run <mode or command>" comes in through script().
+With no mode given it asks for one and keeps the window open at the end, so the messages can be read."""
+import os
+import sys
 
-main()
+if sys.version_info < (3, 8):
+    sys.exit("Python 3.8 or newer is needed. Download it from https://www.python.org/downloads/")
+
+from .cli import COMMANDS, LAUNCHER, main  # noqa: E402
+
+
+def run():
+    """Runs the program and returns its exit code."""
+    try:
+        return main()
+    except SystemExit as e:              # the program stopped on purpose, with a message
+        if e.code in (None, 0):
+            return 0
+        print(e.code if isinstance(e.code, str) else "")
+    except (KeyboardInterrupt, EOFError):  # Ctrl+C, or the input ended in the middle of a question
+        print("\nCancelled.")
+    except Exception:                    # unexpected error: show it instead of closing the window
+        import traceback
+        traceback.print_exc()
+    return 1
+
+
+def script():
+    """For "uv run <name>", or just the name of a mode with .venv active (project.scripts in pyproject.toml): the
+    name of the script is the mode or command, and soullocke asks for one. It's always typed in a terminal, so it
+    doesn't wait before closing."""
+    name = os.path.splitext(os.path.basename(sys.argv[0]))[0]
+    if name in COMMANDS and "UV" not in os.environ:     # uv sets it in what it runs
+        print(f"{name} isn't a mode: it looks after the project. Use: uv run {name}")
+        return 1
+    if name != "soullocke":
+        sys.argv[1:] = [name]
+    return run()
+
+
+if __name__ == "__main__":
+    code = run()
+    if sys.argv[1:] in ([], [LAUNCHER]):
+        try:
+            input("\nPress Enter to close...")
+        except (KeyboardInterrupt, EOFError):
+            pass
+    sys.exit(code)

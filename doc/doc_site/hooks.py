@@ -26,6 +26,7 @@ def on_files(files, config):
 
 def on_page_markdown(markdown, **_):
     """GitHub starts a list right after a paragraph, and MkDocs needs an empty line before it."""
+    markdown = markdown.replace("](../../../readme.md)", "](../player_guide.md)")
     lines, code = [], False
     for line in markdown.split("\n"):
         item = re.match(r"(-|\d+\.) ", line)

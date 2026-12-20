@@ -14,7 +14,7 @@
 | 8 (905) | Sword, Shield | 8 gyms, Champion Cup |
 | 9 (1025) | Scarlet, Violet | 8 gyms, Elite Four |
 
-The generation decides which Pokémon are downloaded and offered in the drop-down lists. The players can choose another one in `init`. A Pokémon outside it can still be typed, and its image is downloaded when it's first drawn.
+The generation decides which Pokémon are downloaded and offered in the drop-down lists. The players can choose another one in `init_run`. A Pokémon outside it can still be typed, and its image is downloaded when it's first drawn.
 
 ## Special cases
 

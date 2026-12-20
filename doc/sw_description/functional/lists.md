@@ -1,6 +1,6 @@
 # The Excel lists
 
-A run has two lists, in `resources/run_data`. `init` creates both. Only the first sheet of each is read, and its first row holds the headers.
+A run has two lists, in `resources/run_data`. `init_run` creates both. Only the first sheet of each is read, and its first row holds the headers.
 
 ## pokemon_list.xlsx: the pairs
 
@@ -10,7 +10,7 @@ You fill in this one. It has a row for each pair:
 |---|---|---|---|
 | Pokémon of player 1 | The pair's nickname | Pokémon of player 2 | Where they were caught |
 
-`init` writes the Location column, with every place of the game where Pokémon can be obtained (wild, gift or trade), in play order. You can add rows, for example for a second gift in the same place.
+`init_run` writes the Location column, with every place of the game where Pokémon can be obtained (wild, gift or trade), in play order. You can add rows, for example for a second gift in the same place.
 
 In the rows with a location, both Pokémon cells have a **drop-down list** with every Pokémon of the run in alphabetical order. You can also type something that isn't in it, such as `Onix*` or `Rotom-Wash`. The names are in a hidden, read-only sheet called `Pokemon`: the list must stay the first sheet.
 

@@ -1,6 +1,6 @@
 # Reset mode
 
-Removes the run so that `init` can start a new one. It deletes `resources` (with every downloaded image) and `output`, and touches nothing else.
+Removes the run so that `init_run` can start a new one. It deletes `resources` (with every downloaded image) and `output`, and touches nothing else.
 
 ## Steps
 
@@ -20,6 +20,6 @@ It's a record to look back at. It leaves out the downloaded sprites, and the pro
 ## Special cases
 
 - If there's nothing to remove, it says so and ends.
-- It also works on a run whose `init` was interrupted, or one made by an earlier version.
+- It also works on a run whose `init_run` was interrupted, or one made by an earlier version.
 - If a file is open in another program, it asks you to close it and tries again.
 - If the paths in `config.json` have been edited so that reset would delete the program or something outside the project, it refuses.

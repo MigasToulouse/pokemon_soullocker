@@ -2,13 +2,13 @@
 
 Draws every pair with a nickname, alive or dead, in `output/box.png`, with the level cap across the top.
 
-**Needs:** a finished `init` and at least one row with a nickname.
+**Needs:** a finished `init_run` and at least one row with a nickname.
 
 ## The level cap
 
 It's a whole number from 1 to 100. Press Enter to accept the suggestion, which is the first of these that exists:
 
-1. The level of the **next leader**, which is the first one without a saved team. It's their highest level or their lowest, as chosen in `init`.
+1. The level of the **next leader**, which is the first one without a saved team. It's their highest level or their lowest, as chosen in `init_run`.
 2. The last level cap used, once every leader has a team.
 
 ```

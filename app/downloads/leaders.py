@@ -86,7 +86,7 @@ def download_leaders(game):
 
 
 def get_leader_image(number, name, run):
-    """The leader image of a gym: sprites/leaders/gym<number>_<name>.png, else the image init saved
+    """The leader image of a gym: sprites/leaders/gym<number>_<name>.png, else the image init_run saved
     for that gym number (run = run_config), else it's downloaded by name. Without a number it's the
     Elite Four: elite_four.png, with its members and the champion. White backgrounds are removed."""
     os.makedirs(LEADER_SPRITES, exist_ok=True)

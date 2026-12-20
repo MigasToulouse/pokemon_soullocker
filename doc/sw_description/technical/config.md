@@ -10,11 +10,11 @@ It's split into sections:
 
 | Section | Contents |
 |---|---|
-| `paths` | The folders the program uses (see [Folders](folders.md)). |
+| `paths` | The folders the program uses, including `.venv` (see [Folders](folders.md)). |
 | `files` | File names and name patterns, e.g. `gym{number}_{name}.png`, `{game}_trainer_{gender}.png`, `run_config.json`, both list names. |
 | `lists` | The column headers of `pokemon_list.xlsx` and `gym_list.xlsx`. |
 | `outputs` | Names of the output images. |
-| `dependencies` | Python packages, as `required`, `optional` and `docs` (the website of the documentation) lists. Each entry maps the pip name, with its versions if they matter, to the module it provides. |
+| `dependencies` | Python packages, as `required`, `optional` and `docs` (the website of the documentation) lists. Each entry maps the package to the module it provides, to check if it's there. Their versions are in `pyproject.toml` (see [Packages](../setup/packages.md)). |
 | `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, winner): their file names in `app/static/images`. They come with the program and are never downloaded. |
 | `urls` | Download sources: PokeAPI, the PokeAPI sprite repository, Serebii trainer renders (`render_names` holds the names it writes differently), Pokémon Showdown trainer sprites, and the User-Agent sent with every request. |
 | `downloads` | Download settings, e.g. how many sprites are downloaded in parallel. |

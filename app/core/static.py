@@ -1,5 +1,5 @@
 """The files that come with the program, in app/static: images and data. Nothing here
-downloads them: if a data file is missing, init makes it again first (downloads/static_data.py)."""
+downloads them: if a data file is missing, init_run makes it again first (downloads/static_data.py)."""
 import json
 import os
 import sys

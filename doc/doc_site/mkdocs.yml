@@ -69,11 +69,15 @@ validation:
 nav:
   - Home: README.md
   - Player guide: player_guide.md
+  - Project setup:
+      - setup/overview.md
+      - setup/uv.md
+      - setup/packages.md
   - Functional:
       - functional/overview.md
       - functional/lists.md
       - Modes:
-          - functional/init.md
+          - functional/init_run.md
           - functional/box.md
           - functional/gym.md
           - functional/encounters.md

@@ -1,0 +1,36 @@
+# The project's Python packages, managed with uv. The commands init and install_dependencies install them in .venv
+# with the exact versions in uv.lock. After changing this file, run "uv lock".
+# The names are also in "dependencies" of app/config.json, with the module the program looks for to check each one.
+[project]
+name = "pokemon-soullocker"
+version = "1.0.0"
+description = "Images of the pairs, gym teams and encounters of a two-player Pokémon Soul Link Nuzlocke"
+requires-python = ">=3.8"
+license = { file = "LICENSE" }
+dependencies = ["pillow", "openpyxl"]
+
+# installed only if the user wants them. The names are the ones in app/config.json
+[dependency-groups]
+optional = ["rembg[cpu]"]                               # better background removal
+docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.6,<10"]   # the website of the documentation
+
+# "uv run <name>": soullocke opens the menu, and the rest are the modes and commands of app/cli.py
+[project.scripts]
+soullocke = "app.__main__:script"
+init_run = "app.__main__:script"
+box = "app.__main__:script"
+gym = "app.__main__:script"
+encounters = "app.__main__:script"
+reset = "app.__main__:script"
+init = "app.__main__:script"
+install_dependencies = "app.__main__:script"
+build_docsite = "app.__main__:script"
+
+# the scripts need the project installed in .venv. uv does it linked to this folder, without copying the program
+[build-system]
+requires = ["uv_build>=0.9,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""

@@ -1,0 +1,4 @@
+# line endings the launchers need, also in the ZIP from GitHub
+*.bat text eol=crlf
+soullocke_linux text eol=lf
+soullocke_macos text eol=lf

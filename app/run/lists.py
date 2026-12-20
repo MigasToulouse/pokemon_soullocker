@@ -109,7 +109,7 @@ def add_pokemon_choices(names):
 
 
 def add_leaders(leaders):
-    """Fills the Leader column of a new gym_list.xlsx: GYM_SIZE rows for each leader, in order. Only init
+    """Fills the Leader column of a new gym_list.xlsx: GYM_SIZE rows for each leader, in order. Only init_run
     does this: gym mode writes the teams in these rows and never adds any."""
     wb = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST), GYM_LIST)
     ws = wb.worksheets[0]
@@ -132,8 +132,8 @@ def check_leaders(leaders):
     ws = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST), GYM_LIST).worksheets[0]
     lacking = [leader for leader in leaders if len(_leader_rows(ws, leader)) < GYM_SIZE]
     if lacking:
-        sys.exit(f"{rel(GYM_LIST)} doesn't have the {GYM_SIZE} rows init adds for: {', '.join(lacking)}.\n"
-                 "Add them with the name in the Leader column, or start again with reset and init.")
+        sys.exit(f"{rel(GYM_LIST)} doesn't have the {GYM_SIZE} rows init_run adds for: {', '.join(lacking)}.\n"
+                 "Add them with the name in the Leader column, or start again with reset and init_run.")
 
 
 def save_team(leader, team):
@@ -162,7 +162,7 @@ def load_teams():
     """The teams in gym_list.xlsx: {leader in lower case: [(Pokémon 1, Nickname, Pokémon 2, Location, Leader)]}.
     Only rows with a nickname, so a leader without a team isn't there."""
     if not os.path.exists(GYM_LIST):
-        sys.exit(f"Can't find {rel(GYM_LIST)}. Init creates it: restore it, or start again with reset and init.")
+        sys.exit(f"Can't find {rel(GYM_LIST)}. init_run creates it: restore it, or start again with reset and init_run.")
     wb = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST, read_only=True, data_only=True), GYM_LIST)
     teams = {}
     for values in wb.worksheets[0].iter_rows(min_row=2, max_col=len(GYM_LIST_HEADERS), values_only=True):
@@ -193,7 +193,7 @@ def load_rows(quiet=False, need_nickname=True):
     An empty or "?" Pokémon cell is drawn as Unown "?" (blank in encounters mode).
     quiet = only return the rows: no messages, and no stop if there are none."""
     if not os.path.exists(POKEMON_LIST):
-        sys.exit(f'Can\'t find {rel(POKEMON_LIST)}. Run "python soullocke.py init" first.')
+        sys.exit(f'Can\'t find {rel(POKEMON_LIST)}. Use init_run first.')
     wb = retry_if_locked(lambda: openpyxl.load_workbook(POKEMON_LIST, read_only=True, data_only=True), POKEMON_LIST)
     ws = wb.worksheets[0]
     rows, pending = [], 0
@@ -201,7 +201,7 @@ def load_rows(quiet=False, need_nickname=True):
         cells = _cells(values, 4)
         if not any(cells):
             continue
-        if need_nickname and not cells[1]:          # e.g. a location filled in by init with no catch yet
+        if need_nickname and not cells[1]:          # e.g. a location filled in by init_run with no catch yet
             pending += 1
             continue
         rows.append(tuple(cells))

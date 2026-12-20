@@ -4,24 +4,26 @@ How the code in `app/` is split. An arrow means "imports".
 
 ```mermaid
 flowchart TD
-    launcher["soullocke.py<br/>launcher"]
+    launcher["soullocke_windows.bat, soullocke_linux,<br/>soullocke_macos"]
+    main["__main__.py<br/>errors, closing the window"]
     cli["cli.py<br/>picks the mode or command"]
-    modes["modes/<br/>init, box, gym, encounters, reset"]
-    commands["commands/<br/>install_dependencies,<br/>regen_docsite"]
+    modes["modes/<br/>init_run, box, gym, encounters, reset"]
+    commands["commands/<br/>init, install_dependencies,<br/>build_docsite"]
     rendering["rendering/<br/>table, vs_banner, sparkles,<br/>background, text, style"]
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
     imaging["imaging.py<br/>image operations"]
     run["run/<br/>lists, run_config"]
-    core["core/<br/>settings, dependencies, naming, pairs, prompts,<br/>progress, files, static, web"]
+    core["core/<br/>settings, environment, dependencies, naming, pairs, prompts,<br/>progress, files, static, web"]
     data[("app/config.json<br/>app/static/")]
 
-    launcher --> cli
+    launcher -->|"python -m app"| main
+    main --> cli
     cli -.->|"only after checking<br/>the packages"| modes
     cli -.-> commands
     cli --> core
     commands --> core
     modes --> rendering
-    modes -->|"init only"| downloads
+    modes -->|"init_run only"| downloads
     modes --> run
     modes --> core
     rendering --> downloads
@@ -38,10 +40,11 @@ flowchart TD
 ## Rules
 
 - **Imports only go down.** `core` imports nothing else from the program, and `imaging` only Pillow.
-- **`cli.py`, `core/` and `commands/install_dependencies.py` use only the standard library.** They run when Pillow and openpyxl may not be installed, which is why `cli` imports the mode or command at the last moment.
+- **`cli.py`, `core/`, `commands/init.py` and `commands/install_dependencies.py` use only the standard library.** They run when Pillow and openpyxl may not be installed, which is why `cli` imports the mode or command at the last moment.
+- **The program always runs with the Python of `.venv`.** `cli.py` runs the mode or command with that one if another Python started the program, so the packages never go in the system's.
 - **Only `core/settings.py` reads `config.json` and `games.json`.** The rest import its constants.
-- **`init` writes `run_config.json` last.** The other modes need it, so an interrupted `init` can never pass for a finished one.
-- **Every download goes through `core/web.py`,** except the packages, which pip installs.
+- **`init_run` writes `run_config.json` last.** The other modes need it, so an interrupted `init_run` can never pass for a finished one.
+- **Every download goes through `core/web.py`,** except the packages, which uv installs (`core/environment.py`).
 
 | Package | Responsibility | Outside libraries |
 |---|---|---|
@@ -51,4 +54,4 @@ flowchart TD
 | `downloads/` | Getting images and keeping them in `resources/sprites` | Pillow |
 | `rendering/` | Drawing the table and the banner | Pillow |
 | `modes/` | The steps of each mode, which work on the run | None directly |
-| `commands/` | The commands, which look after the program | pip, MkDocs (run as separate programs) |
+| `commands/` | The commands, which look after the program | uv, MkDocs (run as separate programs) |

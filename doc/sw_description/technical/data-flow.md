@@ -7,7 +7,7 @@ flowchart LR
     static[("app/static/data<br/>games, levels, locations")]
     web["Internet"]
 
-    init(["init"])
+    init_run(["init_run"])
 
     subgraph run_data["resources/run_data"]
         pokemon[("pokemon_list.xlsx")]
@@ -22,10 +22,10 @@ flowchart LR
     encounters(["encounters"])
     output[("output")]
 
-    static --> init
-    web --> init
-    init --> run_data
-    init --> sprites
+    static --> init_run
+    web --> init_run
+    init_run --> run_data
+    init_run --> sprites
     players -->|"pairs"| pokemon
 
     pokemon --> box & gym & encounters
@@ -40,7 +40,7 @@ flowchart LR
 
 `reset` isn't shown: it removes `resources` and `output`, after moving `run_data` and `output` to `backups` if you want a backup.
 
-| File | init | box | gym | encounters |
+| File | init_run | box | gym | encounters |
 |---|---|---|---|---|
 | `pokemon_list.xlsx` | Creates | Reads | Reads | Reads |
 | `gym_list.xlsx` | Creates | Reads | Reads, writes the team | – |

@@ -1,4 +1,4 @@
-"""Init mode: sets up a new run. It needs a clean project: cli.check_no_run asks for a reset otherwise.
+"""init_run mode: sets up a new run. It needs a clean project: cli.check_no_run asks for a reset otherwise.
 The Python packages are checked before this module is imported (see cli.main). install_dependencies installs them.
 First it asks everything, without creating or downloading anything:
 1. game (its locations and leader levels are looked up in app/static/data, after the questions)
@@ -117,7 +117,7 @@ def create_structure():
 
 # ---------- 6. locations ----------
 def fill_locations(names, new_lists):
-    """Adds the game's locations to pokemon_list.xlsx if it was created in this init (an existing list
+    """Adds the game's locations to pokemon_list.xlsx if it was created in this init_run (an existing list
     is left alone). The Location column of gym_list.xlsx always starts empty."""
     if POKEMON_LIST in new_lists:
         lists.add_locations(POKEMON_LIST, names)
@@ -125,7 +125,7 @@ def fill_locations(names, new_lists):
         print(f"{rel(POKEMON_LIST)} isn't new, so no locations were added.")
 
 
-# ---------- init ----------
+# ---------- init_run ----------
 def run():
     section(1, "Game")
     game = ask_game()

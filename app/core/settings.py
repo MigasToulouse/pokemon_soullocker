@@ -49,8 +49,9 @@ OUTPUT = _path("output")
 GYMS = _path("gyms")
 BACKUPS = _path("backups")                           # created by reset, when a backup is wanted
 DOC_SITE = _path("doc_site")                         # settings of the website of the documentation
+VENV = _path("venv")                                 # the project's own Python environment
 FOLDERS = [RESOURCES, RUN_DATA, SPRITES, POKEMON_SPRITES, SHINY_SPRITES, LEADER_SPRITES, TRAINER_SPRITES,
-           CEMETERY_SPRITES, WINNER_SPRITES, MEDAL_SPRITES, OUTPUT, GYMS]   # created by init
+           CEMETERY_SPRITES, WINNER_SPRITES, MEDAL_SPRITES, OUTPUT, GYMS]   # created by init_run
 
 # ---------- files ----------
 _files = CONFIG["files"]
@@ -80,7 +81,7 @@ OUTPUT_ELITE_FOUR = os.path.join(*CONFIG["paths"]["gyms"].split("/"), CONFIG["ou
 GYM_SIZE = CONFIG["limits"]["gym_size"]                         # maximum pairs in a team
 LEVEL_MIN, LEVEL_MAX = CONFIG["limits"]["level_range"]          # accepted level caps
 
-# ---------- dependencies (pip package -> module) ----------
+# ---------- dependencies (package -> module; the versions are in pyproject.toml) ----------
 REQUIRED_DEPENDENCIES = CONFIG["dependencies"]["required"]
 OPTIONAL_DEPENDENCIES = CONFIG["dependencies"]["optional"]
 DOCS_DEPENDENCIES = CONFIG["dependencies"]["docs"]             # to make the website of the documentation

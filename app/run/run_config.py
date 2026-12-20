@@ -1,4 +1,4 @@
-"""run_data/run_config.json: the game, the players, the rules and the leaders of this run, written by init, and
+"""run_data/run_config.json: the game, the players, the rules and the leaders of this run, written by init_run, and
 its progress, kept up to date by later modes: level_cap (box) and winners (gym)."""
 import json
 import sys
@@ -8,7 +8,7 @@ from ..core.settings import GAMES, LEVEL_MAX, LEVEL_MIN, RUN_CONFIG
 
 ELITE_FOUR = "Elite Four"      # its name, unless the game has elite_four_name
 
-NOT_SET_UP = 'The project isn\'t set up yet. Run "python soullocke.py init" first.'
+NOT_SET_UP = 'There\'s no run yet. Use init_run first.'
 
 
 def _dump(data):
@@ -36,7 +36,7 @@ def save(data):
 
 
 def load():
-    """The run config. Stops the program if init hasn't been run (or the file is broken)."""
+    """The run config. Stops the program if init_run hasn't been run (or the file is broken)."""
     try:
         with open(RUN_CONFIG, encoding="utf-8") as f:
             data = json.load(f)
@@ -49,7 +49,7 @@ def load():
     except FileNotFoundError:
         sys.exit(NOT_SET_UP)
     except Exception as e:
-        sys.exit(f'{rel(RUN_CONFIG)} is not valid ({e}). Run "python soullocke.py reset" and then "init".')
+        sys.exit(f'{rel(RUN_CONFIG)} is not valid ({e}). Use reset and then init_run.')
 
 
 def valid_level(value):

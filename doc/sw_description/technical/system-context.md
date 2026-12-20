@@ -19,7 +19,7 @@ flowchart LR
         serebii["Serebii<br/>3D renders of trainers"]
         showdown["Pokémon Showdown<br/>trainer sprites"]
         tracker["Nuzlocke Tracker data<br/>levels, locations<br/>(if a data file is missing)"]
-        pypi["PyPI<br/>Python packages<br/>(only in install_dependencies)"]
+        pypi["PyPI<br/>Python packages, with uv<br/>(init, install_dependencies)"]
     end
 
     players -->|"write the pairs"| excel
@@ -36,4 +36,4 @@ flowchart LR
     pypi -.-> app
 ```
 
-`init` makes nearly all the downloads. The other modes only download an image the first time it's needed.
+`init_run` makes nearly all the downloads. The other modes only download an image the first time it's needed.

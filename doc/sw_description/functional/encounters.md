@@ -2,7 +2,7 @@
 
 Draws the encounters still to be done in `output/encounters_left.png`. It asks nothing.
 
-**Needs:** a finished `init`.
+**Needs:** a finished `init_run`.
 
 - An encounter is **left** if Pokémon 1, Pokémon 2 or both are empty or `?`, with or without a nickname.
 - `MISSED` rows aren't left: that chance is already used.

@@ -17,10 +17,15 @@ It knows the leaders, levels and locations of [34 games](#games), from Red to Vi
 ## Get started
 
 1. **Download it.** On GitHub, click **Code**, then **Download ZIP**, and unzip it wherever you like.
-2. **Open it.** Double-click `soullocke.py`. If that doesn't work, open a terminal in the folder and type `python soullocke.py`.
-3. **The first time, type `install_dependencies`** and press Enter. It installs the Python packages the program needs. It also offers some optional ones: press Enter to skip them.
-4. **Open it again, type `init`** and press Enter. It asks for the game, the generations, your rules, and the gender and name of each player. Press Enter to accept a suggested answer.
+2. **Open it** with a double-click on the file for your system:
+   - **Windows:** `soullocke_windows.bat`
+   - **macOS:** `soullocke_macos`
+   - **Linux:** `soullocke_linux`
+3. **The first time, it gets itself ready.** It installs the Python packages it needs, in a folder of the project (`.venv`) and not in your system. It also offers some optional ones: press Enter to skip them.
+4. **Set up your run.** It goes on by itself and asks for the game, the generations, your rules, and the gender and name of each player. Press Enter to accept a suggested answer.
 5. **Wait until it says `Ready`.** It's downloading hundreds of images, so it can take a while, but it won't ask anything more.
+
+From then on, opening the program shows a menu where you type what you want.
 
 ## Play
 
@@ -42,7 +47,7 @@ It knows the leaders, levels and locations of [34 games](#games), from Red to Vi
 
 Every pair needs a nickname to appear in the box and to go to a gym.
 
-**2. Make your images.** Open `soullocke.py` again and type what you want:
+**2. Make your images.** Open the program again and type what you want:
 
 | Type | You get | Where |
 |---|---|---|
@@ -52,22 +57,27 @@ Every pair needs a nickname to appear in the box and to go to a gym.
 
 A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the pairs that fought are now golden and the level cap moves on to the next leader.
 
-**3. Start another run.** Type `reset`. It can keep a backup of your lists and images, and asks you to confirm before deleting anything. Then use `init` again.
+**3. Start another run.** Type `reset`. It can keep a backup of your lists and images, and asks you to confirm before deleting anything. The next time you open the program, it sets up the new one.
 
-If you prefer the terminal, you can go straight to what you want: `python soullocke.py box`.
+If you prefer the terminal, you can go straight to what you want: `.\soullocke_windows box` on Windows, `./soullocke_macos box` on macOS or `./soullocke_linux box` on Linux.
 
 ## Other commands
 
-These two look after the program and never touch your run. Type them in the same place as `box` or `gym`:
+These look after the program and never touch your run. Type them in the same place as `box` or `gym`:
 
 | Type | What it does | When |
 |---|---|---|
-| `install_dependencies` | Installs the Python packages the program needs | Once, before your first `init` |
-| `regen_docsite` | Makes the documentation as a website. Then open `documentation.html`. | Only if you want to read it that way |
+| `init` | Gets the program ready: prepares Python and installs its packages | It starts by itself the first time |
+| `install_dependencies` | Installs the packages that are missing | To add an optional one later, or if the program asks for it |
+| `build_docsite` | Builds the documentation as a website. Then open `documentation.html`. | Only if you want to read it that way |
 
-`regen_docsite` needs some extra packages: say yes when `install_dependencies` offers them.
+`build_docsite` needs some extra packages: say yes when `install_dependencies` offers them.
 
 ## Questions and problems
+
+**The file doesn't open on macOS or Linux.** Open a terminal in the folder and type `sh soullocke_macos` or `sh soullocke_linux`. The first time, macOS may block it because it was downloaded: allow it in System Settings, Privacy & Security.
+
+**It says the program isn't ready to be used.** Use `init`, then try again.
 
 **It says Python packages are missing.** Use `install_dependencies`, then try again.
 
@@ -83,7 +93,7 @@ These two look after the program and never touch your run. Type them in the same
 
 **The background of an image isn't removed well.** Use `install_dependencies` and say yes to `rembg`, then make the image again.
 
-**`init` was interrupted.** Use `reset`, then `init` again.
+**`init_run` was interrupted.** Use `reset`, then `init_run` again.
 
 **Can I have two runs at once?** Not in the same folder. Use a copy of the program for each one.
 

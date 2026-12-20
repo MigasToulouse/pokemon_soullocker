@@ -2,7 +2,7 @@
 
 Chooses the team for a leader, saves it in `gym_list.xlsx` and draws it.
 
-**Needs:** a finished `init`, at least one pair that can be chosen and a leader without a team.
+**Needs:** a finished `init_run`, at least one pair that can be chosen and a leader without a team.
 
 ## Flow
 

@@ -13,7 +13,7 @@ def is_left(row):
 
 
 def run():
-    run_config.load()          # stops if init hasn't been run
+    run_config.load()          # stops if init_run hasn't been run
     rows = [row for row in lists.load_rows(need_nickname=False) if is_left(row)]
     if not rows:
         print("No encounters left: every row has both Pokémon or is MISSED. No image was made.")

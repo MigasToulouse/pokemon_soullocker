@@ -15,7 +15,8 @@
     "output": "output",
     "gyms": "output/gyms",
     "backups": "backups",
-    "doc_site": "doc/doc_site"
+    "doc_site": "doc/doc_site",
+    "venv": ".venv"
   },
 
   "files": {
@@ -53,10 +54,10 @@
   },
 
   "dependencies": {
-    "_comment": "pip package -> module it provides, installed by install_dependencies. Optional ones and docs (the website of the documentation) are offered, not forced.",
+    "_comment": "package -> module it provides, to check if it's there. pyproject.toml holds the same packages with their versions: optional and docs (the website of the documentation) are its groups with those names, offered and not forced.",
     "required": {"pillow": "PIL", "openpyxl": "openpyxl"},
-    "optional": {"rembg[cpu]": "rembg"},
-    "docs": {"mkdocs>=1.6,<2": "mkdocs", "mkdocs-material>=9.6,<10": "material"}
+    "optional": {"rembg": "rembg"},
+    "docs": {"mkdocs": "mkdocs", "mkdocs-material": "material"}
   },
 
   "static_images": {

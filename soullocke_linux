@@ -1,0 +1,27 @@
+#!/bin/sh
+# Pokemon Soullocker - Copyright (C) 2026 Juan Francisco Mateo
+# Licensed under the GNU General Public License, version 3. See LICENSE.
+#
+# Linux launcher: gets the program ready the first time (init) and sets up the run if there is none (init_run).
+# Double-click it, or run it from a terminal with a mode or command: ./soullocke_linux box
+cd "$(dirname "$0")" || exit 1
+
+# double-clicked on a desktop that doesn't open a terminal by itself: look for one
+if [ $# -eq 0 ] && [ ! -t 0 ] && [ ! -t 1 ] && [ -n "$DISPLAY$WAYLAND_DISPLAY" ]; then
+    command -v gnome-terminal >/dev/null && exec gnome-terminal -- ./soullocke_linux
+    for terminal in x-terminal-emulator konsole xfce4-terminal xterm; do
+        command -v "$terminal" >/dev/null && exec "$terminal" -e ./soullocke_linux
+    done
+fi
+
+stop() {
+    printf '%s\n' "$@"
+    if [ -t 0 ]; then
+        printf '\nPress Enter to close...'
+        read -r _
+    fi
+    exit 1
+}
+
+python3 -c "" 2>/dev/null || stop "Python 3 isn't installed." "Install it with your package manager, e.g.: sudo apt install python3 python3-venv"
+exec python3 -m app --launcher "$@"

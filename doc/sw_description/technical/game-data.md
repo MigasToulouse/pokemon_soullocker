@@ -4,7 +4,7 @@ The three files in `app/static/data` come with the program.
 
 ## games.json
 
-`app/static/data/games.json` has one entry for each of the 34 supported games, with everything Init mode needs for it. Emerald, for example:
+`app/static/data/games.json` has one entry for each of the 34 supported games, with everything init_run mode needs for it. Emerald, for example:
 
 ```json
 "emerald": {
@@ -28,7 +28,7 @@ Paired versions only say what's different: `"sapphire": {"same_as": "ruby", "nam
 | `name` | The name shown to the user. |
 | `same_as` | Another game whose data this one has, except for the fields written here. That game can't have a `same_as` itself. |
 | `boy` / `girl` | The main character for each gender (the Pokémon Showdown sprite name). |
-| `generation` | The generation of the Pokémon that can be caught in the game. Remakes have the original game's: FireRed/LeafGreen 1, HeartGold/SoulSilver 2, Omega Ruby/Alpha Sapphire 3, Brilliant Diamond/Shining Pearl 4. This is only the **default** offered in Init mode; the players choose how many generations their run includes. |
+| `generation` | The generation of the Pokémon that can be caught in the game. Remakes have the original game's: FireRed/LeafGreen 1, HeartGold/SoulSilver 2, Omega Ruby/Alpha Sapphire 3, Brilliant Diamond/Shining Pearl 4. This is only the **default** offered in init_run mode; the players choose how many generations their run includes. |
 | `trainer_tags` | Pokémon Showdown sprite variants, tried in order, so the trainers and leaders match the game's art style. These are not generations. |
 | `renders` | `true` in the games with 3D characters (X/Y and later, including Omega Ruby/Alpha Sapphire and Brilliant Diamond/Shining Pearl): trainers and leaders use 3D renders instead of sprites. |
 | `route_file`, `league_file` | The game's files in the Nuzlocke Tracker data. Only used to make the data files again. |
@@ -40,7 +40,7 @@ Paired versions only say what's different: `"sapphire": {"same_as": "ruby", "nam
 
 ## leaders_levels.json and location_encounters.json
 
-The game's key (`emerald`) also finds its entry in the other two files in `app/static/data`. If one of those two is missing, Init mode downloads the data and makes it again for every game, right after the questions. If it can't, it stops without creating a run.
+The game's key (`emerald`) also finds its entry in the other two files in `app/static/data`. If one of those two is missing, init_run mode downloads the data and makes it again for every game, right after the questions. If it can't, it stops without creating a run.
 
 | File | Contents |
 |---|---|
@@ -57,4 +57,4 @@ The Johto games use `elite_four_after`. [Games](../functional/games.md) explains
 ## Adding a game
 
 1. Add its entry to `games.json`, with `same_as` if it's a paired version, `route_file` and `league_file`.
-2. Add its levels and locations to the other two files. The leaders' names must be the same as in `gyms` and `elite_four_name`. If both files are deleted, `init` makes them again for every game. Use `level_fixes` where the source is wrong.
+2. Add its levels and locations to the other two files. The leaders' names must be the same as in `gyms` and `elite_four_name`. If both files are deleted, `init_run` makes them again for every game. Use `level_fixes` where the source is wrong.

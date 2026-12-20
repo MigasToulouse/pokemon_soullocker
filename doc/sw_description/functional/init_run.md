@@ -1,19 +1,19 @@
-# Init mode
+# init_run mode
 
 Sets up a new run. It first asks everything, then does the rest by itself, so it can be left running.
 
 **Needs:** a clean project, without `resources` or `output`, and internet. If there's already a run, even an unfinished one, it says so and stops without changing anything. Use [reset](reset.md) first.
 
-**It doesn't install anything.** If a Python package is missing, it says which and stops: use [install_dependencies](commands.md) first. If only the optional `rembg` is missing, it mentions it and goes on.
+**It doesn't install anything.** The command [init](commands.md) has to be used once before it, which the launchers do by themselves. They also start `init_run` when there's no run. If a Python package is missing, it says which and asks you to use `install_dependencies`. If only the optional `rembg` is missing, it mentions it and goes on.
 
 ## Flow
 
 ```mermaid
 flowchart TD
-    start(["init"]) --> clean{"Is there<br/>already a run?"}
+    start(["init_run"]) --> clean{"Is there<br/>already a run?"}
     clean -->|yes| stop1(["Stops: use reset first"])
-    clean -->|no| packages{"Are the Python<br/>packages there?"}
-    packages -->|no| stop3(["Stops: use<br/>install_dependencies first"])
+    clean -->|no| packages{"Is the program<br/>ready?"}
+    packages -->|no| stop3(["Stops: use init or<br/>install_dependencies first"])
 
     subgraph questions["Questions: nothing created yet"]
         game["1. Game"] --> gens["2. Generations"] --> rules["3. Rules<br/>winners, level cap"] --> who["4. Players<br/>gender and name"]
@@ -53,13 +53,13 @@ Both players may have the same gender. Nothing has been created for the run unti
 3. **Locations and leaders in the lists.** Fills in the Location column of `pokemon_list.xlsx` and the Leader column of `gym_list.xlsx`.
 4. **Pokémon.** Downloads every Pokémon up to the chosen generation and adds the drop-down lists.
 5. **Players.** Downloads the game's main character for each player.
-6. **Run config.** Saves the choices. This is always last: if `init` is interrupted before it, the run isn't valid and needs a `reset`.
+6. **Run config.** Saves the choices. This is always last: if `init_run` is interrupted before it, the run isn't valid and needs a `reset`.
 
 It ends with a line such as `Ready: Ana / Beto - Emerald (up to 3rd gen, 386 Pokémon)`.
 
 ## Images of trainers
 
-- **From X/Y on**, including the remakes made since then, leaders and players are 3D renders. The few without one get a sprite, and `init` lists them.
+- **From X/Y on**, including the remakes made since then, leaders and players are 3D renders. The few without one get a sprite, and `init_run` lists them.
 - **In older games** they're sprites, in the style of that game when there's one.
 - To use your own, replace the file in `resources/sprites/leaders` or `resources/sprites/trainers`, keeping its name.
 

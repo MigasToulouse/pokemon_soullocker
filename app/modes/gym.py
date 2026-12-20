@@ -126,7 +126,7 @@ def ask_team(rows, used):
 
 # ---------- gym ----------
 def run():
-    config = run_config.load()          # stops if init hasn't been run
+    config = run_config.load()          # stops if init_run hasn't been run
     rows = lists.load_rows()
     order = run_config.leader_order(config)
     teams = lists.load_teams()

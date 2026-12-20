@@ -6,6 +6,9 @@ resources/
 output/
 backups/
 
+# the project's own Python environment, with its packages
+.venv/
+
 # HTML documentation, made by mkdocs
 doc/doc_site/site/
 doc/doc_site/.cache/

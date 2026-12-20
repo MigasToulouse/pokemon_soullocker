@@ -1,6 +1,6 @@
 """Rebuilds the data files in app/static/data when they're missing: leaders_levels.json and
 location_encounters.json, for every game, from the Nuzlocke Tracker data. They come with the program, so
-this is only a fallback for init. Changes here must keep giving the same files as the ones in the repository."""
+this is only a fallback for init_run. Changes here must keep giving the same files as the ones in the repository."""
 import json
 import os
 import re
@@ -134,5 +134,5 @@ def restore_missing():
         try:
             create()
         except Exception as e:
-            sys.exit(f"Couldn't create {rel(path)} ({e}).\nCheck the connection and run init again, or restore "
+            sys.exit(f"Couldn't create {rel(path)} ({e}).\nCheck the connection and run init_run again, or restore "
                      "the file from the repository. No run was created.")

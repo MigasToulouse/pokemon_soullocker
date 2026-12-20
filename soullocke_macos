@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pokemon Soullocker - Copyright (C) 2026 Juan Francisco Mateo
+# Licensed under the GNU General Public License, version 3. See LICENSE.
+#
+# macOS launcher: gets the program ready the first time (init) and sets up the run if there is none (init_run).
+# Double-click it, or run it from a terminal with a mode or command: ./soullocke_macos box
+cd "$(dirname "$0")" || exit 1
+
+stop() {
+    printf '%s\n' "$@"
+    if [ -t 0 ]; then
+        printf '\nPress Enter to close...'
+        read -r _
+    fi
+    exit 1
+}
+
+python3 -c "" 2>/dev/null || stop "Python 3 isn't installed." "Download it from https://www.python.org/downloads/ and open this file again."
+exec python3 -m app --launcher "$@"

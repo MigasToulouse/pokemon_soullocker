@@ -1,24 +1,47 @@
 # Commands
 
-Modes work on the run. Commands look after the program itself: they can be used at any time, with or without a run, and never touch it. They're started like a mode, such as `python soullocke.py regen_docsite`, and are in the same menu.
+Modes work on the run. Commands look after the program itself: they can be used at any time, with or without a run, and never touch it. They're started like a mode, such as `.\soullocke_windows init`, and are in the same menu. With uv, `uv run init` works too (see [Using uv](../setup/uv.md)).
+
+| Command | What it does | When |
+|---|---|---|
+| `init` | Creates the Python environment and installs the packages | The first time |
+| `install_dependencies` | Installs the packages that are missing | To add an optional one, or if a mode asks for it |
+| `build_docsite` | Builds the website of the documentation | After changing a document |
+
+Don't confuse `init` with the mode [init_run](init_run.md): `init` gets the **program** ready, once, and `init_run` sets up each **run**.
+
+## init
+
+Gets the program ready to be used. The launchers start it by themselves the first time. Nothing else works until it has been used once, except with `uv run`, which gets the required packages by itself. It needs internet.
+
+1. **Creates `.venv`,** a Python environment inside the project. The program always runs in it. Your system's Python is only used to create it.
+2. **Installs the packages** in `.venv`, as `install_dependencies` does.
+
+The packages are managed with [uv](https://docs.astral.sh/uv/). If you have it, the program uses it. If not, `init` puts a copy in `.venv`.
+
+It can be used again without any harm: what's already there is left as it is. If `.venv` no longer works, for example because the Python it was made with was removed, it's created again. To remove everything it installed, delete the `.venv` folder.
 
 ## install_dependencies
 
-Installs the Python packages the program needs. Use it once, before the first `init`. It needs internet.
+Installs in `.venv` the Python packages that are missing. It doesn't create `.venv`: without it, it asks you to use `init`.
 
 | Packages | What for | Installed |
 |---|---|---|
 | `pillow`, `openpyxl` | Making the images and reading the Excel lists | Always |
-| `rembg[cpu]` | Removing the background of images much better | Only if you say yes (Enter = no) |
-| `mkdocs`, `mkdocs-material` | Making the website of the documentation | Only if you say yes (Enter = no) |
+| `rembg` | Removing the background of images much better | Only if you say yes (Enter = no) |
+| `mkdocs`, `mkdocs-material` | Building the website of the documentation | Only if you say yes (Enter = no) |
 
-- Packages already installed are left as they are, so it can be used again, for example to add an optional one.
-- If one can't be installed, it stops and shows the command to do it by hand.
+Everyone gets the same versions. If one can't be installed, it stops and says which.
 
-**Nothing else installs packages.** The modes and `regen_docsite` check the ones they need and, if any is missing, they say which, ask you to use `install_dependencies` and stop without changing anything. If only `rembg` is missing, `init` mentions it and goes on.
+## build_docsite
 
-## regen_docsite
+Builds the website of the documentation from the documents in `doc`. The website isn't part of the project's repository, so it has to be built to read it, and built again after changing a document. Then open `documentation.html`, in the project folder.
 
-Makes the website of the documentation again, from the documents in `doc`. Use it after changing any of them, or the first time you want to read it as a website. Then open `documentation.html`, in the project folder.
+It needs the `mkdocs` packages, and internet the first time. If a document has a broken link, it shows a warning and builds the website anyway.
 
-It needs the `mkdocs` packages, and internet the first time. If a document has a broken link, it shows a warning and makes the website anyway.
+## What the other modes check
+
+Nothing else in the program creates `.venv` or installs packages. Every mode, and `build_docsite`, checks what it needs before starting and stops without changing anything if it's missing:
+
+- Without `.venv`, it asks you to use `init`. A launcher starts it instead.
+- Without a package, it says which and asks you to use `install_dependencies`. If it's only `rembg`, `init_run` mentions it and goes on.

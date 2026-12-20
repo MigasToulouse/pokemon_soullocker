@@ -1,4 +1,4 @@
-"""Reset mode: goes back to how the project was before init, to start a new run. In order:
+"""Reset mode: goes back to how the project was before init_run, to start a new run. In order:
 1. shows what is there (game, players, pairs and images)
 2. asks if a backup is wanted (default: yes) and its name (default: the game's)
 3. asks to type the word "reset"
@@ -49,8 +49,8 @@ def show_summary(folders):
         game = run["game_name"]
         print(f"  Game: {game}")
         print(f"  Players: {' / '.join(p['name'] for p in run['players'])}")
-    except Exception:           # init was never finished, or the file is broken
-        print("  (no valid run config: init wasn't finished)")
+    except Exception:           # init_run was never finished, or the file is broken
+        print("  (no valid run config: init_run wasn't finished)")
     if os.path.exists(POKEMON_LIST):
         try:
             print(f"  Pairs in {os.path.basename(POKEMON_LIST)}: {len(load_rows(quiet=True))}")
@@ -116,4 +116,4 @@ def run():
         if os.path.isdir(folder):           # output/ is already gone if it was moved to the backup
             retry_if_locked(lambda: shutil.rmtree(folder), folder)
             print("Deleted", rel(folder))
-    print('\nDone. Run "python soullocke.py init" to start a new run.')
+    print('\nDone. Use init_run to start a new run.')

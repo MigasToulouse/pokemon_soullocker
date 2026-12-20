@@ -41,7 +41,7 @@ def download_medals(game):
 
 
 def get_medal(game, number, name):
-    """The medal of a gym leader, downloaded if init couldn't. None for the Elite Four or if there isn't one."""
+    """The medal of a gym leader, downloaded if init_run couldn't. None for the Elite Four or if there isn't one."""
     if number is None:
         return None
     path = medal_path(number, name)

@@ -35,7 +35,7 @@ def ask_level_cap(default, why):
 
 
 def run():
-    config = run_config.load()          # stops if init hasn't been run
+    config = run_config.load()          # stops if init_run hasn't been run
     rows = lists.load_rows()
     level_cap = ask_level_cap(*default_level_cap(config))
     progress = config["progress"]
