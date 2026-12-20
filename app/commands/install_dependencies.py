@@ -1,0 +1,7 @@
+"""install_dependencies: installs the missing Python packages. Modes and the other commands only check them.
+Standard library only, as it runs when the packages aren't there yet."""
+from ..core import dependencies
+
+
+def run():
+    dependencies.install()

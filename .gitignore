@@ -6,4 +6,8 @@ resources/
 output/
 backups/
 
+# HTML documentation, made by mkdocs
+doc/doc_site/site/
+doc/doc_site/.cache/
+
 .mypy_cache/

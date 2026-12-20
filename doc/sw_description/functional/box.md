@@ -1,0 +1,26 @@
+# Box mode
+
+Draws every pair with a nickname, alive or dead, in `output/box.png`, with the level cap across the top.
+
+**Needs:** a finished `init` and at least one row with a nickname.
+
+## The level cap
+
+It's a whole number from 1 to 100. Press Enter to accept the suggestion, which is the first of these that exists:
+
+1. The level of the **next leader**, which is the first one without a saved team. It's their highest level or their lowest, as chosen in `init`.
+2. The last level cap used, once every leader has a team.
+
+```
+Lvl cap (1 to 100, Enter = 17, Bugsy's highest level):
+```
+
+The answer is saved, and gym mode shows it too. Gym mode never asks for it, so **run box again after a gym** to move on to the next level cap.
+
+The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. To correct a level for this run only, edit `levels` in [run_config.json](../technical/run-config.md).
+
+## What is drawn
+
+- Winners are golden, with a medal above the nickname. A dead winner is drawn as dead.
+- Dead, missed, shiny and unknown Pokémon: see [Images](images.md).
+- Rows without a nickname are left out, and the program says how many.

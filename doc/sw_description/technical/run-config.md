@@ -1,0 +1,50 @@
+# The run: `run_config.json`
+
+`resources/run_data/run_config.json` records everything Init mode chose and generated. Box, Gym and Encounters modes read it instead of asking again.
+
+| Key | Contents |
+|---|---|
+| `created` | Date and time of the Init run. |
+| `game`, `game_name` | The game key (e.g. `emerald`) and its display name. |
+| `generations` | The generation chosen: the run includes every Pokémon up to it. |
+| `players` | For each player: `name`, `gender`, and `image` (the trainer image's file). |
+| `rules` | What was chosen in Init. It doesn't change during the run. |
+| `rules.winners_banned` | `true` if a pair used against a leader can't be used against another one. |
+| `rules.upper_cap` | `true` if the level cap is the highest level among each leader's Pokémon, `false` if it's the lowest. |
+| `progress` | What the other modes keep up to date. |
+| `progress.level_cap` | The last level cap entered in Box mode. `null` until Box is used. |
+| `progress.winners` | The nicknames in `gym_list.xlsx`, without repeating any. Init writes it empty, and Gym mode updates it. |
+| `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
+
+`levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. Changing them here only affects this run.
+
+A run made by an earlier version, with another structure, can't be used: the modes say so and stop. Reset still works on it.
+
+## Example
+
+```json
+{
+  "created": "2026-12-18T22:34:27",
+  "game": "soulsilver",
+  "game_name": "SoulSilver",
+  "generations": 2,
+  "players": [
+    {"name": "Ana", "gender": "boy", "image": "soulsilver_trainer_boy.png"},
+    {"name": "Beto", "gender": "girl", "image": "soulsilver_trainer_girl.png"}
+  ],
+  "rules": {
+    "winners_banned": false,
+    "upper_cap": true
+  },
+  "progress": {
+    "level_cap": 17,
+    "winners": ["Champ", "Ruby"]
+  },
+  "leaders": [
+    {"number": 1, "name": "Falkner", "levels": {"min": 9, "max": 13}, "image": "gym1_falkner.png"},
+    ...
+    {"number": null, "name": "Elite Four", "levels": {"min": 40, "max": 50}, "image": "elite_four.png", "members": ["Will", "Koga", "Bruno", "Karen"], "champion": "Lance"},
+    ...
+  ]
+}
+```

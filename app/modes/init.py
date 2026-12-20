@@ -1,5 +1,5 @@
 """Init mode: sets up a new run. It needs a clean project: cli.check_no_run asks for a reset otherwise.
-The Python dependencies are checked and installed before this module is imported (see cli.main).
+The Python packages are checked before this module is imported (see cli.main). install_dependencies installs them.
 First it asks everything, without creating or downloading anything:
 1. game (its locations and leader levels are looked up in app/static/data, after the questions)
 2. generations

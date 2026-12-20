@@ -8,7 +8,7 @@ _rembg_session = None
 
 
 def remove_background_ai(im):
-    """Background removal with the rembg AI model, if it's installed (pip install "rembg[cpu]").
+    """Background removal with the rembg AI model, if it's installed (install_dependencies offers it).
     Returns None if rembg isn't available."""
     global _rembg_session
     try:

@@ -1,0 +1,36 @@
+# Errors and warnings
+
+The program tells apart three kinds of problem.
+
+## It asks again
+
+A wrong answer, or a locked file. If a list or an image is open in Excel or another program, close it and press Enter. Nothing is lost.
+
+## It warns and goes on
+
+| Problem | What happens |
+|---|---|
+| An image can't be downloaded | It's listed, with the reason and where to save one of your own. |
+| A Pokémon has no image | An empty slot with its name is drawn. |
+| The Pokédex isn't available during `init` | There are no drop-down lists, and Pokémon are downloaded when they're first drawn. |
+| An image that comes with the program is missing | The table is drawn without it. |
+| No level cap has been saved (gym mode) | The image is made without it. |
+
+## It stops
+
+| Message | What to do |
+|---|---|
+| `The project isn't set up yet` | Run `init`. |
+| `there's already a run in this project` | Run `reset`, then `init`. |
+| `run_config.json is not valid` | It's damaged or from an earlier version: `reset`, then `init`. |
+| `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `reset` and `init`. |
+| `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
+| `doesn't have the 6 rows init adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
+| `No pair can be chosen` | Every pair is dead, incomplete or banned. |
+| `there are no leaders left` | Every leader has a team. Empty one to repeat it. |
+| `these Python packages are missing` | Run `install_dependencies`, then try again. |
+| `couldn't install` a package | Run the command it shows, then try again. |
+| `couldn't make the website` | Check the messages above it. The first time it needs internet. |
+| `Can't find` or `is not valid JSON`, about a file in `app` | Restore that file from the repository. |
+
+When started with a double-click, the window stays open at the end so the message can be read.

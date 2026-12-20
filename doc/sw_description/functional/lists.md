@@ -1,0 +1,51 @@
+# The Excel lists
+
+A run has two lists, in `resources/run_data`. `init` creates both. Only the first sheet of each is read, and its first row holds the headers.
+
+## pokemon_list.xlsx: the pairs
+
+You fill in this one. It has a row for each pair:
+
+| Pokemon 1 | Nickname | Pokemon 2 | Location |
+|---|---|---|---|
+| Pokémon of player 1 | The pair's nickname | Pokémon of player 2 | Where they were caught |
+
+`init` writes the Location column, with every place of the game where Pokémon can be obtained (wild, gift or trade), in play order. You can add rows, for example for a second gift in the same place.
+
+In the rows with a location, both Pokémon cells have a **drop-down list** with every Pokémon of the run in alphabetical order. You can also type something that isn't in it, such as `Onix*` or `Rotom-Wash`. The names are in a hidden, read-only sheet called `Pokemon`: the list must stay the first sheet.
+
+### Marks
+
+| You write | Where | Meaning |
+|---|---|---|
+| `Onix*` | Pokémon | Shiny |
+| `?`, or nothing | Pokémon | Not caught yet |
+| `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
+| `MISSED` | Nickname, exactly like this, in capitals | Missed encounter |
+| nothing | Nickname | The row only appears in encounters mode |
+
+The same rules are written as hints to the right of the list. `Unown` is an ordinary Pokémon, always drawn as the letter A.
+
+### What each mode does with a row
+
+| Row | box | gym | encounters |
+|---|---|---|---|
+| Both Pokémon and a nickname | Drawn | Can be chosen | – |
+| One or both Pokémon missing, with a nickname | Drawn, with Unown "?" | Can't be chosen | Drawn, with a blank |
+| One or both Pokémon missing, without a nickname | – | – | Drawn, with a blank |
+| Both Pokémon, without a nickname | – | – | – |
+| Dead, with both Pokémon | Drawn in grey | Can't be chosen | – |
+| Dead, with a Pokémon missing | Drawn in grey, with Unown "?" | Can't be chosen | Drawn, with a blank |
+| `MISSED` | Drawn with the balloon | Can't be chosen | – |
+
+Completely empty rows are ignored.
+
+## gym_list.xlsx: the teams
+
+Gym mode fills in this one. It has the same columns plus **Leader**, with 6 rows for each leader in the order they're fought.
+
+- A leader **has a saved team** if any of its rows has a nickname.
+- Gym mode writes in the leader's rows and never adds any, so **don't delete rows** or change the Leader column.
+- To remove a team, empty its pairs and keep the Leader column.
+- Every pair in this list is a **winner**.
+- The rows are a copy made when the team was saved. If the pair dies later, only `pokemon_list.xlsx` changes.

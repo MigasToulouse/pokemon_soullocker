@@ -9,6 +9,8 @@
     python soullocke.py gym        -> gym image
     python soullocke.py encounters -> image of the encounters left
     python soullocke.py reset      -> removes the current run (with an optional backup)
+    python soullocke.py install_dependencies -> installs the Python packages it needs
+    python soullocke.py regen_docsite        -> makes the website of the documentation again
 
 It can also be double-clicked: with no mode given it asks for one and keeps the window
 open at the end, so the messages can be read."""

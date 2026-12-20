@@ -1,0 +1,20 @@
+"""regen_docsite: makes the website of the documentation again with MkDocs, in doc/doc_site/site.
+Its settings are in doc/doc_site/mkdocs.yml, and documentation.html opens it."""
+import os
+import subprocess
+import sys
+
+from ..core.files import rel
+from ..core.settings import DOC_SITE
+
+
+def run():
+    if not os.path.isfile(os.path.join(DOC_SITE, "mkdocs.yml")):
+        sys.exit(f"Can't find {rel(DOC_SITE)}. It comes with the program: restore it from the repository.")
+    print("Making the website of the documentation...", flush=True)
+    # the variable hides the theme's notice about its successor
+    result = subprocess.run([sys.executable, "-m", "mkdocs", "build"], cwd=DOC_SITE,
+                            env={**os.environ, "NO_MKDOCS_2_WARNING": "1"})
+    if result.returncode:
+        sys.exit("\nERROR: couldn't make the website. Check the messages above.")
+    print("\nDone. Open documentation.html to read it.")

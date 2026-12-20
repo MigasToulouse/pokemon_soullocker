@@ -48,6 +48,7 @@ STATIC_DATA_DIR = _path("static_data")
 OUTPUT = _path("output")
 GYMS = _path("gyms")
 BACKUPS = _path("backups")                           # created by reset, when a backup is wanted
+DOC_SITE = _path("doc_site")                         # settings of the website of the documentation
 FOLDERS = [RESOURCES, RUN_DATA, SPRITES, POKEMON_SPRITES, SHINY_SPRITES, LEADER_SPRITES, TRAINER_SPRITES,
            CEMETERY_SPRITES, WINNER_SPRITES, MEDAL_SPRITES, OUTPUT, GYMS]   # created by init
 
@@ -82,6 +83,7 @@ LEVEL_MIN, LEVEL_MAX = CONFIG["limits"]["level_range"]          # accepted level
 # ---------- dependencies (pip package -> module) ----------
 REQUIRED_DEPENDENCIES = CONFIG["dependencies"]["required"]
 OPTIONAL_DEPENDENCIES = CONFIG["dependencies"]["optional"]
+DOCS_DEPENDENCIES = CONFIG["dependencies"]["docs"]             # to make the website of the documentation
 
 # ---------- static images (paths.static_images) ----------
 STATIC_IMAGES = _public(CONFIG["static_images"])

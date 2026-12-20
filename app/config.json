@@ -14,7 +14,8 @@
     "static_data": "app/static/data",
     "output": "output",
     "gyms": "output/gyms",
-    "backups": "backups"
+    "backups": "backups",
+    "doc_site": "doc/doc_site"
   },
 
   "files": {
@@ -52,9 +53,10 @@
   },
 
   "dependencies": {
-    "_comment": "pip package -> module it provides. Optional ones are offered, not forced.",
+    "_comment": "pip package -> module it provides, installed by install_dependencies. Optional ones and docs (the website of the documentation) are offered, not forced.",
     "required": {"pillow": "PIL", "openpyxl": "openpyxl"},
-    "optional": {"rembg[cpu]": "rembg"}
+    "optional": {"rembg[cpu]": "rembg"},
+    "docs": {"mkdocs>=1.6,<2": "mkdocs", "mkdocs-material>=9.6,<10": "material"}
   },
 
   "static_images": {

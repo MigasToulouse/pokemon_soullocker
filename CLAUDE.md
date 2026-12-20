@@ -4,16 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Python CLI (launcher `soullocke.py` + package `app/`) that renders PNG tables for a two-player Pokémon Soul Link Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Pokémon 2 | Location`. `readme.md` is the user documentation (modes, the init steps, Excel conventions, folder layout).
+A Python CLI (launcher `soullocke.py` + package `app/`) that renders PNG tables for a two-player Pokémon Soul Link Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Pokémon 2 | Location`. `readme.md` is the guide for players. `doc/README.md` is the index of the rest: `doc/sw_description/` holds `functional/` (what each mode does, one file per topic) and `technical/` (architecture, launcher, folders, config and data files), with Mermaid diagrams in the document they explain. Keep them in step with the code. `doc/doc_site/` makes their HTML version with MkDocs (`regen_docsite`; output in `doc/doc_site/site/`, gitignored; `documentation.html` in the root opens it); a new document has to be added to the `nav` of its `mkdocs.yml`.
 
 ## Commands
 
 ```bash
-python soullocke.py init   # interactive: game, generation, both players (installs missing pip deps first)
+python soullocke.py init   # interactive: game, generation, both players
 python soullocke.py box    # interactive: level cap; all rows -> output/box.png
 python soullocke.py gym    # interactive: leader, then 1-6 nicknames -> gym_list.xlsx + output/gyms/gym<n>_<Leader>.png
 python soullocke.py encounters  # rows missing a Pokémon -> output/encounters_left.png
 python soullocke.py reset  # interactive: deletes resources/ and output/, optionally keeping run_data/ and output/ in backups/
+python soullocke.py install_dependencies  # command, the only thing that uses pip; asks before the optional and docs packages
+python soullocke.py regen_docsite         # command: HTML of the documentation, with MkDocs
 ```
 
 There are no tests, linter, build step or offline mode: every mode can download.
@@ -43,12 +45,13 @@ There are no tests, linter, build step or offline mode: every mode can download.
   - `data/leaders_levels.json`: `{game: {leader: {min, max}}}`, with the Elite Four as one leader. The names must match the game's `gyms` and `elite_four_name`.
   - `data/location_encounters.json`: `{game: [locations where Pokémon can be obtained, in play order]}`.
   - A new game in `games.json` needs an entry in both other files, plus `route_file` and `league_file` (and `level_fixes` where the source is wrong). `init` looks them up after the questions.
-- **Layout:** imports go one way, `core <- run, imaging <- downloads <- rendering <- modes <- cli`.
-- **Dependency bootstrap:** `cli.main` calls `core.dependencies.ensure()`, which pip-installs any missing `config.dependencies.required`. Only after that does it import `modes.<mode>` and call its `run()`. Everything in `core/` and `cli.py`'s imports must stay standard-library only; that's why `cli.check_no_run` lives in `cli.py` and not in `modes/init.py`.
+- **Layout:** imports go one way, `core <- run, imaging <- downloads <- rendering <- modes <- cli`, and `core <- commands <- cli`.
+- **Dependency bootstrap:** `cli.main` calls `core.dependencies.check()` with the packages needed (`config.dependencies`: `required` for every mode, `cli.COMMAND_PACKAGES` for commands), which stops and points to `install_dependencies` if any is missing. Nothing else installs packages. Only after that does it import `modes.<name>` or `commands.<name>` and call its `run()`. `commands/install_dependencies.py` must stay standard-library only too. Everything in `core/` and `cli.py`'s imports must stay standard-library only; that's why `cli.check_no_run` lives in `cli.py` and not in `modes/init.py`.
 - **`core/`** (standard library only): `settings`, `dependencies`, `naming`, `prompts` (yes/no questions, lists in columns), `progress`, `web` (makes all HTTP requests), `files` (`rel` for paths in messages; `retry_if_locked` asks the user to close a locked file or folder and retries, used for the lists, the output image and reset's moves) `pairs` and `static` (the files in `app/static`).
 - **`core/pairs.py`** holds the nickname-column conventions: a trailing `+` means dead and `MISSED` means a missed encounter (drawn with `missed.png`). An empty or `?` Pokémon cell is drawn as Unown "?" (blank in encounters mode), while `Unown` is a normal sprite. Rendering treats a `*` suffix as shiny and adds stars (`rendering/sparkles.py`).
+- **`commands/`** (`install_dependencies`, `regen_docsite`) looks after the program itself and never touches the run. Same shape as `modes/`: one module each, with `run()`. `cli.MODES` and `cli.COMMANDS` list them for the menu.
 - **`modes/`** has one module per mode, each exposing `run()`.
-  - `init.py` is the ordered `init` flow, documented in its module docstring and in `readme.md`. It asks every question first, then creates the folders and downloads unattended: don't add questions after that point. `run_config.json` is written last and holds everything later modes need: game, generations, players, `rules` (`winners_banned`; `upper_cap`: cap = max or min), `progress` (`level_cap` from box, `winners` from gym: nicknames) and `leaders` in the order they're fought, each with `number`, `name`, `levels` ({min, max}) and `image`. The Elite Four is the leader with `number: null`, plus `members` and `champion`. `run_config.load` refuses files without this structure.
+  - `init.py` is the ordered `init` flow, documented in its module docstring and in `doc/sw_description/functional/init.md`. It asks every question first, then creates the folders and downloads unattended: don't add questions after that point. `run_config.json` is written last and holds everything later modes need: game, generations, players, `rules` (`winners_banned`; `upper_cap`: cap = max or min), `progress` (`level_cap` from box, `winners` from gym: nicknames) and `leaders` in the order they're fought, each with `number`, `name`, `levels` ({min, max}) and `image`. The Elite Four is the leader with `number: null`, plus `members` and `champion`. `run_config.load` refuses files without this structure.
   - `box.py` and `gym.py` load the run config and the list, then call `rendering.render`. `box.py` asks for the level cap (default: `levels` of `lists.next_leader`, by `upper_cap`, else the saved cap), keeps it as `progress.level_cap` in `run_config.json` and passes it as `render(title=...)`.
   - `gym.py` asks for the leader first (default: `lists.next_leader`, the first one without a saved team; with none left it warns and stops), then the team, because the banned winners depend on the leader: its own saved team is being replaced, so it isn't banned. It saves the team before rendering and recomputes `winners` from `gym_list.xlsx`, which is the source of truth. `run_config.leader_order` gives the order; the Elite Four is the entry whose number is `None`.
   - `encounters.py` draws the rows where either Pokémon cell is empty or `?`, with or without a nickname (`load_rows(need_nickname=False)`), except `MISSED` ones. Missing Pokémon are left blank (`render(draw_unknown=False)`). With none left it makes no image.

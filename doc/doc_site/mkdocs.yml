@@ -1,0 +1,95 @@
+# Makes the HTML version of the documentation in doc/doc_site/site. See "HTML version" in doc/README.md.
+# It reads doc/sw_description; hooks.py adds the pages that are outside it (README, Ideas, player guide).
+site_name: Pokémon Soullocker
+docs_dir: ../sw_description
+site_dir: site
+use_directory_urls: false         # so the pages open with a double-click, without a server
+hooks:
+  - hooks.py
+watch:                            # also update the preview when these change
+  - ../README.md
+  - ../Ideas.md
+  - ../../readme.md
+
+theme:
+  name: material
+  language: en
+  font: false                     # the system's fonts: nothing is loaded from Google
+  icon:
+    logo: material/pokeball
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: green
+      accent: red
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: green
+      accent: red
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+  - offline                       # search without a server
+  - privacy                       # keeps a copy of Mermaid in site/, so the diagrams work without internet
+
+extra:
+  polyfills:                     # what search needs without a server; the plugin's own address fails on Windows
+    - https://unpkg.com/iframe-worker@1.0.4/shim/index.js
+
+extra_css:
+  - extra.css
+
+extra_javascript:
+  - https://unpkg.com/mermaid@11/dist/mermaid.min.js
+
+markdown_extensions:
+  - tables
+  - sane_lists
+  - toc: {permalink: true}
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  anchors: warn
+
+nav:
+  - Home: README.md
+  - Player guide: player_guide.md
+  - Functional:
+      - functional/overview.md
+      - functional/lists.md
+      - Modes:
+          - functional/init.md
+          - functional/box.md
+          - functional/gym.md
+          - functional/encounters.md
+          - functional/reset.md
+      - functional/commands.md
+      - functional/images.md
+      - functional/games.md
+      - functional/errors.md
+  - Technical:
+      - technical/system-context.md
+      - technical/modules.md
+      - technical/data-flow.md
+      - technical/rendering.md
+      - technical/launcher.md
+      - technical/folders.md
+      - technical/config.md
+      - technical/game-data.md
+      - technical/run-config.md
+  - To do: Ideas.md

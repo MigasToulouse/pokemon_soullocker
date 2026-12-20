@@ -1,0 +1,38 @@
+"""MkDocs hooks (see mkdocs.yml): add to the site the files that are outside doc/sw_description, and adapt the
+Markdown that GitHub and MkDocs read differently."""
+import os
+import re
+
+from mkdocs.structure.files import File
+
+# page in the site -> file, from the project folder
+EXTRA_FILES = {"README.md": "doc/README.md", "Ideas.md": "doc/Ideas.md", "player_guide.md": "readme.md",
+               "LICENSE.txt": "LICENSE", "extra.css": "doc/doc_site/extra.css"}
+# links in those files -> the same ones in the site
+LINKS = {"README.md": {"](sw_description/": "](", "](../readme.md)": "](player_guide.md)"},
+         "player_guide.md": {"](doc/sw_description/": "](", "](doc/": "](", "](LICENSE)": "](LICENSE.txt)"}}
+
+
+def on_files(files, config):
+    root = os.path.join(os.path.dirname(config.config_file_path), "..", "..")
+    for name, source in EXTRA_FILES.items():
+        with open(os.path.join(root, *source.split("/")), encoding="utf-8") as f:
+            text = f.read()
+        for link, new in LINKS.get(name, {}).items():
+            text = text.replace(link, new)
+        files.append(File.generated(config, name, content=text))
+    return files
+
+
+def on_page_markdown(markdown, **_):
+    """GitHub starts a list right after a paragraph, and MkDocs needs an empty line before it."""
+    lines, code = [], False
+    for line in markdown.split("\n"):
+        item = re.match(r"(-|\d+\.) ", line)
+        if item and not code and lines and lines[-1].strip() and not re.match(r"\s|(-|\d+\.) ", lines[-1]):
+            lines.append("")
+        if line.startswith("```"):
+            code = not code
+        lines.append(line)
+    # nested lists: 3 spaces are enough on GitHub, but MkDocs needs 4
+    return re.sub(r"(?m)^ {3}(?=[-*] )", "    ", "\n".join(lines))

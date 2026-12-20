@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- Shortcut to the website of the documentation, made by MkDocs in doc/doc_site/site. That folder isn't in the
+     repository, so if it's missing this page says how to make it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Soullocker: documentation</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
+  pre { padding: 1rem; overflow-x: auto; border: 1px solid #8886; border-radius: 6px; }
+</style>
+</head>
+<body>
+<noscript><p><a href="doc/doc_site/site/index.html">Open the documentation</a></p></noscript>
+<main id="missing" hidden>
+  <h1>The website isn't made yet</h1>
+  <p>Open a terminal in this folder and run:</p>
+  <pre>python soullocke.py install_dependencies
+python soullocke.py regen_docsite</pre>
+  <p>The first one asks before installing the packages for the website: answer yes.</p>
+  <p>Then reload this page. You can also read the same documents without it, starting with <code>doc/README.md</code>.</p>
+</main>
+<script>
+  // an image of the site tells whether it's there: a local page can't check files in any other way
+  const site = "doc/doc_site/site/";
+  const probe = new Image();
+  probe.onload = () => location.replace(site + "index.html");
+  probe.onerror = () => { document.getElementById("missing").hidden = false; };
+  probe.src = site + "assets/images/favicon.png";
+</script>
+</body>
+</html>

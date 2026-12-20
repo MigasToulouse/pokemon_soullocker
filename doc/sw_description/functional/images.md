@@ -1,0 +1,53 @@
+# Images
+
+Every mode draws the same table, in PNG: `Pokémon 1 | Nickname | Pokémon 2 | Location`, with the players' characters and names in the header.
+
+## Layout
+
+- Ten pairs make a block. The next ten go in a new block on the right, and after five blocks a new row of blocks starts below.
+- The level cap goes across the top, in box and gym modes.
+- Gym mode adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.
+
+## How a pair is drawn
+
+If several apply, the first one in the table wins.
+
+| Pair | Pokémon | Nickname |
+|---|---|---|
+| Missed | Team Rocket's balloon, twice | `MISSED` in grey |
+| Dead | Greyscale | Dark red, under a tombstone |
+| Winner (box mode only) | Golden | Golden, under a medal |
+| Any other | In colour | Green |
+
+And for each Pokémon:
+
+| Pokémon | Drawn as |
+|---|---|
+| Shiny | Its shiny colours with stars around it (grey if dead, golden if it's a winner) |
+| Not caught yet | Unown "?", or blank in encounters mode |
+| Without an image available | An empty slot with its name |
+
+The same rules as a diagram:
+
+```mermaid
+flowchart TD
+    cell(["Pokémon cell"]) --> missed{"MISSED?"}
+    missed -->|yes| balloon["Balloon"]
+    missed -->|no| unknown{"Empty or ?"}
+    unknown -->|yes| mode{"Encounters<br/>mode?"}
+    mode -->|yes| blank["Blank"]
+    mode -->|no| unown["Unown ?"]
+    unknown -->|no| dead{"Dead pair?"}
+    dead -->|yes| grey["Greyscale<br/>sprites/cemetery"]
+    dead -->|no| winner{"Winner,<br/>in box mode?"}
+    winner -->|yes| gold["Golden<br/>sprites/winners"]
+    winner -->|no| normal["Normal<br/>sprites/pokemon or shiny"]
+    grey & gold & normal --> shiny{"Shiny?"}
+    shiny -->|yes| stars["Add stars<br/>(grey if dead)"]
+    shiny -->|no| done(["Placed in the cell"])
+    stars --> done
+```
+
+## Images made once
+
+Pokémon are downloaded once and kept. So are the grey and golden versions, which are made the first time they're needed. If you replace a Pokémon's image in `resources/sprites/pokemon`, also delete its files in `cemetery` and `winners`.
