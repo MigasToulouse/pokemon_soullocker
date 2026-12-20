@@ -1702,7 +1702,7 @@
 </tr>
 <tr>
 <td><code>maps</code></td>
-<td>The game's maps in <code>region_maps.json</code>. The games without it have no map.</td>
+<td>The game's maps in <code>region_maps.json</code>. All have one; without it, only the list of encounters is made.</td>
 </tr>
 <tr>
 <td><code>map_places</code></td>
@@ -1759,7 +1759,7 @@
 </tbody>
 </table>
 <h2 id="region_mapsjson">region_maps.json<a class="headerlink" href="#region_mapsjson" title="Permanent link">&para;</a></h2>
-<p>Where each location is on the region maps, for <a href="../functional/encounters.html#the-map">encounters mode</a>. The positions come from the maps of <a href="https://www.serebii.net/pokearth/">Serebii</a>, with some corrected. The images do too, and are in <code>app/static/maps</code>. Paldea's areas were drawn by hand, around the trainers Serebii places in each. It can't be made again like the other two: restore it from the repository if it's missing.</p>
+<p>Where each location is on the region maps, for <a href="../functional/encounters.html#the-map">encounters mode</a>. The positions come from the maps of <a href="https://www.serebii.net/pokearth/">Serebii</a>, with some corrected. Alola's map is <a href="https://frontiernav.net/">FrontierNav</a>'s. The images do too, and are in <code>app/static/maps</code>. Paldea's areas were drawn by hand, around the trainers Serebii places in each. It can't be made again like the other two: restore it from the repository if it's missing.</p>
 <table>
 <thead>
 <tr>
@@ -1775,6 +1775,14 @@
 <tr>
 <td><code>crop</code></td>
 <td>The part of the image that's drawn: <code>[left, top, right, bottom]</code>.</td>
+</tr>
+<tr>
+<td><code>smooth</code></td>
+<td><code>true</code> if it's enlarged smoothly, for maps that aren't pixel art (Galar).</td>
+</tr>
+<tr>
+<td><code>below</code></td>
+<td><code>true</code> if it's drawn under the previous map and not beside it (the Crown Tundra, Poni and Ula'ula).</td>
 </tr>
 <tr>
 <td><code>areas</code></td>

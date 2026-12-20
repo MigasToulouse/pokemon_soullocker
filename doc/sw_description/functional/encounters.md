@@ -30,6 +30,7 @@ The map is slightly darkened, except for the places with an encounter left: thos
 - **The Johto games** have two maps, Johto and Kanto. The first games of Kanto and their remakes have Kanto and the Sevii Islands.
 - **In grey** is what the map shows but the game doesn't have, with the games that do have it below. For example, the Sevii Islands in Red, or the new places of Black 2 and White 2 in Black.
 - **In Paldea** (Scarlet and Violet) the borders between the areas are approximate.
-- **There's no map** for Alola and Galar (Sun, Moon, Ultra Sun, Ultra Moon, Sword and Shield). In those games only the list is made, and the program says so.
+- **Galar** (Sword and Shield) has three maps: the main region, the Isle of Armor and the Crown Tundra.
+- **Alola** (Sun, Moon, Ultra Sun and Ultra Moon) has a map per island. Megalopolis isn't in Alola, so it's marked at the altar that leads to it, and a line below says so.
 
-The maps come with the program, so they don't need internet.
+Every game has a map. They come with the program, so they don't need internet.

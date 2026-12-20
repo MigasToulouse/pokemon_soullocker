@@ -174,8 +174,6 @@ You only need these if the program asks for them or you want something more. The
 
 **I chose the wrong team.** Use `gym` again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
 
-**There's no `encounters_map.png`.** There are maps for every game except Sun, Moon, Ultra Sun, Ultra Moon, Sword and Shield.
-
 **An image is missing or I don't like it.** Save your own over it, a Pokémon in `shared_sprites/pokemon` and the rest in `resources/sprites`, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.
 
 **The background of an image isn't removed well.** Type `soullocker install_dependencies` and say yes to `rembg`, then make the image again.

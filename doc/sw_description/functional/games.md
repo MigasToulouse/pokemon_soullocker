@@ -24,4 +24,3 @@ The generation decides which Pokémon are downloaded and offered in the drop-dow
 - **Black/White:** the level of the Elite Four doesn't include Alder, who is only fought after the story.
 - **Gyms with several leaders** have one image with all of them, such as Cilan, Chili and Cress in Black/White.
 - **3D games** (X/Y and later, with Omega Ruby/Alpha Sapphire and Brilliant Diamond/Shining Pearl): the trainers are 3D renders. Wattson, Opal, Katy, Kofu, Ryme and Tulip have none, so they're sprites.
-- **Games without a map** (Alola and Galar: generations 7 and 8 in the table): [encounters](encounters.md#the-map) only makes the list.

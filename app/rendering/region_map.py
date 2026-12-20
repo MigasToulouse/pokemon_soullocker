@@ -68,7 +68,7 @@ def _draw_map(region, places, scale, greyed):
     image = Image.open(path).convert("RGB")
     left, top, right, bottom = region["crop"]
     size = ((right - left) * scale, (bottom - top) * scale)
-    bright = image.crop(region["crop"]).resize(size, Image.NEAREST)
+    bright = image.crop(region["crop"]).resize(size, Image.LANCZOS if region.get("smooth") else Image.NEAREST)
     dark = ImageEnhance.Brightness(bright).enhance(1 - MAP_SHADE)
 
     def scaled(place):
@@ -151,7 +151,15 @@ def render_map(locations, output):
     regions = [(key, region_maps()[key]) for key in GAMES[run["game"]]["maps"]]
     greyed = GAMES[run["game"]].get("map_grey")
     grey_places = greyed["places"] if greyed else []        # places, or whole maps
-    scale = max(1, (MAP_W - MAP_MARGIN * (len(regions) + 1)) // sum(r["crop"][2] - r["crop"][0] for _, r in regions))
+    # the maps are side by side, except the ones that go below the previous one
+    columns = []                                        # [[position in regions]]
+    for i, (_, region) in enumerate(regions):
+        if region.get("below"):
+            columns[-1].append(i)
+        else:
+            columns.append([i])
+    widths = [max(regions[i][1]["crop"][2] - regions[i][1]["crop"][0] for i in column) for column in columns]
+    scale = max(1, (MAP_W - MAP_MARGIN * (len(columns) + 1)) // sum(widths))
     images = [_draw_map(region, [(number, place) for number, k, place, _ in numbered if k == key], scale,
                         None if key in grey_places else [place for place in region["areas"] if place in grey_places])
               for key, region in regions]
@@ -159,11 +167,12 @@ def render_map(locations, output):
         return
 
     # ---- size ----
-    total_w = sum(im.width for im in images) + MAP_MARGIN * (len(images) + 1)
-    columns = max(1, (total_w - MAP_MARGIN) // LEGEND_COLUMN_W)
-    column_w = (total_w - 2 * MAP_MARGIN) / columns
-    numbers_rows = -(-len(numbered) // columns)
-    map_h = max(im.height for im in images)
+    total_w = sum(widths) * scale + MAP_MARGIN * (len(columns) + 1)
+    legend_columns = max(1, (total_w - MAP_MARGIN) // LEGEND_COLUMN_W)
+    column_w = (total_w - 2 * MAP_MARGIN) / legend_columns
+    numbers_rows = -(-len(numbered) // legend_columns)
+    heights = [sum(images[i].height for i in column) + MAP_MARGIN * (len(column) - 1) for column in columns]
+    map_h = max(heights)
     legend_top = TITLE_H + MAP_MARGIN + map_h + MAP_MARGIN
     font = cached_font(LEGEND_SIZE, False)
     notes = [f"{name}: {region['hints'][name]}" for _, region in regions for name in region.get("hints", {})
@@ -181,9 +190,12 @@ def render_map(locations, output):
     # ---- title and maps ----
     draw_title(img, run_config.game_name(run))
     x = MAP_MARGIN
-    for im in images:
-        img.paste(im, (x, TITLE_H + MAP_MARGIN + (map_h - im.height) // 2))
-        x += im.width + MAP_MARGIN
+    for column, width, height in zip(columns, widths, heights):
+        y = TITLE_H + MAP_MARGIN + (map_h - height) // 2
+        for i in column:
+            img.paste(images[i], (x + (width * scale - images[i].width) // 2, y))
+            y += images[i].height + MAP_MARGIN
+        x += width * scale + MAP_MARGIN
 
     # ---- legend ----
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))

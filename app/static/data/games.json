@@ -296,6 +296,8 @@
   "alphasapphire": {"same_as": "omegaruby", "name": "Alpha Sapphire", "route_file": "as"},
   "sun": {
     "name": "Sun", "generation": 7,
+    "maps": ["melemele", "poni", "akala", "ulaula"],
+    "map_grey": {"only_in": ["ultrasun"], "places": ["Dividing Peak Tunnel"]},
     "boy": "elio", "girl": "selene",
     "trainer_tags": ["gen7", "gen7sm"], "renders": true,
     "gyms": [
@@ -310,6 +312,8 @@
   "moon": {"same_as": "sun", "name": "Moon", "route_file": "moon"},
   "ultrasun": {
     "name": "Ultra Sun", "generation": 7,
+    "maps": ["melemele", "poni", "akala", "ulaula"],
+    "map_places": {"Starter": "Route 1"},
     "boy": "elio", "girl": "selene",
     "trainer_tags": ["gen7", "gen7usum"], "renders": true,
     "gyms": [
@@ -324,6 +328,7 @@
   "ultramoon": {"same_as": "ultrasun", "name": "Ultra Moon", "route_file": "umoon"},
   "sword": {
     "name": "Sword", "generation": 8,
+    "maps": ["galar", "isle_of_armor", "crown_tundra"],
     "boy": "victor", "girl": "gloria",
     "trainer_tags": ["gen8", "masters"], "renders": true,
     "gyms": [
@@ -341,6 +346,7 @@
   },
   "shield": {
     "name": "Shield", "generation": 8,
+    "maps": ["galar", "isle_of_armor", "crown_tundra"],
     "boy": "victor", "girl": "gloria",
     "trainer_tags": ["gen8", "masters"], "renders": true,
     "gyms": [
