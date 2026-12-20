@@ -130,7 +130,7 @@ You only need these if the program asks for them or you want something more. The
 | Type | What it does |
 |---|---|
 | `soullocker install_dependencies` | Adds what's missing, or an extra you skipped at the start |
-| `soullocker build_docsite` | Makes a website with all the documentation, to read on your computer. It needs an extra from the one above. Then double-click `documentation.html`. |
+| `soullocker build_docsite` | Makes the documentation website again, after changing a document. You don't need it to read it: just double-click `documentation.html`. |
 | `soullocker init` | Gets the program ready again, if it stops working |
 
 ## Questions and problems
@@ -173,7 +173,7 @@ More in [Errors and warnings](doc/sw_description/functional/errors.md).
 
 ## More documentation
 
-The [index](doc/README.md) has everything: each mode in detail, the [other ways to start the program](doc/sw_description/setup/start.md) and how it's built. You can also read it [as a website](doc/sw_description/setup/docsite.md), with menus and search.
+The [index](doc/README.md) has everything: each mode in detail, the [other ways to start the program](doc/sw_description/setup/start.md) and how it's built. You can also read it as a website, with menus and search: double-click `documentation.html`, in the project folder.
 
 ## License and credits
 

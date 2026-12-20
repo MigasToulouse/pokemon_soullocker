@@ -24,7 +24,7 @@ The program offers these while it gets ready. Press Enter to skip any of them: y
 | Extra | What for |
 |---|---|
 | `rembg` | Removes the background of images better |
-| `mkdocs` | Builds this documentation as a website on your computer |
+| `mkdocs` | Builds the website of this documentation again, after changing a document. Not needed to read it |
 | Modes with just their name | Typing `box` in a terminal is enough. Recommended: the [player guide](../../../readme.md) uses it. |
 
 With all of this, go on with the [player guide](../../../readme.md).

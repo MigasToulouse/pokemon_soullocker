@@ -4,7 +4,7 @@
 soullocker_windows.bat              opens the program on Windows
 soullocker_linux, soullocker_macos  open it on Linux and macOS
 readme.md, LICENSE, doc/            documentation and licence
-documentation.html                  opens the website of the documentation, once it's made
+documentation.html                  opens the website of the documentation
 pyproject.toml, uv.lock             the Python packages and their exact versions, for uv
 app/                                the program
     config.json                     settings

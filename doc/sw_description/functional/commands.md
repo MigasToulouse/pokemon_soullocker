@@ -38,7 +38,7 @@ It can take several minutes, above all the website packages on a hard disk, whic
 
 ## build_docsite
 
-Builds the website of the documentation from the documents in `doc`. The website isn't part of the project's repository, so it has to be built to read it, and built again after changing a document. Then open `documentation.html`, in the project folder.
+Builds the website of the documentation from the documents in `doc`. The website comes with the project, so this is only needed after changing a document. To read it, open `documentation.html`, in the project folder.
 
 It needs the `mkdocs` packages, and internet the first time. If a document has a broken link, it shows a warning and builds the website anyway.
 

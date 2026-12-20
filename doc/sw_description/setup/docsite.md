@@ -1,13 +1,19 @@
 # This documentation as a website
 
-The same documents, with menus and search. The website isn't in the repository: you build it on your computer. Do it again after changing a document.
+The same documents, with menus and search. It comes with the project: double-click `documentation.html`, in the project folder. It works without internet.
+
+## Building it again
+
+Only needed after changing a document:
 
 ```
 soullocker install_dependencies
 soullocker build_docsite
 ```
 
-The first one is only needed once: say yes to the website packages (`mkdocs`). Then double-click `documentation.html`, in the project folder. Building it needs internet the first time; reading it doesn't.
+The first one is only needed once: say yes to the website packages (`mkdocs`). Building it needs internet the first time.
+
+The result, `doc/doc_site/site`, is in the repository: commit it together with the documents you changed.
 
 These words work in a terminal opened in the project folder. If yours doesn't know them, see [Ways to start the program](start.md).
 

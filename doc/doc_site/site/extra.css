@@ -1,0 +1,2 @@
+/* file names in tables: only break at spaces, not in the middle of a word */
+.md-typeset td code { word-break: normal; }

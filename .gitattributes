@@ -2,3 +2,6 @@
 *.bat text eol=crlf
 soullocker_linux text eol=lf
 soullocker_macos text eol=lf
+
+# built website: kept with LF whatever system builds it, and folded in GitHub's diffs
+doc/doc_site/site/** text=auto eol=lf linguist-generated
