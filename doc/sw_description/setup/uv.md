@@ -19,7 +19,9 @@ The names are in `pyproject.toml`, under `[project.scripts]`. They all call `scr
 
 ## Just the name of the mode
 
-With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters` or `reset`. `soullocke` opens the menu. Activate it once in each terminal, from the project folder:
+With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters` or `reset`. `soullocke` opens the menu.
+
+**To have it always active,** say yes when `init` offers it: see [By itself](#by-itself). Otherwise, activate it once in each terminal, from the project folder:
 
 | Terminal | Activate |
 |---|---|
@@ -30,6 +32,22 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 - **The names only exist in that terminal.** `deactivate`, or closing it, removes them. Nothing is installed in the system.
 - **Only for modes.** The commands `init`, `install_dependencies` and `build_docsite` answer that they need `uv run` in front.
 - **On Linux and macOS,** `reset` hides the system's command of that name while `.venv` is active.
+
+### By itself
+
+`init` offers to activate `.venv` in every terminal **opened in the project folder**, or in one inside it. If you say yes, it adds two lines to the end of your terminal's settings file, and changes nothing else in it:
+
+| Terminal | File |
+|---|---|
+| PowerShell | `profile.ps1`, in `PowerShell` and `WindowsPowerShell` of your Documents: one for version 7 and one for the version in Windows |
+| bash | `~/.bashrc` on Linux, `~/.bash_profile` on macOS |
+| zsh | `~/.zshrc` |
+
+- **It's a personal setting, outside the project.** Each person chooses, and Enter means no. To add it later, use `init` again.
+- **It works when the terminal opens.** If you open it somewhere else and then move to the project with `cd`, activate it by hand.
+- **To stop it,** delete those lines from the file: the one that starts with `# Pokemon Soullocker` and the next one. Deleting the project doesn't remove them, but then they do nothing.
+- **If you move the project,** use `init` again: the lines hold its path.
+- **It isn't offered** in cmd or other shells, or if PowerShell doesn't allow scripts.
 
 ## Look after the packages
 

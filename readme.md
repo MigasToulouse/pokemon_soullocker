@@ -21,7 +21,7 @@ It knows the leaders, levels and locations of [34 games](#games), from Red to Vi
    - **Windows:** `soullocke_windows.bat`
    - **macOS:** `soullocke_macos`
    - **Linux:** `soullocke_linux`
-3. **The first time, it gets itself ready.** It installs the Python packages it needs, in a folder of the project (`.venv`) and not in your system. It also offers some optional ones: press Enter to skip them.
+3. **The first time, it gets itself ready.** It installs the Python packages it needs, in a folder of the project (`.venv`) and not in your system. It also offers some optional things: press Enter to skip them.
 4. **Set up your run.** It goes on by itself and asks for the game, the generations, your rules, and the gender and name of each player. Press Enter to accept a suggested answer.
 5. **Wait until it says `Ready`.** It's downloading hundreds of images, so it can take a while, but it won't ask anything more.
 

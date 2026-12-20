@@ -24,7 +24,7 @@ uv run box          # any mode or command, by its name
 uv run soullocke    # the menu
 ```
 
-- **With just the name:** after `.venv\Scripts\activate` (on Linux or macOS, `source .venv/bin/activate`), type `box`, `gym` or any other mode. It only works in that terminal.
+- **With just the name:** after `.venv\Scripts\activate` (on Linux or macOS, `source .venv/bin/activate`), type `box`, `gym` or any other mode. It only works in that terminal. `init` offers to do this by itself in the terminals opened in the project folder.
 
 ## Functional documentation
 
