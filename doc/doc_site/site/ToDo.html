@@ -1551,6 +1551,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tools-to-choose-from" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1652,6 +1663,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tools-to-choose-from" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1714,6 +1736,18 @@
 <li>Scarlet and Violet: the four Paldean Seas, only a patch of sea near each coast</li>
 </ul>
 <h2 id="testing-tools-and-structure">Testing tools and structure<a class="headerlink" href="#testing-tools-and-structure" title="Permanent link">&para;</a></h2>
+<h3 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h3>
+<p>Only the tools that find problems the others can't. Each step is useful by itself:</p>
+<ol>
+<li><strong>Ruff</strong>, already in use: add its security rules (<code>S</code>), which make Bandit unnecessary.</li>
+<li><strong>pytest:</strong> decide what to test, starting with the rules of the run and with <code>reset</code>, because it deletes folders.</li>
+<li><strong>GitHub Actions:</strong> run everything on each push, also on Linux and macOS, where the program hasn't been tested.</li>
+<li><strong>Pyright:</strong> start with its <code>basic</code> level, and add type hints one folder at a time, starting with <code>core/</code>.</li>
+</ol>
+<ul>
+<li><strong>Now and then:</strong> Vulture before a big change, and pip-audit.</li>
+<li><strong>Not needed:</strong> a formatter, which would rewrite almost every file, and pre-commit, as GitHub Actions does its job.</li>
+</ul>
 <h3 id="tools-to-choose-from">Tools to choose from<a class="headerlink" href="#tools-to-choose-from" title="Permanent link">&para;</a></h3>
 <p>The ones most used in professional Python projects:</p>
 <table>
@@ -1744,9 +1778,9 @@
 <tr>
 <td>Type checker</td>
 <td>Checks that values are of the right type</td>
-<td>mypy, Pyright</td>
-<td>ty, Pyrefly</td>
-<td>No</td>
+<td>Pyright</td>
+<td>mypy, ty, Pyrefly</td>
+<td>Not yet: Pyright is the one chosen</td>
 </tr>
 <tr>
 <td>Security</td>
