@@ -12,12 +12,18 @@ It's a whole number from 1 to 100. Press Enter to accept the suggestion, which i
 2. The last level cap used, once every leader has a team.
 
 ```
-Lvl cap (1 to 100, Enter = 17, Bugsy's highest level):
+Lvl cap (1 to 100, Enter = 17, Bugsy's highest lvl):
+```
+
+In a romhack, the levels known are the **base game's**, and the question says so. Check the level before you accept it, as the romhack may have changed it. For example, in Radical Red, based on FireRed:
+
+```
+Lvl cap (1 to 100, Enter = 14, Brock's highest base game lvl):
 ```
 
 The answer is saved, and gym mode shows it too. Gym mode never asks for it, so **run box again after a gym** to move on to the next level cap.
 
-The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. In a romhack the levels are the base game's, so the one suggested says *base game lvl*: check it. To correct a level for this run only, edit `levels` in [run_config.json](../technical/run-config.md).
+The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. To correct a level for this run only, edit `levels` in [run_config.json](../technical/run-config.md).
 
 ## What is drawn
 

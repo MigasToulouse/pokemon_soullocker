@@ -84,7 +84,7 @@ In the terminal, type:
 
 | Type | What it asks | Your image |
 |---|---|---|
-| `box` | The level cap. It suggests the next leader's. | `images/box.png` |
+| `box` | The level cap. It suggests the next leader's. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
 | `gym` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
 | `encounters` | Nothing | `images/encounters_left.png` |
 

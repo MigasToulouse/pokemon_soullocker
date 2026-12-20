@@ -6,6 +6,8 @@ The program tells apart three kinds of problem.
 
 A wrong answer, or a locked file. If a list or an image is open in Excel or another program, close it and press Enter. Nothing is lost.
 
+If `init_run` says `There's already a run called ...`, type another name for the new one, or cancel with Ctrl+C and remove the other with `reset`.
+
 ## It warns and goes on
 
 | Problem | What happens |
@@ -24,7 +26,7 @@ A wrong answer, or a locked file. If a list or an image is open in Excel or anot
 | `There's no run yet` | Use `init_run`. |
 | `This run wasn't finished` | `init_run` was interrupted: use `reset`, then `init_run`. |
 | `there are several runs` | None is active: choose one with `switch_run`. |
-| `There's already a run called ...` | Type another name for the new one, or cancel and remove the other with `reset`. |
+| `isn't one of them, or it could be several` | `switch_run` doesn't know which run you mean: type its whole name, or use it without a name to see the list. |
 | `run_config.json is not valid` | It's damaged or from an earlier version: `reset`, then `init_run`. |
 | `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `reset` and `init_run`. |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |

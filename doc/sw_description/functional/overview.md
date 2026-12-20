@@ -57,11 +57,13 @@ The program works out the state of each run from the files:
 
 | State | How it's recognised | Modes that work |
 |---|---|---|
-| No run | There's no `<name>_run_generated` folder | `init_run` |
+| No run | There's no `<name>_run_generated` folder | None |
 | Unfinished run | The folder exists, but without `run_config.json` | `reset` |
 | Run ready | There's a valid `run_config.json` | `box`, `gym`, `encounters`, `reset` |
 
 Every file of a run is in one folder of the project, `<name>_run_generated`, where the name is the romhack's or, without one, the base game's. The documents write paths such as `images/box.png` from inside it. With several runs, there's one folder for each.
+
+`init_run` always works, as it sets up another run, and so does `switch_run` if there are several.
 
 Cancelling `init_run` during its questions creates nothing.
 

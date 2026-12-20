@@ -48,6 +48,7 @@ If some nicknames aren't valid, the program says why, keeps the valid ones and a
 
 ```
 Team: 1 to 6 nicknames separated by ', ': Luna, Fallen, Solo
+
   'Fallen' is dead.
   'Solo' has no Pokémon 2 yet. Fill it in pokemon_list.xlsx first.
 

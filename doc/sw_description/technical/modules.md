@@ -13,7 +13,7 @@ flowchart TD
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
     imaging["imaging.py<br/>image operations"]
     run["run/<br/>lists, run_config"]
-    core["core/<br/>settings, environment, dependencies, naming, pairs, prompts,<br/>progress, files, static, web"]
+    core["core/<br/>settings, paths, environment, terminal, dependencies, naming,<br/>pairs, prompts, progress, files, static, web"]
     data[("app/config.json<br/>app/static/")]
 
     launcher -->|"python -m app"| main

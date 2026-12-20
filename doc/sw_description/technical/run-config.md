@@ -17,7 +17,7 @@
 | `progress.winners` | The nicknames in `gym_list.xlsx`, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if `rules.winners_banned` is `true`. |
 | `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
 
-`levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. Changing them here only affects this run.
+`levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. In a romhack they're the base game's, and box says so. Changing them here only affects this run.
 
 A run made by an earlier version, with another structure, can't be used: the modes say so and stop. Reset still works on it.
 

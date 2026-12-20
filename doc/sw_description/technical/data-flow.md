@@ -31,8 +31,8 @@ flowchart LR
     pokemon --> box & gym & encounters
     gyms -->|"next leader"| box
     gyms <-->|"teams"| gym
-    config <-->|"level cap"| box
-    config <-->|"winners"| gym
+    config <-->|"level cap, winners"| box
+    config <-->|"winners, level cap"| gym
     config -->|"players"| encounters
     sprites --> box & gym & encounters
     box & gym & encounters --> images
@@ -47,6 +47,6 @@ flowchart LR
 | `run_config.json` | Creates | Reads, writes `level_cap` | Reads, writes `winners` | Reads |
 | `resources/sprites`, `shared_sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing |
 
-`gym_list.xlsx` decides who the winners are: `run_config.json` only keeps a copy of them, for box mode.
+`gym_list.xlsx` decides who the winners are: `run_config.json` only keeps a copy of them, which box mode uses with the optional rule that bans the winners.
 
 The level cap is how box and gym are connected: box suggests it from the first leader without a team in `gym_list.xlsx` and saves it, and gym shows it.
