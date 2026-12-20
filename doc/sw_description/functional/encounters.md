@@ -9,11 +9,16 @@ Draws the encounters still to be done, in two images. It asks nothing.
 
 **Needs:** a finished `init_run`.
 
-For example, with eight encounters left in SoulSilver:
+It always makes both. For example, with eight encounters left in SoulSilver:
 
-| The list | The same places on the map |
-|---|---|
-| <img src="../../examples/encounters.png" width="200" alt="List of eight places without both Pokémon"> | <img src="../../examples/encounters_map.png" width="460" alt="Map of Johto and Kanto with the same eight places highlighted"> |
+<table>
+  <tr>
+    <th align="center">Encounters (SoulSilver)</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="../../examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="../../examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"></td>
+  </tr>
+</table>
 
 ## The list
 

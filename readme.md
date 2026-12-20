@@ -16,26 +16,20 @@ Each one is from a run of a different game:
 
 <table>
   <tr>
-    <th width="50%" align="center">Box (Crystal)</th>
-    <th width="50%" align="center">Encounters (SoulSilver)</th>
+    <th width="33%" align="center">Box (Crystal)</th>
+    <th width="33%" align="center">Gym (X)</th>
+    <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="doc/examples/box.png" width="258" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with an <a href="#optional-rule-ban-the-winners">optional rule</a>.</td>
-    <td align="center" valign="top"><img src="doc/examples/encounters.png" width="268" alt="Eight places without both Pokémon"><br>The places where one of you, or both, still has to catch something.</td>
+    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with an <a href="#optional-rule-ban-the-winners">optional rule</a>.</td>
+    <td align="center" valign="top"><img src="doc/examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
+    <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
   <tr>
-    <th colspan="2" align="center">Encounters on the map (SoulSilver)</th>
+    <th colspan="3" align="center">Encounters (SoulSilver)</th>
   </tr>
   <tr>
-    <td colspan="2" align="center" valign="top"><img src="doc/examples/encounters_map.png" width="540" alt="Map of Johto and Kanto with eight places highlighted"><br>The places of that list, highlighted on the map of the region. It's made at the same time.</td>
-  </tr>
-  <tr>
-    <th width="50%" align="center">Gym (X)</th>
-    <th width="50%" align="center">Elite Four (Sword)</th>
-  </tr>
-  <tr>
-    <td align="center" valign="top"><img src="doc/examples/gym.png" width="256" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
-    <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="256" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
+    <td colspan="3" align="center" valign="top"><img src="doc/examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="doc/examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something. You always get both images: the list, and the same places highlighted on the map.</td>
   </tr>
 </table>
 
@@ -77,7 +71,7 @@ Everything else is done by typing one word in a terminal, the window where you w
 |---|---|
 | `box` | Makes the image of all your pairs |
 | `gym` | Saves your team for a leader and makes its image |
-| `encounters` | Makes the image of the encounters you have left |
+| `encounters` | Makes the list of the encounters you have left, and the map with them highlighted |
 | `init_run` | Starts a new run |
 | `switch_run` | Changes to another run, if you have several |
 | `reset` | Removes a run |
