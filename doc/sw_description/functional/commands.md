@@ -33,6 +33,8 @@ Installs in `.venv` the Python packages that are missing. It doesn't create `.ve
 
 Everyone gets the same versions. If one can't be installed, it stops and says which.
 
+It can take several minutes, above all the website packages on a hard disk, which have thousands of small files. If it's interrupted, use it again: it installs what was left half done.
+
 ## build_docsite
 
 Builds the website of the documentation from the documents in `doc`. The website isn't part of the project's repository, so it has to be built to read it, and built again after changing a document. Then open `documentation.html`, in the project folder.

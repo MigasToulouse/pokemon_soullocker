@@ -29,10 +29,10 @@ def _works():
         return False
 
 
-def ready(packages):
-    """Whether init was already done: .venv works and has these packages (package -> module)."""
-    code = "import sys, importlib.util as u; sys.exit(any(u.find_spec(m) is None for m in sys.argv[1:]))"
-    return _works() and subprocess.run([PYTHON, "-c", code, *packages.values()]).returncode == 0
+def ready():
+    """Whether init was already done: .venv works and has the required packages."""
+    code = "import sys; from app.core.dependencies import ready; sys.exit(not ready())"
+    return _works() and subprocess.run([PYTHON, "-c", code], cwd=ROOT).returncode == 0
 
 
 def check():

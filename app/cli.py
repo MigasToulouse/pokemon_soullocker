@@ -55,7 +55,7 @@ def check_no_run():
 
 def prepare():
     """The first steps of the launchers: runs init, unless it was already done. Returns its exit code."""
-    if environment.ready(REQUIRED_DEPENDENCIES):
+    if environment.ready():
         return 0
     environment.create()
     return environment.run_again("init")

@@ -2,6 +2,7 @@
 and only the commands init and install_dependencies install them, in .venv (environment.sync).
 Standard library only: it runs before anything that needs those packages is imported."""
 import importlib
+import importlib.metadata
 import importlib.util
 import sys
 
@@ -12,8 +13,23 @@ from .settings import DOCS_DEPENDENCIES, OPTIONAL_DEPENDENCIES, REQUIRED_DEPENDE
 INSTALL = "Use the command install_dependencies"
 
 
+def _installed(package, module):
+    """Whether it's all there. An interrupted installation can leave the module's folder without the package's
+    record, so both are needed."""
+    try:
+        importlib.metadata.version(package)
+    except importlib.metadata.PackageNotFoundError:
+        return False
+    return importlib.util.find_spec(module) is not None
+
+
 def _missing(packages):
-    return [pkg for pkg, module in packages.items() if importlib.util.find_spec(module) is None]
+    return [package for package, module in packages.items() if not _installed(package, module)]
+
+
+def ready():
+    """Whether the required packages are there."""
+    return not _missing(REQUIRED_DEPENDENCIES)
 
 
 # ---------- checking ----------
@@ -37,7 +53,8 @@ def mention_optional():
 def _install(packages, *group):
     """Installs the missing packages, all required or all of a group. Stops if any still can't be imported."""
     missing = _missing(packages)
-    print(f"\nInstalling {', '.join(missing)}...\n", flush=True)
+    print(f"\nInstalling {', '.join(missing)}...\nIt can take several minutes, even if nothing seems to happen. "
+          "Don't close the window.\n", flush=True)
     worked = environment.sync(*group)
     importlib.invalidate_caches()
     if not worked or _missing(packages):
