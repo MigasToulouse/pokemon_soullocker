@@ -24,6 +24,12 @@ Each one is from a run of a different game:
     <td align="center" valign="top"><img src="doc/examples/encounters.png" width="268" alt="Eight places without both Pokémon"><br>The places where one of you, or both, still has to catch something.</td>
   </tr>
   <tr>
+    <th colspan="2" align="center">Encounters on the map (SoulSilver)</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top"><img src="doc/examples/encounters_map.png" width="540" alt="Map of Johto and Kanto with eight places highlighted"><br>The places of that list, highlighted on the map of the region. It's made at the same time.</td>
+  </tr>
+  <tr>
     <th width="50%" align="center">Gym (X)</th>
     <th width="50%" align="center">Elite Four (Sword)</th>
   </tr>

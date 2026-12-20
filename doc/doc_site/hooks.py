@@ -22,7 +22,7 @@ def on_files(files, config):
         for link, new in LINKS.get(name, {}).items():
             text = text.replace(link, new)
         files.append(File.generated(config, name, content=text))
-    for name in os.listdir(os.path.join(root, "doc", "examples")):        # the examples of the guide
+    for name in os.listdir(os.path.join(root, "doc", "examples")):        # the example images
         files.append(File.generated(config, f"examples/{name}", abs_src_path=os.path.join(root, "doc", "examples", name)))
     return files
 
@@ -31,6 +31,7 @@ def on_page_markdown(markdown, **_):
     """GitHub starts a list right after a paragraph, and MkDocs needs an empty line before it."""
     markdown = markdown.replace("](../../../readme.md)", "](../player_guide.md)")
     markdown = markdown.replace("](../../README.md)", "](../README.md)")
+    markdown = markdown.replace('src="../../examples/', 'src="../examples/')
     lines, code = [], False
     for line in markdown.split("\n"):
         item = re.match(r"(-|\d+\.) ", line)
