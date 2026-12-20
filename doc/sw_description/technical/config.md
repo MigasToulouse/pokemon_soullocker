@@ -10,7 +10,8 @@ It's split into sections:
 
 | Section | Contents |
 |---|---|
-| `paths` | The folders the program uses, including `.venv` (see [Folders](folders.md)). |
+| `paths` | The folders that don't depend on the run, including `.venv` and the shared Pokémon images (see [Folders](folders.md)). |
+| `run_paths` | The folder of a run, `{name}_run_generated`, and the ones inside it. `app/core/paths.py` works out the complete paths. |
 | `files` | File names and name patterns, e.g. `gym{number}_{name}.png`, `{game}_trainer_{gender}.png`, `run_config.json`, both list names. |
 | `lists` | The column headers of `pokemon_list.xlsx` and `gym_list.xlsx`. |
 | `outputs` | Names of the output images. |

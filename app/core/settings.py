@@ -32,32 +32,22 @@ def _public(section):
     return {k: v for k, v in section.items() if not k.startswith("_")}
 
 
-# ---------- paths ----------
-RESOURCES = _path("resources")
-RUN_DATA = _path("run_data")
-SPRITES = _path("sprites")
-POKEMON_SPRITES = _path("pokemon_sprites")
-SHINY_SPRITES = _path("shiny_sprites")
-LEADER_SPRITES = _path("leader_sprites")
-TRAINER_SPRITES = _path("trainer_sprites")
-CEMETERY_SPRITES = _path("cemetery_sprites")         # greyscale sprites of dead Pokémon
-WINNER_SPRITES = _path("winner_sprites")             # golden sprites of Pokémon that have won a gym
-MEDAL_SPRITES = _path("medal_sprites")
+# ---------- paths (those of the run are in paths.py) ----------
 STATIC_IMAGES_DIR = _path("static_images")           # these two are shipped with the program
 STATIC_DATA_DIR = _path("static_data")
-OUTPUT = _path("output")
-GYMS = _path("gyms")
+POKEMON_SPRITES = _path("pokemon_sprites")           # these four are shared by every run
+SHINY_SPRITES = _path("shiny_sprites")
+CEMETERY_SPRITES = _path("cemetery_sprites")         # greyscale sprites of dead Pokémon
+WINNER_SPRITES = _path("winner_sprites")             # golden sprites of Pokémon that have won a gym
+SHARED_SPRITES = _path("shared_sprites")             # the folder with those four
+ACTIVE_RUN = _path("active_run")                     # file with the run in use, when there are several
+SHARED_FOLDERS = [POKEMON_SPRITES, SHINY_SPRITES, CEMETERY_SPRITES, WINNER_SPRITES]
 BACKUPS = _path("backups")                           # created by reset, when a backup is wanted
 DOC_SITE = _path("doc_site")                         # settings of the website of the documentation
 VENV = _path("venv")                                 # the project's own Python environment
-FOLDERS = [RESOURCES, RUN_DATA, SPRITES, POKEMON_SPRITES, SHINY_SPRITES, LEADER_SPRITES, TRAINER_SPRITES,
-           CEMETERY_SPRITES, WINNER_SPRITES, MEDAL_SPRITES, OUTPUT, GYMS]   # created by init_run
 
 # ---------- files ----------
 _files = CONFIG["files"]
-RUN_CONFIG = os.path.join(RUN_DATA, _files["run_config"])
-POKEMON_LIST = os.path.join(RUN_DATA, _files["pokemon_list"])
-GYM_LIST = os.path.join(RUN_DATA, _files["gym_list"])
 POKEDEX = os.path.join(POKEMON_SPRITES, _files["pokedex"])
 GAMES_FILE = os.path.join(STATIC_DATA_DIR, _files["games"])
 LEADERS_LEVELS = os.path.join(STATIC_DATA_DIR, _files["leaders_levels"])
@@ -70,12 +60,6 @@ BACKUP_NAME = _files["backup"]                     # {date} = yyyymmdd, {name}
 
 POKEMON_LIST_HEADERS = CONFIG["lists"]["pokemon_list_headers"]
 GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]
-
-# ---------- outputs (relative to the project folder) ----------
-OUTPUT_BOX = os.path.join(*CONFIG["paths"]["output"].split("/"), CONFIG["outputs"]["box"])
-OUTPUT_ENCOUNTERS = os.path.join(*CONFIG["paths"]["output"].split("/"), CONFIG["outputs"]["encounters"])
-OUTPUT_GYM = os.path.join(*CONFIG["paths"]["gyms"].split("/"), CONFIG["outputs"]["gym"])   # {number}, {name}
-OUTPUT_ELITE_FOUR = os.path.join(*CONFIG["paths"]["gyms"].split("/"), CONFIG["outputs"]["elite_four"])   # {name}
 
 # ---------- limits ----------
 GYM_SIZE = CONFIG["limits"]["gym_size"]                         # maximum pairs in a team

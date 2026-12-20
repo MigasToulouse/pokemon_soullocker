@@ -71,6 +71,7 @@ nav:
   - Player guide: player_guide.md
   - Project setup:
       - setup/overview.md
+      - setup/start.md
       - setup/uv.md
       - setup/packages.md
   - Functional:
@@ -81,6 +82,7 @@ nav:
           - functional/box.md
           - functional/gym.md
           - functional/encounters.md
+          - functional/switch_run.md
           - functional/reset.md
       - functional/commands.md
       - functional/images.md

@@ -1,6 +1,6 @@
 # The Excel lists
 
-A run has two lists, in `resources/run_data`. `init_run` creates both. Only the first sheet of each is read, and its first row holds the headers.
+A run has two lists, in `resources/run_data`, inside the [folder of the run](init_run.md#questions). `init_run` creates both. Only the first sheet of each is read, and its first row holds the headers.
 
 ## pokemon_list.xlsx: the pairs
 

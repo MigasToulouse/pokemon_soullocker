@@ -7,7 +7,7 @@ flowchart TD
     launcher["soullocke_windows.bat, soullocke_linux,<br/>soullocke_macos"]
     main["__main__.py<br/>errors, closing the window"]
     cli["cli.py<br/>picks the mode or command"]
-    modes["modes/<br/>init_run, box, gym, encounters, reset"]
+    modes["modes/<br/>init_run, box, gym, encounters,<br/>switch_run, reset"]
     commands["commands/<br/>init, install_dependencies,<br/>build_docsite"]
     rendering["rendering/<br/>table, vs_banner, sparkles,<br/>background, text, style"]
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
@@ -43,6 +43,7 @@ flowchart TD
 - **`cli.py`, `core/`, `commands/init.py` and `commands/install_dependencies.py` use only the standard library.** They run when Pillow and openpyxl may not be installed, which is why `cli` imports the mode or command at the last moment.
 - **The program always runs with the Python of `.venv`.** `cli.py` runs the mode or command with that one if another Python started the program, so the packages never go in the system's.
 - **Only `core/settings.py` reads `config.json` and `games.json`.** The rest import its constants.
+- **The paths of the run are only in `core/paths.py`.** They depend on the name of its folder, so the other modules use `paths.X` each time instead of importing them.
 - **`init_run` writes `run_config.json` last.** The other modes need it, so an interrupted `init_run` can never pass for a finished one.
 - **Every download goes through `core/web.py`,** except the packages, which uv installs (`core/environment.py`).
 
@@ -51,7 +52,7 @@ flowchart TD
 | `core/` | Settings, names, the marks in the list, questions, downloads | None |
 | `run/` | The run's files: both lists and `run_config.json` | openpyxl |
 | `imaging.py` | Backgrounds, resizing, recolouring and joining images | Pillow, rembg (optional) |
-| `downloads/` | Getting images and keeping them in `resources/sprites` | Pillow |
+| `downloads/` | Getting images and keeping them in `resources/sprites` and `shared_sprites` | Pillow |
 | `rendering/` | Drawing the table and the banner | Pillow |
 | `modes/` | The steps of each mode, which work on the run | None directly |
 | `commands/` | The commands, which look after the program | uv, MkDocs (run as separate programs) |

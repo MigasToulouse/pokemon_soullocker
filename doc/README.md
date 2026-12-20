@@ -9,6 +9,7 @@ What the project needs to run and how to use it from the terminal.
 | Document | Contents |
 |---|---|
 | [Project setup](sw_description/setup/overview.md) | Python, uv, `.venv` and the launchers: how it all works. |
+| [Ways to start the program](sw_description/setup/start.md) | With just the name, the launchers, uv or Python. |
 | [Using uv](sw_description/setup/uv.md) | The uv commands, and starting a mode with just its name. |
 | [Packages](sw_description/setup/packages.md) | How the Python packages are managed, and how to change them. |
 
@@ -38,7 +39,8 @@ What the program does, seen from outside: questions, rules, results and messages
 | [Box](sw_description/functional/box.md) | The image with every pair, and the level cap. |
 | [Gym](sw_description/functional/gym.md) | The team against each leader. |
 | [Encounters](sw_description/functional/encounters.md) | The encounters still to be done. |
-| [Reset](sw_description/functional/reset.md) | Ending a run, with an optional backup. |
+| [switch_run](sw_description/functional/switch_run.md) | Going from one run to another. |
+| [Reset](sw_description/functional/reset.md) | Removing a run, with an optional backup. |
 | [Commands](sw_description/functional/commands.md) | `init`, `install_dependencies` and `build_docsite`: getting the program ready, and building the website of this documentation. |
 | [Images](sw_description/functional/images.md) | How the images are laid out and how each Pokémon is drawn. |
 | [Games](sw_description/functional/games.md) | The supported games and their special cases. |

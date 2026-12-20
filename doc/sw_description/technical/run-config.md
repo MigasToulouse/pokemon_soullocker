@@ -1,11 +1,12 @@
 # The run: `run_config.json`
 
-`resources/run_data/run_config.json` records everything init_run mode chose and generated. Box, Gym and Encounters modes read it instead of asking again.
+`resources/run_data/run_config.json`, in the folder of the run, records everything init_run mode chose and generated. Box, Gym and Encounters modes read it instead of asking again.
 
 | Key | Contents |
 |---|---|
 | `created` | Date and time of the init_run run. |
-| `game`, `game_name` | The game key (e.g. `emerald`) and its display name. |
+| `game`, `game_name` | The base game: its key (e.g. `emerald`) and its display name. |
+| `romhack_name` | The name of the romhack, as it was typed. `null` if the base game is played as it is. |
 | `generations` | The generation chosen: the run includes every Pokémon up to it. |
 | `players` | For each player: `name`, `gender`, and `image` (the trainer image's file). |
 | `rules` | What was chosen in init_run. It doesn't change during the run. |
@@ -27,6 +28,7 @@ A run made by an earlier version, with another structure, can't be used: the mod
   "created": "2026-12-18T22:34:27",
   "game": "soulsilver",
   "game_name": "SoulSilver",
+  "romhack_name": null,
   "generations": 2,
   "players": [
     {"name": "Ana", "gender": "boy", "image": "soulsilver_trainer_boy.png"},

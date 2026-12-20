@@ -38,10 +38,10 @@ flowchart TD
     mode -->|yes| blank["Blank"]
     mode -->|no| unown["Unown ?"]
     unknown -->|no| dead{"Dead pair?"}
-    dead -->|yes| grey["Greyscale<br/>sprites/cemetery"]
+    dead -->|yes| grey["Greyscale<br/>shared_sprites/cemetery"]
     dead -->|no| winner{"Winner,<br/>in box mode?"}
-    winner -->|yes| gold["Golden<br/>sprites/winners"]
-    winner -->|no| normal["Normal<br/>sprites/pokemon or shiny"]
+    winner -->|yes| gold["Golden<br/>shared_sprites/winners"]
+    winner -->|no| normal["Normal<br/>shared_sprites/pokemon or shiny"]
     grey & gold & normal --> shiny{"Shiny?"}
     shiny -->|yes| stars["Add stars<br/>(grey if dead)"]
     shiny -->|no| done(["Placed in the cell"])
@@ -50,4 +50,4 @@ flowchart TD
 
 ## Images made once
 
-Pokémon are downloaded once and kept. So are the grey and golden versions, which are made the first time they're needed. If you replace a Pokémon's image in `resources/sprites/pokemon`, also delete its files in `cemetery` and `winners`.
+Pokémon are downloaded once and kept in `shared_sprites`, in the project folder, for every run. So are the grey and golden versions, which are made the first time they're needed. If you replace a Pokémon's image in `shared_sprites/pokemon`, also delete its files in `cemetery` and `winners`.

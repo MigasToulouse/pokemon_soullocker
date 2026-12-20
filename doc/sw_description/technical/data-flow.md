@@ -1,6 +1,6 @@
 # Data flow
 
-Which mode reads and writes each file of a run.
+Which mode reads and writes each file of a run. They're all in the folder of the run, `<name>_run_generated`, except the Pokémon images: every run shares the ones in `shared_sprites`.
 
 ```mermaid
 flowchart LR
@@ -14,13 +14,13 @@ flowchart LR
         gyms[("gym_list.xlsx")]
         config[("run_config.json")]
     end
-    sprites[("resources/sprites")]
+    sprites[("resources/sprites<br/>shared_sprites")]
     players["Players, in Excel"]
 
     box(["box"])
     gym(["gym"])
     encounters(["encounters"])
-    output[("output")]
+    images[("images")]
 
     static --> init_run
     web --> init_run
@@ -35,17 +35,17 @@ flowchart LR
     config <-->|"winners"| gym
     config -->|"players"| encounters
     sprites --> box & gym & encounters
-    box & gym & encounters --> output
+    box & gym & encounters --> images
 ```
 
-`reset` isn't shown: it removes `resources` and `output`, after moving `run_data` and `output` to `backups` if you want a backup.
+`switch_run` isn't shown: it only writes `.active_run`, which says which run the others use. `reset` isn't either: it removes the folder of the run, and `shared_sprites` if you ask, after moving `run_data` and `images` to `backups` if you want a backup.
 
 | File | init_run | box | gym | encounters |
 |---|---|---|---|---|
 | `pokemon_list.xlsx` | Creates | Reads | Reads | Reads |
 | `gym_list.xlsx` | Creates | Reads | Reads, writes the team | – |
 | `run_config.json` | Creates | Reads, writes `level_cap` | Reads, writes `winners` | Reads |
-| `resources/sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing |
+| `resources/sprites`, `shared_sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing |
 
 `gym_list.xlsx` decides who the winners are: `run_config.json` only keeps a copy of them, for box mode.
 

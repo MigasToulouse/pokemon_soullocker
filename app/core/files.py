@@ -9,6 +9,14 @@ def rel(path):
     return os.path.relpath(path, ROOT)
 
 
+def save_whole(path, save):
+    """Calls save() with a temporary name and renames the file when it's finished. So if the program is interrupted,
+    there's never half a file that would be taken as good the next time."""
+    temporary = path + ".part"
+    save(temporary)
+    os.replace(temporary, path)
+
+
 def retry_if_locked(action, path):
     """Runs action(); while the file is open in another program (Excel, an image editor...), asks to
     close it and retries when the user presses Enter."""

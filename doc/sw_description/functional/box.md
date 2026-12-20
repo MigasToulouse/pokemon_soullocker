@@ -1,6 +1,6 @@
 # Box mode
 
-Draws every pair with a nickname, alive or dead, in `output/box.png`, with the level cap across the top.
+Draws every pair with a nickname, alive or dead, in `images/box.png`, with the level cap across the top.
 
 **Needs:** a finished `init_run` and at least one row with a nickname.
 
@@ -17,7 +17,7 @@ Lvl cap (1 to 100, Enter = 17, Bugsy's highest level):
 
 The answer is saved, and gym mode shows it too. Gym mode never asks for it, so **run box again after a gym** to move on to the next level cap.
 
-The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. To correct a level for this run only, edit `levels` in [run_config.json](../technical/run-config.md).
+The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. In a romhack the levels are the base game's, so the one suggested says *base game lvl*: check it. To correct a level for this run only, edit `levels` in [run_config.json](../technical/run-config.md).
 
 ## What is drawn
 

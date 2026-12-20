@@ -1,0 +1,88 @@
+"""The folders and files of the run. They're all in one folder in the project, {name}_run_generated, named after the
+romhack or, without one, the base game. There can be several runs: these are the paths of the active one, the only one
+there is or the one chosen with switch_run. init_run sets them for a new run, which becomes the active one.
+The Pokémon sprites are shared by every run, so they're in settings.
+Use them as paths.X, always through the module: they change when init_run calls use()."""
+import os
+
+from .settings import ACTIVE_RUN, CONFIG, ROOT
+
+_folders, _files, _outputs = CONFIG["run_paths"], CONFIG["files"], CONFIG["outputs"]
+_BEFORE, _AFTER = _folders["run"].split("{name}")
+
+
+def runs():
+    """The folders of the runs there are in the project, finished or not. """
+    return [os.path.join(ROOT, f) for f in sorted(os.listdir(ROOT))
+            if f.startswith(_BEFORE) and f.endswith(_AFTER) and len(f) > len(_BEFORE + _AFTER)
+            and os.path.isdir(os.path.join(ROOT, f))]
+
+
+def run_name(folder=None):
+    """The name in the folder of a run (by default, the active one)."""
+    return os.path.basename(folder or RUN)[len(_BEFORE):-len(_AFTER)]
+
+
+def run_config_of(folder):
+    """The run_config.json of any run."""
+    return os.path.join(folder, *_folders["run_data"].split("/"), _files["run_config"])
+
+
+def active_run():
+    """The folder of the active run. None if there are no runs, or several and none was chosen."""
+    found = runs()
+    if len(found) == 1:
+        return found[0]
+    try:
+        with open(ACTIVE_RUN, encoding="utf-8") as f:
+            chosen = os.path.join(ROOT, f.read().strip())
+    except (OSError, ValueError):
+        return None
+    return chosen if chosen in found else None
+
+
+def activate(folder):
+    """Makes a run the active one, from now on."""
+    with open(ACTIVE_RUN, "w", encoding="utf-8") as f:
+        f.write(os.path.basename(folder) + "\n")
+    use(run_name(folder))
+
+
+def new_run(name):
+    """The folder a new run with this name would have."""
+    return os.path.join(ROOT, _folders["run"].format(name=name))
+
+
+def use(name):
+    """Makes every path here belong to the run with this name, which has to be valid in a file name."""
+    global RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES, GYMS, FOLDERS
+    global RUN_CONFIG, POKEMON_LIST, GYM_LIST, BOX_IMAGE, ENCOUNTERS_IMAGE, GYM_IMAGE, ELITE_FOUR_IMAGE
+
+    RUN = new_run(name)
+
+    def folder(key):
+        return os.path.join(RUN, *_folders[key].split("/"))
+
+    RESOURCES = folder("resources")
+    RUN_DATA = folder("run_data")
+    SPRITES = folder("sprites")
+    LEADER_SPRITES = folder("leader_sprites")
+    TRAINER_SPRITES = folder("trainer_sprites")
+    MEDAL_SPRITES = folder("medal_sprites")
+    IMAGES = folder("images")                           # the images made by box, gym and encounters
+    GYMS = folder("gyms")
+    FOLDERS = [RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES,
+               GYMS]                                    # created by init_run
+
+    RUN_CONFIG = os.path.join(RUN_DATA, _files["run_config"])
+    POKEMON_LIST = os.path.join(RUN_DATA, _files["pokemon_list"])
+    GYM_LIST = os.path.join(RUN_DATA, _files["gym_list"])
+
+    BOX_IMAGE = os.path.join(IMAGES, _outputs["box"])
+    ENCOUNTERS_IMAGE = os.path.join(IMAGES, _outputs["encounters"])
+    GYM_IMAGE = os.path.join(GYMS, _outputs["gym"])                     # {number}, {name}
+    ELITE_FOUR_IMAGE = os.path.join(GYMS, _outputs["elite_four"])       # {name}
+
+
+# without an active run, a folder that doesn't exist: its files are just not found
+use(run_name(active_run()) if active_run() else "")

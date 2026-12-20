@@ -1,22 +1,31 @@
 {
   "paths": {
-    "resources": "resources",
-    "run_data": "resources/run_data",
-    "sprites": "resources/sprites",
-    "pokemon_sprites": "resources/sprites/pokemon",
-    "shiny_sprites": "resources/sprites/shiny",
-    "leader_sprites": "resources/sprites/leaders",
-    "trainer_sprites": "resources/sprites/trainers",
-    "cemetery_sprites": "resources/sprites/cemetery",
-    "winner_sprites": "resources/sprites/winners",
-    "medal_sprites": "resources/sprites/medals",
     "static_images": "app/static/images",
     "static_data": "app/static/data",
-    "output": "output",
-    "gyms": "output/gyms",
+    "_shared": "the Pokémon, shared by every run: reset keeps them, so the next run doesn't download them again",
+    "pokemon_sprites": "shared_sprites/pokemon",
+    "shiny_sprites": "shared_sprites/shiny",
+    "cemetery_sprites": "shared_sprites/cemetery",
+    "winner_sprites": "shared_sprites/winners",
+    "shared_sprites": "shared_sprites",
+    "_active_run": "the name of the folder of the run in use, when there are several",
+    "active_run": ".active_run",
     "backups": "backups",
     "doc_site": "doc/doc_site",
     "venv": ".venv"
+  },
+
+  "run_paths": {
+    "_comment": "The folders of a run. run is in the project folder, and the rest are inside it. {name} = the romhack, or the base game without one.",
+    "run": "{name}_run_generated",
+    "resources": "resources",
+    "run_data": "resources/run_data",
+    "sprites": "resources/sprites",
+    "leader_sprites": "resources/sprites/leaders",
+    "trainer_sprites": "resources/sprites/trainers",
+    "medal_sprites": "resources/sprites/medals",
+    "images": "images",
+    "gyms": "images/gyms"
   },
 
   "files": {
@@ -40,7 +49,7 @@
   },
 
   "outputs": {
-    "_comment": "box and encounters are saved in paths.output, and gym and elite_four in paths.gyms.",
+    "_comment": "box and encounters are saved in run_paths.images, and gym and elite_four in run_paths.gyms.",
     "box": "box.png",
     "gym": "gym{number}_{name}.png",
     "elite_four": "{name}.png",

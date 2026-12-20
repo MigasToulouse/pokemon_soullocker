@@ -1,18 +1,18 @@
 """Command line: picks a mode (init_run, box, gym...) or a command (init, build_docsite...) and runs it from
 modes/ or commands/, with the Python of .venv. Modes work on the run, and commands on the program itself."""
 import importlib
-import os
 import sys
 
-from .core import dependencies, environment
-from .core.settings import DOCS_DEPENDENCIES, OUTPUT, REQUIRED_DEPENDENCIES, RESOURCES
+from .core import dependencies, environment, paths
+from .core.settings import DOCS_DEPENDENCIES, REQUIRED_DEPENDENCIES
 
 MODES = {
     "init_run": "set up a new run",
     "box": "image with every pair",
     "gym": "image of the team against a leader",
     "encounters": "image with the encounters left",
-    "reset": "remove the current run",
+    "switch_run": "choose the run to use, if there are several",
+    "reset": "remove the run in use",
 }
 COMMANDS = {
     "init": "get the program ready: use it first, only once",
@@ -38,19 +38,14 @@ def ask_name():
         print("\n  Please type one of the names above, e.g. 'box'.\n")
 
 
-def _run_folders():
-    """The folders of a run, finished or not, that exist."""
-    return [os.path.basename(f) for f in (RESOURCES, OUTPUT) if os.path.isdir(f)]
-
-
-def check_no_run():
-    """init_run only starts on a clean project: stops with a warning if there's a run, finished or not.
-    It's here and not in modes/init_run.py so it runs before the packages are checked."""
-    found = _run_folders()
-    if found:
-        sys.exit(f"WARNING: there's already a run in this project (found: {', '.join(found)}).\n"
-                 'Use reset first: it removes the run and can keep a backup of its lists '
-                 'and images.\nThen use init_run again. Nothing was changed.')
+def check_active():
+    """The modes work on the active run. With several runs it says which one it is, or stops if none was chosen."""
+    found = paths.runs()
+    if len(found) > 1:
+        if not paths.active_run():
+            sys.exit(f"WARNING: there are several runs: {', '.join(map(paths.run_name, found))}.\n"
+                     "Use switch_run first to choose one. Nothing was changed.")
+        print(f"Active run: {paths.run_name()} (use switch_run to change it)\n")
 
 
 def prepare():
@@ -68,11 +63,12 @@ def main():
     launcher = LAUNCHER in args
     args = [a for a in args if a != LAUNCHER]
     name = next((a for a in args if a in MODES or a in COMMANDS), None)
+    words = args[args.index(name) + 1:] if name == "switch_run" else []     # the run to change to
     if launcher and name not in ("init", "install_dependencies"):      # they would ask the same twice
         code = prepare()
         if code:
             return code
-        if not args and not _run_folders():
+        if not args and not paths.runs():
             print("\nThere's no run yet: starting init_run.\n", flush=True)
             name = "init_run"
     name = name or ask_name()
@@ -81,13 +77,13 @@ def main():
             environment.create()
         else:
             environment.check()
-        return environment.run_again(name)
-    if name == "init_run":
-        check_no_run()
+        return environment.run_again(name, *words)
+    if name in MODES and name not in ("init_run", "switch_run"):
+        check_active()
     dependencies.check(COMMAND_PACKAGES.get(name, REQUIRED_DEPENDENCIES))
     if name == "init_run":
         dependencies.mention_optional()
     # imported only now: they need the packages checked above
     folder = "commands" if name in COMMANDS else "modes"
-    importlib.import_module(f".{folder}.{name}", __package__).run()
+    importlib.import_module(f".{folder}.{name}", __package__).run(*words)
     return 0

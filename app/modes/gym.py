@@ -1,13 +1,14 @@
 """Gym mode: asks for the leader and the team (1 to 6 pairs), saves the team in gym_list.xlsx and
-renders it with the leader -> output/gyms/gym<n>_<leader>.png (<name>.png for the Elite Four, e.g. elite_four.png).
+renders it with the leader -> images/gyms/gym<n>_<leader>.png (<name>.png for the Elite Four, e.g. elite_four.png).
 The leader is asked first: which pairs can be chosen depends on it when winners are banned."""
 import sys
 
+from ..core import paths
 from ..core.files import rel
 from ..core.naming import leader_slugs, safe_filename
 from ..core.pairs import MISSED, clean_nick, is_dead, is_unknown
 from ..core.prompts import in_columns
-from ..core.settings import GYM_LIST, GYM_SIZE, OUTPUT_ELITE_FOUR, OUTPUT_GYM
+from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
 
@@ -134,7 +135,7 @@ def run():
     following = lists.next_leader(order, teams)
     if following is None:
         sys.exit("\nWARNING: there are no leaders left, they all have a saved team. Nothing was changed.\n"
-                 f"To repeat one, empty its pairs in {rel(GYM_LIST)} (keep the Leader column) and run gym again.")
+                 f"To repeat one, empty its pairs in {rel(paths.GYM_LIST)} (keep the Leader column) and run gym again.")
     number, name = ask_leader(order, teams, following)
 
     used = {}
@@ -154,7 +155,7 @@ def run():
     if level_cap is None:
         print("No level cap saved yet, so the image won't show it. Box mode asks for it.")
     if number is None:
-        output = OUTPUT_ELITE_FOUR.format(name=safe_filename(name).lower())
+        output = paths.ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower())
     else:
-        output = OUTPUT_GYM.format(number=number, name=safe_filename(name))
+        output = paths.GYM_IMAGE.format(number=number, name=safe_filename(name))
     render(team, output, (number, name), title=level_cap and f"Lvl cap {level_cap}")

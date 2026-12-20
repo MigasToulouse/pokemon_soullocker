@@ -17,7 +17,7 @@ flowchart TD
     cells --> isgym{"Is there<br/>a leader?"}
     isgym -->|yes| banner["VS banner with the leader<br/>and the medal, vs_banner.py"]
     isgym -->|no| save
-    banner --> save[("PNG in output")]
+    banner --> save[("PNG in images")]
 ```
 
 [Images](../functional/images.md) explains how each Pokémon is drawn. If it has no image, an empty slot with its name takes its place.

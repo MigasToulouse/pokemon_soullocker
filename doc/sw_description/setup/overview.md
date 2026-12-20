@@ -31,7 +31,7 @@ flowchart TD
 - **`init` counts as done** if `.venv` works and has the required packages. Otherwise the launcher starts it again, for example if it was interrupted.
 - **With `init` or `install_dependencies` as the name,** it goes straight to them.
 - **If `init` fails or is cancelled,** the launcher stops there.
-- **A run counts as existing** if there's a `resources` or `output` folder, even if it wasn't finished. After `reset`, the launcher starts `init_run` again.
+- **A run counts as existing** if there's a `<name>_run_generated` folder, even if it wasn't finished. When the last one is removed with `reset`, the launcher starts `init_run` again.
 
 ## Set it up by hand
 

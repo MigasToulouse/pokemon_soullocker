@@ -4,20 +4,21 @@ import os
 
 from PIL import Image
 
+from ..core import paths
 from ..core.files import rel
 from ..core.progress import Progress
-from ..core.settings import GAMES, MEDAL_SPRITES, MEDAL_URL
+from ..core.settings import GAMES, MEDAL_URL
 from ..core.web import download_url
 from .leaders import gym_entries, leader_path
 
 
 def medal_path(number, name):
     """Same file name as the leader's image, in the medals folder."""
-    return os.path.join(MEDAL_SPRITES, os.path.basename(leader_path(number, name)))
+    return os.path.join(paths.MEDAL_SPRITES, os.path.basename(leader_path(number, name)))
 
 
 def _download_medal(game, number, dest):
-    os.makedirs(MEDAL_SPRITES, exist_ok=True)
+    os.makedirs(paths.MEDAL_SPRITES, exist_ok=True)
     try:
         download_url(MEDAL_URL.format(GAMES[game]["gyms"][number - 1]["medal"]), dest)
         Image.open(dest).verify()
@@ -37,7 +38,7 @@ def download_medals(game):
             progress.success()
         except Exception as e:
             progress.fail(f"gym {number}: {name}", e)
-    progress.finish(hint=f"Save your own images in {rel(MEDAL_SPRITES)} with the same names as in the leaders folder.")
+    progress.finish(hint=f"Save your own images in {rel(paths.MEDAL_SPRITES)} with the same names as in the leaders folder.")
 
 
 def get_medal(game, number, name):

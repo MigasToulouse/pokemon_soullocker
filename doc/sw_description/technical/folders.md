@@ -14,31 +14,35 @@ app/                                the program
     core/ run/ downloads/           the code (see the modules diagram)
     rendering/ modes/ commands/
 
-resources/                          created by init_run, deleted by reset
-    run_data/
-        pokemon_list.xlsx           the pairs, filled in by the players
-        gym_list.xlsx               the team against each leader, filled in by gym mode
-        run_config.json             the run's settings and progress
-    sprites/
-        pokemon/                    <pokemon>.png + pokedex.json (name -> number)
-        shiny/                      <pokemon>_shiny.png
-        leaders/                    gym<n>_<leader>.png + elite_four.png
-        trainers/                   <game>_trainer_<gender>.png
-        medals/                     gym<n>_<leader>.png, as in leaders/
-        cemetery/                   greyscale Pokémon, for dead pairs
-        winners/                    <pokemon>_winner.png, golden Pokémon
+<name>_run_generated/               created by init_run, deleted by reset; the name of the romhack or the base game
+    resources/
+        run_data/
+            pokemon_list.xlsx       the pairs, filled in by the players
+            gym_list.xlsx           the team against each leader, filled in by gym mode
+            run_config.json         the run's settings and progress
+        sprites/
+            leaders/                gym<n>_<leader>.png + elite_four.png
+            trainers/               <game>_trainer_<gender>.png
+            medals/                 gym<n>_<leader>.png, as in leaders/
+    images/
+        box.png
+        encounters_left.png
+        gyms/                       gym<n>_<leader>.png, elite_four.png or champion_cup.png
 
-output/                             created by init_run, deleted by reset
-    box.png
-    encounters_left.png
-    gyms/                           gym<n>_<leader>.png, elite_four.png or champion_cup.png
+shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by reset only if you ask
+    pokemon/                        <pokemon>.png + pokedex.json (name -> number)
+    shiny/                          <pokemon>_shiny.png
+    cemetery/                       greyscale Pokémon, for dead pairs
+    winners/                        <pokemon>_winner.png, golden Pokémon
+
+.active_run                         the run in use, written by init_run and switch_run
 
 .venv/                              the project's own Python environment, with its packages; created by init
 
 backups/                            created by reset, if a backup is wanted
-    <yyyymmdd>_<name>_backup/       run_data/ and output/ of an old run
+    <yyyymmdd>_<name>_backup/       run_data/ and images/ of an old run
 ```
 
-`resources`, `output`, `.venv` and `backups` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.
+`<name>_run_generated`, `shared_sprites`, `.active_run`, `.venv` and `backups` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.
 
 [Modules](modules.md) explains how the code is split, and [Data flow](data-flow.md) which mode uses each file. The names and locations are set in [config.json](config.md).

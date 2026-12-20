@@ -2,6 +2,7 @@
 import json
 import urllib.request
 
+from .files import save_whole
 from .settings import UA
 
 
@@ -10,8 +11,14 @@ def _open(url):
 
 
 def download_url(url, dest):
-    with _open(url) as r, open(dest, "wb") as f:
-        f.write(r.read())
+    with _open(url) as r:
+        content = r.read()
+
+    def save(path):
+        with open(path, "wb") as f:
+            f.write(content)
+
+    save_whole(dest, save)
 
 
 def get_json(url):

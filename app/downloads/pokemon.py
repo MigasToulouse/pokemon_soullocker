@@ -1,5 +1,6 @@
-"""Pokémon sprites: downloaded from PokeAPI to sprites/pokemon (shinies to sprites/shiny), with their ids
-cached in pokedex.json, and the greyscale sprites of dead Pokémon (sprites/cemetery).
+"""Pokémon sprites: downloaded from PokeAPI to shared_sprites/pokemon (shinies to shared_sprites/shiny), with their ids
+cached in pokedex.json, and the greyscale sprites of dead Pokémon (shared_sprites/cemetery).
+Every run uses the same ones, and reset keeps them.
 Single downloads raise an exception saying why they failed; the batch functions report their
 progress on one line and list the failures at the end, without stopping."""
 import json
@@ -10,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
+from ..core.files import save_whole
 from ..core.naming import slug
 from ..core.progress import Progress
 from ..core.settings import (CEMETERY_SPRITES, POKEAPI_POKEMON_URL, POKEAPI_SPECIES_LIST_URL, POKEDEX,
@@ -30,8 +32,11 @@ def _load_pokedex():
 
 
 def _save_pokedex(pokedex):
-    with open(POKEDEX, "w", encoding="utf-8") as f:
-        json.dump(pokedex, f, indent=1)
+    def save(path):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(pokedex, f, indent=1)
+
+    save_whole(POKEDEX, save)
 
 
 def pokemon_id(base):
@@ -64,8 +69,7 @@ def download_pokemon_sprite(pid, dest, shiny=False):
             download_url(url.format(id=pid, shiny="shiny/" if shiny else ""), dest)
             return
         except Exception:
-            if os.path.exists(dest):
-                os.remove(dest)
+            continue
     raise RuntimeError(f"no {'shiny ' if shiny else ''}sprite found for #{pid}")
 
 
@@ -140,7 +144,7 @@ def _recoloured_sprite(name, path, effect):
         if sprite is None:
             return None
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        effect(sprite).save(path, "PNG")
+        save_whole(path, lambda temporary: effect(sprite).save(temporary, "PNG"))
     return Image.open(path).convert("RGBA")
 
 
@@ -149,12 +153,12 @@ def _file_name(name):
 
 
 def get_dead_sprite(name):
-    """Greyscale version of get_sprite(name), kept in sprites/cemetery."""
+    """Greyscale version of get_sprite(name), kept in shared_sprites/cemetery."""
     return _recoloured_sprite(name, os.path.join(CEMETERY_SPRITES, _file_name(name)), greyscale)
 
 
 def get_winner_sprite(name):
-    """Golden version of get_sprite(name), kept in sprites/winners."""
+    """Golden version of get_sprite(name), kept in shared_sprites/winners."""
     file_name = WINNER_SPRITE.format(name=os.path.splitext(_file_name(name))[0])
     tones = [tuple(tone) for tone in STYLE["colors"]["gold_scale"]]
     return _recoloured_sprite(name, os.path.join(WINNER_SPRITES, file_name), lambda im: gold_scale(im, *tones))

@@ -26,22 +26,58 @@ def _sh_lines():
     return f'case "$PWD/" in {folder}*) if [ -f {script} ]; then . {script}; fi ;; esac'
 
 
+def _powershell(name, command):
+    """The lines a command writes in that PowerShell."""
+    # these two would give the settings of the terminal that started the program, not the user's
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PSMODULEPATH", "PSEXECUTIONPOLICYPREFERENCE")}
+    command = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + command
+    result = subprocess.run([name, "-NoProfile", "-Command", command], stdin=subprocess.DEVNULL,
+                            capture_output=True, encoding="utf-8", errors="replace", env=env)
+    return [line.strip() for line in result.stdout.splitlines()]
+
+
+def _policy(name):
+    """Whether that PowerShell allows scripts: "allowed", "default" if it doesn't because nobody has changed the
+    setting Windows comes with, or "blocked" if somebody did it on purpose (the user or a company)."""
+    policy, *forced = (_powershell(name, "(Get-ExecutionPolicy).ToString(); foreach ($s in 'MachinePolicy', "
+                                         "'UserPolicy', 'CurrentUser', 'LocalMachine') "
+                                         "{ (Get-ExecutionPolicy -Scope $s).ToString() }") + [""])[:5]
+    if policy in ("RemoteSigned", "Unrestricted", "Bypass"):
+        return "allowed"
+    return "default" if policy == "Restricted" and forced == ["Undefined"] * 4 else "blocked"
+
+
+def _allow_scripts(name):
+    """Allows scripts in that PowerShell, only for this user. Returns whether it worked."""
+    _powershell(name, "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force")
+    return _policy(name) == "allowed"
+
+
+def _ask_allow_scripts(names):
+    """Asks whether to allow scripts in these PowerShells. Returns the ones where they're allowed now."""
+    print("\nOptional: start the modes with just their name, such as box, in the terminals opened in this folder.\n"
+          "Windows doesn't let PowerShell run scripts by default, and this needs one. They can be allowed for your\n"
+          "user only (RemoteSigned: those made on this computer, and the downloaded ones only if they're signed).\n"
+          "It's a security setting of Windows. Without it everything else works, from the menu.")
+    if not ask_yes_no("Allow them? (yes / no, Enter = no): ", default=False):
+        return []
+    allowed = [name for name in names if _allow_scripts(name)]
+    if len(allowed) < len(names):
+        print("\nWindows didn't allow the change. Use the menu instead.")
+    return allowed
+
+
 def _powershells():
     """The settings file of each PowerShell there is (Windows comes with one, and version 7 is another program).
     Only of those that allow scripts: in the others the file would give an error in every terminal."""
-    found = []
-    # each one sets this variable for itself, and the other's value breaks it
-    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
-    command = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
-               "$PROFILE.CurrentUserAllHosts; (Get-ExecutionPolicy).ToString()")
-    for name, encoding in (("pwsh", "utf-8"), ("powershell", "mbcs")):
-        if shutil.which(name):
-            result = subprocess.run([name, "-NoProfile", "-Command", command], stdin=subprocess.DEVNULL,
-                                    capture_output=True, encoding="utf-8", errors="replace", env=env)
-            path, policy = (result.stdout.split("\n") + ["", ""])[:2]
-            if path.strip() and policy.strip() in ("RemoteSigned", "Unrestricted", "Bypass"):
-                found.append((path.strip(), encoding))
-    return found
+    encodings = {"pwsh": "utf-8", "powershell": "mbcs"}
+    policies = {name: _policy(name) for name in encodings if shutil.which(name)}
+    names = [name for name, policy in policies.items() if policy == "allowed"]
+    default = [name for name, policy in policies.items() if policy == "default"]
+    if default:
+        names += _ask_allow_scripts(default)
+    found = [(next(iter(_powershell(name, "$PROFILE.CurrentUserAllHosts")), ""), encodings[name]) for name in names]
+    return [(path, encoding) for path, encoding in found if path]
 
 
 def _files():

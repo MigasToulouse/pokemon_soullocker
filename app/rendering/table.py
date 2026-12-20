@@ -3,10 +3,10 @@ import os
 
 from PIL import Image, ImageDraw
 
+from ..core import paths
 from ..core.files import retry_if_locked
 from ..core.pairs import MISSED, clean_nick, is_dead, is_unknown
-from ..core.settings import (CENTER_IMG, MISSED_IMG, POKEBALL_IMG, ROOT, TOMBSTONE_IMG, TRAINER_SPRITES,
-                             UNOWN_IMG, WINNER_IMG)
+from ..core.settings import CENTER_IMG, MISSED_IMG, POKEBALL_IMG, TOMBSTONE_IMG, UNOWN_IMG, WINNER_IMG
 from ..core.static import static_image
 from ..downloads.leaders import get_leader_image
 from ..downloads.medals import get_medal
@@ -66,7 +66,7 @@ def draw_placeholder(d, cx, cy, name):
 
 def render(rows, output_name, leader=None, draw_unknown=True, title=None, winners=()):
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
-    row of blocks below, and saves them as output_name (relative to the project folder).
+    row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
     draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
     winners = nicknames of the pairs that have won a gym, drawn in gold unless they're dead.
@@ -111,7 +111,7 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None, winner
     players = run["players"]
     trainers = {}
     for col, player in ((0, players[0]), (2, players[1])):
-        path = os.path.join(TRAINER_SPRITES, player["image"])
+        path = os.path.join(paths.TRAINER_SPRITES, player["image"])
         if os.path.exists(path):
             im0 = Image.open(path).convert("RGBA")
             if im0.getpixel((0, 0))[3] == 255:          # opaque edges (e.g. a screenshot): trim the border
@@ -182,7 +182,7 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None, winner
         draw_vs_banner(img, 0, rows_h, W, VS_H, get_leader_image(number, name, run), name, number,
                        get_medal(run["game"], number, name))
 
-    output = os.path.join(ROOT, output_name)
+    output = output_name
     os.makedirs(os.path.dirname(output), exist_ok=True)
     final = img.convert("RGB")
     retry_if_locked(lambda: final.save(output), output)

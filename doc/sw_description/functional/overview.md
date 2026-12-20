@@ -21,11 +21,12 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 
 | Mode | What it does | Asks for | Result |
 |---|---|---|---|
-| [init_run](init_run.md) | Sets up a new run and downloads its images | Game, generations, rules, players | The lists and everything the other modes need |
-| [box](box.md) | Draws every pair | Level cap | `output/box.png` |
-| [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `output/gyms/<leader>.png` and the team in `gym_list.xlsx` |
-| [encounters](encounters.md) | Draws the encounters left | Nothing | `output/encounters_left.png` |
-| [reset](reset.md) | Removes the run | Backup, confirmation | A clean project |
+| [init_run](init_run.md) | Sets up a new run and downloads its images | Base game, romhack, generations, rules, players | The lists and everything the other modes need |
+| [box](box.md) | Draws every pair | Level cap | `images/box.png` |
+| [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `images/gyms/<leader>.png` and the team in `gym_list.xlsx` |
+| [encounters](encounters.md) | Draws the encounters left | Nothing | `images/encounters_left.png` |
+| [switch_run](switch_run.md) | Chooses the run to use, if there are several | The run | The other modes use that run |
+| [reset](reset.md) | Removes the run in use | Backup, shared Pokémon, confirmation | One run less |
 
 There are also three [commands](commands.md), which look after the program and don't touch the run: `init` gets it ready the first time, `install_dependencies` installs the Python packages that are missing, and `build_docsite` builds the website of the documentation.
 
@@ -33,12 +34,14 @@ There are also three [commands](commands.md), which look after the program and d
 
 1. `init_run`, once. The first time you use the program, the command `init` goes before it.
 2. While playing: fill in the pairs in Excel, then use `box`, `gym` and `encounters` as often as you like, in any order.
-3. `reset`, to start another run.
+3. `reset`, when it's over and you want to remove it.
+
+You can have several runs at once: use `init_run` for each one, and [switch_run](switch_run.md) to go from one to another.
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    state "Clean project" as Clean
+    state "No run" as Clean
     state "Unfinished run" as Unfinished
     state "Run ready" as Ready
 
@@ -50,17 +53,19 @@ stateDiagram-v2
     Unfinished --> Clean: reset
 ```
 
-The program works out the state of the run from the files:
+The program works out the state of each run from the files:
 
 | State | How it's recognised | Modes that work |
 |---|---|---|
-| Clean project | Neither `resources` nor `output` exists | `init_run` |
-| Unfinished run | One of them exists, but not `run_config.json` | `reset` |
+| No run | There's no `<name>_run_generated` folder | `init_run` |
+| Unfinished run | The folder exists, but without `run_config.json` | `reset` |
 | Run ready | There's a valid `run_config.json` | `box`, `gym`, `encounters`, `reset` |
 
-Cancelling `init_run` during its questions leaves the project clean.
+Every file of a run is in one folder of the project, `<name>_run_generated`, where the name is the romhack's or, without one, the base game's. The documents write paths such as `images/box.png` from inside it. With several runs, there's one folder for each.
 
-`reset` also runs on a clean project, but it only says there's nothing to do.
+Cancelling `init_run` during its questions creates nothing.
+
+`reset` also works without a run, but only to offer to delete the downloaded Pokémon.
 
 ## Rules that apply to every mode
 

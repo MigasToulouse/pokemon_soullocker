@@ -8,11 +8,11 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from ..core import paths
 from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, clean_nick
 from ..core.files import rel, retry_if_locked
-from ..core.settings import GYM_LIST, GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST, POKEMON_LIST_HEADERS
+from ..core.settings import GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST_HEADERS
 
-LISTS = {POKEMON_LIST: POKEMON_LIST_HEADERS, GYM_LIST: GYM_LIST_HEADERS}
 COLUMN_WIDTHS = {"Location": 18, "Leader": 18}
 CHOICES_SHEET = "Pokemon"         # hidden sheet of pokemon_list.xlsx with the names of the drop-down lists
 CHOICES_NAME = "PokemonNames"     # defined name of its cells: Excel keeps it when saving, openpyxl can read it
@@ -50,7 +50,7 @@ def create_lists():
     """Creates the missing lists with headers only. Existing lists are never overwritten (only warned).
     Returns the paths of the lists created now."""
     created = []
-    for path, headers in LISTS.items():
+    for path, headers in ((paths.POKEMON_LIST, POKEMON_LIST_HEADERS), (paths.GYM_LIST, GYM_LIST_HEADERS)):
         if os.path.exists(path):
             print(f"WARNING: {rel(path)} already exists. It won't be overwritten or changed.")
             continue
@@ -89,7 +89,7 @@ def add_locations(path, names):
 def add_pokemon_choices(names):
     """Adds a drop-down list with these Pokémon names to both Pokémon cells of every row with a location in
     pokemon_list.xlsx. Other texts are still accepted: "Onix*", "?", forms..."""
-    wb = retry_if_locked(lambda: openpyxl.load_workbook(POKEMON_LIST), POKEMON_LIST)
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.POKEMON_LIST), paths.POKEMON_LIST)
     ws = wb.worksheets[0]
     sheet = wb.create_sheet(CHOICES_SHEET)
     for name in names:
@@ -104,20 +104,20 @@ def add_pokemon_choices(names):
             for column in (POKEMON_LIST_HEADERS.index("Pokemon 1") + 1, POKEMON_LIST_HEADERS.index("Pokemon 2") + 1):
                 choices.add(ws.cell(row=row, column=column))
     ws.add_data_validation(choices)
-    retry_if_locked(lambda: wb.save(POKEMON_LIST), POKEMON_LIST)
-    print(f"Added drop-down lists with {len(names)} Pokémon to {rel(POKEMON_LIST)}")
+    retry_if_locked(lambda: wb.save(paths.POKEMON_LIST), paths.POKEMON_LIST)
+    print(f"Added drop-down lists with {len(names)} Pokémon to {rel(paths.POKEMON_LIST)}")
 
 
 def add_leaders(leaders):
     """Fills the Leader column of a new gym_list.xlsx: GYM_SIZE rows for each leader, in order. Only init_run
     does this: gym mode writes the teams in these rows and never adds any."""
-    wb = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST), GYM_LIST)
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.GYM_LIST), paths.GYM_LIST)
     ws = wb.worksheets[0]
     names = [leader for leader in leaders for _ in range(GYM_SIZE)]
     for row, leader in enumerate(names, _last_row(ws, GYM_LIST_HEADERS) + 1):
         ws.cell(row=row, column=GYM_LIST_HEADERS.index("Leader") + 1, value=leader).font = Font(name="Arial")
-    retry_if_locked(lambda: wb.save(GYM_LIST), GYM_LIST)
-    print(f"Added {len(leaders)} leaders to {rel(GYM_LIST)} ({GYM_SIZE} rows each)")
+    retry_if_locked(lambda: wb.save(paths.GYM_LIST), paths.GYM_LIST)
+    print(f"Added {len(leaders)} leaders to {rel(paths.GYM_LIST)} ({GYM_SIZE} rows each)")
 
 
 def _leader_rows(ws, leader):
@@ -129,17 +129,17 @@ def _leader_rows(ws, leader):
 
 def check_leaders(leaders):
     """Stops if a leader doesn't have its GYM_SIZE rows in gym_list.xlsx (e.g. some were deleted by hand)."""
-    ws = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST), GYM_LIST).worksheets[0]
+    ws = retry_if_locked(lambda: openpyxl.load_workbook(paths.GYM_LIST), paths.GYM_LIST).worksheets[0]
     lacking = [leader for leader in leaders if len(_leader_rows(ws, leader)) < GYM_SIZE]
     if lacking:
-        sys.exit(f"{rel(GYM_LIST)} doesn't have the {GYM_SIZE} rows init_run adds for: {', '.join(lacking)}.\n"
+        sys.exit(f"{rel(paths.GYM_LIST)} doesn't have the {GYM_SIZE} rows init_run adds for: {', '.join(lacking)}.\n"
                  "Add them with the name in the Leader column, or start again with reset and init_run.")
 
 
 def save_team(leader, team):
     """Writes the team in its leader's rows of gym_list.xlsx, replacing the one there: the rows left
     over are emptied."""
-    wb = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST), GYM_LIST)
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.GYM_LIST), paths.GYM_LIST)
     ws = wb.worksheets[0]
     empty = (None,) * len(POKEMON_LIST_HEADERS)
     for i, row in enumerate(_leader_rows(ws, leader)):
@@ -147,8 +147,8 @@ def save_team(leader, team):
             cell = ws.cell(row=row, column=column)
             cell.value = value or None
             cell.font = Font(name="Arial")
-    retry_if_locked(lambda: wb.save(GYM_LIST), GYM_LIST)
-    print(f"Saved the team for {leader} in {rel(GYM_LIST)}")
+    retry_if_locked(lambda: wb.save(paths.GYM_LIST), paths.GYM_LIST)
+    print(f"Saved the team for {leader} in {rel(paths.GYM_LIST)}")
 
 
 # ---------- reading ----------
@@ -161,9 +161,9 @@ def _cells(values, count):
 def load_teams():
     """The teams in gym_list.xlsx: {leader in lower case: [(Pokémon 1, Nickname, Pokémon 2, Location, Leader)]}.
     Only rows with a nickname, so a leader without a team isn't there."""
-    if not os.path.exists(GYM_LIST):
-        sys.exit(f"Can't find {rel(GYM_LIST)}. init_run creates it: restore it, or start again with reset and init_run.")
-    wb = retry_if_locked(lambda: openpyxl.load_workbook(GYM_LIST, read_only=True, data_only=True), GYM_LIST)
+    if not os.path.exists(paths.GYM_LIST):
+        sys.exit(f"Can't find {rel(paths.GYM_LIST)}. init_run creates it: restore it, or start again with reset and init_run.")
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.GYM_LIST, read_only=True, data_only=True), paths.GYM_LIST)
     teams = {}
     for values in wb.worksheets[0].iter_rows(min_row=2, max_col=len(GYM_LIST_HEADERS), values_only=True):
         row = tuple(_cells(values, len(GYM_LIST_HEADERS)))
@@ -192,9 +192,9 @@ def load_rows(quiet=False, need_nickname=True):
     Rows without a nickname are skipped, unless need_nickname=False. "*" after a Pokémon name = shiny.
     An empty or "?" Pokémon cell is drawn as Unown "?" (blank in encounters mode).
     quiet = only return the rows: no messages, and no stop if there are none."""
-    if not os.path.exists(POKEMON_LIST):
-        sys.exit(f'Can\'t find {rel(POKEMON_LIST)}. Use init_run first.')
-    wb = retry_if_locked(lambda: openpyxl.load_workbook(POKEMON_LIST, read_only=True, data_only=True), POKEMON_LIST)
+    if not os.path.exists(paths.POKEMON_LIST):
+        sys.exit(f'Can\'t find {rel(paths.POKEMON_LIST)}. Use init_run first.')
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.POKEMON_LIST, read_only=True, data_only=True), paths.POKEMON_LIST)
     ws = wb.worksheets[0]
     rows, pending = [], 0
     for values in ws.iter_rows(min_row=2, max_col=4, values_only=True):
@@ -211,6 +211,6 @@ def load_rows(quiet=False, need_nickname=True):
     if pending:
         print(f"{pending} rows without a nickname yet (not shown)")
     if not rows:
-        sys.exit(f"{rel(POKEMON_LIST)} has no Pokémon rows (the first row is read as headers).")
-    print(f"Read {len(rows)} rows from {rel(POKEMON_LIST)}")
+        sys.exit(f"{rel(paths.POKEMON_LIST)} has no Pokémon rows (the first row is read as headers).")
+    print(f"Read {len(rows)} rows from {rel(paths.POKEMON_LIST)}")
     return rows

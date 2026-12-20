@@ -3,12 +3,14 @@ its progress, kept up to date by later modes: level_cap (box) and winners (gym).
 import json
 import sys
 
+from ..core import paths
 from ..core.files import rel
-from ..core.settings import GAMES, LEVEL_MAX, LEVEL_MIN, RUN_CONFIG
+from ..core.settings import GAMES, LEVEL_MAX, LEVEL_MIN
 
 ELITE_FOUR = "Elite Four"      # its name, unless the game has elite_four_name
 
-NOT_SET_UP = 'There\'s no run yet. Use init_run first.'
+NOT_SET_UP = "There's no run yet. Use init_run first."
+NOT_FINISHED = "This run wasn't finished: init_run was interrupted. Use reset, and then init_run again."
 
 
 def _dump(data):
@@ -30,15 +32,15 @@ def _dump(data):
 
 def save(data):
     text = _dump(data)
-    with open(RUN_CONFIG, "w", encoding="utf-8") as f:
+    with open(paths.RUN_CONFIG, "w", encoding="utf-8") as f:
         f.write(text)
-    print("Saved", rel(RUN_CONFIG))
+    print("Saved", rel(paths.RUN_CONFIG))
 
 
 def load():
     """The run config. Stops the program if init_run hasn't been run (or the file is broken)."""
     try:
-        with open(RUN_CONFIG, encoding="utf-8") as f:
+        with open(paths.RUN_CONFIG, encoding="utf-8") as f:
             data = json.load(f)
         if len(data["players"]) != 2:
             raise ValueError("it must have exactly 2 players")
@@ -47,9 +49,9 @@ def load():
                 raise ValueError(f"'{key}' is missing or wrong; runs made by an earlier version can't be used")
         return data
     except FileNotFoundError:
-        sys.exit(NOT_SET_UP)
+        sys.exit(NOT_FINISHED if paths.runs() else NOT_SET_UP)
     except Exception as e:
-        sys.exit(f'{rel(RUN_CONFIG)} is not valid ({e}). Use reset and then init_run.')
+        sys.exit(f'{rel(paths.RUN_CONFIG)} is not valid ({e}). Use reset and then init_run.')
 
 
 def valid_level(value):

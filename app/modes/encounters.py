@@ -1,8 +1,8 @@
-"""Encounters mode: the encounters still to be done in pokemon_list.xlsx -> output/encounters_left.png.
+"""Encounters mode: the encounters still to be done in pokemon_list.xlsx -> images/encounters_left.png.
 An encounter is left while Pokémon 1, Pokémon 2 or both are empty or "?". Missed encounters aren't left.
 The missing Pokémon are left blank, not drawn as Unown "?": most cells would be one."""
+from ..core import paths
 from ..core.pairs import MISSED, is_unknown
-from ..core.settings import OUTPUT_ENCOUNTERS
 from ..rendering import render
 from ..run import lists, run_config
 
@@ -19,4 +19,4 @@ def run():
         print("No encounters left: every row has both Pokémon or is MISSED. No image was made.")
         return
     print(f"{len(rows)} encounters left")
-    render(rows, OUTPUT_ENCOUNTERS, draw_unknown=False)
+    render(rows, paths.ENCOUNTERS_IMAGE, draw_unknown=False)

@@ -7,7 +7,7 @@
 | Command | What it does |
 |---|---|
 | `uv run soullocke` | Opens the menu |
-| `uv run init_run`, `box`, `gym`, `encounters`, `reset` | Starts that mode |
+| `uv run init_run`, `box`, `gym`, `encounters`, `switch_run`, `reset` | Starts that mode. `uv run switch_run emerald` goes straight to that run. |
 | `uv run init` | Gets the program ready, and offers the optional packages |
 | `uv run install_dependencies` | Installs the packages that are missing, and offers the optional ones |
 | `uv run build_docsite` | Builds the website of the documentation |
@@ -19,7 +19,7 @@ The names are in `pyproject.toml`, under `[project.scripts]`. They all call `scr
 
 ## Just the name of the mode
 
-With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters` or `reset`. `soullocke` opens the menu.
+With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters`, `switch_run` or `reset`. `soullocke` opens the menu.
 
 **To have it always active,** say yes when `init` offers it: see [By itself](#by-itself). Otherwise, activate it once in each terminal, from the project folder:
 
@@ -30,7 +30,7 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 
 - **`.venv` has to be there:** open a launcher, or use `uv run init`, before.
 - **The names only exist in that terminal.** `deactivate`, or closing it, removes them. Nothing is installed in the system.
-- **Only for modes.** The commands `init`, `install_dependencies` and `build_docsite` answer that they need `uv run` in front.
+- **Only for modes.** The commands `init`, `install_dependencies` and `build_docsite` need `uv run` or `soullocke` in front: `soullocke build_docsite`.
 - **On Linux and macOS,** `reset` hides the system's command of that name while `.venv` is active.
 
 ### By itself
@@ -47,7 +47,13 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 - **It works when the terminal opens.** If you open it somewhere else and then move to the project with `cd`, activate it by hand.
 - **To stop it,** delete those lines from the file: the one that starts with `# Pokemon Soullocker` and the next one. Deleting the project doesn't remove them, but then they do nothing.
 - **If you move the project,** use `init` again: the lines hold its path.
-- **It isn't offered** in cmd or other shells, or if PowerShell doesn't allow scripts.
+- **It isn't offered** in cmd or other shells.
+
+**PowerShell has to allow scripts,** and Windows blocks them by default. In that case `init` asks first if you want to allow them:
+
+- **It's a security setting of Windows.** With a yes, it becomes `RemoteSigned` for your user only: scripts made on your computer can run, and downloaded ones only if they're signed. Enter means no, and nothing changes.
+- **To undo it,** type `Set-ExecutionPolicy Undefined -Scope CurrentUser` in PowerShell. Delete the two lines above too, or PowerShell will show an error each time it opens.
+- **If somebody has blocked them on purpose,** such as your company, `init` doesn't offer to change it, or the two lines.
 
 ## Look after the packages
 

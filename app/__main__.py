@@ -35,10 +35,10 @@ def script():
     doesn't wait before closing."""
     name = os.path.splitext(os.path.basename(sys.argv[0]))[0]
     if name in COMMANDS and "UV" not in os.environ:     # uv sets it in what it runs
-        print(f"{name} isn't a mode: it looks after the project. Use: uv run {name}")
+        print(f"{name} isn't a mode: it looks after the project. Use: soullocke {name}")
         return 1
     if name != "soullocke":
-        sys.argv[1:] = [name]
+        sys.argv[1:] = [name] + sys.argv[1:]
     return run()
 
 

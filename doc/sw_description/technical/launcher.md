@@ -8,15 +8,7 @@ There's one file to open the program on each system, in the project folder. They
 | Linux | `soullocke_linux` |
 | macOS | `soullocke_macos` |
 
-## Ways to launch
-
-| How | What happens |
-|---|---|
-| Double-click the file | Opens a terminal. The first time it starts `init`, and without a run, `init_run`. Otherwise it shows the modes and commands and asks for one. The window stays open at the end (*Press Enter to close...*) so the messages can be read. |
-| `.\soullocke_windows box`, `./soullocke_linux box`, `./soullocke_macos box` | Starts that mode or command directly, after `init` if it was never done. It works from any folder, writing the path to the file. |
-| `uv run box`, or `uv run soullocke` for the menu | Without the launcher, from the project folder, if you have uv. See [Using uv](../setup/uv.md). |
-| `box` | With `.venv` active in the terminal. See [Just the name of the mode](../setup/uv.md#just-the-name-of-the-mode). |
-| `python -m app box` | Without the launcher, from the project folder. Useful for development. Any Python will do: it continues with the one in `.venv`. |
+The other ways to start the program, such as `box` or `uv run box`, are in [Ways to start the program](../setup/start.md).
 
 ## What each launcher does
 
@@ -43,7 +35,7 @@ On Linux, if the desktop runs the file without a terminal, it opens one first.
 | The launchers | Described above. |
 | `app/__main__.py` | The entry point of the program, described above. |
 | `app/cli.py` | Reads the mode or command from the command line (or asks for it) and starts it. |
-| `app/modes/` | One module per mode (`init_run.py`, `box.py`, `gym.py`, `encounters.py`, `reset.py`), each with a `run()` function. They work on the run. |
+| `app/modes/` | One module per mode (`init_run.py`, `box.py`, `gym.py`, `encounters.py`, `switch_run.py`, `reset.py`), each with a `run()` function. They work on the run. |
 | `app/commands/` | The same for commands (`init.py`, `install_dependencies.py`, `build_docsite.py`), which look after the program and never touch the run. |
 
 `cli.main()` always does the same, in this order:
@@ -53,7 +45,7 @@ On Linux, if the desktop runs the file without a terminal, it opens one first.
    - `init` creates it if it isn't there or no longer works. This needs no internet.
    - Anything else stops if it isn't there, and asks the user to use `init`.
    - The mode or command is run with the Python of `.venv`, as `python -m app <name>`, and its exit code is returned. The system's Python does nothing more.
-3. **Checks there's no run,** only in init_run.
+3. **Checks the active run,** except in init_run and switch_run. With several runs it says which one it is, or stops if none was chosen.
 4. **Checks the dependencies** (`app/core/dependencies.py`):
    - If a package it needs is missing, **the program stops** and asks the user to use `install_dependencies`. Every mode needs the `required` ones. `build_docsite` needs the `docs` ones, and `init` and `install_dependencies` none.
    - In init_run mode, it also mentions a missing **optional** package (`rembg`) and goes on.

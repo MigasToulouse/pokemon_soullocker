@@ -1,22 +1,26 @@
-"""Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in output/box.png, with the cap on top.
+"""Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the cap on top.
 The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
 next leader's Pokémon, or the lowest if upper_cap is false."""
 import os
 
-from ..core.settings import GYM_LIST, LEVEL_MAX, LEVEL_MIN, OUTPUT_BOX
+from ..core import paths
+from ..core.settings import LEVEL_MAX, LEVEL_MIN
 from ..rendering import render
 from ..run import lists, run_config
 
 
 def default_level_cap(config):
-    """(level, why): the next leader's highest or lowest level or, if it isn't known, the saved cap. (None, "") without one."""
+    """(level, why): the next leader's highest or lowest level or, if it isn't known, the saved cap. (None, "") without one.
+    In a romhack it says that the level is the base game's."""
     cap, name = ("max", "highest") if config["rules"].get("upper_cap", True) else ("min", "lowest")
-    if os.path.exists(GYM_LIST):
+    if os.path.exists(paths.GYM_LIST):
         following = lists.next_leader(run_config.leader_order(config), lists.load_teams())
         level = next((leader.get("levels", {}).get(cap) for leader in config["leaders"]
                       if following and leader["name"] == following[1]), None)
         if run_config.valid_level(level):
-            return level, f"{following[1]}'s {name} level"
+            if config.get("romhack_name"):
+                name += " base game"
+            return level, f"{following[1]}'s {name} lvl"
     saved = run_config.level_cap(config)
     return saved, "the last one used" if saved else ""
 
@@ -42,4 +46,4 @@ def run():
     if level_cap != progress.get("level_cap"):
         progress["level_cap"] = level_cap
         run_config.save(config)
-    render(rows, OUTPUT_BOX, title=f"Lvl cap {level_cap}", winners=progress.get("winners", ()))
+    render(rows, paths.BOX_IMAGE, title=f"Lvl cap {level_cap}", winners=progress.get("winners", ()))

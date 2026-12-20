@@ -1,7 +1,8 @@
-"""init_run mode: sets up a new run. It needs a clean project: cli.check_no_run asks for a reset otherwise.
+"""init_run mode: sets up a new run, which becomes the active one. The ones there were stay as they are.
 The Python packages are checked before this module is imported (see cli.main). install_dependencies installs them.
 First it asks everything, without creating or downloading anything:
-1. game (its locations and leader levels are looked up in app/static/data, after the questions)
+1. base game (its locations and leader levels are looked up in app/static/data, after the questions) and the name
+   of the romhack, if it's one. The folder of the run is named after the romhack or, without one, the base game
 2. generations
 3. rules: if the winners of a gym are banned from the other ones, and if the level cap is each
    leader's lowest or highest level
@@ -11,18 +12,18 @@ app/static/data are missing, it makes them again before anything else:
 5. folders + pokemon_list.xlsx / gym_list.xlsx (existing lists are kept, with a warning)
 6. gym leaders and their medals, Elite Four + champion, the game's locations in pokemon_list.xlsx and the leaders in
    gym_list.xlsx (only in the lists that are new)
-7. every Pokémon sprite up to the chosen generation, and the drop-down lists with their names in
+7. every Pokémon sprite up to the chosen generation that isn't in shared_sprites from another run, and the drop-down lists with their names in
    pokemon_list.xlsx
 8. player trainer sprites (always downloaded again)
 9. run_config.json with everything chosen and generated (always written last)"""
 import os
 from datetime import datetime
 
-from ..core import static
+from ..core import paths, static
 from ..core.files import rel
-from ..core.naming import game_key, ordinal, pokemon_name
+from ..core.naming import game_key, ordinal, pokemon_name, safe_filename
 from ..core.prompts import ask_yes_no, in_columns
-from ..core.settings import FOLDERS, GAMES, GENERATIONS, GYM_LIST, POKEMON_LIST, TRAINER_SPRITE, TRAINER_SPRITES
+from ..core.settings import GAMES, GENERATIONS, SHARED_FOLDERS, TRAINER_SPRITE
 from ..downloads.leaders import download_leaders
 from ..downloads.medals import download_medals
 from ..downloads.pokemon import download_all_pokemon
@@ -36,16 +37,37 @@ def section(number, title):
     print(f"\n\n== {number}. {title} ==\n")
 
 
-# ---------- 1. game ----------
+# ---------- 1. base game and romhack ----------
 def ask_game():
     names = in_columns([f"- {g['name']}" for g in GAMES.values()])
     print(f"Supported games:\n\n{names}\n")
     while True:
-        typed = input("Which Pokémon game will be played? (e.g. Emerald): ").strip()
+        typed = input("Which is the base game? (e.g. Emerald): ").strip()
         key = game_key(typed)
         if key in GAMES:
             return key
         print(f"\n  '{typed}' isn't one of the supported games. Choose one from the list above.\n")
+
+
+def ask_romhack():
+    """The name of the romhack, or None if the base game is played as it is."""
+    while True:
+        typed = input("Romhack name (Enter = it's not a romhack): ").strip()
+        if typed.lower() in ("", "no", "none"):
+            return None
+        if safe_filename(typed):
+            return typed
+        print("\n  Please type a name with letters or numbers.\n")
+
+
+def ask_run_name(title):
+    """The name for the folder of the run: the romhack or the base game, unless there's already a run with it."""
+    name = safe_filename(title)
+    while not name or os.path.exists(paths.new_run(name)):
+        if name:
+            print(f"\nThere's already a run called {name}. To start it again, cancel with Ctrl+C and use reset first.")
+        name = safe_filename(input("Another name for this run (e.g. " + safe_filename(title) + "_2): "))
+    return name
 
 
 # ---------- 2. generations ----------
@@ -107,7 +129,7 @@ def ask_player(n):
 # ---------- 5. structure ----------
 def create_structure():
     """Creates the missing folders and lists. Returns the lists created now."""
-    for folder in FOLDERS:
+    for folder in paths.FOLDERS + SHARED_FOLDERS:
         if not os.path.isdir(folder):
             os.makedirs(folder)
             print("Created folder", rel(folder))
@@ -119,16 +141,20 @@ def create_structure():
 def fill_locations(names, new_lists):
     """Adds the game's locations to pokemon_list.xlsx if it was created in this init_run (an existing list
     is left alone). The Location column of gym_list.xlsx always starts empty."""
-    if POKEMON_LIST in new_lists:
-        lists.add_locations(POKEMON_LIST, names)
+    if paths.POKEMON_LIST in new_lists:
+        lists.add_locations(paths.POKEMON_LIST, names)
     else:
-        print(f"{rel(POKEMON_LIST)} isn't new, so no locations were added.")
+        print(f"{rel(paths.POKEMON_LIST)} isn't new, so no locations were added.")
 
 
 # ---------- init_run ----------
 def run():
-    section(1, "Game")
+    section(1, "Base game")
     game = ask_game()
+    print()
+    romhack = ask_romhack()
+    title = romhack or GAMES[game]["name"]
+    run_name = ask_run_name(title)
 
     section(2, "Generations")
     generations = ask_generations(GAMES[game]["generation"])
@@ -149,35 +175,38 @@ def run():
     # no questions from here on
     print("\n\nThat's all that's needed. The rest runs on its own: wait until it says Ready.")
 
-    # before creating anything: if they're missing and can't be made, the project stays clean
+    # before creating anything: if they're missing and can't be made, nothing is created
     static_data.restore_missing()
     locations, leader_levels = static.locations(game), static.leader_levels(game)
 
+    paths.use(run_name)         # from here on, every path is the new run's
     section(5, "Folders and lists")
     new_lists = create_structure()
+    paths.activate(paths.RUN)
 
     section(6, "Gym leaders and locations")
     leaders = download_leaders(game)
     download_medals(game)
     print()
     fill_locations(locations, new_lists)
-    if GYM_LIST in new_lists:
+    if paths.GYM_LIST in new_lists:
         lists.add_leaders([leader["name"] for leader in leaders])
 
     section(7, "Pokémon sprites")
     species = download_all_pokemon(GENERATIONS[generations])
-    if species and POKEMON_LIST in new_lists:
+    if species and paths.POKEMON_LIST in new_lists:
         print()
         lists.add_pokemon_choices([pokemon_name(s) for s in sorted(species)])
 
     section(8, "Trainer sprites")
-    download_trainers(game, players, TRAINER_SPRITES)
+    download_trainers(game, players, paths.TRAINER_SPRITES)
 
     section(9, "Run config")
     run_config.save({
         "created": datetime.now().isoformat(timespec="seconds"),
         "game": game,
         "game_name": GAMES[game]["name"],
+        "romhack_name": romhack,            # None = the base game as it is
         "generations": generations,
         "players": players,
         "rules": {"winners_banned": winners_banned, "upper_cap": upper_cap},
@@ -186,5 +215,5 @@ def run():
         "leaders": [{"number": leader["number"], "name": leader["name"], "levels": leader_levels[leader["name"]],
                      **leader} for leader in leaders],
     })
-    print(f"\n\nReady: {' / '.join(p['name'] for p in players)} - {GAMES[game]['name']} "
+    print(f"\n\nReady: {' / '.join(p['name'] for p in players)} - {title} "
           f"(up to {ordinal(generations)} gen, {GENERATIONS[generations]} Pokémon)")

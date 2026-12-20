@@ -1,6 +1,6 @@
 # Encounters mode
 
-Draws the encounters still to be done in `output/encounters_left.png`. It asks nothing.
+Draws the encounters still to be done in `images/encounters_left.png`. It asks nothing.
 
 **Needs:** a finished `init_run`.
 

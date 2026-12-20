@@ -93,10 +93,10 @@ def sync(*groups):
     return subprocess.run(command, cwd=ROOT, env={**os.environ, **UV_SETTINGS}).returncode == 0
 
 
-def run_again(name):
+def run_again(name, *words):
     """Runs a mode or command with the Python of .venv and returns its exit code."""
     sys.stdout.flush()                  # or its messages could come out after the other one's
-    process = subprocess.Popen([PYTHON, "-m", "app", name])
+    process = subprocess.Popen([PYTHON, "-m", "app", name, *words])
     while True:
         try:
             return process.wait()

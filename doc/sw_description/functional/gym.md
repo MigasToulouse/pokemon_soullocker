@@ -18,7 +18,7 @@ flowchart TD
     valid -->|"no: says why and<br/>keeps the valid ones"| team
     valid -->|yes| save["3. Save the team<br/>and the winners"]
     save --> draw["Draw the team, the level cap<br/>and the leader"]
-    draw --> done(["Image in output/gyms"])
+    draw --> done(["Image in images/gyms"])
 ```
 
 - **The leader is asked first** because the banned pairs depend on it.
@@ -65,8 +65,8 @@ If that would make more than 6, none of the new ones are added. If a dead pair a
 
 | Leader | Image |
 |---|---|
-| A gym leader | `output/gyms/gym<number>_<name>.png` |
-| The Elite Four | `output/gyms/elite_four.png` |
-| The Champion Cup (Sword/Shield) | `output/gyms/champion_cup.png` |
+| A gym leader | `images/gyms/gym<number>_<name>.png` |
+| The Elite Four | `images/gyms/elite_four.png` |
+| The Champion Cup (Sword/Shield) | `images/gyms/champion_cup.png` |
 
 The Elite Four and the champion are one fight with one team. They come last, except in the [Johto games](games.md).

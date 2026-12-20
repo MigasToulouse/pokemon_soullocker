@@ -10,8 +10,8 @@ flowchart LR
     subgraph computer["Project folder"]
         app["Pokémon Soullocker<br/>(Python, command line)"]
         lists[("Excel lists<br/>resources/run_data")]
-        sprites[("Downloaded images<br/>resources/sprites")]
-        output[("Images made<br/>output")]
+        sprites[("Downloaded images<br/>resources/sprites, shared_sprites")]
+        images[("Images made<br/>images")]
     end
 
     subgraph internet["Internet (download only)"]
@@ -27,7 +27,7 @@ flowchart LR
     excel <--> lists
     lists <--> app
     app <--> sprites
-    app --> output
+    app --> images
 
     pokeapi --> app
     serebii --> app

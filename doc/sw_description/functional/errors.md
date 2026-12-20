@@ -22,7 +22,9 @@ A wrong answer, or a locked file. If a list or an image is open in Excel or anot
 |---|---|
 | `the program isn't ready to be used yet` | Use `init`, then try again. |
 | `There's no run yet` | Use `init_run`. |
-| `there's already a run in this project` | Use `reset`, then `init_run`. |
+| `This run wasn't finished` | `init_run` was interrupted: use `reset`, then `init_run`. |
+| `there are several runs` | None is active: choose one with `switch_run`. |
+| `There's already a run called ...` | Type another name for the new one, or cancel and remove the other with `reset`. |
 | `run_config.json is not valid` | It's damaged or from an earlier version: `reset`, then `init_run`. |
 | `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `reset` and `init_run`. |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
