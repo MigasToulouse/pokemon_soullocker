@@ -723,6 +723,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encounters mode
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="encounters.html" class="md-nav__link md-nav__link--active">
         
   
@@ -739,6 +757,47 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The map
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1485,6 +1544,36 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The map
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1501,8 +1590,27 @@
 
 
 <h1 id="encounters-mode">Encounters mode<a class="headerlink" href="#encounters-mode" title="Permanent link">&para;</a></h1>
-<p>Draws the encounters still to be done in <code>images/encounters_left.png</code>. It asks nothing.</p>
+<p>Draws the encounters still to be done, in two images. It asks nothing.</p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>images/encounters_left.png</code></td>
+<td>The list of encounters left</td>
+</tr>
+<tr>
+<td><code>images/encounters_map.png</code></td>
+<td>Where they are on the map of the region</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Needs:</strong> a finished <code>init_run</code>.</p>
+<h2 id="the-list">The list<a class="headerlink" href="#the-list" title="Permanent link">&para;</a></h2>
 <ul>
 <li>An encounter is <strong>left</strong> if Pokémon 1, Pokémon 2 or both are empty or <code>?</code>, with or without a nickname.</li>
 <li><code>MISSED</code> rows aren't left: that chance is already used.</li>
@@ -1510,7 +1618,20 @@
 <li>A dead pair with a Pokémon missing counts as left.</li>
 <li>The name of the game is across the top, without a level cap, and winners aren't golden.</li>
 </ul>
-<p>If no encounters are left, it says so and makes no image. An earlier <code>encounters_left.png</code> isn't deleted.</p>
+<p>If no encounters are left, it says so and makes no image. The earlier images aren't deleted.</p>
+<h2 id="the-map">The map<a class="headerlink" href="#the-map" title="Permanent link">&para;</a></h2>
+<p>The map is slightly darkened, except for the places with an encounter left: those are brighter, with a yellow outline and a number. Below it, a list says what each number is.</p>
+<ul>
+<li><strong>Caves and buildings</strong> that aren't drawn on the map are where their entrance is. So a number can be several encounters, such as Route 104 and Petalburg Woods.</li>
+<li><strong>The Nature Preserve</strong> (Black 2 and White 2) is outside Unova, so it's marked at Mistralton City, where the plane leaves, and a line below says so.</li>
+<li><strong>Places that aren't anywhere on the map</strong> are named at the end, such as the ones you add to the list yourself or the Underground of Brilliant Diamond.</li>
+<li><strong>In a romhack</strong> it's the map of the base game, which the romhack may have changed.</li>
+<li><strong>The Johto games</strong> have two maps, Johto and Kanto. The first games of Kanto and their remakes have Kanto and the Sevii Islands.</li>
+<li><strong>In grey</strong> is what the map shows but the game doesn't have, with the games that do have it below. For example, the Sevii Islands in Red, or the new places of Black 2 and White 2 in Black.</li>
+<li><strong>In Paldea</strong> (Scarlet and Violet) the borders between the areas are approximate.</li>
+<li><strong>There's no map</strong> for Alola and Galar (Sun, Moon, Ultra Sun, Ultra Moon, Sword and Shield). In those games only the list is made, and the program says so.</li>
+</ul>
+<p>The maps come with the program, so they don't need internet.</p>
 
 
 

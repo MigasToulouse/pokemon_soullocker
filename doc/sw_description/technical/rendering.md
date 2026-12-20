@@ -1,6 +1,6 @@
 # Rendering
 
-Box, gym and encounters all call `rendering.render()`. Only what they give it changes.
+Box, gym and encounters all call `rendering.render()` for their table. Only what they give it changes.
 
 ```mermaid
 flowchart TD
@@ -21,3 +21,12 @@ flowchart TD
 ```
 
 [Images](../functional/images.md) explains how each Pokémon is drawn. If it has no image, an empty slot with its name takes its place.
+
+## The map
+
+Encounters mode then calls `rendering.render_map()` (`region_map.py`) with the locations left:
+
+1. It finds the place of each one in [region_maps.json](game-data.md#region_mapsjson). Several can share one.
+2. It draws each map enlarged and slightly darkened (`map_shade` in `config.json`), and the places in their full colour with an outline. What the game doesn't have (`map_grey` in `games.json`) is grey.
+3. It puts the numbers, the smallest places first. One that would cover another moves along its own place.
+4. It writes the list of numbers below, then the games that have what's in grey, and the locations that aren't on the map.

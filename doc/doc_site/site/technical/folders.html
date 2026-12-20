@@ -1505,7 +1505,8 @@ app/                                the program
     config.json                     settings
     static/                         files that come with the program
         images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, winner
-        data/                       games.json, leaders_levels.json, location_encounters.json
+        maps/                       the region maps of encounters mode
+        data/                       games.json, leaders_levels.json, location_encounters.json, region_maps.json
     core/ run/ downloads/           the code (see the modules diagram)
     rendering/ modes/ commands/
 
@@ -1522,6 +1523,7 @@ app/                                the program
     images/
         box.png
         encounters_left.png
+        encounters_map.png          not in every game
         gyms/                       gym&lt;n&gt;_&lt;leader&gt;.png, elite_four.png or champion_cup.png
 
 shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by reset only if you ask

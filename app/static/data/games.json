@@ -3,9 +3,15 @@
   "_gyms": "In the order they're fought. medal = its image in urls.medals (Alola has no badges: the kahuna's Z-Crystal). sprites = the trainers to draw together, when the gym has several leaders.",
   "_elite_four": "elite_four_after = gym the Elite Four comes after, if it isn't the last one. elite_four_name = what the game calls it, if it isn't Elite Four (also its name in leaders_levels.json and level_fixes).",
   "_same_as": "Paired versions: the game has everything of the other one, except what's written here.",
+  "_maps": "maps = the region maps of the game (region_maps.json). map_places = locations that in this game are in another place of the map, or in none (null). map_grey = what the map shows but this game doesn't have, in grey: places (of areas, or a whole map) and only_in, the games that have them, named below the map: one of each pair of versions is enough.",
   "_rebuild": "route_file, league_file (nuzlocke.data files) and level_fixes ([min, max], where that data is wrong) are only used to make the other files again if they're missing.",
   "red": {
     "name": "Red", "generation": 1,
+    "maps": ["kanto", "sevii"],
+    "map_grey": {
+      "only_in": ["firered", "gold", "heartgold"],
+      "places": ["sevii", "Route 26", "Route 27", "Route 28", "Tohjo Falls", "Mt. Silver"]
+    },
     "boy": "red", "girl": "leaf",
     "trainer_tags": ["gen1", "gen1rb", "gen3"],
     "gyms": [
@@ -25,6 +31,11 @@
   "yellow": {"same_as": "red", "name": "Yellow", "route_file": "yel", "league_file": "yel"},
   "gold": {
     "name": "Gold", "generation": 2,
+    "maps": ["johto", "kanto"],
+    "map_grey": {
+      "only_in": ["red", "firered", "heartgold"],
+      "places": ["Safari Zone", "Route 47", "Route 48", "Battle Frontier", "Viridian Forest", "Pokémon Tower"]
+    },
     "boy": "ethan", "girl": "kris",
     "trainer_tags": ["gen2", "gen4"],
     "gyms": [
@@ -52,6 +63,7 @@
   "crystal": {"same_as": "gold", "name": "Crystal", "route_file": "crys"},
   "ruby": {
     "name": "Ruby", "generation": 3,
+    "maps": ["hoenn"],
     "boy": "brendan", "girl": "may",
     "trainer_tags": ["gen3rs", "gen3"],
     "gyms": [
@@ -70,6 +82,7 @@
   "sapphire": {"same_as": "ruby", "name": "Sapphire", "route_file": "saph"},
   "emerald": {
     "name": "Emerald", "generation": 3,
+    "maps": ["hoenn"], "map_places": {"Team Magma Hideout": "Route 112"},
     "boy": "brendan", "girl": "may",
     "trainer_tags": ["gen3", "gen3rs"],
     "gyms": [
@@ -87,6 +100,11 @@
   },
   "firered": {
     "name": "FireRed", "generation": 1,
+    "maps": ["kanto", "sevii"],
+    "map_grey": {
+      "only_in": ["gold", "heartgold"],
+      "places": ["Route 26", "Route 27", "Route 28", "Tohjo Falls", "Mt. Silver"]
+    },
     "boy": "red", "girl": "leaf",
     "trainer_tags": ["gen3"],
     "gyms": [
@@ -105,6 +123,7 @@
   "leafgreen": {"same_as": "firered", "name": "LeafGreen", "route_file": "lg"},
   "diamond": {
     "name": "Diamond", "generation": 4,
+    "maps": ["sinnoh"],
     "boy": "lucas", "girl": "dawn",
     "trainer_tags": ["gen4dp", "gen4"],
     "gyms": [
@@ -123,6 +142,7 @@
   "pearl": {"same_as": "diamond", "name": "Pearl", "route_file": "p"},
   "platinum": {
     "name": "Platinum", "generation": 4,
+    "maps": ["sinnoh"], "map_places": {"Starter": "Route 201"},
     "boy": "lucas", "girl": "dawn",
     "trainer_tags": ["gen4pt", "gen4"],
     "gyms": [
@@ -140,6 +160,11 @@
   },
   "heartgold": {
     "name": "HeartGold", "generation": 2,
+    "maps": ["johto", "kanto"],
+    "map_grey": {
+      "only_in": ["red", "firered"],
+      "places": ["Pokémon Tower"]
+    },
     "boy": "ethan", "girl": "lyra",
     "trainer_tags": ["gen4", "gen4hgss"],
     "gyms": [
@@ -166,6 +191,11 @@
   "soulsilver": {"same_as": "heartgold", "name": "SoulSilver", "route_file": "ss"},
   "black": {
     "name": "Black", "generation": 5,
+    "maps": ["unova"],
+    "map_grey": {
+      "only_in": ["black2"],
+      "places": ["Route 19", "Route 20", "Route 21", "Route 22", "Route 23", "Aspertia City", "Floccesy Town", "Virbank City", "Floccesy Ranch", "Virbank Complex", "Castelia Sewers", "Relic Passage", "Clay Tunnel", "Strange House", "Reversal Mountain", "Seaside Cave", "Humilau City", "Victory Road (B2W2)", "Lentimas Town", "Pokéstar Studios", "Pokémon World Tournament", "Cave of Being", "Plasma Frigate", "Marine Tube"]
+    },
     "boy": "hilbert", "girl": "hilda",
     "trainer_tags": ["gen5", "gen5bw"],
     "gyms": [
@@ -183,6 +213,11 @@
   },
   "white": {
     "name": "White", "generation": 5,
+    "maps": ["unova"],
+    "map_grey": {
+      "only_in": ["black2"],
+      "places": ["Route 19", "Route 20", "Route 21", "Route 22", "Route 23", "Aspertia City", "Floccesy Town", "Virbank City", "Floccesy Ranch", "Virbank Complex", "Castelia Sewers", "Relic Passage", "Clay Tunnel", "Strange House", "Reversal Mountain", "Seaside Cave", "Humilau City", "Victory Road (B2W2)", "Lentimas Town", "Pokéstar Studios", "Pokémon World Tournament", "Cave of Being", "Plasma Frigate", "Marine Tube"]
+    },
     "boy": "hilbert", "girl": "hilda",
     "trainer_tags": ["gen5", "gen5bw"],
     "gyms": [
@@ -200,6 +235,11 @@
   },
   "black2": {
     "name": "Black 2", "generation": 5,
+    "maps": ["unova"], "map_places": {"Starter": "Aspertia City", "Victory Road": "Victory Road (B2W2)"},
+    "map_grey": {
+      "only_in": ["black"],
+      "places": ["Route 10", "Victory Road", "Liberty Garden"]
+    },
     "boy": "nate", "girl": "rosa",
     "trainer_tags": ["gen5", "gen5b2w2"],
     "gyms": [
@@ -218,6 +258,7 @@
   "white2": {"same_as": "black2", "name": "White 2", "route_file": "wh2"},
   "x": {
     "name": "X", "generation": 6,
+    "maps": ["kalos"],
     "boy": "calem", "girl": "serena",
     "trainer_tags": ["gen6", "gen6xy"], "renders": true,
     "gyms": [
@@ -236,6 +277,7 @@
   "y": {"same_as": "x", "name": "Y", "route_file": "y"},
   "omegaruby": {
     "name": "Omega Ruby", "generation": 3,
+    "maps": ["hoenn"], "map_places": {"Mirage Island": null},
     "boy": "brendan", "girl": "may",
     "trainer_tags": ["gen6", "gen6oras"], "renders": true,
     "gyms": [
@@ -316,6 +358,7 @@
   },
   "brilliantdiamond": {
     "name": "Brilliant Diamond", "generation": 4,
+    "maps": ["sinnoh"],
     "boy": "lucas", "girl": "dawn",
     "trainer_tags": ["gen8bdsp", "gen4dp", "gen4"], "renders": true,
     "gyms": [
@@ -334,6 +377,7 @@
   "shiningpearl": {"same_as": "brilliantdiamond", "name": "Shining Pearl", "route_file": "sp"},
   "scarlet": {
     "name": "Scarlet", "generation": 9,
+    "maps": ["paldea"],
     "boy": "florian", "girl": "juliana",
     "trainer_tags": ["gen9", "masters"], "renders": true,
     "gyms": [

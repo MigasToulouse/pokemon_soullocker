@@ -24,7 +24,7 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | [init_run](init_run.md) | Sets up a new run and downloads its images | Base game, romhack, generations, rules, players | The lists and everything the other modes need |
 | [box](box.md) | Draws every pair | Level cap | `images/box.png` |
 | [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `images/gyms/<leader>.png` and the team in `gym_list.xlsx` |
-| [encounters](encounters.md) | Draws the encounters left | Nothing | `images/encounters_left.png` |
+| [encounters](encounters.md) | Draws the encounters left, as a list and on the map | Nothing | `images/encounters_left.png` and `images/encounters_map.png` |
 | [switch_run](switch_run.md) | Chooses the run to use, if there are several | The run | The other modes use that run |
 | [reset](reset.md) | Removes the run in use | History, shared Pokémon, confirmation | One run less |
 

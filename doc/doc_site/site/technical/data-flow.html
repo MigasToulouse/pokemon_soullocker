@@ -1498,7 +1498,7 @@
 <h1 id="data-flow">Data flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h1>
 <p>Which mode reads and writes each file of a run. They're all in the folder of the run, <code>&lt;name&gt;_run_generated</code>, except the Pokémon images: every run shares the ones in <code>shared_sprites</code>.</p>
 <pre class="mermaid"><code>flowchart LR
-    static[("app/static/data&lt;br/&gt;games, levels, locations")]
+    static[("app/static&lt;br/&gt;games, levels, locations,&lt;br/&gt;maps")]
     web["Internet"]
 
     init_run(["init_run"])
@@ -1517,6 +1517,7 @@
     images[("images")]
 
     static --&gt; init_run
+    static --&gt;|"maps"| encounters
     web --&gt; init_run
     init_run --&gt; run_data
     init_run --&gt; sprites

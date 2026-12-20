@@ -1,4 +1,5 @@
-"""Drawing the Soullocke images (box table, gym table + VS banner)."""
+"""Drawing the Soullocke images (box table, gym table + VS banner, map of the encounters)."""
+from .region_map import render_map
 from .table import render
 
-__all__ = ["render"]
+__all__ = ["render", "render_map"]

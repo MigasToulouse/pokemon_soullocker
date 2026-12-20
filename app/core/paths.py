@@ -56,7 +56,7 @@ def new_run(name):
 def use(name):
     """Makes every path here belong to the run with this name, which has to be valid in a file name."""
     global RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES, GYMS, FOLDERS
-    global RUN_CONFIG, POKEMON_LIST, GYM_LIST, BOX_IMAGE, ENCOUNTERS_IMAGE, GYM_IMAGE, ELITE_FOUR_IMAGE
+    global RUN_CONFIG, POKEMON_LIST, GYM_LIST, BOX_IMAGE, ENCOUNTERS_IMAGE, ENCOUNTERS_MAP, GYM_IMAGE, ELITE_FOUR_IMAGE
 
     RUN = new_run(name)
 
@@ -80,6 +80,7 @@ def use(name):
 
     BOX_IMAGE = os.path.join(IMAGES, _outputs["box"])
     ENCOUNTERS_IMAGE = os.path.join(IMAGES, _outputs["encounters"])
+    ENCOUNTERS_MAP = os.path.join(IMAGES, _outputs["encounters_map"])
     GYM_IMAGE = os.path.join(GYMS, _outputs["gym"])                     # {number}, {name}
     ELITE_FOUR_IMAGE = os.path.join(GYMS, _outputs["elite_four"])       # {name}
 

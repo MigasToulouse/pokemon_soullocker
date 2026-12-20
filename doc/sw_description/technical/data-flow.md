@@ -4,7 +4,7 @@ Which mode reads and writes each file of a run. They're all in the folder of the
 
 ```mermaid
 flowchart LR
-    static[("app/static/data<br/>games, levels, locations")]
+    static[("app/static<br/>games, levels, locations,<br/>maps")]
     web["Internet"]
 
     init_run(["init_run"])
@@ -23,6 +23,7 @@ flowchart LR
     images[("images")]
 
     static --> init_run
+    static -->|"maps"| encounters
     web --> init_run
     init_run --> run_data
     init_run --> sprites

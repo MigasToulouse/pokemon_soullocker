@@ -15,7 +15,8 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | An image can't be downloaded | It's listed, with the reason and where to save one of your own. |
 | A Pokémon has no image | An empty slot with its name is drawn. |
 | The Pokédex isn't available during `init_run` | There are no drop-down lists, and Pokémon are downloaded when they're first drawn. |
-| An image that comes with the program is missing | The table is drawn without it. |
+| An image that comes with the program is missing | The table is drawn without it. If it's a map, only the list of encounters is made. |
+| The game has no map | Only the list is made. |
 | No level cap has been saved (gym mode) | The image is made without it. |
 
 ## It stops

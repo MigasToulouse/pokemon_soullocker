@@ -1264,6 +1264,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="rendering.html" class="md-nav__link md-nav__link--active">
         
   
@@ -1280,6 +1298,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The map
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1480,6 +1528,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The map
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1496,7 +1563,7 @@
 
 
 <h1 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h1>
-<p>Box, gym and encounters all call <code>rendering.render()</code>. Only what they give it changes.</p>
+<p>Box, gym and encounters all call <code>rendering.render()</code> for their table. Only what they give it changes.</p>
 <pre class="mermaid"><code>flowchart TD
     box["box&lt;br/&gt;rows, level cap,&lt;br/&gt;winners (optional rule)"]
     gym["gym&lt;br/&gt;team, level cap, leader"]
@@ -1513,6 +1580,14 @@
     isgym --&gt;|no| save
     banner --&gt; save[("PNG in images")]</code></pre>
 <p><a href="../functional/images.html">Images</a> explains how each Pokémon is drawn. If it has no image, an empty slot with its name takes its place.</p>
+<h2 id="the-map">The map<a class="headerlink" href="#the-map" title="Permanent link">&para;</a></h2>
+<p>Encounters mode then calls <code>rendering.render_map()</code> (<code>region_map.py</code>) with the locations left:</p>
+<ol>
+<li>It finds the place of each one in <a href="game-data.html#region_mapsjson">region_maps.json</a>. Several can share one.</li>
+<li>It draws each map enlarged and slightly darkened (<code>map_shade</code> in <code>config.json</code>), and the places in their full colour with an outline. What the game doesn't have (<code>map_grey</code> in <code>games.json</code>) is grey.</li>
+<li>It puts the numbers, the smallest places first. One that would cover another moves along its own place.</li>
+<li>It writes the list of numbers below, then the games that have what's in grey, and the locations that aren't on the map.</li>
+</ol>
 
 
 

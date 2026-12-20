@@ -1860,7 +1860,7 @@
 <ul>
 <li><strong>Box:</strong> all your pairs, with the dead and the missed ones marked.</li>
 <li><strong>Gym:</strong> the team you take to each gym leader or the Elite Four, under the level cap.</li>
-<li><strong>Encounters:</strong> the places where you still have to catch something.</li>
+<li><strong>Encounters:</strong> the places where you still have to catch something, as a list and on the map of the region.</li>
 </ul>
 <p>It knows the leaders, levels and locations of <a href="#games">34 games</a>, from Red to Violet, and downloads every image it needs.</p>
 <p>Check the <a href="setup/requirements.html">requirements</a> first: you mainly need Python.</p>
@@ -2047,7 +2047,7 @@
 <tr>
 <td><code>encounters</code></td>
 <td>Nothing</td>
-<td><code>images/encounters_left.png</code></td>
+<td><code>images/encounters_left.png</code>, and <code>images/encounters_map.png</code> with the places on the map</td>
 </tr>
 </tbody>
 </table>
@@ -2110,6 +2110,7 @@ Radical_Red_run_generated/
 <p><strong>A pair isn't in the image.</strong> Check that it has a nickname and that you saved the Excel file.</p>
 <p><strong>I can't choose a pair for a gym.</strong> The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the optional rule that bans the winners.</p>
 <p><strong>I chose the wrong team.</strong> Use <code>gym</code> again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
+<p><strong>There's no <code>encounters_map.png</code>.</strong> There are maps for every game except Sun, Moon, Ultra Sun, Ultra Moon, Sword and Shield.</p>
 <p><strong>An image is missing or I don't like it.</strong> Save your own over it, a Pokémon in <code>shared_sprites/pokemon</code> and the rest in <code>resources/sprites</code>, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.</p>
 <p><strong>The background of an image isn't removed well.</strong> Type <code>soullocker install_dependencies</code> and say yes to <code>rembg</code>, then make the image again.</p>
 <p><strong><code>init_run</code> was interrupted.</strong> Use <code>reset</code>, then <code>init_run</code> again.</p>
@@ -2134,8 +2135,8 @@ Radical_Red_run_generated/
 <p>This is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names, characters and images belong to them.</p>
 <p>The license doesn't cover what isn't part of this project's own work, which belongs to its owners:</p>
 <ul>
-<li><strong>Images in <code>app/static/images</code></strong>, and the ones the program downloads, also in the examples of <code>doc/examples</code>: Pokémon images and medals from <a href="https://github.com/PokeAPI/sprites">PokeAPI</a>, trainer sprites from <a href="https://pokemonshowdown.com">Pokémon Showdown</a> and 3D renders of the trainers (from Pokémon Masters) from <a href="https://www.serebii.net">Serebii</a>.</li>
-<li><strong>Locations and levels in <code>app/static/data</code></strong>, based on the <a href="https://github.com/domtronn/nuzlocke.data">Nuzlocke Tracker data</a>. The levels were checked against <a href="https://pokemondb.net">Pokémon Database</a>.</li>
+<li><strong>Images in <code>app/static/images</code> and <code>app/static/maps</code></strong>, and the ones the program downloads, also in the examples of <code>doc/examples</code>: Pokémon images and medals from <a href="https://github.com/PokeAPI/sprites">PokeAPI</a>, trainer sprites from <a href="https://pokemonshowdown.com">Pokémon Showdown</a> and 3D renders of the trainers (from Pokémon Masters) and region maps from <a href="https://www.serebii.net">Serebii</a>.</li>
+<li><strong>Locations and levels in <code>app/static/data</code></strong>, based on the <a href="https://github.com/domtronn/nuzlocke.data">Nuzlocke Tracker data</a>. The levels were checked against <a href="https://pokemondb.net">Pokémon Database</a>. The positions on the maps are based on Serebii's.</li>
 </ul>
 <p>If something here is yours and you want it credited differently or removed, please open an issue.</p>
 

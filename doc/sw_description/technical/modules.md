@@ -9,7 +9,7 @@ flowchart TD
     cli["cli.py<br/>picks the mode or command"]
     modes["modes/<br/>init_run, box, gym, encounters,<br/>switch_run, reset"]
     commands["commands/<br/>init, install_dependencies,<br/>build_docsite"]
-    rendering["rendering/<br/>table, vs_banner, sparkles,<br/>background, text, style"]
+    rendering["rendering/<br/>table, title, vs_banner, region_map,<br/>sparkles, background, text, style"]
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
     imaging["imaging.py<br/>image operations"]
     run["run/<br/>lists, run_config"]
@@ -53,6 +53,6 @@ flowchart TD
 | `run/` | The run's files: both lists and `run_config.json` | openpyxl |
 | `imaging.py` | Backgrounds, resizing, recolouring and joining images | Pillow, rembg (optional) |
 | `downloads/` | Getting images and keeping them in `resources/sprites` and `shared_sprites` | Pillow |
-| `rendering/` | Drawing the table and the banner | Pillow |
+| `rendering/` | Drawing the table, the banner and the map | Pillow |
 | `modes/` | The steps of each mode, which work on the run | None directly |
 | `commands/` | The commands, which look after the program | uv, MkDocs (run as separate programs) |

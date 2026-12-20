@@ -1,6 +1,6 @@
 # Images
 
-Every mode draws the same table, in PNG: `Pokémon 1 | Nickname | Pokémon 2 | Location`, with the players' characters and names in the header.
+Every mode draws the same table, in PNG (encounters mode also makes [a map](encounters.md#the-map)): `Pokémon 1 | Nickname | Pokémon 2 | Location`, with the players' characters and names in the header.
 
 ## Layout
 

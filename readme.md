@@ -4,7 +4,7 @@ Makes the images of your two-player **Soul Link Nuzlocke** ("Soullocke"). You wr
 
 - **Box:** all your pairs, with the dead and the missed ones marked.
 - **Gym:** the team you take to each gym leader or the Elite Four, under the level cap.
-- **Encounters:** the places where you still have to catch something.
+- **Encounters:** the places where you still have to catch something, as a list and on the map of the region.
 
 It knows the leaders, levels and locations of [34 games](#games), from Red to Violet, and downloads every image it needs.
 
@@ -109,7 +109,7 @@ In the terminal, type:
 |---|---|---|
 | `box` | The level cap. It suggests the next leader's. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
 | `gym` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
-| `encounters` | Nothing | `images/encounters_left.png` |
+| `encounters` | Nothing | `images/encounters_left.png`, and `images/encounters_map.png` with the places on the map |
 
 A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the level cap moves on to the next leader.
 
@@ -174,6 +174,8 @@ You only need these if the program asks for them or you want something more. The
 
 **I chose the wrong team.** Use `gym` again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
 
+**There's no `encounters_map.png`.** There are maps for every game except Sun, Moon, Ultra Sun, Ultra Moon, Sword and Shield.
+
 **An image is missing or I don't like it.** Save your own over it, a Pokémon in `shared_sprites/pokemon` and the rest in `resources/sprites`, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.
 
 **The background of an image isn't removed well.** Type `soullocker install_dependencies` and say yes to `rembg`, then make the image again.
@@ -207,7 +209,7 @@ The code and documentation of this project are free software under the [GNU Gene
 This is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names, characters and images belong to them.
 
 The license doesn't cover what isn't part of this project's own work, which belongs to its owners:
-- **Images in `app/static/images`**, and the ones the program downloads, also in the examples of `doc/examples`: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com) and 3D renders of the trainers (from Pokémon Masters) from [Serebii](https://www.serebii.net).
-- **Locations and levels in `app/static/data`**, based on the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). The levels were checked against [Pokémon Database](https://pokemondb.net).
+- **Images in `app/static/images` and `app/static/maps`**, and the ones the program downloads, also in the examples of `doc/examples`: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com) and 3D renders of the trainers (from Pokémon Masters) and region maps from [Serebii](https://www.serebii.net).
+- **Locations and levels in `app/static/data`**, based on the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). The levels were checked against [Pokémon Database](https://pokemondb.net). The positions on the maps are based on Serebii's.
 
 If something here is yours and you want it credited differently or removed, please open an issue.

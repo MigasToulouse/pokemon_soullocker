@@ -29,7 +29,7 @@ What the program does, seen from outside. No programming knowledge needed.
 | [init_run](sw_description/functional/init_run.md) | Setting up a run. |
 | [Box](sw_description/functional/box.md) | The image with every pair, and the level cap. |
 | [Gym](sw_description/functional/gym.md) | The team against each leader. |
-| [Encounters](sw_description/functional/encounters.md) | The encounters still to be done. |
+| [Encounters](sw_description/functional/encounters.md) | The encounters still to be done, as a list and on the map. |
 | [switch_run](sw_description/functional/switch_run.md) | Going from one run to another. |
 | [Reset](sw_description/functional/reset.md) | Removing a run, and keeping its lists and images in the history if you want. |
 | [Commands](sw_description/functional/commands.md) | `init`, `install_dependencies` and `build_docsite`: getting the program ready, and building the website of this documentation. |
@@ -62,7 +62,7 @@ How the program is built.
 | [Launcher](sw_description/technical/launcher.md) | How the program starts, from a double-click to a mode. |
 | [Folders](sw_description/technical/folders.md) | Every folder and file, and who creates it. |
 | [config.json](sw_description/technical/config.md) | The settings. |
-| [Game data](sw_description/technical/game-data.md) | `games.json`, `leaders_levels.json` and `location_encounters.json`. |
+| [Game data](sw_description/technical/game-data.md) | `games.json`, `leaders_levels.json`, `location_encounters.json` and `region_maps.json`. |
 | [run_config.json](sw_description/technical/run-config.md) | The file that records a run. |
 
 ## Diagrams

@@ -1,8 +1,15 @@
 # Encounters mode
 
-Draws the encounters still to be done in `images/encounters_left.png`. It asks nothing.
+Draws the encounters still to be done, in two images. It asks nothing.
+
+| Image | Contents |
+|---|---|
+| `images/encounters_left.png` | The list of encounters left |
+| `images/encounters_map.png` | Where they are on the map of the region |
 
 **Needs:** a finished `init_run`.
+
+## The list
 
 - An encounter is **left** if Pokémon 1, Pokémon 2 or both are empty or `?`, with or without a nickname.
 - `MISSED` rows aren't left: that chance is already used.
@@ -10,4 +17,19 @@ Draws the encounters still to be done in `images/encounters_left.png`. It asks n
 - A dead pair with a Pokémon missing counts as left.
 - The name of the game is across the top, without a level cap, and winners aren't golden.
 
-If no encounters are left, it says so and makes no image. An earlier `encounters_left.png` isn't deleted.
+If no encounters are left, it says so and makes no image. The earlier images aren't deleted.
+
+## The map
+
+The map is slightly darkened, except for the places with an encounter left: those are brighter, with a yellow outline and a number. Below it, a list says what each number is.
+
+- **Caves and buildings** that aren't drawn on the map are where their entrance is. So a number can be several encounters, such as Route 104 and Petalburg Woods.
+- **The Nature Preserve** (Black 2 and White 2) is outside Unova, so it's marked at Mistralton City, where the plane leaves, and a line below says so.
+- **Places that aren't anywhere on the map** are named at the end, such as the ones you add to the list yourself or the Underground of Brilliant Diamond.
+- **In a romhack** it's the map of the base game, which the romhack may have changed.
+- **The Johto games** have two maps, Johto and Kanto. The first games of Kanto and their remakes have Kanto and the Sevii Islands.
+- **In grey** is what the map shows but the game doesn't have, with the games that do have it below. For example, the Sevii Islands in Red, or the new places of Black 2 and White 2 in Black.
+- **In Paldea** (Scarlet and Violet) the borders between the areas are approximate.
+- **There's no map** for Alola and Galar (Sun, Moon, Ultra Sun, Ultra Moon, Sword and Shield). In those games only the list is made, and the program says so.
+
+The maps come with the program, so they don't need internet.

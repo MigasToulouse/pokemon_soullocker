@@ -1449,6 +1449,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#region_mapsjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        region_maps.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#games-with-special-handling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1590,6 +1601,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#region_mapsjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        region_maps.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#games-with-special-handling" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1629,7 +1651,7 @@
 
 
 <h1 id="game-data">Game data<a class="headerlink" href="#game-data" title="Permanent link">&para;</a></h1>
-<p>The three files in <code>app/static/data</code> come with the program.</p>
+<p>The four files in <code>app/static/data</code> come with the program.</p>
 <h2 id="gamesjson">games.json<a class="headerlink" href="#gamesjson" title="Permanent link">&para;</a></h2>
 <p><code>app/static/data/games.json</code> has one entry for each of the 34 supported games, with everything init_run mode needs for it. Emerald, for example:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">"emerald"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -1679,6 +1701,18 @@
 <td><code>true</code> in the games with 3D characters (X/Y and later, including Omega Ruby/Alpha Sapphire and Brilliant Diamond/Shining Pearl): trainers and leaders use 3D renders instead of sprites.</td>
 </tr>
 <tr>
+<td><code>maps</code></td>
+<td>The game's maps in <code>region_maps.json</code>. The games without it have no map.</td>
+</tr>
+<tr>
+<td><code>map_places</code></td>
+<td>Locations that in this game are in another place of the map, e.g. Platinum's Starter, or in none (<code>null</code>).</td>
+</tr>
+<tr>
+<td><code>map_grey</code></td>
+<td>What the map shows but this game doesn't have, which is drawn in grey. It has its <code>places</code> (from <code>areas</code>, or a whole map) and <code>only_in</code>, the games that do have them, named below the map. One of each pair of versions is enough, e.g. <code>firered</code> without <code>leafgreen</code>. So games with small differences can share a map.</td>
+</tr>
+<tr>
 <td><code>route_file</code>, <code>league_file</code></td>
 <td>The game's files in the Nuzlocke Tracker data. Only used to make the data files again.</td>
 </tr>
@@ -1724,6 +1758,39 @@
 </tr>
 </tbody>
 </table>
+<h2 id="region_mapsjson">region_maps.json<a class="headerlink" href="#region_mapsjson" title="Permanent link">&para;</a></h2>
+<p>Where each location is on the region maps, for <a href="../functional/encounters.html#the-map">encounters mode</a>. The positions come from the maps of <a href="https://www.serebii.net/pokearth/">Serebii</a>, with some corrected. The images do too, and are in <code>app/static/maps</code>. Paldea's areas were drawn by hand, around the trainers Serebii places in each. It can't be made again like the other two: restore it from the repository if it's missing.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>image</code></td>
+<td>The map's file, in <code>app/static/maps</code>, without <code>.png</code>. Kanto and the Sevii Islands are parts of the same one.</td>
+</tr>
+<tr>
+<td><code>crop</code></td>
+<td>The part of the image that's drawn: <code>[left, top, right, bottom]</code>.</td>
+</tr>
+<tr>
+<td><code>areas</code></td>
+<td>Each place, as rectangles (<code>[left, top, right, bottom]</code>) or polygons (<code>[x1, y1, x2, y2...]</code>), in pixels of the whole image.</td>
+</tr>
+<tr>
+<td><code>inside</code></td>
+<td>Locations that aren't drawn on the map, and the place of <code>areas</code> where their entrance is, e.g. <code>"Petalburg Woods": "Route 104"</code>.</td>
+</tr>
+<tr>
+<td><code>hints</code></td>
+<td>Optional. How to get to a location of <code>inside</code> that isn't really there, e.g. the Nature Preserve. It's written below the map when that location is left.</td>
+</tr>
+</tbody>
+</table>
+<p>The names are compared without capitals, spaces or symbols. The first of the game's maps that has the location is used.</p>
 <h2 id="games-with-special-handling">Games with special handling<a class="headerlink" href="#games-with-special-handling" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Sun/Moon and Ultra Sun/Ultra Moon</strong> have no gyms. Their "gyms" are the four island kahunas.</li>
@@ -1734,6 +1801,7 @@
 <ol>
 <li>Add its entry to <code>games.json</code>, with <code>same_as</code> if it's a paired version, <code>route_file</code> and <code>league_file</code>.</li>
 <li>Add its levels and locations to the other two files. The leaders' names must be the same as in <code>gyms</code> and <code>elite_four_name</code>. If both files are deleted, <code>init_run</code> makes them again for every game. Use <code>level_fixes</code> where the source is wrong.</li>
+<li>For the map of encounters mode, add <code>maps</code> to its entry, and to <code>region_maps.json</code> the locations that aren't there yet. A new region also needs its image in <code>app/static/maps</code>.</li>
 </ol>
 
 

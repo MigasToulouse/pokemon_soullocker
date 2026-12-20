@@ -33,7 +33,8 @@ def _public(section):
 
 
 # ---------- paths (those of the run are in paths.py) ----------
-STATIC_IMAGES_DIR = _path("static_images")           # these two are shipped with the program
+STATIC_IMAGES_DIR = _path("static_images")           # these three are shipped with the program
+STATIC_MAPS_DIR = _path("static_maps")
 STATIC_DATA_DIR = _path("static_data")
 POKEMON_SPRITES = _path("pokemon_sprites")           # these four are shared by every run
 SHINY_SPRITES = _path("shiny_sprites")
@@ -52,6 +53,8 @@ POKEDEX = os.path.join(POKEMON_SPRITES, _files["pokedex"])
 GAMES_FILE = os.path.join(STATIC_DATA_DIR, _files["games"])
 LEADERS_LEVELS = os.path.join(STATIC_DATA_DIR, _files["leaders_levels"])
 LOCATION_ENCOUNTERS = os.path.join(STATIC_DATA_DIR, _files["location_encounters"])
+REGION_MAPS = os.path.join(STATIC_DATA_DIR, _files["region_maps"])
+REGION_MAP = _files["region_map"]                  # {region} = image in region_maps.json, in STATIC_MAPS_DIR
 TRAINER_SPRITE = _files["trainer_sprite"]          # {game}, {gender}
 WINNER_SPRITE = _files["winner_sprite"]            # {name}
 LEADER_SPRITE = _files["leader_sprite"]            # {number}, {name}

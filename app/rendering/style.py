@@ -21,6 +21,15 @@ LOC_SIZE = STYLE["loc_size"]              # maximum location text size
 TEXT_MARGIN = STYLE["text_margin"]        # margin on each side of the text inside its column
 STARS = STYLE["shiny_stars"]              # [angle, size] of each star around a shiny Pokémon
 STAR_GAP = STYLE["shiny_star_gap"]        # minimum space between the stars and the sprite
+MAP_W = STYLE["map_w"]                    # maximum width of the map image
+MAP_MARGIN = STYLE["map_margin"]          # space around the maps and the legend
+MAP_MARKER = STYLE["map_marker"]          # diameter of the numbers on the map
+MAP_GREY_SHADE = STYLE["map_grey_shade"]  # how much what the game doesn't have is darkened, besides losing its colour
+MAP_SHADE = STYLE["map_shade"]            # how much the map is darkened around the places lit up
+LEGEND_COLUMN_W = STYLE["legend_column_w"]   # minimum width of each column of the legend
+LEGEND_ROW_H = STYLE["legend_row_h"]
+LEGEND_NOTE_H = STYLE["legend_note_h"]    # each line of the notes below the numbers
+LEGEND_SIZE = STYLE["legend_size"]        # maximum text size of the legend
 VS_H = STYLE["vs_h"]                      # height of the VS banner (gym mode)
 
 _colors = STYLE["colors"]

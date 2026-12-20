@@ -28,13 +28,13 @@ def cached_font(size, bold):
     return _fonts[(size, bold)]
 
 
-def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True):
-    """Draws txt centred on (cx, cy) without exceeding max_w x max_h.
-    Uses the largest possible size (<= max_size); splits into 2 lines if that allows a bigger size."""
-    words = txt.split()
+def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True, anchor="mm", separator=" "):
+    """Draws txt centred on (cx, cy), or starting at cx with anchor "lm", without exceeding max_w x max_h.
+    Uses the largest possible size (<= max_size); splits into 2 lines, at a separator, if that allows a bigger size."""
+    words = [word for word in txt.split(separator) if word]
     options = [[txt]]
     for k in range(1, len(words)):
-        options.append([" ".join(words[:k]), " ".join(words[k:])])
+        options.append([separator.join(words[:k]) + separator.rstrip(), separator.join(words[k:])])
     best = None
     for lines in options:
         for size in range(max_size, 9, -1):
@@ -52,7 +52,7 @@ def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True):
     size, lines, f, line_h = best
     y = cy - line_h * (len(lines) - 1) / 2
     for l in lines:
-        d.text((cx, y), l, font=f, fill=color, anchor="mm")
+        d.text((cx, y), l, font=f, fill=color, anchor=anchor)
         y += line_h
 
 

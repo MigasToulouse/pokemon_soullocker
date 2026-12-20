@@ -1,35 +1,53 @@
-"""The files that come with the program, in app/static: images and data. Nothing here
+"""The files that come with the program, in app/static: images, maps and data. Nothing here
 downloads them: if a data file is missing, init_run makes it again first (downloads/static_data.py)."""
 import json
 import os
 import sys
+from functools import lru_cache
 
 from .files import rel
-from .settings import LEADERS_LEVELS, LOCATION_ENCOUNTERS, STATIC_IMAGES_DIR
+from .settings import LEADERS_LEVELS, LOCATION_ENCOUNTERS, REGION_MAP, REGION_MAPS, STATIC_IMAGES_DIR, STATIC_MAPS_DIR
 
 RESTORE = "It comes with the program: restore it from the repository."
 
 
-def static_image(filename):
+def static_image(filename, folder=STATIC_IMAGES_DIR):
     """Path of a static image, or None (with a warning) if it's missing."""
-    path = os.path.join(STATIC_IMAGES_DIR, filename)
+    path = os.path.join(folder, filename)
     if os.path.exists(path):
         return path
     print(f"WARNING: {rel(path)} is missing. {RESTORE}")
     return None
 
 
-def _game_data(path, game):
-    """The game's entry in a data file. Stops if the file is missing, broken or doesn't have the game."""
+def _data(path):
+    """A data file. Stops if it's missing or broken."""
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)[game]
+            return json.load(f)
     except FileNotFoundError:
         sys.exit(f"Can't find {rel(path)}. {RESTORE}")
-    except KeyError:
-        sys.exit(f"{rel(path)} has no entry for '{game}'. {RESTORE}")
     except ValueError as e:
         sys.exit(f"{rel(path)} is not valid JSON: {e}")
+
+
+def _game_data(path, game):
+    """The game's entry in a data file. Stops if the file doesn't have the game."""
+    try:
+        return _data(path)[game]
+    except KeyError:
+        sys.exit(f"{rel(path)} has no entry for '{game}'. {RESTORE}")
+
+
+@lru_cache(maxsize=None)
+def region_maps():
+    """{map: {image, crop, inside, areas}}: where the locations are on the region maps."""
+    return _data(REGION_MAPS)
+
+
+def map_image(image):
+    """Path of a region's map, or None (with a warning) if it's missing."""
+    return static_image(REGION_MAP.format(region=image), STATIC_MAPS_DIR)
 
 
 def leader_levels(game):

@@ -1,6 +1,7 @@
 {
   "paths": {
     "static_images": "app/static/images",
+    "static_maps": "app/static/maps",
     "static_data": "app/static/data",
     "_shared": "the Pokémon, shared by every run: reset keeps them, so the next run doesn't download them again",
     "pokemon_sprites": "shared_sprites/pokemon",
@@ -36,6 +37,8 @@
     "games": "games.json",
     "leaders_levels": "leaders_levels.json",
     "location_encounters": "location_encounters.json",
+    "region_maps": "region_maps.json",
+    "region_map": "{region}.png",
     "trainer_sprite": "{game}_trainer_{gender}.png",
     "leader_sprite": "gym{number}_{name}.png",
     "winner_sprite": "{name}_winner.png",
@@ -53,7 +56,8 @@
     "box": "box.png",
     "gym": "gym{number}_{name}.png",
     "elite_four": "{name}.png",
-    "encounters": "encounters_left.png"
+    "encounters": "encounters_left.png",
+    "encounters_map": "encounters_map.png"
   },
 
   "limits": {
@@ -147,6 +151,16 @@
     "loc_size": 60,
     "text_margin": 16,
     "vs_h": 520,
+    "_map": "the map of encounters mode. map_w = maximum width, map_marker = diameter of the numbers, map_shade = how much the rest of the map is darkened (0 = nothing, 1 = black), map_grey_shade = the same for the places in grey, the ones the game doesn't have",
+    "map_w": 2400,
+    "map_margin": 40,
+    "map_marker": 44,
+    "map_shade": 0.2,
+    "map_grey_shade": 0.4,
+    "legend_column_w": 520,
+    "legend_row_h": 74,
+    "legend_note_h": 62,
+    "legend_size": 34,
     "leader_group_height": 400,
     "elite_four_size": 1062,
     "colors": {
