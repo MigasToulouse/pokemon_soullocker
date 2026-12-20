@@ -10,6 +10,20 @@ It knows the leaders, levels and locations of [34 games](#games), from Red to Vi
 
 Check the [requirements](doc/sw_description/setup/requirements.md) first: you mainly need Python.
 
+## Examples
+
+From a run of Pokémon Emerald:
+
+| Box | Encounters |
+|:---:|:---:|
+| ![Box with ten pairs](doc/examples/box.png) | ![Eight places without both Pokémon](doc/examples/encounters.png) |
+| Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (`?`). Gold marks the winners, only with an [optional rule](#optional-rule-ban-the-winners). | The places where one of you, or both, still has to catch something. |
+
+| Gym | Elite Four |
+|:---:|:---:|
+| ![Four pairs against Roxanne](doc/examples/gym.png) | ![Six pairs against the Elite Four](doc/examples/elite_four.png) |
+| The team against a leader, with the level cap and the medal. | The team for the final battles, with the champion in the centre. |
+
 ## Get the program
 
 You only do this once:
@@ -184,7 +198,7 @@ The code and documentation of this project are free software under the [GNU Gene
 This is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names, characters and images belong to them.
 
 The license doesn't cover what isn't part of this project's own work, which belongs to its owners:
-- **Images in `app/static/images`**, and the ones the program downloads: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com) and 3D renders of the trainers (from Pokémon Masters) from [Serebii](https://www.serebii.net).
+- **Images in `app/static/images`**, and the ones the program downloads, also in the examples of `doc/examples`: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com) and 3D renders of the trainers (from Pokémon Masters) from [Serebii](https://www.serebii.net).
 - **Locations and levels in `app/static/data`**, based on the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). The levels were checked against [Pokémon Database](https://pokemondb.net).
 
 If something here is yours and you want it credited differently or removed, please open an issue.

@@ -75,4 +75,4 @@ How the program is built.
 
 They're written in [Mermaid](https://mermaid.js.org), which GitHub draws by itself. In an editor you may need a Mermaid extension.
 
-[To do](Ideas.md) is the list of things to come.
+[To do](ToDo.md) is the list of things to come.

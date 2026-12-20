@@ -6,7 +6,7 @@ import re
 from mkdocs.structure.files import File
 
 # page in the site -> file, from the project folder
-EXTRA_FILES = {"README.md": "doc/README.md", "Ideas.md": "doc/Ideas.md", "player_guide.md": "readme.md",
+EXTRA_FILES = {"README.md": "doc/README.md", "ToDo.md": "doc/ToDo.md", "player_guide.md": "readme.md",
                "LICENSE.txt": "LICENSE", "extra.css": "doc/doc_site/extra.css"}
 # text in those files -> what it is in the site: links, and the title of the guide
 LINKS = {"README.md": {"](sw_description/": "](", "](../readme.md)": "](player_guide.md)"},
@@ -22,6 +22,8 @@ def on_files(files, config):
         for link, new in LINKS.get(name, {}).items():
             text = text.replace(link, new)
         files.append(File.generated(config, name, content=text))
+    for name in os.listdir(os.path.join(root, "doc", "examples")):        # the examples of the guide
+        files.append(File.generated(config, f"examples/{name}", abs_src_path=os.path.join(root, "doc", "examples", name)))
     return files
 
 
