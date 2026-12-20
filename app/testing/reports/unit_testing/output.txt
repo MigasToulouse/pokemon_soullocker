@@ -1,0 +1,12 @@
+........................................................................ [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 82%]
+.............................................                            [100%]
+- generated xml file: [project]\app\testing\reports\unit_testing\results.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.9-final-0 _______________
+
+Coverage HTML written to dir [project]\app\testing\reports\unit_testing\coverage
+Coverage JSON written to file [project]\app\testing\reports\unit_testing\coverage.json
+- Generated html report: file:///[project]/app/testing/reports/unit_testing/report.html -
+261 passed in 9.11s

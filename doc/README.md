@@ -48,6 +48,7 @@ How the program gets what it needs, and the other ways to use it.
 | [Using uv](sw_description/setup/uv.md) | The uv commands, and starting a mode with just its name. |
 | [Packages](sw_description/setup/packages.md) | How the Python packages are managed, and how to change them. |
 | [Code style](sw_description/setup/code-style.md) | The standard of the code, and how to check it. |
+| [Tests](sw_description/setup/tests.md) | How to check that the program works, and what the tests go through. |
 | [This documentation as a website](sw_description/setup/docsite.md) | How to build it and add documents. |
 
 ## Technical documentation

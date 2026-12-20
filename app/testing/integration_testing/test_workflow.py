@@ -1,0 +1,210 @@
+"""The modes from start to finish, in the temporary project and with a pretend internet."""
+import os
+
+import openpyxl
+import pytest
+from conftest import files_in, fill
+from PIL import Image
+
+from app import cli
+from app.core import environment, paths, settings, static
+from app.modes import box, encounters, gym, reset, switch_run
+from app.run import lists, run_config
+
+
+def fight(answers, leader, *typed):
+    """Uses gym mode with that leader and those answers about the team. All of them have to be asked for."""
+    left = answers(leader, *typed)
+    gym.run()
+    assert not left
+
+
+# ---------- init_run ----------
+def test_init_run(new_run):
+    new_run()
+    config = run_config.load()
+    assert config["game"] == "emerald" and config["romhack_name"] is None and config["generations"] == 1
+    assert [player["name"] for player in config["players"]] == ["Ana", "Beto"]
+    assert config["rules"] == {"winners_banned": False, "upper_cap": True}
+    assert config["progress"] == {"level_cap": None, "winners": []}
+    names = [leader["name"] for leader in config["leaders"]]
+    assert names == [g["name"] for g in settings.GAMES["emerald"]["gyms"]] + ["Elite Four"]
+    for leader in config["leaders"]:
+        assert leader["levels"] == static.leader_levels("emerald")[leader["name"]]
+        assert os.path.exists(os.path.join(paths.LEADER_SPRITES, leader["image"]))
+    assert len(os.listdir(paths.MEDAL_SPRITES)) == 8
+    assert len(os.listdir(settings.POKEMON_SPRITES)) == settings.GENERATIONS[1] + 1      # and the Pokédex
+    assert not [name for name in files_in(settings.ROOT) if name.endswith((".part", ".download", ".tmp"))]
+
+
+def test_init_run_fills_the_lists(new_run):
+    new_run()
+    ws = openpyxl.load_workbook(paths.POKEMON_LIST).worksheets[0]
+    assert [cell.value for cell in ws[1]][:4] == settings.POKEMON_LIST_HEADERS
+    assert [row[3] for row in lists.load_rows(quiet=True, need_nickname=False)] == static.locations("emerald")
+    assert len(ws.data_validations.dataValidation) == 1
+    ws = openpyxl.load_workbook(paths.GYM_LIST).worksheets[0]
+    leaders = [ws.cell(row=row, column=5).value for row in range(2, ws.max_row + 1)]
+    expected = [leader["name"] for leader in run_config.load()["leaders"]]
+    assert leaders == [name for name in expected for _ in range(settings.GYM_SIZE)]
+
+
+def test_init_run_with_a_romhack(new_run):
+    new_run("FireRed", romhack="Radical Red: 4", banned="yes", cap="min")
+    config = run_config.load()
+    assert paths.run_name() == "Radical_Red_4"
+    assert run_config.game_name(config) == "Radical Red: 4"
+    assert config["rules"] == {"winners_banned": True, "upper_cap": False}
+
+
+# ---------- box ----------
+def test_box(new_run, answers):
+    new_run()
+    fill()
+    answers("")
+    box.run()
+    assert run_config.load()["progress"]["level_cap"] == static.leader_levels("emerald")["Roxanne"]["max"]
+    with Image.open(paths.BOX_IMAGE) as image:
+        assert image.width == sum(settings.STYLE["col_w"])
+    assert {"onix.png", "zubat.png"} <= set(os.listdir(settings.POKEMON_SPRITES))
+    assert os.listdir(settings.SHINY_SPRITES) == ["pidgey_shiny.png"]
+
+
+def test_level_cap_of_the_rule_and_the_romhack(new_run):
+    new_run(romhack="Hack", cap="min")
+    level, why = box.default_level_cap(run_config.load())
+    assert level == static.leader_levels("emerald")["Roxanne"]["min"]
+    assert why == "Roxanne's lowest base game lvl"
+
+
+# ---------- gym ----------
+def test_gym_saves_the_team_and_goes_on_with_the_next_leader(new_run, answers):
+    new_run()
+    fill()
+    fight(answers, "", "Onyx, Bird")
+    assert os.listdir(paths.GYMS) == ["gym1_Roxanne.png"]
+    teams = lists.load_teams()
+    assert [row[1] for row in teams["roxanne"]] == ["Onyx", "Bird"]
+    config = run_config.load()
+    assert config["progress"]["winners"] == ["Onyx", "Bird"]
+    assert lists.next_leader(run_config.leader_order(config), teams) == (2, "Brawly")
+
+
+def test_gym_replaces_the_team_of_a_leader(new_run, answers):
+    new_run(banned="yes")
+    fill()
+    fight(answers, "1", "Onyx, Bird")
+    fight(answers, "1", "Bird")             # its own team isn't banned
+    assert [row[1] for row in lists.load_teams()["roxanne"]] == ["Bird"]
+    assert run_config.load()["progress"]["winners"] == ["Bird"]
+
+
+def test_winners_are_banned_with_the_rule(new_run, answers, capsys):
+    new_run(banned="yes")
+    fill()
+    fight(answers, "1", "Onyx")
+    fight(answers, "2", "Onyx", "Bird")
+    assert "already used against Roxanne" in capsys.readouterr().out
+    assert [row[1] for row in lists.load_teams()["brawly"]] == ["Bird"]
+
+
+def test_winners_are_not_banned_without_the_rule(new_run, answers):
+    new_run()
+    fill()
+    fight(answers, "1", "Onyx")
+    fight(answers, "2", "Onyx")
+    assert [row[1] for row in lists.load_teams()["brawly"]] == ["Onyx"]
+
+
+@pytest.mark.parametrize("banned, golden", [("yes", {"onix", "zubat"}), ("no", set())])
+def test_winners_are_only_golden_with_the_rule(new_run, answers, banned, golden):
+    new_run(banned=banned)
+    fill()
+    fight(answers, "1", "Onyx")
+    answers("")
+    box.run()
+    assert set(os.listdir(settings.WINNER_SPRITES)) == {settings.WINNER_SPRITE.format(name=name) for name in golden}
+
+
+def test_gym_elite_four(new_run, answers):
+    new_run("Sword")
+    fill()
+    fight(answers, "c", "Onyx")
+    assert os.listdir(paths.GYMS) == ["champion_cup.png"]
+
+
+# ---------- encounters ----------
+def test_encounters(new_run, capsys):
+    new_run()
+    fill()
+    encounters.run()
+    total = len(static.locations("emerald"))
+    assert f"{total - 4} encounters left" in capsys.readouterr().out      # 3 pairs are complete and 1 is missed
+    assert files_in(paths.IMAGES) == {"encounters_left.png", "encounters_map.png"}
+
+
+def test_encounters_with_none_left(new_run, capsys):
+    new_run()
+    fill([("Onix", f"N{n}", "Zubat") for n in range(len(static.locations("emerald")))])
+    encounters.run()
+    assert "No encounters left" in capsys.readouterr().out and not files_in(paths.IMAGES)
+
+
+# ---------- reset ----------
+def test_reset_keeps_the_history(new_run, answers):
+    new_run()
+    fill()
+    encounters.run()
+    with open(os.path.join(paths.RUN, "notes.txt"), "w") as f:
+        f.write("mine")
+    answers("", "", "", "reset")
+    reset.run()
+    assert not paths.runs() and os.path.isdir(settings.SHARED_SPRITES)
+    (name,) = os.listdir(settings.HISTORY)
+    assert name.endswith("_Emerald_history")
+    assert files_in(os.path.join(settings.HISTORY, name)) == {
+        "notes.txt", "run_data/run_config.json", "run_data/pokemon_list.xlsx", "run_data/gym_list.xlsx",
+        "images/encounters_left.png", "images/encounters_map.png"}
+
+
+def test_reset_deletes_everything_if_asked(new_run, answers):
+    new_run()
+    answers("no", "yes", "reset")
+    reset.run()
+    assert not paths.runs()
+    assert not os.path.exists(settings.SHARED_SPRITES) and not os.path.exists(settings.HISTORY)
+
+
+def test_reset_only_removes_the_active_run(new_run, answers):
+    new_run("Red")
+    new_run("Emerald")
+    answers("no", "no", "reset")
+    reset.run()
+    assert [paths.run_name(folder) for folder in paths.runs()] == ["Red"]
+
+
+# ---------- switch_run ----------
+def test_switch_run(new_run, answers):
+    new_run("Red")
+    new_run("Emerald")
+    switch_run.run("red")
+    assert paths.run_name(paths.active_run()) == "Red"
+    left = answers("nothing", "emerald")
+    switch_run.run()
+    assert not left and paths.run_name(paths.active_run()) == "Emerald"
+    with pytest.raises(SystemExit, match="Nothing was changed"):
+        switch_run.run("gold")
+
+
+# ---------- a broken or unfinished run ----------
+
+
+# ---------- command line ----------
+
+
+def test_the_menu_asks_for_a_mode(monkeypatch, answers, capsys):
+    monkeypatch.setattr(environment, "inside", lambda: True)
+    monkeypatch.setattr("sys.argv", ["app"])
+    left = answers("bocs", "reset")
+    assert cli.main() == 0
+    assert not left and "There's no run to reset" in capsys.readouterr().out

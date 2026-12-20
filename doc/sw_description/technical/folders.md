@@ -14,6 +14,7 @@ app/                                the program
         data/                       games.json, leaders_levels.json, location_encounters.json, region_maps.json
     core/ run/ downloads/           the code (see the modules diagram)
     rendering/ modes/ commands/
+    testing/                        the tests, only to change the program; reports/ is made by run_tests.py
 
 <name>_run_generated/               created by init_run, deleted by reset; the name of the romhack or the base game
     resources/

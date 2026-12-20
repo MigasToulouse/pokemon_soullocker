@@ -1209,6 +1209,34 @@
   
   
     <li class="md-nav__item">
+      <a href="tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="docsite.html" class="md-nav__link">
         
   
@@ -1785,7 +1813,7 @@
 </tr>
 <tr>
 <td><code>uv sync --frozen --inexact --group docs</code></td>
-<td>The same, plus a group: <code>docs</code>, <code>optional</code> or <code>lint</code></td>
+<td>The same, plus a group: <code>docs</code>, <code>optional</code>, <code>lint</code> or <code>test</code></td>
 </tr>
 <tr>
 <td><code>uv tree</code></td>
@@ -1794,6 +1822,10 @@
 <tr>
 <td><code>uv run --group lint ruff check</code></td>
 <td>Checks the <a href="code-style.html">style of the code</a></td>
+</tr>
+<tr>
+<td><code>uv run --group test python app/testing/run_tests.py</code></td>
+<td>Runs the <a href="tests.html">tests</a> and makes their reports</td>
 </tr>
 <tr>
 <td><code>uv lock --check</code></td>

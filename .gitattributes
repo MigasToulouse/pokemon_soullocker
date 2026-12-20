@@ -5,3 +5,6 @@ soullocker_macos text eol=lf
 
 # built website: kept with LF whatever system builds it, and folded in GitHub's diffs
 doc/doc_site/site/** text=auto eol=lf linguist-generated
+
+# reports of the tests: kept as evidence, with LF, and folded in GitHub's diffs
+app/testing/reports/** text=auto eol=lf linguist-generated

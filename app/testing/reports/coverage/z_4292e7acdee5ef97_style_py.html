@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Coverage for app\rendering\style.py: 100%</title>
+    <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
+    <link rel="stylesheet" href="style_cb_0853b3de.css" type="text/css">
+    <script src="coverage_html_cb_c74880ea.js" defer></script>
+</head>
+<body class="pyfile">
+<header>
+    <div class="content">
+        <h1>
+            <span class="text">Coverage for </span><b>app<span class="sep">\</span>rendering<span class="sep">\</span>style.py</b>:
+            <span class="pc_cov">100%</span>
+        </h1>
+        <aside id="help_panel_wrapper">
+            <input id="help_panel_state" type="checkbox">
+            <label for="help_panel_state">
+                <img id="keyboard_icon" src="keybd_closed_cb_900cfef5.png" alt="Show/hide keyboard shortcuts">
+            </label>
+            <div id="help_panel">
+                <p class="legend">Shortcuts on this page</p>
+                <div class="keyhelp">
+                    <p>
+                        <kbd>r</kbd>
+                        <kbd>m</kbd>
+                        <kbd>x</kbd>
+                        &nbsp; toggle line displays
+                    </p>
+                    <p>
+                        <kbd>j</kbd>
+                        <kbd>k</kbd>
+                        &nbsp; next/prev highlighted chunk
+                    </p>
+                    <p>
+                        <kbd>0</kbd> &nbsp; (zero) top of page
+                    </p>
+                    <p>
+                        <kbd>1</kbd> &nbsp; (one) first highlighted chunk
+                    </p>
+                    <p>
+                        <kbd>[</kbd>
+                        <kbd>]</kbd>
+                        &nbsp; prev/next file
+                    </p>
+                    <p>
+                        <kbd>u</kbd> &nbsp; up to the index
+                    </p>
+                    <p>
+                        <kbd>?</kbd> &nbsp; show/hide this help
+                    </p>
+                </div>
+            </div>
+        </aside>
+        <h2>
+            <span class="text">41 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">41<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">0<span class="text"> missing</span></button>
+            <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
+        </h2>
+        <p class="text">
+            <a id="prevFileLink" class="nav" href="z_4292e7acdee5ef97_sparkles_py.html">&#xab; prev</a> &nbsp; &nbsp;
+            <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
+            <a id="nextFileLink" class="nav" href="z_4292e7acdee5ef97_table_py.html">&#xbb; next</a>
+            &nbsp; &nbsp; &nbsp;
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-20 22:13 +0100
+        </p>
+        <aside class="hidden">
+            <button type="button" class="button_next_chunk" data-shortcut="j"></button>
+            <button type="button" class="button_prev_chunk" data-shortcut="k"></button>
+            <button type="button" class="button_top_of_page" data-shortcut="0"></button>
+            <button type="button" class="button_first_chunk" data-shortcut="1"></button>
+            <button type="button" class="button_prev_file" data-shortcut="["></button>
+            <button type="button" class="button_next_file" data-shortcut="]"></button>
+            <button type="button" class="button_to_index" data-shortcut="u"></button>
+            <button type="button" class="button_show_hide_help" data-shortcut="?"></button>
+        </aside>
+    </div>
+</header>
+<main id="source">
+    <p class="pln"><span class="n"><a id="t1" href="#t1">1</a></span><span class="t"><span class="str">&quot;&quot;&quot;Layout sizes and colours of the rendered images (config.json -&gt; &quot;style&quot;).&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t2" href="#t2">2</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">settings</span> <span class="key">import</span> <span class="nam">STYLE</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t3" href="#t3">3</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t4" href="#t4">4</a></span><span class="t"><span class="nam">COL_W</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;col_w&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t"><span class="nam">W</span> <span class="op">=</span> <span class="nam">sum</span><span class="op">(</span><span class="nam">COL_W</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="nam">ROW_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;row_h&quot;</span><span class="op">]</span>                    <span class="com"># row height (the sprite fits whole inside SPRITE_BOX)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t"><span class="nam">SPRITE_BOX</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;sprite_box&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="nam">HEADER_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;header_h&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="nam">TITLE_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;title_h&quot;</span><span class="op">]</span>                <span class="com"># height of the strip above the blocks, with the name of the game</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="nam">TITLE_SIZE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;title_size&quot;</span><span class="op">]</span>          <span class="com"># maximum text size of the name</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t"><span class="nam">LEVEL_CAP_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;level_cap_h&quot;</span><span class="op">]</span>        <span class="com"># what the strip grows to hold the level cap (box and gym modes)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="nam">LEVEL_CAP_SIZE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;level_cap_size&quot;</span><span class="op">]</span>  <span class="com"># level cap text size</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t"><span class="nam">ROWS_PER_BLOCK</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;rows_per_block&quot;</span><span class="op">]</span>  <span class="com"># a new set of columns starts every this many rows</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t"><span class="nam">BLOCKS_PER_ROW</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;blocks_per_row&quot;</span><span class="op">]</span>  <span class="com"># a new row of blocks starts below every this many blocks</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t"><span class="nam">BLOCK_GAP</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;block_gap&quot;</span><span class="op">]</span>            <span class="com"># gap between blocks</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t"><span class="nam">NICK_SIZE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;nick_size&quot;</span><span class="op">]</span>            <span class="com"># maximum nickname text size</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t"><span class="nam">TOMBSTONE_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;tombstone_h&quot;</span><span class="op">]</span>        <span class="com"># height of the tombstone above a dead pair&#x27;s nickname</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t"><span class="nam">WINNER_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;winner_h&quot;</span><span class="op">]</span>              <span class="com"># height of the image above a winner&#x27;s nickname</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t"><span class="nam">MEDAL_SIZE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;medal_size&quot;</span><span class="op">]</span>          <span class="com"># largest side of the leader&#x27;s medal in the VS banner</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t"><span class="nam">LOC_SIZE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;loc_size&quot;</span><span class="op">]</span>              <span class="com"># maximum location text size</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="nam">TEXT_MARGIN</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;text_margin&quot;</span><span class="op">]</span>        <span class="com"># margin on each side of the text inside its column</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t"><span class="nam">STARS</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;shiny_stars&quot;</span><span class="op">]</span>              <span class="com"># [angle, size] of each star around a shiny Pok&#233;mon</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="nam">STAR_GAP</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;shiny_star_gap&quot;</span><span class="op">]</span>        <span class="com"># minimum space between the stars and the sprite</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t"><span class="nam">MAP_W</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;map_w&quot;</span><span class="op">]</span>                    <span class="com"># maximum width of the map image</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t"><span class="nam">MAP_MARGIN</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;map_margin&quot;</span><span class="op">]</span>          <span class="com"># space around the maps and the legend</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t"><span class="nam">MAP_MARKER</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;map_marker&quot;</span><span class="op">]</span>          <span class="com"># diameter of the numbers on the map</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t"><span class="nam">MAP_GREY_SHADE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;map_grey_shade&quot;</span><span class="op">]</span>  <span class="com"># how much what the game doesn&#x27;t have is darkened, besides losing its colour</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t"><span class="nam">MAP_SHADE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;map_shade&quot;</span><span class="op">]</span>            <span class="com"># how much the map is darkened around the places lit up</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t"><span class="nam">LEGEND_COLUMN_W</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;legend_column_w&quot;</span><span class="op">]</span>   <span class="com"># minimum width of each column of the legend</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t"><span class="nam">LEGEND_ROW_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;legend_row_h&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t"><span class="nam">LEGEND_NOTE_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;legend_note_h&quot;</span><span class="op">]</span>    <span class="com"># each line of the notes below the numbers</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t"><span class="nam">LEGEND_SIZE</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;legend_size&quot;</span><span class="op">]</span>        <span class="com"># maximum text size of the legend</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t"><span class="nam">VS_H</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;vs_h&quot;</span><span class="op">]</span>                      <span class="com"># height of the VS banner (gym mode)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t"><span class="nam">_colors</span> <span class="op">=</span> <span class="nam">STYLE</span><span class="op">[</span><span class="str">&quot;colors&quot;</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t"><span class="nam">DARK_GREEN</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;dark_green&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t"><span class="nam">TEXT_COLOR</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;text&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t38" href="#t38">38</a></span><span class="t"><span class="nam">BLOOD_RED</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;blood_red&quot;</span><span class="op">]</span><span class="op">)</span>    <span class="com"># nickname colour of a dead pair</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t"><span class="nam">CUT_YELLOW</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;cut_yellow&quot;</span><span class="op">]</span><span class="op">)</span>    <span class="com"># lines of the VS banner, outlined in white</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t"><span class="nam">EMBLEM_COLORS</span> <span class="op">=</span> <span class="op">[</span><span class="nam">tuple</span><span class="op">(</span><span class="nam">c</span><span class="op">)</span> <span class="key">for</span> <span class="nam">c</span> <span class="key">in</span> <span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;emblem&quot;</span><span class="op">]</span><span class="op">]</span>   <span class="com"># top and bottom of the medal&#x27;s disc</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t"><span class="nam">WINNER_GOLD</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;winner_gold&quot;</span><span class="op">]</span><span class="op">)</span>  <span class="com"># nickname colour of a pair that has won a gym</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t"><span class="nam">MISSED_GREY</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;missed_grey&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t"><span class="nam">STAR_GOLD</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;star_gold&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t"><span class="nam">STAR_SHADOW</span> <span class="op">=</span> <span class="nam">tuple</span><span class="op">(</span><span class="nam">_colors</span><span class="op">[</span><span class="str">&quot;star_shadow&quot;</span><span class="op">]</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+</main>
+<footer>
+    <div class="content">
+        <p>
+            <a class="nav" href="z_4292e7acdee5ef97_sparkles_py.html">&#xab; prev</a> &nbsp; &nbsp;
+            <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
+            <a class="nav" href="z_4292e7acdee5ef97_table_py.html">&#xbb; next</a>
+            &nbsp; &nbsp; &nbsp;
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-20 22:13 +0100
+        </p>
+    </div>
+</footer>
+</body>
+</html>

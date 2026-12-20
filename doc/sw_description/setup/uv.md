@@ -60,9 +60,10 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 | Command | What it does |
 |---|---|
 | `uv sync --frozen --inexact` | Installs the required packages, with the versions in `uv.lock` |
-| `uv sync --frozen --inexact --group docs` | The same, plus a group: `docs`, `optional` or `lint` |
+| `uv sync --frozen --inexact --group docs` | The same, plus a group: `docs`, `optional`, `lint` or `test` |
 | `uv tree` | Shows the packages and what each one needs |
 | `uv run --group lint ruff check` | Checks the [style of the code](code-style.md) |
+| `uv run --group test python app/testing/run_tests.py` | Runs the [tests](tests.md) and makes their reports |
 | `uv lock --check` | Says whether `uv.lock` matches `pyproject.toml` |
 
 Without `--inexact`, `uv sync` removes the optional packages you had installed. To add, remove or update packages, see [Packages](packages.md#changing-them).

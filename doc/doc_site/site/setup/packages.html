@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="docsite.html" class="md-nav__link">
         
   
@@ -1646,7 +1674,7 @@
 <tbody>
 <tr>
 <td><code>pyproject.toml</code></td>
-<td>The packages the project uses: the required ones in <code>dependencies</code>, and the rest in the groups <code>optional</code>, <code>docs</code> and <a href="code-style.html"><code>lint</code></a> (only to change the code). It also has the names for <a href="uv.html"><code>uv run</code></a>.</td>
+<td>The packages the project uses: the required ones in <code>dependencies</code>, and the rest in the groups <code>optional</code>, <code>docs</code>, <a href="code-style.html"><code>lint</code></a> and <a href="tests.html"><code>test</code></a> (the last two, only to change the code). It also has the names for <a href="uv.html"><code>uv run</code></a>.</td>
 </tr>
 <tr>
 <td><code>uv.lock</code></td>
@@ -1654,7 +1682,7 @@
 </tr>
 <tr>
 <td><code>app/config.json</code>, <code>dependencies</code></td>
-<td>The same packages and groups, except <code>lint</code>, with the module each one provides. The program uses it to check that they're there.</td>
+<td>The same packages and groups, except <code>lint</code> and <code>test</code>, with the module each one provides. The program uses it to check that they're there.</td>
 </tr>
 </tbody>
 </table>

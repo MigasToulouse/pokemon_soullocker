@@ -16,3 +16,7 @@ doc/doc_site/site/sitemap.xml*
 doc/doc_site/.cache/
 
 .mypy_cache/
+
+# the tests
+.pytest_cache/
+.coverage

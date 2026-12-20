@@ -1,0 +1,10 @@
+..x..........................x....x..................................... [ 69%]
+...............................                                          [100%]
+- generated xml file: [project]\app\testing\reports\errorhandling_testing\results.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.9-final-0 _______________
+
+Coverage HTML written to dir [project]\app\testing\reports\errorhandling_testing\coverage
+Coverage JSON written to file [project]\app\testing\reports\errorhandling_testing\coverage.json
+- Generated html report: file:///[project]/app/testing/reports/errorhandling_testing/report.html -
+100 passed, 3 xfailed in 21.83s

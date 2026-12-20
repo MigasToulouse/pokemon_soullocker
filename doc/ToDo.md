@@ -1,9 +1,9 @@
 # ToDo List
 
+- Fix the findings of the tests and raise their coverage to 100%: see the summary, `app/testing/reports/index.html`
 - Elite four team full description by reading images
 - Run statistics
-- Design the testing tools and structure: which [tools](#tools-to-choose-from) to use, what to test and how to organise it
-- Create tests and reports -> Check for bugs, dead code and code coverage.
+- Testing tools, from the [plan](#plan): Ruff's security rules, GitHub Actions and Pyright. Check for dead code with Vulture
 - Improve efficiency
 - Start front-end
 - Best moments, based on videos.
@@ -24,7 +24,7 @@
 Only the tools that find problems the others can't. Each step is useful by itself:
 
 1. **Ruff**, already in use: add its security rules (`S`), which make Bandit unnecessary.
-2. **pytest:** decide what to test, starting with the rules of the run and with `reset`, because it deletes folders.
+2. **pytest:** done. Four types of test, with reports and coverage, in `app/testing` (see `setup/tests.md`).
 3. **GitHub Actions:** run everything on each push, also on Linux and macOS, where the program hasn't been tested.
 4. **Pyright:** start with its `basic` level, and add type hints one folder at a time, starting with `core/`.
 
@@ -40,6 +40,7 @@ The ones most used in professional Python projects:
 | Linter | Finds mistakes, unused code and bad style | Ruff | Flake8, Pylint | Ruff |
 | Formatter | Rewrites the code in one fixed format | Ruff format, Black | isort (only imports) | No |
 | Type checker | Checks that values are of the right type | Pyright | mypy, ty, Pyrefly | Not yet: Pyright is the one chosen |
+| Tests | Run the tests and measure how much of the code they go through | pytest, pytest-cov | unittest, coverage.py | pytest, pytest-cov, pytest-html |
 | Security | Finds risky code, or packages with known problems | Bandit (Ruff has many of its rules), pip-audit | Semgrep, CodeQL | No |
 | Dead code | Finds functions nobody uses | Vulture | | No |
 | Automation | Runs all of these by itself | pre-commit, GitHub Actions | | No |

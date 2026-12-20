@@ -30,6 +30,6 @@ They're in `pyproject.toml`, under `[tool.ruff]`. It's also told that the code h
 
 - **Docstrings:** a function has one when its name doesn't explain enough.
 - **Format:** Ruff can also rewrite the files with its own format (`ruff format`), but it isn't used here: it would change almost every file.
-- **That the program works:** there are no tests yet. After a change, try the modes it affects.
+- **That the program works:** the [tests](tests.md) do that.
 
 Ruff is in the group `lint` of the [packages](packages.md). The program never installs it or offers it.

@@ -1105,6 +1105,34 @@
   
   
     <li class="md-nav__item">
+      <a href="setup/tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="setup/docsite.html" class="md-nav__link">
         
   
@@ -1719,10 +1747,10 @@
 
 <h1 id="todo-list">ToDo List<a class="headerlink" href="#todo-list" title="Permanent link">&para;</a></h1>
 <ul>
+<li>Fix the findings of the tests and raise their coverage to 100%: see the summary, <code>app/testing/reports/index.html</code></li>
 <li>Elite four team full description by reading images</li>
 <li>Run statistics</li>
-<li>Design the testing tools and structure: which <a href="#tools-to-choose-from">tools</a> to use, what to test and how to organise it</li>
-<li>Create tests and reports -&gt; Check for bugs, dead code and code coverage.</li>
+<li>Testing tools, from the <a href="#plan">plan</a>: Ruff's security rules, GitHub Actions and Pyright. Check for dead code with Vulture</li>
 <li>Improve efficiency</li>
 <li>Start front-end</li>
 <li>Best moments, based on videos.</li>
@@ -1740,7 +1768,7 @@
 <p>Only the tools that find problems the others can't. Each step is useful by itself:</p>
 <ol>
 <li><strong>Ruff</strong>, already in use: add its security rules (<code>S</code>), which make Bandit unnecessary.</li>
-<li><strong>pytest:</strong> decide what to test, starting with the rules of the run and with <code>reset</code>, because it deletes folders.</li>
+<li><strong>pytest:</strong> done. Four types of test, with reports and coverage, in <code>app/testing</code> (see <code>setup/tests.md</code>).</li>
 <li><strong>GitHub Actions:</strong> run everything on each push, also on Linux and macOS, where the program hasn't been tested.</li>
 <li><strong>Pyright:</strong> start with its <code>basic</code> level, and add type hints one folder at a time, starting with <code>core/</code>.</li>
 </ol>
@@ -1781,6 +1809,13 @@
 <td>Pyright</td>
 <td>mypy, ty, Pyrefly</td>
 <td>Not yet: Pyright is the one chosen</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Run the tests and measure how much of the code they go through</td>
+<td>pytest, pytest-cov</td>
+<td>unittest, coverage.py</td>
+<td>pytest, pytest-cov, pytest-html</td>
 </tr>
 <tr>
 <td>Security</td>

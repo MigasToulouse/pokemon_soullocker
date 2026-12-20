@@ -1,0 +1,9 @@
+...................                                                      [100%]
+- generated xml file: [project]\app\testing\reports\integration_testing\results.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.9-final-0 _______________
+
+Coverage HTML written to dir [project]\app\testing\reports\integration_testing\coverage
+Coverage JSON written to file [project]\app\testing\reports\integration_testing\coverage.json
+- Generated html report: file:///[project]/app/testing/reports/integration_testing/report.html -
+19 passed in 16.04s
