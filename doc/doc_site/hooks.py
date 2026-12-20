@@ -8,9 +8,10 @@ from mkdocs.structure.files import File
 # page in the site -> file, from the project folder
 EXTRA_FILES = {"README.md": "doc/README.md", "Ideas.md": "doc/Ideas.md", "player_guide.md": "readme.md",
                "LICENSE.txt": "LICENSE", "extra.css": "doc/doc_site/extra.css"}
-# links in those files -> the same ones in the site
+# text in those files -> what it is in the site: links, and the title of the guide
 LINKS = {"README.md": {"](sw_description/": "](", "](../readme.md)": "](player_guide.md)"},
-         "player_guide.md": {"](doc/sw_description/": "](", "](doc/": "](", "](LICENSE)": "](LICENSE.txt)"}}
+         "player_guide.md": {"](doc/sw_description/": "](", "](doc/": "](", "](LICENSE)": "](LICENSE.txt)",
+                             "# Pokémon Soullocker\n": "# Player guide\n"}}
 
 
 def on_files(files, config):
@@ -27,6 +28,7 @@ def on_files(files, config):
 def on_page_markdown(markdown, **_):
     """GitHub starts a list right after a paragraph, and MkDocs needs an empty line before it."""
     markdown = markdown.replace("](../../../readme.md)", "](../player_guide.md)")
+    markdown = markdown.replace("](../../README.md)", "](../README.md)")
     lines, code = [], False
     for line in markdown.split("\n"):
         item = re.match(r"(-|\d+\.) ", line)

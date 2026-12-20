@@ -42,7 +42,7 @@ WINNER_SPRITES = _path("winner_sprites")             # golden sprites of Pokémo
 SHARED_SPRITES = _path("shared_sprites")             # the folder with those four
 ACTIVE_RUN = _path("active_run")                     # file with the run in use, when there are several
 SHARED_FOLDERS = [POKEMON_SPRITES, SHINY_SPRITES, CEMETERY_SPRITES, WINNER_SPRITES]
-BACKUPS = _path("backups")                           # created by reset, when a backup is wanted
+HISTORY = _path("history")                           # created by reset, when the old run is kept
 DOC_SITE = _path("doc_site")                         # settings of the website of the documentation
 VENV = _path("venv")                                 # the project's own Python environment
 
@@ -56,7 +56,7 @@ TRAINER_SPRITE = _files["trainer_sprite"]          # {game}, {gender}
 WINNER_SPRITE = _files["winner_sprite"]            # {name}
 LEADER_SPRITE = _files["leader_sprite"]            # {number}, {name}
 ELITE_FOUR_SPRITE = _files["elite_four_sprite"]
-BACKUP_NAME = _files["backup"]                     # {date} = yyyymmdd, {name}
+HISTORY_NAME = _files["history"]                   # {date} = yyyymmdd, {name}
 
 POKEMON_LIST_HEADERS = CONFIG["lists"]["pokemon_list_headers"]
 GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]

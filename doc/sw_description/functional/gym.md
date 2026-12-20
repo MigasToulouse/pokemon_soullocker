@@ -21,7 +21,7 @@ flowchart TD
     draw --> done(["Image in images/gyms"])
 ```
 
-- **The leader is asked first** because the banned pairs depend on it.
+- **The leader is asked first** because, with the optional rule that bans the winners, the pairs that can be chosen depend on it.
 - **The team is saved before drawing,** so it isn't lost if the image fails.
 
 ## 1. The leader
@@ -42,7 +42,7 @@ A pair can't be chosen if:
 
 - it's dead or `MISSED`
 - either Pokémon is missing
-- winners are banned and it's in **another** leader's team. The chosen leader's own team doesn't count, as it's being replaced.
+- only with the [optional rule](init_run.md#the-optional-winners-rule) that bans the winners: it's in **another** leader's team. The chosen leader's own team doesn't count, as it's being replaced.
 
 If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:
 

@@ -46,4 +46,6 @@ def run():
     if level_cap != progress.get("level_cap"):
         progress["level_cap"] = level_cap
         run_config.save(config)
-    render(rows, paths.BOX_IMAGE, title=f"Lvl cap {level_cap}", winners=progress.get("winners", ()))
+    # winners are only marked with the optional rule that bans them, chosen in init_run
+    winners = progress.get("winners", ()) if config["rules"].get("winners_banned") else ()
+    render(rows, paths.BOX_IMAGE, title=f"Lvl cap {level_cap}", winners=winners)

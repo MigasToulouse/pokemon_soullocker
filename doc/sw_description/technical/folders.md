@@ -1,8 +1,8 @@
 # Folders
 
 ```
-soullocke_windows.bat               opens the program on Windows
-soullocke_linux, soullocke_macos    open it on Linux and macOS
+soullocker_windows.bat              opens the program on Windows
+soullocker_linux, soullocker_macos  open it on Linux and macOS
 readme.md, LICENSE, doc/            documentation and licence
 documentation.html                  opens the website of the documentation, once it's made
 pyproject.toml, uv.lock             the Python packages and their exact versions, for uv
@@ -39,10 +39,10 @@ shared_sprites/                     the Pokémon, shared by every run; filled by
 
 .venv/                              the project's own Python environment, with its packages; created by init
 
-backups/                            created by reset, if a backup is wanted
-    <yyyymmdd>_<name>_backup/       run_data/ and images/ of an old run
+history/                            created by reset, if the old run is kept; only to look back at
+    <yyyymmdd>_<name>_history/      run_data/ and images/ of an old run
 ```
 
-`<name>_run_generated`, `shared_sprites`, `.active_run`, `.venv` and `backups` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.
+`<name>_run_generated`, `shared_sprites`, `.active_run`, `.venv` and `history` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.
 
 [Modules](modules.md) explains how the code is split, and [Data flow](data-flow.md) which mode uses each file. The names and locations are set in [config.json](config.md).

@@ -14,7 +14,7 @@ flowchart TD
     packages -->|no| stop3(["Stops: use init or<br/>install_dependencies first"])
 
     subgraph questions["Questions: nothing created yet"]
-        game["1. Base game<br/>and romhack"] --> gens["2. Generations"] --> rules["3. Rules<br/>winners, level cap"] --> who["4. Players<br/>gender and name"]
+        game["1. Base game<br/>and romhack"] --> gens["2. Generations"] --> rules["3. Rules<br/>ban winners (optional), level cap"] --> who["4. Players<br/>gender and name"]
     end
     packages -->|yes| game
 
@@ -37,7 +37,7 @@ flowchart TD
 | 1 | Which is the base game? | The name in any usual form: `Emerald`, `pokemon emerald`, `omega ruby` | Asks again |
 | 1 | What's the romhack's name? | Any name with letters or numbers | It's not a romhack: the base game is played as it is |
 | 2 | Up to which generation? | 1 to 9 | The generation of the Pokémon that can be caught in the game. Remakes use the original's: FireRed is 1. |
-| 3 | Are winners banned? | `yes` / `no`, `y` / `n` | No |
+| 3 | Do you want the optional rule that bans the winners? | `yes` / `no`, `y` / `n` | No |
 | 3 | Is the level cap each leader's lowest or highest level? | `min` / `max`, `-` / `+` | `max` |
 | 4 | Gender and name of each player | `boy` / `girl`, `b` / `g`, and any name | Asks again |
 
@@ -47,7 +47,13 @@ Both players may have the same gender. Nothing has been created for the run unti
 
 **The folder of the run** is `<name>_run_generated`, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become `_`: *Radical Red 4.1* gives `Radical_Red_4_1_run_generated`. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.
 
-**Winners banned** means that a pair used against one leader can't be used against another.
+### The optional winners rule
+
+A pair that has fought a leader can't be used against another one. **It isn't a standard Nuzlocke or Soul Link rule:** it's an extra of this program, for those who want a harder run.
+
+- **It's off unless you say yes.** Without it, the same pairs can fight every leader, and no pair is marked as a winner.
+- **With it,** [gym](gym.md) doesn't let you choose those pairs again, and [box](box.md) draws them in gold, with a medal.
+- **It's chosen here, once for the whole run.**
 
 ## What it does next
 

@@ -2,32 +2,40 @@
 
 Makes the images of your two-player **Soul Link Nuzlocke** ("Soullocke"). You write your pairs in an Excel list, and the program draws them in a table to share with your friends or show on stream:
 
-- **Box:** all your pairs, with the dead ones, the missed ones and the gym winners marked.
+- **Box:** all your pairs, with the dead and the missed ones marked.
 - **Gym:** the team you take to each gym leader or the Elite Four, under the level cap.
 - **Encounters:** the places where you still have to catch something.
 
 It knows the leaders, levels and locations of [34 games](#games), from Red to Violet, and downloads every image it needs.
 
-## What you need
+Check the [requirements](doc/sw_description/setup/requirements.md) first: you mainly need Python.
 
-- A computer with [Python](https://www.python.org/downloads/) 3.8 or newer. On Windows, tick **Add python.exe to PATH** when you install it.
-- Excel, or another program that opens `.xlsx` files.
-- Internet, mainly the first time.
+## Get the program
 
-## Get started
+You only do this once:
 
 1. **Download it.** On GitHub, click **Code**, then **Download ZIP**, and unzip it wherever you like.
-2. **Open it** with a double-click on the file for your system:
-   - **Windows:** `soullocke_windows.bat`
-   - **macOS:** `soullocke_macos`
-   - **Linux:** `soullocke_linux`
-3. **Let it get ready.** This only happens the first time, and can take a few minutes. It asks if you want some extras, and you can press Enter to skip any of them. We recommend saying `yes` to **starting the modes with just their name**: it's the easiest way to use the program, and the one in this guide. On Windows it may ask first to allow scripts, a security setting that this needs. The question explains it, and it only changes it for your user. Without it, you can do everything from the menu.
-4. **Set up your run.** It asks for the base game, the name of the romhack if you play one, the generations, your rules, and the gender and name of each player. Press Enter to accept a suggested answer.
-5. **Wait until it says `Ready`.** It's downloading hundreds of images, but it won't ask anything more. Your next runs will be quicker.
+2. **Open it** with a double-click on the file for your system: `soullocker_windows.bat`, `soullocker_macos` or `soullocker_linux`.
+3. **Let it get ready.** It can take a few minutes. It asks if you want some extras, and you can press Enter to skip any of them. We recommend saying `yes` to **starting the modes with just their name**: it's the easiest way to use the program, and the one in this guide. On Windows it may ask first to allow scripts, a security setting that this needs. The question explains it, and it only changes it for your user. Without it, you can do everything from the menu.
 
-## How to use it
+When it's ready, it goes straight on to your first run.
 
-Everything is done by typing one word in a terminal, the window where you write orders to the computer:
+## Start a run
+
+The first time, it starts by itself. For the next ones, type `init_run` in the terminal, as explained [below](#use-the-terminal).
+
+1. **Answer its questions.** Press Enter to accept a suggested answer:
+   - the base game, and the name of the romhack if you play one
+   - up to which generation there are Pokémon
+   - the rules: if you want the [optional one](#optional-rule-ban-the-winners), and if the level cap is each leader's lowest or highest level
+   - the gender and name of each player
+2. **Wait until it says `Ready`.** It's downloading hundreds of images, but it won't ask anything more. Your next runs will be quicker.
+
+Everything about the run is now in a folder with the name of your romhack or, without one, your game: for example, `Emerald_run_generated`. The files below are inside it.
+
+## Use the terminal
+
+Everything else is done by typing one word in a terminal, the window where you write orders to the computer:
 
 1. **Open the folder** of the program, the one with the file you double-clicked.
 2. **Open a terminal there:**
@@ -41,20 +49,18 @@ Everything is done by typing one word in a terminal, the window where you write 
 | `box` | Makes the image of all your pairs |
 | `gym` | Saves your team for a leader and makes its image |
 | `encounters` | Makes the image of the encounters you have left |
-| `init_run` | Sets up a new run |
+| `init_run` | Starts a new run |
 | `switch_run` | Changes to another run, if you have several |
 | `reset` | Removes a run |
-| `soullocke` | Shows a menu with all of these, if you don't remember the names |
+| `soullocker` | Shows a menu with all of these, if you don't remember the names |
 
 To stop at any moment, press Ctrl+C.
 
-**Doesn't the terminal know these words?** Double-click the file you used at the start: it opens the menu, where you can type the same words.
+**Doesn't the terminal know these words?** Double-click the file you opened at the start: it shows the menu, where you can type the same words.
 
-## Play
+## Write down your catches
 
-Everything about your run is in one folder of the project, named after your romhack or, without one, your game: for example, `Emerald_run_generated`. The paths below are inside it.
-
-**1. Write down your catches** in `resources/run_data/pokemon_list.xlsx`. The locations of your game are already there, and the Pokémon cells have a drop-down list. Save the file when you finish.
+Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game are already there, and the Pokémon cells have a drop-down list. Save the file when you finish.
 
 | Pokemon 1 | Nickname | Pokemon 2 | Location |
 |---|---|---|---|
@@ -72,7 +78,9 @@ Everything about your run is in one folder of the project, named after your romh
 
 Every pair needs a nickname to appear in the box and to go to a gym.
 
-**2. Make your images.** In the terminal, type:
+## Make your images
+
+In the terminal, type:
 
 | Type | What it asks | Your image |
 |---|---|---|
@@ -80,13 +88,40 @@ Every pair needs a nickname to appear in the box and to go to a gym.
 | `gym` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
 | `encounters` | Nothing | `images/encounters_left.png` |
 
-A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the pairs that fought are now golden and the level cap moves on to the next leader.
+A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the level cap moves on to the next leader.
 
-**3. Start another run.** Type `init_run`. The runs you already have stay as they are, and the new one is the one in use.
+### Optional rule: ban the winners
 
-**4. Change to another run.** Type `switch_run` and choose one from the list, or go straight to it with its name: `switch_run emerald`. From then on, `box`, `gym`, `encounters` and `reset` work on that run.
+It isn't one of the usual Nuzlocke rules, but an extra of this program to make a run harder: a pair that has fought a leader can't fight another one, and `box` draws it in gold. `init_run` asks if you want it when you start the run, and it's off unless you say yes. Without it, you can use the same pairs against every leader and nothing is drawn in gold.
 
-**5. Remove a run.** Type `reset`. It can keep a copy of your lists and images, and asks you to confirm before deleting anything.
+## Have several runs
+
+You can play several at once, for example one with each friend:
+
+- **Start another one** with `init_run`. The ones you have stay as they are, and the new one is the one in use.
+- **Change to another** with `switch_run`, and choose it from the list. Or go straight to it with its name: `switch_run emerald`.
+
+`box`, `gym`, `encounters` and `reset` always work on the run in use. If you have several, they say which one it is before they start.
+
+Each run has its own folder, so nothing you do in one changes the others. With Emerald and the romhack Radical Red:
+
+```
+Emerald_run_generated/
+    resources/run_data/pokemon_list.xlsx        your pairs in Emerald
+    images/                                     your images of Emerald
+Radical_Red_run_generated/
+    resources/run_data/pokemon_list.xlsx        your pairs in Radical Red
+    images/                                     your images of Radical Red
+```
+
+## Remove a run
+
+Type `reset` when a run is over, or to start it again from zero:
+
+1. **It shows the run** that will be removed. If it isn't the one you want, press Ctrl+C and use `switch_run` first.
+2. **It offers to keep your lists and images** in the `history` folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.
+3. **It asks if you want to delete the downloaded Pokémon too.** Press Enter to keep them: your next run will be ready sooner.
+4. **Type `reset` to confirm.** Anything else cancels, and nothing changes.
 
 ## Extras
 
@@ -94,31 +129,31 @@ You only need these if the program asks for them or you want something more. The
 
 | Type | What it does |
 |---|---|
-| `soullocke install_dependencies` | Adds what's missing, or an extra you skipped at the start |
-| `soullocke build_docsite` | Makes a website with all the documentation, to read on your computer. It needs an extra from the one above. Then double-click `documentation.html`. |
-| `soullocke init` | Gets the program ready again, if it stops working |
+| `soullocker install_dependencies` | Adds what's missing, or an extra you skipped at the start |
+| `soullocker build_docsite` | Makes a website with all the documentation, to read on your computer. It needs an extra from the one above. Then double-click `documentation.html`. |
+| `soullocker init` | Gets the program ready again, if it stops working |
 
 ## Questions and problems
 
-**The file doesn't open on macOS or Linux.** Open a terminal in the folder (see [How to use it](#how-to-use-it)) and type `sh soullocke_macos` or `sh soullocke_linux`. The first time, macOS may block it because it was downloaded: allow it in System Settings, Privacy & Security.
+**The file doesn't open on macOS or Linux.** Open a terminal in the folder (see [Use the terminal](#use-the-terminal)) and type `sh soullocker_macos` or `sh soullocker_linux`. The first time, macOS may block it because it was downloaded: allow it in System Settings, Privacy & Security.
 
 **The terminal says it doesn't know `box` or the other words.** Check that you opened it in the folder of the program. If you did, double-click the file you used at the start, type `init`, and it offers again to start the modes with just their name. If you accept, open a new terminal afterwards. If it doesn't offer it, your computer doesn't allow it: use the menu of that file instead.
 
 **It says the program isn't ready to be used.** Double-click the file you used at the start: it gets ready by itself.
 
-**It says something is missing.** Type `soullocke install_dependencies`, then try again.
+**It says something is missing.** Type `soullocker install_dependencies`, then try again.
 
 **It says a file is locked.** It's open in Excel or an image viewer. Close it and press Enter.
 
 **A pair isn't in the image.** Check that it has a nickname and that you saved the Excel file.
 
-**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it has already fought and you chose to ban winners.
+**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the optional rule that bans the winners.
 
 **I chose the wrong team.** Use `gym` again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
 
 **An image is missing or I don't like it.** Save your own over it, a Pokémon in `shared_sprites/pokemon` and the rest in `resources/sprites`, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.
 
-**The background of an image isn't removed well.** Type `soullocke install_dependencies` and say yes to `rembg`, then make the image again.
+**The background of an image isn't removed well.** Type `soullocker install_dependencies` and say yes to `rembg`, then make the image again.
 
 **`init_run` was interrupted.** Use `reset`, then `init_run` again.
 
@@ -138,10 +173,7 @@ More in [Errors and warnings](doc/sw_description/functional/errors.md).
 
 ## More documentation
 
-- [Other ways to start it](doc/sw_description/setup/start.md)
-- [What each mode does, in detail](doc/README.md#functional-documentation)
-- [How it's built](doc/README.md#technical-documentation), if you want to change the program
-- [As a website](doc/README.md#html-version), with menus and search
+The [index](doc/README.md) has everything: each mode in detail, the [other ways to start the program](doc/sw_description/setup/start.md) and how it's built. You can also read it [as a website](doc/sw_description/setup/docsite.md), with menus and search.
 
 ## License and credits
 

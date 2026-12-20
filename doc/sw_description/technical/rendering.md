@@ -4,7 +4,7 @@ Box, gym and encounters all call `rendering.render()`. Only what they give it ch
 
 ```mermaid
 flowchart TD
-    box["box<br/>rows, level cap, winners"]
+    box["box<br/>rows, level cap,<br/>winners (optional rule)"]
     gym["gym<br/>team, level cap, leader"]
     enc["encounters<br/>rows left, unknown ones blank"]
 

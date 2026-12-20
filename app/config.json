@@ -10,7 +10,7 @@
     "shared_sprites": "shared_sprites",
     "_active_run": "the name of the folder of the run in use, when there are several",
     "active_run": ".active_run",
-    "backups": "backups",
+    "history": "history",
     "doc_site": "doc/doc_site",
     "venv": ".venv"
   },
@@ -40,7 +40,7 @@
     "leader_sprite": "gym{number}_{name}.png",
     "winner_sprite": "{name}_winner.png",
     "elite_four_sprite": "elite_four.png",
-    "backup": "{date}_{name}_backup"
+    "history": "{date}_{name}_history"
   },
 
   "lists": {
@@ -82,7 +82,7 @@
   },
 
   "urls": {
-    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) soullocke/1.0",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) soullocker/1.0",
     "pokeapi_pokemon": "https://pokeapi.co/api/v2/pokemon/{}",
     "pokeapi_species_list": "https://pokeapi.co/api/v2/pokemon-species?limit={}",
     "pokemon_sprites": [

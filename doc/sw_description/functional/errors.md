@@ -29,7 +29,7 @@ A wrong answer, or a locked file. If a list or an image is open in Excel or anot
 | `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `reset` and `init_run`. |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
 | `doesn't have the 6 rows init_run adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
-| `No pair can be chosen` | Every pair is dead, incomplete or banned. |
+| `No pair can be chosen` | Every pair is dead, incomplete or, only with the optional rule that bans the winners, already used. |
 | `there are no leaders left` | Every leader has a team. Empty one to repeat it. |
 | `these Python packages are missing` | Use `install_dependencies`, then try again. |
 | `couldn't create the Python environment` | Check the messages above it. On Ubuntu and Debian, run `sudo apt install python3-venv`. |

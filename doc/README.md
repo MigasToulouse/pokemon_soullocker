@@ -1,35 +1,26 @@
-# Documentation
+# Pokémon Soullocker
 
-To install and use the program, start with the [readme](../readme.md). These documents go into more detail.
+## What is a Soullocke?
 
-## Project setup
+A **Nuzlocke** is a harder way of playing Pokémon: you can only catch the first Pokémon of each place, and one that faints is dead and can't be used again.
 
-What the project needs to run and how to use it from the terminal.
+A **Soullocke** (Soul Link Nuzlocke) is a Nuzlocke for two players. The Pokémon that both catch in the same place are linked as a pair, and share their fate: if one dies, so does the other.
 
-| Document | Contents |
+**Pokémon Soullocker** makes the images of your Soullocke, to share with your friends or show on stream. You write your pairs in an Excel list, and it draws your box, your team for each gym and the encounters you have left.
+
+## Where to start
+
+| Section | What's inside |
 |---|---|
-| [Project setup](sw_description/setup/overview.md) | Python, uv, `.venv` and the launchers: how it all works. |
-| [Ways to start the program](sw_description/setup/start.md) | With just the name, the launchers, uv or Python. |
-| [Using uv](sw_description/setup/uv.md) | The uv commands, and starting a mode with just its name. |
-| [Packages](sw_description/setup/packages.md) | How the Python packages are managed, and how to change them. |
+| [Requirements](sw_description/setup/requirements.md) | What you need on your computer before using the program. |
+| [Player guide](../readme.md) | How to start a run, make the images, have several runs and remove them. **Enough to play.** |
+| [How it works](#how-it-works) | Every mode in detail: questions, rules, results and messages. |
+| [Project setup](#project-setup) | How the program is installed and started, for those who want to know or change it. |
+| [Technical documentation](#technical-documentation) | How the program is built, for programmers. |
 
-In short:
+## How it works
 
-- **With a launcher:** open `soullocke_windows.bat`, `soullocke_linux` or `soullocke_macos`. The first time it runs `init`, which creates `.venv` and installs the packages. Then it runs `init_run` if there's no run, or shows the menu.
-- **With uv,** from the project folder:
-
-```bash
-uv run init         # only the first time: gets the program ready and offers the optional packages
-uv run init_run     # sets up a run
-uv run box          # any mode or command, by its name
-uv run soullocke    # the menu
-```
-
-- **With just the name:** after `.venv\Scripts\activate` (on Linux or macOS, `source .venv/bin/activate`), type `box`, `gym` or any other mode. It only works in that terminal. `init` offers to do this by itself in the terminals opened in the project folder.
-
-## Functional documentation
-
-What the program does, seen from outside: questions, rules, results and messages. No programming knowledge needed.
+What the program does, seen from outside. No programming knowledge needed.
 
 | Document | Contents |
 |---|---|
@@ -40,11 +31,23 @@ What the program does, seen from outside: questions, rules, results and messages
 | [Gym](sw_description/functional/gym.md) | The team against each leader. |
 | [Encounters](sw_description/functional/encounters.md) | The encounters still to be done. |
 | [switch_run](sw_description/functional/switch_run.md) | Going from one run to another. |
-| [Reset](sw_description/functional/reset.md) | Removing a run, with an optional backup. |
+| [Reset](sw_description/functional/reset.md) | Removing a run, and keeping its lists and images in the history if you want. |
 | [Commands](sw_description/functional/commands.md) | `init`, `install_dependencies` and `build_docsite`: getting the program ready, and building the website of this documentation. |
 | [Images](sw_description/functional/images.md) | How the images are laid out and how each Pokémon is drawn. |
 | [Games](sw_description/functional/games.md) | The supported games and their special cases. |
 | [Errors and warnings](sw_description/functional/errors.md) | What the program does when something goes wrong. |
+
+## Project setup
+
+How the program gets what it needs, and the other ways to use it.
+
+| Document | Contents |
+|---|---|
+| [Project setup](sw_description/setup/overview.md) | Python, uv, `.venv` and the launchers: how it all works. |
+| [Ways to start the program](sw_description/setup/start.md) | With just the name, the launchers, uv or Python. |
+| [Using uv](sw_description/setup/uv.md) | The uv commands, and starting a mode with just its name. |
+| [Packages](sw_description/setup/packages.md) | How the Python packages are managed, and how to change them. |
+| [This documentation as a website](sw_description/setup/docsite.md) | How to build it and add documents. |
 
 ## Technical documentation
 
@@ -72,23 +75,4 @@ How the program is built.
 
 They're written in [Mermaid](https://mermaid.js.org), which GitHub draws by itself. In an editor you may need a Mermaid extension.
 
-[Ideas.md](Ideas.md) is the list of things to do.
-
-## HTML version
-
-The same documents as a website, with menus and search. To build it, or to update it after changing a document, run this in the project folder:
-
-```bash
-uv run install_dependencies     # only the first time: answer yes to the website packages
-uv run build_docsite
-```
-
-Without uv, write `.\soullocke_windows`, `./soullocke_linux` or `./soullocke_macos` instead of `uv run`.
-
-Then double-click `documentation.html`. Building it needs internet the first time; reading it doesn't.
-
-- **See the changes while you write:** in `doc/doc_site`, run `uv run mkdocs serve` and open the address it shows. Ctrl+C stops it.
-- **A new document** goes in `doc/sw_description`. Add it to `nav` in `doc/doc_site/mkdocs.yml`, so it appears in the menus, and to the tables above.
-- **Never edit `doc/doc_site/site`:** it's replaced every time. It isn't in the repository either.
-
-It's made with [MkDocs](https://www.mkdocs.org) and the [Material](https://squidfunk.github.io/mkdocs-material/) theme. Its settings are in `doc/doc_site`, and its packages are the group `docs` of `pyproject.toml`.
+[To do](Ideas.md) is the list of things to come.

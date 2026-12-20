@@ -3,7 +3,7 @@ rem Pokemon Soullocker - Copyright (C) 2026 Juan Francisco Mateo
 rem Licensed under the GNU General Public License, version 3. See LICENSE.
 rem
 rem Windows launcher: gets the program ready the first time (init) and sets up the run if there is none (init_run).
-rem Double-click it, or run it from a terminal with a mode or command: .\soullocke_windows box
+rem Double-click it, or run it from a terminal with a mode or command: .\soullocker_windows box
 setlocal
 title Pokemon Soullocker
 cd /d "%~dp0"

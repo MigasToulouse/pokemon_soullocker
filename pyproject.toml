@@ -14,9 +14,9 @@ dependencies = ["pillow", "openpyxl"]
 optional = ["rembg[cpu]"]                               # better background removal
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.6,<10"]   # the website of the documentation
 
-# "uv run <name>": soullocke opens the menu, and the rest are the modes and commands of app/cli.py
+# "uv run <name>": soullocker opens the menu, and the rest are the modes and commands of app/cli.py
 [project.scripts]
-soullocke = "app.__main__:script"
+soullocker = "app.__main__:script"
 init_run = "app.__main__:script"
 box = "app.__main__:script"
 gym = "app.__main__:script"

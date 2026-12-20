@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Python CLI (package `app/` + one launcher per system) that renders PNG tables for a two-player Pokémon Soul Link Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Pokémon 2 | Location`. `readme.md` is the guide for players. `doc/README.md` is the index of the rest: `doc/sw_description/` holds `setup/` (uv, `.venv`, packages), `functional/` (what each mode does, one file per topic) and `technical/` (architecture, launcher, folders, config and data files), with Mermaid diagrams in the document they explain. Keep them in step with the code. `doc/doc_site/` makes their HTML version with MkDocs (`build_docsite`; output in `doc/doc_site/site/`, gitignored; `documentation.html` in the root opens it); a new document has to be added to the `nav` of its `mkdocs.yml`.
+A Python CLI (package `app/` + one launcher per system) that renders PNG tables for a two-player Pokémon Soul Link Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Pokémon 2 | Location`. `readme.md` is the guide for players (no requirements there: they are in `setup/requirements.md`). `doc/README.md` is the home of the website: what a Soullocke is and an index of every section, without long explanations: `doc/sw_description/` holds `setup/` (uv, `.venv`, packages), `functional/` (what each mode does, one file per topic) and `technical/` (architecture, launcher, folders, config and data files), with Mermaid diagrams in the document they explain. Keep them in step with the code. `doc/doc_site/` makes their HTML version with MkDocs (`build_docsite`; output in `doc/doc_site/site/`, gitignored; `documentation.html` in the root opens it); a new document has to be added to the `nav` of its `mkdocs.yml`.
 
 ## Commands
 
@@ -14,13 +14,13 @@ python -m app box    # interactive: level cap; all rows -> <run>/images/box.png
 python -m app gym    # interactive: leader, then 1-6 nicknames -> gym_list.xlsx + <run>/images/gyms/gym<n>_<Leader>.png
 python -m app encounters  # rows missing a Pokémon -> <run>/images/encounters_left.png
 python -m app switch_run [name]  # interactive without a name: changes the active run
-python -m app reset  # interactive: deletes <run>/, optionally keeping run_data/ and images/ in backups/
+python -m app reset  # interactive: deletes <run>/, optionally keeping run_data/ and images/ in history/
 python -m app init                  # command: creates .venv/ and installs the packages (first time)
 python -m app install_dependencies  # command: only the packages; asks before the optional and docs ones
 python -m app build_docsite         # command: HTML of the documentation, with MkDocs
 ```
 
-With uv: `uv run <mode or command>`, and `uv run soullocke` for the menu. They are the `[project.scripts]` of `pyproject.toml`, all calling `app.__main__.script`: add new modes and commands there too. `uv run` creates `.venv/` and installs the required packages and the project (editable) by itself. With `.venv/` activated, the modes and `soullocke` also work as bare names; `script` refuses commands there (no `UV` variable), on purpose.
+With uv: `uv run <mode or command>`, and `uv run soullocker` for the menu. They are the `[project.scripts]` of `pyproject.toml`, all calling `app.__main__.script`: add new modes and commands there too. `uv run` creates `.venv/` and installs the required packages and the project (editable) by itself. With `.venv/` activated, the modes and `soullocker` also work as bare names; `script` refuses commands there (no `UV` variable), on purpose.
 
 There are no tests, linter, build step or offline mode: every mode can download.
 - `box`, `gym` and `encounters` exit unless `<run>/resources/run_data/run_config.json` exists. `<run>` is `{romhack or base game}_run_generated`, in the project folder.
@@ -30,7 +30,7 @@ There are no tests, linter, build step or offline mode: every mode can download.
 
 ## Architecture
 
-- **Launchers (project root):** `soullocke_windows.bat` (Windows), `soullocke_linux` and `soullocke_macos` (sh, executable in git, LF) only go to the project folder, find Python and run `python -m app --launcher` with their arguments. With `--launcher`, `cli.main` runs `init` first unless `.venv/` works and has the required packages (`environment.ready`), and with no arguments it goes to `init_run` if there's no run, or to the menu.
+- **Launchers (project root):** `soullocker_windows.bat` (Windows), `soullocker_linux` and `soullocker_macos` (sh, executable in git, LF) only go to the project folder, find Python and run `python -m app --launcher` with their arguments. With `--launcher`, `cli.main` runs `init` first unless `.venv/` works and has the required packages (`environment.ready`), and with no arguments it goes to `init_run` if there's no run, or to the menu.
 - **`app/__main__.py`** is the entry point they share: checks for Python 3.8+, calls `app.cli.main()`, shows errors instead of losing them and, when started without a mode (menu or double-click), pauses before closing.
 
 - **`app/config.json`** is the single source of every path, file name, URL, dependency, generation count, limit and render style value. The games are in `app/static/data/games.json`.
@@ -62,7 +62,7 @@ There are no tests, linter, build step or offline mode: every mode can download.
   - `gym.py` asks for the leader first (default: `lists.next_leader`, the first one without a saved team; with none left it warns and stops), then the team, because the banned winners depend on the leader: its own saved team is being replaced, so it isn't banned. It saves the team before rendering and recomputes `winners` from `gym_list.xlsx`, which is the source of truth. `run_config.leader_order` gives the order; the Elite Four is the entry whose number is `None`.
   - `encounters.py` draws the rows where either Pokémon cell is empty or `?`, with or without a nickname (`load_rows(need_nickname=False)`), except `MISSED` ones. Missing Pokémon are left blank (`render(draw_unknown=False)`). With none left it makes no image.
   - `switch_run.py` shows the runs and changes the active one; its `run(*words)` takes the run's name from the command line. It isn't called `switch` because that's a PowerShell keyword.
-  - `reset.py` removes only the folder of the active run, and `shared_sprites/` if the user asks, after a typed confirmation. The optional backup (`{date}_{name}_backup`, by default with the run's name) keeps `run_data`, `images` and anything the user put in that folder, as a record of the run; restoring it isn't supported. `check_folder` refuses paths that would remove the program or anything outside the project.
+  - `reset.py` removes only the folder of the active run, and `shared_sprites/` if the user asks, after a typed confirmation. The optional copy in `history/` (`{date}_{name}_history`, by default with the run's name; not called a backup, so nobody expects to play from it) keeps `run_data`, `images` and anything the user put in that folder, as a record of the run; restoring it isn't supported. `check_folder` refuses paths that would remove the program or anything outside the project.
 - **`run/`** holds the run's own files: `lists.py` (both Excel lists; `gym_list.xlsx` has `GYM_SIZE` rows per leader, added by `init_run` only and found by the Leader column; gym mode stops if any are missing; `pokemon_list.xlsx` has a drop-down list in the Pokémon cells, fed by the hidden sheet `Pokemon`, so the list itself must stay the first sheet) and `run_config.py` (`run_config.json`).
 - **`downloads/`** holds everything fetched from outside and cached in `<run>/resources/`, or in `shared_sprites/` the Pokémon, which every run uses and `reset` only deletes if asked. Save cached files with `files.save_whole`, so an interruption never leaves half a file:
   - `pokemon.py`: Pokémon sprites, saved by species slug (shinies in `shared_sprites/shiny` as `<slug>_shiny.png`) with ids cached in `shared_sprites/pokemon/pokedex.json` (falling back to the PokeAPI `/pokemon/` endpoint for forms), plus greyscale sprites of dead Pokémon, made once and cached in `shared_sprites/cemetery`;
@@ -70,10 +70,10 @@ There are no tests, linter, build step or offline mode: every mode can download.
   - `leaders.py`: gym leaders and the Elite Four composite;
   - `medals.py`: each gym's medal (`medal` of the gym in `games.json`), drawn as an emblem on the cut of the VS banner;
   - `static_data.py`: fallback for missing files in `app/static/data`.
-- **Winners:** only box mode passes `progress.winners` from `run_config.json` to `render(winners=...)`, which draws them in gold (`get_winner_sprite`, cached in `shared_sprites/winners`) with `winner.png` above the nickname. Dead wins over winner.
+- **Winners:** banning them (`rules.winners_banned`) is an optional rule made up for this program, off by default; the documentation must not present it as part of every run. Without it they aren't marked either: only box mode, and only with the rule, passes `progress.winners` from `run_config.json` to `render(winners=...)`, which draws them in gold (`get_winner_sprite`, cached in `shared_sprites/winners`) with `winner.png` above the nickname. Dead wins over winner.
 - **`imaging.py`** holds the image operations shared by `downloads` and `rendering`: background removal, `fit`, `compose_row` (gyms with several leaders) and `compose_wheel` (Elite Four around the champion; the square result is drawn exactly over the circle of the VS banner, which is its outer circle). `fit_in_circle` keeps a leader's image strictly inside that circle. It stays at the top level because `rendering` imports `downloads`.
 - **`rendering/`:** `table.render(rows, output_name, leader=None, draw_unknown=True, title=None, winners=())` draws the box, gym and encounters images, and gym mode adds `vs_banner`. Style values come from `config.json`.
-- `shared_sprites/`, `.active_run`, `*_run_generated/` (the run, with its rendered `images/`) and `backups/` (old runs) are runtime output and are gitignored.
+- `shared_sprites/`, `.active_run`, `*_run_generated/` (the run, with its rendered `images/`) and `history/` (old runs) are runtime output and are gitignored.
 
 ## Planned direction
 

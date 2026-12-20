@@ -3,7 +3,7 @@
 # Licensed under the GNU General Public License, version 3. See LICENSE.
 #
 # macOS launcher: gets the program ready the first time (init) and sets up the run if there is none (init_run).
-# Double-click it, or run it from a terminal with a mode or command: ./soullocke_macos box
+# Double-click it, or run it from a terminal with a mode or command: ./soullocker_macos box
 cd "$(dirname "$0")" || exit 1
 
 stop() {

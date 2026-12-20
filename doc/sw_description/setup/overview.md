@@ -1,6 +1,6 @@
 # Project setup
 
-What the project needs to run, and how it gets it. To only play, the [readme](../../../readme.md) is enough: the launchers do all of this by themselves.
+What the project needs to run, and how it gets it. To only play, the [requirements](requirements.md) and the [player guide](../../../readme.md) are enough: the launchers do all of this by themselves.
 
 ## The pieces
 
@@ -16,7 +16,7 @@ What the project needs to run, and how it gets it. To only play, the [readme](..
 
 ```mermaid
 flowchart TD
-    launcher(["soullocke_windows.bat,<br/>soullocke_linux, soullocke_macos"]) --> ready{"Was init<br/>already done?"}
+    launcher(["soullocker_windows.bat,<br/>soullocker_linux, soullocker_macos"]) --> ready{"Was init<br/>already done?"}
     ready -->|no| init["init<br/>creates .venv and<br/>installs the packages"]
     ready -->|yes| named{"Opened with<br/>a name?"}
     init --> named
@@ -39,7 +39,7 @@ From the project folder, in one of these ways:
 
 | With | First time | Then |
 |---|---|---|
-| A launcher | Double-click it | Double-click it, or `.\soullocke_windows box` |
+| A launcher | Double-click it | Double-click it, or `.\soullocker_windows box` |
 | uv | `uv run init` | `uv run box` (see [Using uv](uv.md)) |
 | Only Python | `python -m app init` | `python -m app box` |
 

@@ -8,13 +8,13 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 
 | Term | Meaning |
 |---|---|
-| **Run** | One playthrough of one game by two players. A project folder holds one run at a time. |
+| **Run** | One playthrough of one game by two players. There can be several in the project, and one of them is active. |
 | **Pair** | The two linked Pokémon, one of each player, with a shared nickname. One row of the list. |
 | **Encounter** | The chance to catch a pair in a location. It's *left* until both Pokémon are written down, unless it was missed. |
 | **Dead pair** | A pair that fainted. It can't be used in a gym. |
 | **Missed encounter** | A location where the chance was lost. |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
-| **Winner** | A pair with a place in a leader's saved team. |
+| **Winner** | A pair with a place in a leader's saved team. It only matters with the [optional rule](init_run.md#the-optional-winners-rule) that bans them from fighting again. |
 | **Level cap** | The highest level allowed for now. It depends on the next leader. |
 
 ## Modes
@@ -26,7 +26,7 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `images/gyms/<leader>.png` and the team in `gym_list.xlsx` |
 | [encounters](encounters.md) | Draws the encounters left | Nothing | `images/encounters_left.png` |
 | [switch_run](switch_run.md) | Chooses the run to use, if there are several | The run | The other modes use that run |
-| [reset](reset.md) | Removes the run in use | Backup, shared Pokémon, confirmation | One run less |
+| [reset](reset.md) | Removes the run in use | History, shared Pokémon, confirmation | One run less |
 
 There are also three [commands](commands.md), which look after the program and don't touch the run: `init` gets it ready the first time, `install_dependencies` installs the Python packages that are missing, and `build_docsite` builds the website of the documentation.
 

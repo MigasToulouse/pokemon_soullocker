@@ -68,13 +68,9 @@ validation:
 
 nav:
   - Home: README.md
+  - Requirements: setup/requirements.md
   - Player guide: player_guide.md
-  - Project setup:
-      - setup/overview.md
-      - setup/start.md
-      - setup/uv.md
-      - setup/packages.md
-  - Functional:
+  - How it works:
       - functional/overview.md
       - functional/lists.md
       - Modes:
@@ -88,6 +84,12 @@ nav:
       - functional/images.md
       - functional/games.md
       - functional/errors.md
+  - Project setup:
+      - setup/overview.md
+      - setup/start.md
+      - setup/uv.md
+      - setup/packages.md
+      - setup/docsite.md
   - Technical:
       - technical/system-context.md
       - technical/modules.md

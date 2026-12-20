@@ -5,19 +5,19 @@ Removes a run. It deletes its folder, `<name>_run_generated`, and nothing else u
 ## Steps
 
 1. **Summary.** Shows the base game, the romhack, the players, the number of pairs and the number of images. If you've put something of yours in the folder of the run, it lists it too.
-2. **Backup.** Asks if you want one (Enter = yes) and its name (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).
+2. **History.** Asks if you want to keep the lists and images (Enter = yes) and with what name (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).
 3. **Downloaded Pokémon.** If there's a `shared_sprites` folder, asks if you want to delete it too (Enter = no). Every run uses those images: if you keep them, the next run is ready sooner, and if you delete them, they're downloaded again when they're needed.
 4. **Confirmation.** Type `reset`. Anything else cancels, and nothing has changed until then.
 
-## The backup
+## The history
 
-It's a folder such as `backups/20261217_Emerald_backup` (date, name and `_backup`), with:
+Each run you keep is a folder such as `history/20261217_Emerald_history` (date, name and `_history`), with:
 
 - `run_data`: both lists and the run config
 - `images`: every image made
 - Anything else you've put in the folder of the run, outside `resources`
 
-It's a record to look back at. It leaves out the downloaded sprites, and the program can't restore it. Without a backup, **everything is deleted for good**.
+**It's only to look back at:** you can't go on playing from it. The downloaded sprites aren't in it, and the program never reads it. If you don't keep the run, **everything is deleted for good**.
 
 ## Special cases
 

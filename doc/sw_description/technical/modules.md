@@ -4,7 +4,7 @@ How the code in `app/` is split. An arrow means "imports".
 
 ```mermaid
 flowchart TD
-    launcher["soullocke_windows.bat, soullocke_linux,<br/>soullocke_macos"]
+    launcher["soullocker_windows.bat, soullocker_linux,<br/>soullocker_macos"]
     main["__main__.py<br/>errors, closing the window"]
     cli["cli.py<br/>picks the mode or command"]
     modes["modes/<br/>init_run, box, gym, encounters,<br/>switch_run, reset"]

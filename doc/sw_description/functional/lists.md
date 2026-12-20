@@ -47,5 +47,5 @@ Gym mode fills in this one. It has the same columns plus **Leader**, with 6 rows
 - A leader **has a saved team** if any of its rows has a nickname.
 - Gym mode writes in the leader's rows and never adds any, so **don't delete rows** or change the Leader column.
 - To remove a team, empty its pairs and keep the Leader column.
-- Every pair in this list is a **winner**.
+- Every pair in this list is a **winner**. That only matters with the [optional rule](init_run.md#the-optional-winners-rule).
 - The rows are a copy made when the team was saved. If the pair dies later, only `pokemon_list.xlsx` changes.

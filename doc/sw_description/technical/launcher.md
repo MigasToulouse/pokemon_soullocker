@@ -4,9 +4,9 @@ There's one file to open the program on each system, in the project folder. They
 
 | System | File |
 |---|---|
-| Windows | `soullocke_windows.bat` |
-| Linux | `soullocke_linux` |
-| macOS | `soullocke_macos` |
+| Windows | `soullocker_windows.bat` |
+| Linux | `soullocker_linux` |
+| macOS | `soullocker_macos` |
 
 The other ways to start the program, such as `box` or `uv run box`, are in [Ways to start the program](../setup/start.md).
 

@@ -1,11 +1,11 @@
 """Reset mode: goes back to how the project was before init_run, to start a new run. In order:
 1. shows what is there (game, players, pairs and images)
-2. asks if a backup is wanted (default: yes) and its name (default: the romhack's, or the base game's without one)
+2. asks if it's kept in the history (default: yes) and its name there (default: the romhack's, or the base game's without one)
 3. asks if the downloaded Pokémon, shared by every run, are removed too (default: no)
 4. asks to type the word "reset"
-5. with a backup, moves everything but the downloaded images to backups/<yyyymmdd>_<name>_backup
+5. if it's kept, moves everything but the downloaded images to history/<yyyymmdd>_<name>_history
 6. deletes what is left of the folder of the run and, if it was asked for, the Pokémon shared by every run
-The backup is a record of the run to look back at, not something to restore: the sprites aren't in it.
+The history is a record of old runs to look back at, not something to play again: the sprites aren't in it.
 Nothing changes before step 5, and nothing outside those two folders is touched. With several runs, it's the active one."""
 import json
 import os
@@ -17,7 +17,7 @@ from ..core import paths
 from ..core.files import rel, retry_if_locked
 from ..core.naming import safe_filename
 from ..core.prompts import ask_yes_no
-from ..core.settings import APP, BACKUP_NAME, BACKUPS, ROOT, SHARED_SPRITES
+from ..core.settings import APP, HISTORY, HISTORY_NAME, ROOT, SHARED_SPRITES
 from ..run.lists import load_rows
 
 CONFIRM_WORD = "reset"
@@ -35,12 +35,12 @@ def _contains(folder, path):
 def check_folder(folder):
     """Stops if a path edited in config.json would make reset remove something else (e.g. the program)."""
     if (not _contains(ROOT, folder) or _contains(APP, folder)
-            or any(_contains(folder, p) for p in (ROOT, APP, BACKUPS))):
+            or any(_contains(folder, p) for p in (ROOT, APP, HISTORY))):
         sys.exit(f"Reset cancelled: {folder} isn't a safe folder to remove. Check the paths in config.json.")
 
 
 def to_keep():
-    """What goes to the backup: run_data, the images made and anything the user has put in the folder of the run."""
+    """What goes to the history: run_data, the images made and anything the user has put in the folder of the run."""
     own = [os.path.join(paths.RUN, f) for f in sorted(os.listdir(paths.RUN))]
     return [f for f in [paths.RUN_DATA] + [f for f in own if f != paths.RESOURCES] if os.path.exists(f)]
 
@@ -70,26 +70,27 @@ def show_summary():
     print()
 
 
-# ---------- 2. backup ----------
-def backup_folder(name):
-    return os.path.join(BACKUPS, BACKUP_NAME.format(date=date.today().strftime("%Y%m%d"), name=name))
+# ---------- 2. history ----------
+def history_folder(name):
+    return os.path.join(HISTORY, HISTORY_NAME.format(date=date.today().strftime("%Y%m%d"), name=name))
 
 
-def ask_backup():
-    """Folder for the backup, or None if it isn't wanted. Its default name is the run's (the romhack or the base
-    game), unless today's backup already has it."""
-    if not ask_yes_no("Do you want to keep a backup of its lists and images? (yes / no, Enter = yes): ", default=True):
+def ask_history():
+    """Folder of the history for this run, or None if it isn't kept. Its default name is the run's (the romhack or
+    the base game), unless a run of today already has it."""
+    print("Its lists and images can be kept in the history, to look back at them. You can't go on playing from there.")
+    if not ask_yes_no("Do you want to keep them? (yes / no, Enter = yes): ", default=True):
         return None
     default = paths.run_name()
-    if os.path.exists(backup_folder(default)):
+    if os.path.exists(history_folder(default)):
         default = ""
     while True:
-        typed = input(f"Backup name ({f'Enter = {default}' if default else 'e.g. Emerald'}): ").strip()
+        typed = input(f"Name in the history ({f'Enter = {default}' if default else 'e.g. Emerald'}): ").strip()
         name = safe_filename(typed or default)
         if not name:
             print("\n  Please type a name with letters or numbers.\n")
             continue
-        folder = backup_folder(name)
+        folder = history_folder(name)
         if not os.path.exists(folder):
             return folder
         print(f"\n  {rel(folder)} already exists. Choose another name.\n")
@@ -122,12 +123,12 @@ def run():
     check_folder(paths.RUN)
     show_summary()
     keep = to_keep()
-    backup = ask_backup() if keep else None
+    history = ask_history() if keep else None
     shared = ask_shared()
-    if backup:
-        print(f"\n{', '.join(rel(f) for f in keep)} will be moved to {rel(backup)}. The rest is deleted.")
+    if history:
+        print(f"\n{', '.join(rel(f) for f in keep)} will be moved to {rel(history)}. The rest is deleted.")
     else:
-        print("\nWARNING: without a backup, everything in the folder of the run is deleted for good.")
+        print("\nWARNING: if you don't keep the run, everything in the folder of the run is deleted for good.")
     if shared:
         print(f"{rel(SHARED_SPRITES)} is deleted too.")
     print()
@@ -136,11 +137,11 @@ def run():
         return
     print()
 
-    if backup:
-        os.makedirs(backup)
+    if history:
+        os.makedirs(history)
         for path in keep:
-            retry_if_locked(lambda: os.rename(path, os.path.join(backup, os.path.basename(path))), path)
-        print("Backup saved in", rel(backup))
+            retry_if_locked(lambda: os.rename(path, os.path.join(history, os.path.basename(path))), path)
+        print("Kept in", rel(history))
     delete(paths.RUN)
     if shared:
         delete(SHARED_SPRITES)

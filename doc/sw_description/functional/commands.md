@@ -1,6 +1,6 @@
 # Commands
 
-Modes work on the run. Commands look after the program itself: they can be used at any time, with or without a run, and never touch it. They're started like a mode, such as `.\soullocke_windows init`, and are in the same menu. With uv, `uv run init` works too (see [Using uv](../setup/uv.md)).
+Modes work on the run. Commands look after the program itself: they can be used at any time, with or without a run, and never touch it. They're started like a mode, such as `.\soullocker_windows init`, and are in the same menu. With uv, `uv run init` works too (see [Using uv](../setup/uv.md)).
 
 | Command | What it does | When |
 |---|---|---|

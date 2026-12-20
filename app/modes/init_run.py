@@ -90,8 +90,9 @@ def ask_generations(default):
 
 # ---------- 3. rules ----------
 def ask_winners_banned():
-    print("If winners are banned, a pair used against a gym leader can't be used against another one.\n")
-    return ask_yes_no("Ban the winners of each gym during the run? (yes / no, Enter = no): ", default=False)
+    print("Optional rule: ban the winners. A pair used against a gym leader can't be used against another one,\n"
+          "and box draws it in gold.\n")
+    return ask_yes_no("Do you want to play with this rule? (yes / no, Enter = no): ", default=False)
 
 
 CAPS = {"max": True, "+": True, "min": False, "-": False}

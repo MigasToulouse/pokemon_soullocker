@@ -5,7 +5,7 @@ __pycache__/
 *_run_generated/
 shared_sprites/
 .active_run
-backups/
+history/
 
 # the project's own Python environment, with its packages
 .venv/
