@@ -89,6 +89,7 @@ nav:
       - setup/start.md
       - setup/uv.md
       - setup/packages.md
+      - setup/code-style.md
       - setup/docsite.md
   - Technical:
       - technical/system-context.md

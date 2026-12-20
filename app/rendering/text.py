@@ -3,6 +3,7 @@ from PIL import ImageFont
 
 
 def load_font(size, bold=True):
+    """The first of the usual fonts of Windows, Linux and macOS that there is."""
     candidates = (["DejaVuSans-Bold.ttf", "arialbd.ttf", "Arial Bold.ttf",
                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
                    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
@@ -40,7 +41,7 @@ def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True, a
         for size in range(max_size, 9, -1):
             f = cached_font(size, bold)
             line_h = int(size * 1.15)
-            widths = [d.textlength(l, font=f) for l in lines]
+            widths = [d.textlength(line, font=f) for line in lines]
             height = line_h * (len(lines) - 1) + size
             if max(widths) <= max_w and height <= max_h:
                 # at equal size, a single line is preferred
@@ -51,8 +52,8 @@ def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True, a
         best = (10, [txt], cached_font(10, bold), 12)
     size, lines, f, line_h = best
     y = cy - line_h * (len(lines) - 1) / 2
-    for l in lines:
-        d.text((cx, y), l, font=f, fill=color, anchor=anchor)
+    for line in lines:
+        d.text((cx, y), line, font=f, fill=color, anchor=anchor)
         y += line_h
 
 

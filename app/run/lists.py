@@ -9,8 +9,8 @@ from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from ..core import paths
-from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, clean_nick
 from ..core.files import rel, retry_if_locked
+from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, clean_nick
 from ..core.settings import GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST_HEADERS
 
 COLUMN_WIDTHS = {"Location": 18, "Leader": 18}
@@ -54,7 +54,7 @@ def create_lists():
         if os.path.exists(path):
             print(f"WARNING: {rel(path)} already exists. It won't be overwritten or changed.")
             continue
-        retry_if_locked(lambda: _create(path, headers), path)
+        retry_if_locked(lambda path=path, headers=headers: _create(path, headers), path)
         print(f"Created {rel(path)} (headers only)")
         created.append(path)
     return created
@@ -63,7 +63,8 @@ def create_lists():
 # ---------- updating ----------
 def _last_row(ws, headers):
     """Last row in use. Only the list's own columns count: the hints on the right also use the first rows."""
-    return max((c.row for row in ws.iter_rows(max_col=len(headers)) for c in row if c.value not in (None, "")), default=1)
+    return max((c.row for row in ws.iter_rows(max_col=len(headers)) for c in row if c.value not in (None, "")),
+               default=1)
 
 
 def add_locations(path, names):
@@ -162,7 +163,8 @@ def load_teams():
     """The teams in gym_list.xlsx: {leader in lower case: [(Pokémon 1, Nickname, Pokémon 2, Location, Leader)]}.
     Only rows with a nickname, so a leader without a team isn't there."""
     if not os.path.exists(paths.GYM_LIST):
-        sys.exit(f"Can't find {rel(paths.GYM_LIST)}. init_run creates it: restore it, or start again with reset and init_run.")
+        sys.exit(f"Can't find {rel(paths.GYM_LIST)}. init_run creates it: restore it, or start again with reset "
+                 "and init_run.")
     wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.GYM_LIST, read_only=True, data_only=True), paths.GYM_LIST)
     teams = {}
     for values in wb.worksheets[0].iter_rows(min_row=2, max_col=len(GYM_LIST_HEADERS), values_only=True):
@@ -194,7 +196,8 @@ def load_rows(quiet=False, need_nickname=True):
     quiet = only return the rows: no messages, and no stop if there are none."""
     if not os.path.exists(paths.POKEMON_LIST):
         sys.exit(f'Can\'t find {rel(paths.POKEMON_LIST)}. Use init_run first.')
-    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.POKEMON_LIST, read_only=True, data_only=True), paths.POKEMON_LIST)
+    wb = retry_if_locked(lambda: openpyxl.load_workbook(paths.POKEMON_LIST, read_only=True, data_only=True),
+                         paths.POKEMON_LIST)
     ws = wb.worksheets[0]
     rows, pending = [], 0
     for values in ws.iter_rows(min_row=2, max_col=4, values_only=True):

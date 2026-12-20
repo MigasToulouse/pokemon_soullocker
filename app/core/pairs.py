@@ -10,6 +10,7 @@ def is_dead(nick):
 
 
 def is_unknown(pokemon):
+    """Whether the Pokémon of a cell is still to be filled in."""
     return pokemon in ("", UNKNOWN)
 
 

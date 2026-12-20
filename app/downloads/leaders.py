@@ -16,10 +16,12 @@ from .trainers import download_trainer, report_sprites
 
 
 def leader_path(number, name):
+    """Where the image of a gym leader is saved."""
     return os.path.join(paths.LEADER_SPRITES, LEADER_SPRITE.format(number=number, name=safe_filename(name).lower()))
 
 
 def elite_four_path():
+    """Where the image of the Elite Four and the champion is saved."""
     return os.path.join(paths.LEADER_SPRITES, ELITE_FOUR_SPRITE)
 
 
@@ -96,8 +98,8 @@ def get_leader_image(number, name, run):
             return remove_background(Image.open(elite_four_path()))
         print(f"WARNING: can't find {rel(elite_four_path())}. Save an image there and run again.")
         return None
-    options = [leader_path(number, name)] + [os.path.join(paths.LEADER_SPRITES, l["image"])
-                                             for l in run.get("leaders", []) if l["number"] == number]
+    options = [leader_path(number, name)] + [os.path.join(paths.LEADER_SPRITES, leader["image"])
+                                             for leader in run.get("leaders", []) if leader["number"] == number]
     for path in options:
         if os.path.exists(path):
             return remove_background(Image.open(path))

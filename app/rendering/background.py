@@ -19,6 +19,7 @@ def grass_tile(scale=5):
 
 
 def grass_background(w, h):
+    """Image of that size, filled with the grass tile."""
     t = grass_tile()
     bg = Image.new("RGBA", (w, h))
     for y in range(0, h, t.height):

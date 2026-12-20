@@ -9,6 +9,7 @@ from ..run import lists, run_config
 
 
 def is_left(row):
+    """Whether the encounter is still to be done."""
     pokemon1, nick, pokemon2, _ = row
     return nick != MISSED and (is_unknown(pokemon1) or is_unknown(pokemon2))
 

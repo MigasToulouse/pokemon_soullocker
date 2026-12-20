@@ -1,5 +1,5 @@
-"""Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the game and the cap on top.
-The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
+"""Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the game and the cap
+on top. The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
 next leader's Pokémon, or the lowest if upper_cap is false."""
 import os
 
@@ -10,8 +10,8 @@ from ..run import lists, run_config
 
 
 def default_level_cap(config):
-    """(level, why): the next leader's highest or lowest level or, if it isn't known, the saved cap. (None, "") without one.
-    In a romhack it says that the level is the base game's."""
+    """(level, why): the next leader's highest or lowest level or, if it isn't known, the saved cap.
+    (None, "") without one. In a romhack it says that the level is the base game's."""
     cap, name = ("max", "highest") if config["rules"].get("upper_cap", True) else ("min", "lowest")
     if os.path.exists(paths.GYM_LIST):
         following = lists.next_leader(run_config.leader_order(config), lists.load_teams())

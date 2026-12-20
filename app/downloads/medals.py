@@ -38,7 +38,8 @@ def download_medals(game):
             progress.success()
         except Exception as e:
             progress.fail(f"gym {number}: {name}", e)
-    progress.finish(hint=f"Save your own images in {rel(paths.MEDAL_SPRITES)} with the same names as in the leaders folder.")
+    progress.finish(hint=f"Save your own images in {rel(paths.MEDAL_SPRITES)} with the same names as in the leaders "
+                         "folder.")
 
 
 def get_medal(game, number, name):

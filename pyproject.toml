@@ -9,10 +9,11 @@ requires-python = ">=3.8"
 license = { file = "LICENSE" }
 dependencies = ["pillow", "openpyxl"]
 
-# installed only if the user wants them. The names are the ones in app/config.json
+# installed only if the user wants them. The names of optional and docs are the ones in app/config.json
 [dependency-groups]
 optional = ["rembg[cpu]"]                               # better background removal
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.6,<10"]   # the website of the documentation
+lint = ["ruff>=0.17,<0.18"]                             # checks the style of the code. Only to develop the program
 
 # "uv run <name>": soullocker opens the menu, and the rest are the modes and commands of app/cli.py
 [project.scripts]
@@ -40,3 +41,12 @@ required-version = ">=0.14.0,<0.15"
 [tool.uv.build-backend]
 module-name = "app"
 module-root = ""
+
+# the style of the code: "uv run --group lint ruff check". PEP 8, with lines of up to 120 characters
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+include = ["app/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "B"]     # PEP 8 (E, W), unused code, order of imports, names, possible bugs

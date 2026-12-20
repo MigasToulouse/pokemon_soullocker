@@ -3,11 +3,10 @@ import math
 
 from PIL import Image, ImageDraw
 
-from ..imaging import fit_in_circle, fit_sprite, vertical_gradient
 from ..core.naming import ordinal
+from ..imaging import fit_in_circle, fit_sprite, vertical_gradient
 from .style import CUT_YELLOW, EMBLEM_COLORS, MEDAL_SIZE
 from .text import load_font
-
 
 EMBLEM = MEDAL_SIZE + 70       # diameter of the medal's emblem
 

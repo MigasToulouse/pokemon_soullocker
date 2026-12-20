@@ -12,8 +12,8 @@ app/static/data are missing, it makes them again before anything else:
 5. folders + pokemon_list.xlsx / gym_list.xlsx (existing lists are kept, with a warning)
 6. gym leaders and their medals, Elite Four + champion, the game's locations in pokemon_list.xlsx and the leaders in
    gym_list.xlsx (only in the lists that are new)
-7. every Pokémon sprite up to the chosen generation that isn't in shared_sprites from another run, and the drop-down lists with their names in
-   pokemon_list.xlsx
+7. every Pokémon sprite up to the chosen generation that isn't in shared_sprites from another run, and the
+   drop-down lists with their names in pokemon_list.xlsx
 8. player trainer sprites (always downloaded again)
 9. run_config.json with everything chosen and generated (always written last)"""
 import os
@@ -24,10 +24,10 @@ from ..core.files import rel
 from ..core.naming import game_key, ordinal, pokemon_name, safe_filename
 from ..core.prompts import ask_yes_no, in_columns
 from ..core.settings import GAMES, GENERATIONS, SHARED_FOLDERS, TRAINER_SPRITE
+from ..downloads import static_data
 from ..downloads.leaders import download_leaders
 from ..downloads.medals import download_medals
 from ..downloads.pokemon import download_all_pokemon
-from ..downloads import static_data
 from ..downloads.trainers import download_trainers
 from ..run import lists, run_config
 
@@ -39,6 +39,7 @@ def section(number, title):
 
 # ---------- 1. base game and romhack ----------
 def ask_game():
+    """Key of the base game in games.json."""
     names = in_columns([f"- {g['name']}" for g in GAMES.values()])
     print(f"Supported games:\n\n{names}\n")
     while True:

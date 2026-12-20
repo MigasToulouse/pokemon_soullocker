@@ -4,9 +4,9 @@ The Python packages are managed with [uv](uv.md) and installed in `.venv`, insid
 
 | File | Contents |
 |---|---|
-| `pyproject.toml` | The packages the project uses: the required ones in `dependencies`, and the rest in the groups `optional` and `docs`. It also has the names for [`uv run`](uv.md). |
+| `pyproject.toml` | The packages the project uses: the required ones in `dependencies`, and the rest in the groups `optional`, `docs` and [`lint`](code-style.md) (only to change the code). It also has the names for [`uv run`](uv.md). |
 | `uv.lock` | The exact version of each package and of those they need, for every system and for Python 3.8 and newer. uv writes it: don't edit it. |
-| `app/config.json`, `dependencies` | The same packages and groups, with the module each one provides. The program uses it to check that they're there. |
+| `app/config.json`, `dependencies` | The same packages and groups, except `lint`, with the module each one provides. The program uses it to check that they're there. |
 
 ## How they're installed
 

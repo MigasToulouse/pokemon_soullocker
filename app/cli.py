@@ -19,7 +19,8 @@ COMMANDS = {
     "install_dependencies": "install the Python packages that are missing",
     "build_docsite": "build the website of the documentation",
 }
-COMMAND_PACKAGES = {"init": {}, "install_dependencies": {}, "build_docsite": DOCS_DEPENDENCIES}     # every mode: the required ones
+# the packages each command needs. Every mode needs the required ones
+COMMAND_PACKAGES = {"init": {}, "install_dependencies": {}, "build_docsite": DOCS_DEPENDENCIES}
 
 LAUNCHER = "--launcher"         # added by the files that open the program: see prepare
 

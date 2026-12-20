@@ -14,12 +14,21 @@ from PIL import Image
 from ..core.files import save_whole
 from ..core.naming import slug
 from ..core.progress import Progress
-from ..core.settings import (CEMETERY_SPRITES, POKEAPI_POKEMON_URL, POKEAPI_SPECIES_LIST_URL, POKEDEX,
-                             POKEMON_SPRITE_URLS, POKEMON_SPRITES, POKEMON_THREADS, SHINY_SPRITES, STYLE, WINNER_SPRITE,
-                             WINNER_SPRITES)
+from ..core.settings import (
+    CEMETERY_SPRITES,
+    POKEAPI_POKEMON_URL,
+    POKEAPI_SPECIES_LIST_URL,
+    POKEDEX,
+    POKEMON_SPRITE_URLS,
+    POKEMON_SPRITES,
+    POKEMON_THREADS,
+    SHINY_SPRITES,
+    STYLE,
+    WINNER_SPRITE,
+    WINNER_SPRITES,
+)
 from ..core.web import download_url, get_json
 from ..imaging import gold_scale, greyscale
-
 
 _pokedex_lock = threading.Lock()
 
@@ -48,7 +57,7 @@ def pokemon_id(base):
         try:
             pid = get_json(POKEAPI_POKEMON_URL.format(key))["id"]
         except Exception as e:
-            raise RuntimeError(f"not found on PokeAPI as '{key}' ({e})")
+            raise RuntimeError(f"not found on PokeAPI as '{key}' ({e})") from e
         with _pokedex_lock:
             pokedex = _load_pokedex()
             pokedex[key] = pid
@@ -57,6 +66,7 @@ def pokemon_id(base):
 
 
 def sprite_path(base, shiny=False):
+    """Where the sprite of a Pokémon is saved."""
     if shiny:
         return os.path.join(SHINY_SPRITES, f"{slug(base)}_shiny.png")
     return os.path.join(POKEMON_SPRITES, f"{slug(base)}.png")

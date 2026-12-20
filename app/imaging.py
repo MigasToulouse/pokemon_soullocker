@@ -12,7 +12,7 @@ def remove_background_ai(im):
     Returns None if rembg isn't available."""
     global _rembg_session
     try:
-        from rembg import remove, new_session
+        from rembg import new_session, remove
     except ImportError:
         return None
     try:
@@ -99,6 +99,7 @@ def remove_background(im, tolerance=10):
 
 
 def trim(im):
+    """Without the transparent margins."""
     bbox = im.getchannel("A").getbbox()
     return im.crop(bbox) if bbox else im
 
@@ -117,6 +118,7 @@ def gold_scale(im, dark, middle, light):
 
 
 def fit(im, max_w, max_h):
+    """As big as it fits in that space, without its transparent margins or changing its proportions."""
     im = trim(im)
     scale = min(max_w / im.width, max_h / im.height)
     return im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)

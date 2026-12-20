@@ -4,6 +4,8 @@ import threading
 
 
 class Progress:
+    """Progress of a list of downloads in one line of the terminal. Several threads can use it at once."""
+
     def __init__(self, label, total, done=0):
         """done = items already there before starting (counted as downloaded)."""
         self.label, self.total, self.ok = label, total, done

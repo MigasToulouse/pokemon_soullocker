@@ -8,7 +8,7 @@ What the project needs to run, and how it gets it. To only play, the [requiremen
 |---|---|
 | Python | 3.8 or newer, installed in the system. It's the only thing you need to install yourself. |
 | [uv](https://docs.astral.sh/uv/) | The tool that installs the packages. If the system doesn't have it, or has a version that isn't accepted, the program puts a copy in `.venv`. |
-| `pyproject.toml` | The packages the project needs and the names for `uv run`. |
+| `pyproject.toml` | The packages the project needs, the names for `uv run` and the rules of the [code style](code-style.md). |
 | `uv.lock` | The exact version of each package, the same for everyone. |
 | `.venv` | The project's own Python environment, with the packages. The program always runs in it, and nothing is installed in the system. Git ignores it. |
 

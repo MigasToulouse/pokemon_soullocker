@@ -11,6 +11,7 @@ def _open(url):
 
 
 def download_url(url, dest):
+    """Saves the file in dest, whole or not at all."""
     with _open(url) as r:
         content = r.read()
 

@@ -15,15 +15,34 @@ from ..imaging import fit, fit_sprite, greyscale
 from ..run import run_config
 from .background import grass_background
 from .sparkles import add_sparkles
-from .style import (BLOCKS_PER_ROW, BLOCK_GAP, BLOOD_RED, COL_W, DARK_GREEN, HEADER_H, LOC_SIZE,
-                    MISSED_GREY, NICK_SIZE, ROWS_PER_BLOCK, ROW_H, SPRITE_BOX, TEXT_COLOR, TEXT_MARGIN,
-                    TOMBSTONE_H, VS_H, W, WINNER_GOLD, WINNER_H)
+from .style import (
+    BLOCK_GAP,
+    BLOCKS_PER_ROW,
+    BLOOD_RED,
+    COL_W,
+    DARK_GREEN,
+    HEADER_H,
+    LOC_SIZE,
+    MISSED_GREY,
+    NICK_SIZE,
+    ROW_H,
+    ROWS_PER_BLOCK,
+    SPRITE_BOX,
+    TEXT_COLOR,
+    TEXT_MARGIN,
+    TOMBSTONE_H,
+    VS_H,
+    WINNER_GOLD,
+    WINNER_H,
+    W,
+)
 from .text import cached_font, draw_baseline_text, draw_fitted_text, load_font
 from .title import draw_title, title_height
 from .vs_banner import draw_vs_banner
 
 
 def load_icon(filename):
+    """An image that comes with the program, enlarged if it's a small sprite. None if it's missing."""
     path = static_image(filename)
     if path is None:
         return None
@@ -35,6 +54,7 @@ def load_icon(filename):
 
 
 def load_static(filename):
+    """An image that comes with the program, as it is. None if it's missing."""
     path = static_image(filename)
     return Image.open(path).convert("RGBA") if path else None
 
@@ -58,8 +78,9 @@ def cell_image(name, nick, winner=False):
 
 
 def draw_placeholder(d, cx, cy, name):
+    """An empty slot with the name, for a Pokémon without an image."""
     s = SPRITE_BOX - 40
-    d.rounded_rectangle((cx - s/2, cy - s/2, cx + s/2, cy + s/2), 24,
+    d.rounded_rectangle((cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2), 24,
                         outline=(170, 200, 180), width=3, fill=(248, 252, 249))
     d.text((cx, cy), name,
            font=cached_font(24, True), fill=(120, 150, 130), anchor="mm")
@@ -81,12 +102,13 @@ def render(rows, output_name, leader=None, draw_unknown=True, level_cap=None, wi
     last_row = (len(blocks) - 1) // BLOCKS_PER_ROW
     top = title_height(level_cap)
     rows_h = top + last_row * block_row_h + HEADER_H + ROW_H * len(blocks[last_row * BLOCKS_PER_ROW])
-    origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), top + b // BLOCKS_PER_ROW * block_row_h) for b in range(len(blocks))]
-    H = rows_h + (VS_H if leader else 0) + 30
-    img = grass_background(total_w, H)
+    origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), top + b // BLOCKS_PER_ROW * block_row_h)
+               for b in range(len(blocks))]
+    total_h = rows_h + (VS_H if leader else 0) + 30
+    img = grass_background(total_w, total_h)
 
     # ---- translucent layers (header and cards of each block) ----
-    layer = Image.new("RGBA", (total_w, H), (0, 0, 0, 0))
+    layer = Image.new("RGBA", (total_w, total_h), (0, 0, 0, 0))
     dl = ImageDraw.Draw(layer)
     for (ox, oy), block in zip(origins, blocks):
         dl.rectangle((ox, oy, ox + W, oy + HEADER_H), fill=(20, 90, 55, 205))
@@ -137,7 +159,8 @@ def render(rows, output_name, leader=None, draw_unknown=True, level_cap=None, wi
         for col, name in ((0, players[0]["name"]), (2, players[1]["name"])):
             trainer = trainers.get(col)
             if trainer is not None:
-                img.alpha_composite(trainer, (int(cxs[col] - trainer.width / 2), int(oy + image_area[1] - trainer.height)))
+                img.alpha_composite(trainer, (int(cxs[col] - trainer.width / 2),
+                                              int(oy + image_area[1] - trainer.height)))
             draw_baseline_text(d, cxs[col], oy + header_baseline, name, header_font, "white")
         for col, txt in ((1, "Nickname"), (3, "Location")):
             ic = icons.get(col)
@@ -170,8 +193,9 @@ def render(rows, output_name, leader=None, draw_unknown=True, level_cap=None, wi
                 img.alpha_composite(above, (int(cxs[1] - above.width / 2), int(top)))
                 nick_h = max_h - above.height - 10
                 nick_cy = top + max_h - nick_h / 2
+            nick_color = MISSED_GREY if missed else BLOOD_RED if dead else WINNER_GOLD if winner else DARK_GREEN
             draw_fitted_text(d, cxs[1], nick_cy, clean_nick(nick), NICK_SIZE, COL_W[1] - 2 * TEXT_MARGIN, nick_h,
-                             MISSED_GREY if missed else BLOOD_RED if dead else WINNER_GOLD if winner else DARK_GREEN, bold=True)
+                             nick_color, bold=True)
             draw_fitted_text(d, cxs[3], cy, loc, LOC_SIZE, COL_W[3] - 2 * TEXT_MARGIN, max_h,
                              TEXT_COLOR, bold=False)
 

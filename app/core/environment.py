@@ -59,7 +59,7 @@ def create():
 
 
 def _system_uv():
-    """The system's uv, or None if there isn't one or its version isn't accepted (required-version in pyproject.toml)."""
+    """The system's uv, or None without one or if its version isn't accepted (required-version in pyproject.toml)."""
     uv = shutil.which("uv")
     # "cache dir" does nothing, but it fails in this folder if the version isn't accepted
     if uv and subprocess.run([uv, "cache", "dir"], cwd=ROOT, stdout=subprocess.DEVNULL,
@@ -84,8 +84,9 @@ def _own_uv():
 
 
 def sync(*groups):
-    """Installs in .venv the project itself (linked, for the names of its scripts), the required packages and those of the groups of pyproject.toml, with the versions in
-    uv.lock. The ones of other groups are kept if they were there. Returns whether it worked."""
+    """Installs in .venv the project itself (linked, for the names of its scripts), the required packages and
+    those of the groups of pyproject.toml, with the versions in uv.lock. The ones of other groups are kept if they
+    were there. Returns whether it worked."""
     uv = _system_uv() or _own_uv()
     if not uv:
         return False

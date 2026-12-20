@@ -36,16 +36,19 @@ def leader_slugs(name):
 
 
 def game_key(text):
+    """Key of a game in games.json, from its name as typed: 'Pokémon Ultra Sun' -> 'ultrasun'."""
     t = slug(text).replace("-", "")
     return t[len("pokemon"):] if t.startswith("pokemon") else t
 
 
 def safe_filename(text):
+    """The text with only letters, numbers, - and _, to use it in the name of a file or folder."""
     keep = "".join(c if c.isalnum() or c in "-_" else "_" for c in text.replace("&", "and").replace(" ", "_"))
     return "_".join(p for p in keep.split("_") if p)
 
 
 def ordinal(n):
+    """1 -> '1st', 2 -> '2nd'..."""
     if 10 <= n % 100 <= 20:
         return f"{n}th"
     return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"

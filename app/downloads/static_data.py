@@ -8,15 +8,23 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from ..core.files import rel
-from ..core.settings import (GAMES, LEADERS_LEVELS, LEAGUES_URL, LOCATION_ENCOUNTERS, LOCATION_FIXES, POKEMON_THREADS,
-                             ROUTES_URL)
+from ..core.settings import (
+    GAMES,
+    LEADERS_LEVELS,
+    LEAGUES_URL,
+    LOCATION_ENCOUNTERS,
+    LOCATION_FIXES,
+    POKEMON_THREADS,
+    ROUTES_URL,
+)
 from ..core.web import get_text
 from ..run.run_config import elite_four_name
 
 LEVELS_COMMENT = (
     "Lowest (min) and highest (max) level among each leader's Pokémon, for each game in games.json. The names are "
-    "the ones in its gyms. Elite Four (Champion Cup in Sword/Shield) includes the champion (except in Black/White: Alder is only fought after the "
-    "story). Sources: Nuzlocke Tracker data (github.com/domtronn/nuzlocke.data), checked against pokemondb.net.")
+    "the ones in its gyms. Elite Four (Champion Cup in Sword/Shield) includes the champion (except in Black/White: "
+    "Alder is only fought after the story). Sources: Nuzlocke Tracker data (github.com/domtronn/nuzlocke.data), "
+    "checked against pokemondb.net.")
 LOCATIONS_COMMENT = (
     "Locations of each game in games.json where Pokémon can be obtained (wild, gift or trade), in play order. "
     "Source: Nuzlocke Tracker data (github.com/domtronn/nuzlocke.data), with some misspellings corrected.")
@@ -56,7 +64,8 @@ def parse_battles(text):
 
 
 def _same_trainer(name, trainer):
-    """The files write some names differently: 'Island Kahuna Hala', 'Champion Leon', 'Erica', 'Chili, Cress or Cilan'."""
+    """The files write some names differently:
+    'Island Kahuna Hala', 'Champion Leon', 'Erica', 'Chili, Cress or Cilan'."""
     words = [set(re.findall(r"\w+", n.lower().replace("erica", "erika"))) - {"or"} for n in (name, trainer)]
     return bool(words[0]) and words[0] <= words[1]
 
@@ -108,6 +117,7 @@ def _fetch(url, key):
 
 
 def create_levels():
+    """Makes leaders_levels.json again, for every game."""
     entries = []
     for game, text in _fetch(LEAGUES_URL, "league_file").items():
         lines = [f"    {_dump(name)}: {_dump(levels)}" for name, levels in game_levels(game, text).items()]
@@ -116,6 +126,7 @@ def create_levels():
 
 
 def create_locations():
+    """Makes location_encounters.json again, for every game."""
     entries = []
     for game, text in _fetch(ROUTES_URL, "route_file").items():
         names = parse_locations(text)

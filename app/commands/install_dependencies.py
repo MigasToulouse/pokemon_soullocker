@@ -1,5 +1,5 @@
-"""install_dependencies: installs the missing Python packages in .venv, which init has created. Modes and the other commands only check them.
-Standard library only, as it runs when the packages aren't there yet."""
+"""install_dependencies: installs the missing Python packages in .venv, which init has created.
+Modes and the other commands only check them. Standard library only, as it runs when the packages aren't there yet."""
 from ..core import dependencies
 
 

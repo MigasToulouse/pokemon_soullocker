@@ -10,10 +10,14 @@ from PIL import Image
 from ..core.files import rel
 from ..core.naming import leader_slugs, slug
 from ..core.progress import Progress
-from ..core.settings import (GAMES, SHOWDOWN_TRAINER_INDEX, SHOWDOWN_TRAINER_URL, TRAINER_RENDER_NAMES,
-                             TRAINER_RENDER_URL)
+from ..core.settings import (
+    GAMES,
+    SHOWDOWN_TRAINER_INDEX,
+    SHOWDOWN_TRAINER_URL,
+    TRAINER_RENDER_NAMES,
+    TRAINER_RENDER_URL,
+)
 from ..core.web import download_url, get_text
-
 
 _showdown_index = None
 

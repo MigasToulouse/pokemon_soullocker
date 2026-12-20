@@ -1181,6 +1181,34 @@
   
   
     <li class="md-nav__item">
+      <a href="code-style.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="docsite.html" class="md-nav__link">
         
   
@@ -1757,11 +1785,15 @@
 </tr>
 <tr>
 <td><code>uv sync --frozen --inexact --group docs</code></td>
-<td>The same, plus a group: <code>docs</code> or <code>optional</code></td>
+<td>The same, plus a group: <code>docs</code>, <code>optional</code> or <code>lint</code></td>
 </tr>
 <tr>
 <td><code>uv tree</code></td>
 <td>Shows the packages and what each one needs</td>
+</tr>
+<tr>
+<td><code>uv run --group lint ruff check</code></td>
+<td>Checks the <a href="code-style.html">style of the code</a></td>
 </tr>
 <tr>
 <td><code>uv lock --check</code></td>

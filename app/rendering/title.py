@@ -6,10 +6,12 @@ from .text import draw_fitted_text, load_font
 
 
 def title_height(level_cap=None):
+    """Height of the title, which has another line for the level cap."""
     return TITLE_H + (LEVEL_CAP_H if level_cap else 0)
 
 
 def draw_title(img, name, level_cap=None):
+    """Draws the name of the game, and the level cap if there's one, on top of the image."""
     layer = Image.new("RGBA", (img.width, title_height(level_cap)), (12, 55, 35, 235))
     img.alpha_composite(layer)
     d = ImageDraw.Draw(img)
