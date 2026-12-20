@@ -7,11 +7,11 @@ import subprocess
 import sys
 
 from .files import rel
-from .settings import ROOT, VENV
+from .settings import ROOT, UV_VERSION, VENV
 
 _FOLDER, _EXE = ("Scripts", ".exe") if os.name == "nt" else ("bin", "")
 PYTHON = os.path.join(VENV, _FOLDER, "python" + _EXE)
-OWN_UV = os.path.join(VENV, _FOLDER, "uv" + _EXE)         # used if uv isn't installed in the system
+OWN_UV = os.path.join(VENV, _FOLDER, "uv" + _EXE)         # used if the system's can't be
 UV_SETTINGS = {"UV_PROJECT_ENVIRONMENT": VENV, "UV_PYTHON_DOWNLOADS": "never",
                "UV_LINK_MODE": "copy"}                    # without a warning if its cache is on another disk
 
@@ -48,7 +48,7 @@ def create():
         print(f"\nPython environment ({rel(VENV)}): ready")
         return
     print(f"\nCreating the Python environment in {rel(VENV)}...", flush=True)
-    system_uv = shutil.which("uv")
+    system_uv = _system_uv()
     command = [system_uv, "venv", "--quiet", "--clear", "--python", sys.executable, VENV] if system_uv else \
         [sys.executable, "-m", "venv", "--clear", VENV]
     if subprocess.run(command).returncode or not _works():
@@ -58,20 +58,35 @@ def create():
     print("Created.", flush=True)
 
 
-def _uv():
-    """The uv to use: the system's or, without one, a copy in .venv, installed the first time. None if it can't be."""
-    found = shutil.which("uv") or (OWN_UV if os.path.exists(OWN_UV) else None)
-    if not found:
-        print("\nInstalling uv, which manages the packages...\n", flush=True)
-        subprocess.run([PYTHON, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "uv"])
-        found = OWN_UV if os.path.exists(OWN_UV) else None
-    return found
+def _system_uv():
+    """The system's uv, or None if there isn't one or its version isn't accepted (required-version in pyproject.toml)."""
+    uv = shutil.which("uv")
+    # "cache dir" does nothing, but it fails in this folder if the version isn't accepted
+    if uv and subprocess.run([uv, "cache", "dir"], cwd=ROOT, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL).returncode == 0:
+        return uv
+    return None
+
+
+def _own_uv():
+    """The copy of uv in .venv, always UV_VERSION. It's installed the first time. None if it can't be."""
+    def right():
+        return os.path.exists(OWN_UV) and \
+            subprocess.run([OWN_UV, "--version"], capture_output=True, text=True).stdout.split()[1:2] == [UV_VERSION]
+
+    if not right():
+        print(f"\nInstalling uv {UV_VERSION}, which manages the packages...\n", flush=True)
+        pip = [PYTHON, "-m", "pip"]
+        if subprocess.run(pip + ["--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+            subprocess.run([PYTHON, "-m", "ensurepip"], stdout=subprocess.DEVNULL)     # uv creates .venv without pip
+        subprocess.run(pip + ["install", "--quiet", "--disable-pip-version-check", f"uv=={UV_VERSION}"])
+    return OWN_UV if right() else None
 
 
 def sync(*groups):
     """Installs in .venv the project itself (linked, for the names of its scripts), the required packages and those of the groups of pyproject.toml, with the versions in
     uv.lock. The ones of other groups are kept if they were there. Returns whether it worked."""
-    uv = _uv()
+    uv = _system_uv() or _own_uv()
     if not uv:
         return False
     command = [uv, "sync", "--frozen", "--inexact"] + [option for g in groups for option in ("--group", g)]

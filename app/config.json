@@ -55,6 +55,8 @@
 
   "dependencies": {
     "_comment": "package -> module it provides, to check if it's there. pyproject.toml holds the same packages with their versions: optional and docs (the website of the documentation) are its groups with those names, offered and not forced.",
+    "_uv_version": "the uv installed in .venv if the system has none, or one outside required-version of pyproject.toml",
+    "uv_version": "0.14.0",
     "required": {"pillow": "PIL", "openpyxl": "openpyxl"},
     "optional": {"rembg": "rembg"},
     "docs": {"mkdocs": "mkdocs", "mkdocs-material": "material"}

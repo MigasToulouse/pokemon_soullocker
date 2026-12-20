@@ -1,6 +1,6 @@
 # Using uv
 
-[Install uv](https://docs.astral.sh/uv/getting-started/installation/) to use these commands, always from the project folder. The launchers don't need it.
+[Install uv](https://docs.astral.sh/uv/getting-started/installation/) to use these commands, always from the project folder. The version has to be in the range of `required-version` in `pyproject.toml` (see [Packages](packages.md#the-same-for-everyone)). The launchers don't need it.
 
 ## Run the program
 

@@ -82,6 +82,7 @@ GYM_SIZE = CONFIG["limits"]["gym_size"]                         # maximum pairs 
 LEVEL_MIN, LEVEL_MAX = CONFIG["limits"]["level_range"]          # accepted level caps
 
 # ---------- dependencies (package -> module; the versions are in pyproject.toml) ----------
+UV_VERSION = CONFIG["dependencies"]["uv_version"]
 REQUIRED_DEPENDENCIES = CONFIG["dependencies"]["required"]
 OPTIONAL_DEPENDENCIES = CONFIG["dependencies"]["optional"]
 DOCS_DEPENDENCIES = CONFIG["dependencies"]["docs"]             # to make the website of the documentation
