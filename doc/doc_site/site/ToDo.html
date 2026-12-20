@@ -1538,6 +1538,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#testing-tools-and-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing tools and structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Testing tools and structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tools-to-choose-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tools to choose from
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#standards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1600,6 +1639,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#testing-tools-and-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing tools and structure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Testing tools and structure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tools-to-choose-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tools to choose from
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#standards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1621,6 +1699,7 @@
 <ul>
 <li>Elite four team full description by reading images</li>
 <li>Run statistics</li>
+<li>Design the testing tools and structure: which <a href="#tools-to-choose-from">tools</a> to use, what to test and how to organise it</li>
 <li>Create tests and reports -&gt; Check for bugs, dead code and code coverage.</li>
 <li>Improve efficiency</li>
 <li>Start front-end</li>
@@ -1634,6 +1713,101 @@
 <li>Scarlet and Violet: where Glaseado Mountain is split into North and South, now a straight line just below Montenevera</li>
 <li>Scarlet and Violet: the four Paldean Seas, only a patch of sea near each coast</li>
 </ul>
+<h2 id="testing-tools-and-structure">Testing tools and structure<a class="headerlink" href="#testing-tools-and-structure" title="Permanent link">&para;</a></h2>
+<h3 id="tools-to-choose-from">Tools to choose from<a class="headerlink" href="#tools-to-choose-from" title="Permanent link">&para;</a></h3>
+<p>The ones most used in professional Python projects:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What it does</th>
+<th>Most used</th>
+<th>Others</th>
+<th>In this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linter</td>
+<td>Finds mistakes, unused code and bad style</td>
+<td>Ruff</td>
+<td>Flake8, Pylint</td>
+<td>Ruff</td>
+</tr>
+<tr>
+<td>Formatter</td>
+<td>Rewrites the code in one fixed format</td>
+<td>Ruff format, Black</td>
+<td>isort (only imports)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Type checker</td>
+<td>Checks that values are of the right type</td>
+<td>mypy, Pyright</td>
+<td>ty, Pyrefly</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Finds risky code, or packages with known problems</td>
+<td>Bandit (Ruff has many of its rules), pip-audit</td>
+<td>Semgrep, CodeQL</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Dead code</td>
+<td>Finds functions nobody uses</td>
+<td>Vulture</td>
+<td></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Automation</td>
+<td>Runs all of these by itself</td>
+<td>pre-commit, GitHub Actions</td>
+<td></td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h3 id="standards">Standards<a class="headerlink" href="#standards" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>What it's about</th>
+<th>In this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PEP 8</td>
+<td>Code style</td>
+<td>Yes, with lines of up to 120 characters</td>
+</tr>
+<tr>
+<td>PEP 257</td>
+<td>How to write docstrings, usually with the Google or NumPy style</td>
+<td>Not checked</td>
+</tr>
+<tr>
+<td>PEP 484</td>
+<td>Type hints</td>
+<td>No</td>
+</tr>
+<tr>
+<td>PEP 621</td>
+<td>The project's details in <code>pyproject.toml</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Google Python Style Guide</td>
+<td>A complete guide that many companies follow or adapt</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
 
 
 
