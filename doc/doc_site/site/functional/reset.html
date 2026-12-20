@@ -1688,6 +1688,7 @@
 <ul>
 <li>Without a run, it says so and only offers to delete the downloaded Pokémon, if there are any.</li>
 <li>It also works on a run whose <code>init_run</code> was interrupted, or one whose <code>run_config.json</code> can't be read.</li>
+<li>If the run was the one chosen with <code>init_run</code> or <code>switch_run</code>, <code>.active_run</code> is deleted too, as it would name a run that isn't there. If it names another run, it's left as it is.</li>
 <li>If a file is open in another program, it asks you to close it and tries again.</li>
 <li>If the paths in <code>config.json</code> have been edited so that reset would delete the program or something outside the project, it refuses.</li>
 </ul>

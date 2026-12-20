@@ -48,6 +48,17 @@ def activate(folder):
     use(run_name(folder))
 
 
+def forget(folder):
+    """Deletes .active_run if it names this run, once it's removed: it would point to a run that isn't there."""
+    try:
+        with open(ACTIVE_RUN, encoding="utf-8") as f:
+            named = f.read().strip()
+    except (OSError, ValueError):
+        return
+    if named == os.path.basename(folder):
+        os.remove(ACTIVE_RUN)
+
+
 def new_run(name):
     """The folder a new run with this name would have."""
     return os.path.join(ROOT, _folders["run"].format(name=name))

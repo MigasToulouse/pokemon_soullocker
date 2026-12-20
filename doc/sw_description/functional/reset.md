@@ -23,5 +23,6 @@ Each run you keep is a folder such as `history/20261217_Emerald_history` (date, 
 
 - Without a run, it says so and only offers to delete the downloaded Pokémon, if there are any.
 - It also works on a run whose `init_run` was interrupted, or one whose `run_config.json` can't be read.
+- If the run was the one chosen with `init_run` or `switch_run`, `.active_run` is deleted too, as it would name a run that isn't there. If it names another run, it's left as it is.
 - If a file is open in another program, it asks you to close it and tries again.
 - If the paths in `config.json` have been edited so that reset would delete the program or something outside the project, it refuses.

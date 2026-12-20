@@ -57,7 +57,7 @@ def test_reset_only_deletes_the_active_run(new_run, answers, watch):
         answers("no", "no", "reset")
         reset.run()
     deleted = [path for kind, path in seen if kind == "write" and not library_temporary(path)]
-    assert deleted and all(inside(path, paths.new_run("Emerald")) for path in deleted)
+    assert deleted and all(inside(path, paths.new_run("Emerald")) or path == settings.ACTIVE_RUN for path in deleted)
     assert os.path.isdir(paths.new_run("Red"))
 
 

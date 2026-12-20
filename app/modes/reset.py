@@ -5,7 +5,8 @@
 3. asks if the downloaded Pokémon, shared by every run, are removed too (default: no)
 4. asks to type the word "reset"
 5. if it's kept, moves everything but the downloaded images to history/<yyyymmdd>_<name>_history
-6. deletes what is left of the folder of the run and, if it was asked for, the Pokémon shared by every run
+6. deletes what is left of the folder of the run and, if it was asked for, the Pokémon shared by every run, and
+   .active_run if it named this run
 The history is a record of old runs to look back at, not something to play again: the sprites aren't in it.
 Nothing changes before step 5, and nothing outside those two folders is touched. With several runs, it's
 the active one."""
@@ -146,6 +147,7 @@ def run():
             retry_if_locked(lambda path=path, kept=kept: os.rename(path, kept), path)
         print("Kept in", rel(history))
     delete(paths.RUN)
+    paths.forget(paths.RUN)
     if shared:
         delete(SHARED_SPRITES)
     left = [paths.run_name(folder) for folder in paths.runs()]

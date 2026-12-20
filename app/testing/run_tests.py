@@ -193,6 +193,8 @@ def without_folders(text):
             text = re.sub(re.escape(form) + r"(?:\\{1,4}|/)" + copy, "[copy]", text, flags=re.IGNORECASE)
             text = re.sub(re.escape(form), name, text, flags=re.IGNORECASE)
     text = re.sub(copy, "[copy]", text)
+    # any other folder of a user, also when pytest has shortened it (C:\Users\JF...)
+    text = re.sub(r"(?i)\b([a-z]:(?:\\{1,4}|/)Users(?:\\{1,4}|/))(?!\[)[^\\/\s'\"&<>]+", r"\1[user]", text)
     user = getpass.getuser()
     return re.sub(re.escape(user), "[user]", text, flags=re.IGNORECASE) if len(user) > 2 else text
 

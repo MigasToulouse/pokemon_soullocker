@@ -173,6 +173,7 @@ def test_reset_deletes_everything_if_asked(new_run, answers):
     reset.run()
     assert not paths.runs()
     assert not os.path.exists(settings.SHARED_SPRITES) and not os.path.exists(settings.HISTORY)
+    assert not os.path.exists(settings.ACTIVE_RUN)          # it named the run that was removed
 
 
 def test_reset_only_removes_the_active_run(new_run, answers):
@@ -181,6 +182,23 @@ def test_reset_only_removes_the_active_run(new_run, answers):
     answers("no", "no", "reset")
     reset.run()
     assert [paths.run_name(folder) for folder in paths.runs()] == ["Red"]
+    assert not os.path.exists(settings.ACTIVE_RUN)
+
+
+def test_reset_leaves_the_choice_of_another_run(new_run, answers):
+    new_run("Red")
+    new_run("Emerald")
+    new_run("Crystal")
+    switch_run.run("emerald")
+    answers("no", "no", "reset")
+    reset.run()                                             # Emerald
+    switch_run.run("red")
+    paths.use("Crystal")                                    # as if Crystal was reset while Red was the active run
+    answers("no", "no", "reset")
+    reset.run()
+    assert [paths.run_name(folder) for folder in paths.runs()] == ["Red"]
+    with open(settings.ACTIVE_RUN, encoding="utf-8") as f:
+        assert f.read().strip() == "Red_run_generated"
 
 
 # ---------- switch_run ----------
