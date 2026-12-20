@@ -5,7 +5,7 @@ Every mode draws the same table, in PNG: `Pokémon 1 | Nickname | Pokémon 2 | L
 ## Layout
 
 - Ten pairs make a block. The next ten go in a new block on the right, and after five blocks a new row of blocks starts below.
-- The level cap goes across the top, in box and gym modes.
+- The name of the game goes across the top: the romhack's or, without one, the base game's. A long name is drawn smaller, to fit. Below it, in box and gym modes, goes the level cap.
 - Gym mode adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.
 
 ## How a pair is drawn

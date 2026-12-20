@@ -1,4 +1,4 @@
-"""Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the cap on top.
+"""Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the game and the cap on top.
 The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
 next leader's Pokémon, or the lowest if upper_cap is false."""
 import os
@@ -48,4 +48,4 @@ def run():
         run_config.save(config)
     # winners are only marked with the optional rule that bans them, chosen in init_run
     winners = progress.get("winners", ()) if config["rules"].get("winners_banned") else ()
-    render(rows, paths.BOX_IMAGE, title=f"Lvl cap {level_cap}", winners=winners)
+    render(rows, paths.BOX_IMAGE, level_cap=level_cap, winners=winners)

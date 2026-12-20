@@ -131,6 +131,8 @@
     "sprite_box": 220,
     "title_h": 170,
     "title_size": 110,
+    "level_cap_h": 110,
+    "level_cap_size": 76,
     "header_h": 470,
     "rows_per_block": 10,
     "blocks_per_row": 5,

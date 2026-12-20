@@ -12,17 +12,26 @@ Check the [requirements](doc/sw_description/setup/requirements.md) first: you ma
 
 ## Examples
 
-From a run of Pokémon Emerald:
+Each one is from a run of a different game:
 
-| Box | Encounters |
-|:---:|:---:|
-| ![Box with ten pairs](doc/examples/box.png) | ![Eight places without both Pokémon](doc/examples/encounters.png) |
-| Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (`?`). Gold marks the winners, only with an [optional rule](#optional-rule-ban-the-winners). | The places where one of you, or both, still has to catch something. |
-
-| Gym | Elite Four |
-|:---:|:---:|
-| ![Four pairs against Roxanne](doc/examples/gym.png) | ![Six pairs against the Elite Four](doc/examples/elite_four.png) |
-| The team against a leader, with the level cap and the medal. | The team for the final battles, with the champion in the centre. |
+<table>
+  <tr>
+    <th width="50%" align="center">Box (Crystal)</th>
+    <th width="50%" align="center">Encounters (SoulSilver)</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="doc/examples/box.png" width="258" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with an <a href="#optional-rule-ban-the-winners">optional rule</a>.</td>
+    <td align="center" valign="top"><img src="doc/examples/encounters.png" width="268" alt="Eight places without both Pokémon"><br>The places where one of you, or both, still has to catch something.</td>
+  </tr>
+  <tr>
+    <th width="50%" align="center">Gym (X)</th>
+    <th width="50%" align="center">Elite Four (Sword)</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="doc/examples/gym.png" width="256" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
+    <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="256" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
+  </tr>
+</table>
 
 ## Get the program
 

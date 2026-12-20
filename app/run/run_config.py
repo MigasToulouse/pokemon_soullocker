@@ -54,6 +54,11 @@ def load():
         sys.exit(f'{rel(paths.RUN_CONFIG)} is not valid ({e}). Use reset and then init_run.')
 
 
+def game_name(config):
+    """The name shown in the images: the romhack's or, without one, the base game's."""
+    return config.get("romhack_name") or GAMES[config["game"]]["name"]
+
+
 def valid_level(value):
     return type(value) is int and LEVEL_MIN <= value <= LEVEL_MAX
 

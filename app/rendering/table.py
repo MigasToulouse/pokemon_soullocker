@@ -15,7 +15,8 @@ from ..imaging import fit, fit_sprite, greyscale
 from ..run import run_config
 from .background import grass_background
 from .sparkles import add_sparkles
-from .style import (BLOCKS_PER_ROW, BLOCK_GAP, BLOOD_RED, COL_W, DARK_GREEN, HEADER_H, LOC_SIZE,
+from .style import (BLOCKS_PER_ROW, BLOCK_GAP, BLOOD_RED, COL_W, CUT_YELLOW, DARK_GREEN, HEADER_H,
+                    LEVEL_CAP_H, LEVEL_CAP_SIZE, LOC_SIZE,
                     MISSED_GREY, NICK_SIZE, ROWS_PER_BLOCK, ROW_H, SPRITE_BOX, TEXT_COLOR, TEXT_MARGIN,
                     TITLE_H, TITLE_SIZE, TOMBSTONE_H, VS_H, W, WINNER_GOLD, WINNER_H)
 from .text import cached_font, draw_baseline_text, draw_fitted_text, load_font
@@ -64,20 +65,21 @@ def draw_placeholder(d, cx, cy, name):
            font=cached_font(24, True), fill=(120, 150, 130), anchor="mm")
 
 
-def render(rows, output_name, leader=None, draw_unknown=True, title=None, winners=()):
+def render(rows, output_name, leader=None, draw_unknown=True, level_cap=None, winners=()):
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
     draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
     winners = nicknames of the pairs that have won a gym, drawn in gold unless they're dead.
-    title = text in a strip across the top, above every block."""
+    A strip across the top, above every block, has the name of the game and, if there's one, the level_cap."""
+    run = run_config.load()
     blocks = [rows[k:k + ROWS_PER_BLOCK] for k in range(0, len(rows), ROWS_PER_BLOCK)] or [[]]
     across = min(len(blocks), BLOCKS_PER_ROW)
     total_w = across * W + (across - 1) * BLOCK_GAP
     # every row of blocks is full height, except the last one if all its blocks are shorter
     block_row_h = HEADER_H + ROW_H * ROWS_PER_BLOCK + BLOCK_GAP
     last_row = (len(blocks) - 1) // BLOCKS_PER_ROW
-    top = TITLE_H if title else 0
+    top = TITLE_H + (LEVEL_CAP_H if level_cap else 0)
     rows_h = top + last_row * block_row_h + HEADER_H + ROW_H * len(blocks[last_row * BLOCKS_PER_ROW])
     origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), top + b // BLOCKS_PER_ROW * block_row_h) for b in range(len(blocks))]
     H = rows_h + (VS_H if leader else 0) + 30
@@ -86,8 +88,7 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None, winner
     # ---- translucent layers (header and cards of each block) ----
     layer = Image.new("RGBA", (total_w, H), (0, 0, 0, 0))
     dl = ImageDraw.Draw(layer)
-    if title:
-        dl.rectangle((0, 0, total_w, top), fill=(12, 55, 35, 235))
+    dl.rectangle((0, 0, total_w, top), fill=(12, 55, 35, 235))
     for (ox, oy), block in zip(origins, blocks):
         dl.rectangle((ox, oy, ox + W, oy + HEADER_H), fill=(20, 90, 55, 205))
         for i in range(len(block)):
@@ -97,8 +98,11 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None, winner
                                  fill=(255, 255, 255, 185 if i % 2 == 0 else 165))
     img.alpha_composite(layer)
     d = ImageDraw.Draw(img)
-    if title:
-        d.text((total_w / 2, top / 2), title, font=load_font(TITLE_SIZE), fill="white", anchor="mm")
+    draw_fitted_text(d, total_w / 2, TITLE_H / 2, run_config.game_name(run), TITLE_SIZE, total_w - 4 * TEXT_MARGIN,
+                     TITLE_H - 2 * TEXT_MARGIN, "white")
+    if level_cap:
+        d.text((total_w / 2, TITLE_H + LEVEL_CAP_H * 0.35), f"Lvl cap {level_cap}", font=load_font(LEVEL_CAP_SIZE),
+               fill=CUT_YELLOW, anchor="mm")
     xs = [sum(COL_W[:i]) for i in range(4)]
     base_cxs = [xs[i] + COL_W[i] / 2 for i in range(4)]
 
@@ -107,7 +111,6 @@ def render(rows, output_name, leader=None, draw_unknown=True, title=None, winner
     header_baseline = HEADER_H - 30                 # common baseline of the header texts
     text_h = header_font.getbbox("ÉPg")[3] - header_font.getbbox("ÉPg")[1]
     image_area = (15, header_baseline - text_h - 20)  # space for the images above the text
-    run = run_config.load()
     players = run["players"]
     trainers = {}
     for col, player in ((0, players[0]), (2, players[1])):

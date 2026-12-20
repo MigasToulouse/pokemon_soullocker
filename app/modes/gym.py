@@ -158,4 +158,4 @@ def run():
         output = paths.ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower())
     else:
         output = paths.GYM_IMAGE.format(number=number, name=safe_filename(name))
-    render(team, output, (number, name), title=level_cap and f"Lvl cap {level_cap}")
+    render(team, output, (number, name), level_cap=level_cap)

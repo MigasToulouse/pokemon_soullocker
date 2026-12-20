@@ -10,7 +10,7 @@ EXTRA_FILES = {"README.md": "doc/README.md", "ToDo.md": "doc/ToDo.md", "player_g
                "LICENSE.txt": "LICENSE", "extra.css": "doc/doc_site/extra.css"}
 # text in those files -> what it is in the site: links, and the title of the guide
 LINKS = {"README.md": {"](sw_description/": "](", "](../readme.md)": "](player_guide.md)"},
-         "player_guide.md": {"](doc/sw_description/": "](", "](doc/": "](", "](LICENSE)": "](LICENSE.txt)",
+         "player_guide.md": {"](doc/sw_description/": "](", "](doc/": "](", 'src="doc/': 'src="', "](LICENSE)": "](LICENSE.txt)",
                              "# Pokémon Soullocker\n": "# Player guide\n"}}
 
 

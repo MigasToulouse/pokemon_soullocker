@@ -1,6 +1,6 @@
 # Box mode
 
-Draws every pair with a nickname, alive or dead, in `images/box.png`, with the level cap across the top.
+Draws every pair with a nickname, alive or dead, in `images/box.png`, with the name of the game and the level cap across the top.
 
 **Needs:** a finished `init_run` and at least one row with a nickname.
 

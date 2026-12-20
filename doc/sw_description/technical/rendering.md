@@ -11,7 +11,7 @@ flowchart TD
     box & gym & enc --> render["rendering/table.py<br/>render()"]
     render --> layout["Split into blocks of 10<br/>and work out the size"]
     layout --> bg["Grass background<br/>background.py"]
-    bg --> cards["Level cap strip,<br/>headers and row cards"]
+    bg --> cards["Strip with the game and the level cap,<br/>headers and row cards"]
     cards --> fetch["Download any<br/>missing Pokémon"]
     fetch --> cells["Draw each row:<br/>Pokémon, nickname, location"]
     cells --> isgym{"Is there<br/>a leader?"}
