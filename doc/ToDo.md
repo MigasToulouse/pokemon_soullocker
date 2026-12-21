@@ -6,6 +6,7 @@
 - Improve efficiency
 - Start front-end
 - Best moments, based on videos.
+- Make `doc/examples/summary.png` again from a whole run of X: its gym images still have the old banner, without Get Ready!, the Poké Ball over the medal or the end images of gym_finish
 
 ## Maps of encounters mode
 
