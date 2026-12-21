@@ -692,7 +692,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1779,7 +1779,7 @@
 <td>The table is drawn without it. If it's a map, only the list of encounters is made.</td>
 </tr>
 <tr>
-<td>No level cap has been saved (gym mode)</td>
+<td>No level cap has been saved (gym_start)</td>
 <td>The image is made without it.</td>
 </tr>
 </tbody>
@@ -1835,11 +1835,19 @@
 </tr>
 <tr>
 <td><code>No pair can be chosen</code></td>
-<td>Every pair is dead, incomplete or, only with the winners clause, already used.</td>
+<td>Every pair is dead, incomplete or, only with the tributes clause, a tribute.</td>
+</tr>
+<tr>
+<td><code>Finish the gym against ... first, with gym_finish</code></td>
+<td>A gym was started with gym_start and not finished. Use gym_finish after the fight, or gym_start with the same leader to change its team.</td>
+</tr>
+<tr>
+<td><code>There's no gym to finish</code></td>
+<td>gym_finish was used without a gym started: use gym_start first.</td>
 </tr>
 <tr>
 <td><code>there are no leaders left</code></td>
-<td>Every leader has a team. Empty one to repeat it.</td>
+<td>Every leader's gym is finished. Empty a team to repeat it.</td>
 </tr>
 <tr>
 <td><code>these Python packages are missing</code></td>

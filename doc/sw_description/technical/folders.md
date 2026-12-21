@@ -9,7 +9,7 @@ pyproject.toml, uv.lock             the Python packages and their exact versions
 app/                                the program
     config.json                     settings
     static/                         files that come with the program
-        images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, winner
+        images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, medal of a tribute
         maps/                       the region maps of encounters mode
         data/                       games.json, leaders_levels.json, location_encounters.json, region_maps.json
     core/ run/ downloads/           the code (see the modules diagram)
@@ -20,7 +20,7 @@ app/                                the program
     resources/
         run_data/
             pokemon_list.xlsx       the pairs, filled in by the players
-            gym_list.xlsx           the team against each leader, filled in by gym mode
+            gym_list.xlsx           the team against each leader and its result, filled in by gym_start and gym_finish
             run_config.json         the run's settings and progress
         sprites/
             leaders/                gym<n>_<leader>.png + elite_four.png
@@ -36,7 +36,7 @@ shared_sprites/                     the Pokémon, shared by every run; filled by
     pokemon/                        <pokemon>.png + pokedex.json (name -> number)
     shiny/                          <pokemon>_shiny.png
     cemetery/                       greyscale Pokémon, for dead pairs
-    winners/                        <pokemon>_winner.png, golden Pokémon
+    winners/                        <pokemon>_winner.png, golden Pokémon (tributes)
 
 .active_run                         the run in use, written by init_run and switch_run; end_run deletes it with its run, clean_project always
 

@@ -783,7 +783,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1785,8 +1785,8 @@
 <td>Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader.</td>
 </tr>
 <tr>
-<td><strong>Winner</strong></td>
-<td>A pair with a place in a leader's saved team. It only matters with the optional <a href="init_run.html#the-optional-clauses">winners clause</a>, which bans them from fighting again. The childhood friend clause leaves the starter pair out of them.</td>
+<td><strong>Tribute</strong></td>
+<td>A pair of a gym's team banned from every later gym. Only with the optional <a href="init_run.html#the-optional-clauses">tributes clause</a>: 3 after each gym, chosen by the players and drawn, deaths taking their place. With the childhood friend clause, the starter can't be one.</td>
 </tr>
 <tr>
 <td><strong>Level cap</strong></td>
@@ -1847,7 +1847,7 @@
 <h2 id="life-of-a-run">Life of a run<a class="headerlink" href="#life-of-a-run" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>init_run</code>, once. The first time you use the program, the dev command <code>init</code> goes before it.</li>
-<li>While playing: fill in the pairs in Excel, then use <code>box</code>, <code>gym</code> and <code>encounters</code> as often as you like, in any order.</li>
+<li>While playing: fill in the pairs in Excel, then use <code>box</code> and <code>encounters</code> as often as you like, in any order, and <code>gym_start</code> before each leader and <code>gym_finish</code> after it.</li>
 <li><code>end_run</code>, when it's over: it makes the summary image and removes the run.</li>
 </ol>
 <p>You can have several runs at once: use <code>init_run</code> for each one, and <a href="switch_run.html">switch_run</a> to go from one to another.</p>
@@ -1860,7 +1860,7 @@
     [*] --&gt; Clean
     Clean --&gt; Unfinished: init_run creates the folders
     Unfinished --&gt; Ready: init_run saves run_config.json
-    Ready --&gt; Ready: box, gym, encounters
+    Ready --&gt; Ready: box, gym_start, gym_finish, encounters
     Ready --&gt; Clean: end_run
     Unfinished --&gt; Clean: end_run</code></pre>
 <p>The program works out the state of each run from the files:</p>
@@ -1886,7 +1886,7 @@
 <tr>
 <td>Run ready</td>
 <td>There's a valid <code>run_config.json</code></td>
-<td><code>box</code>, <code>gym</code>, <code>encounters</code>, <code>end_run</code></td>
+<td><code>box</code>, <code>gym_start</code>, <code>gym_finish</code>, <code>encounters</code>, <code>end_run</code></td>
 </tr>
 </tbody>
 </table>

@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_adebc8a9b0574ea2_progress_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-21 13:49 +0100
+            created at 2026-12-21 17:45 +0100
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -187,7 +187,7 @@
     <p class="run"><span class="n"><a id="t105" href="#t105">105</a></span><span class="t">    <span class="nam">LEADER_SPRITES</span> <span class="op">=</span> <span class="nam">folder</span><span class="op">(</span><span class="str">&quot;leader_sprites&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t106" href="#t106">106</a></span><span class="t">    <span class="nam">TRAINER_SPRITES</span> <span class="op">=</span> <span class="nam">folder</span><span class="op">(</span><span class="str">&quot;trainer_sprites&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t107" href="#t107">107</a></span><span class="t">    <span class="nam">MEDAL_SPRITES</span> <span class="op">=</span> <span class="nam">folder</span><span class="op">(</span><span class="str">&quot;medal_sprites&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">    <span class="nam">IMAGES</span> <span class="op">=</span> <span class="nam">folder</span><span class="op">(</span><span class="str">&quot;images&quot;</span><span class="op">)</span>                           <span class="com"># the images made by box, gym and encounters</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t108" href="#t108">108</a></span><span class="t">    <span class="nam">IMAGES</span> <span class="op">=</span> <span class="nam">folder</span><span class="op">(</span><span class="str">&quot;images&quot;</span><span class="op">)</span>                           <span class="com"># the images made by box, gym_start and encounters</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t109" href="#t109">109</a></span><span class="t">    <span class="nam">GYMS</span> <span class="op">=</span> <span class="nam">folder</span><span class="op">(</span><span class="str">&quot;gyms&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t110" href="#t110">110</a></span><span class="t">    <span class="nam">FOLDERS</span> <span class="op">=</span> <span class="op">[</span><span class="nam">RUN</span><span class="op">,</span> <span class="nam">RESOURCES</span><span class="op">,</span> <span class="nam">RUN_DATA</span><span class="op">,</span> <span class="nam">SPRITES</span><span class="op">,</span> <span class="nam">LEADER_SPRITES</span><span class="op">,</span> <span class="nam">TRAINER_SPRITES</span><span class="op">,</span> <span class="nam">MEDAL_SPRITES</span><span class="op">,</span> <span class="nam">IMAGES</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t111" href="#t111">111</a></span><span class="t">               <span class="nam">GYMS</span><span class="op">]</span>                                    <span class="com"># created by init_run</span>&nbsp;</span><span class="r"></span></p>
@@ -205,7 +205,7 @@
     <p class="pln"><span class="n"><a id="t123" href="#t123">123</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t124" href="#t124">124</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t125" href="#t125">125</a></span><span class="t"><span class="key">def</span> <span class="nam">gym_image</span><span class="op">(</span><span class="nam">number</span><span class="op">:</span> <span class="nam">int</span> <span class="op">|</span> <span class="key">None</span><span class="op">,</span> <span class="nam">name</span><span class="op">:</span> <span class="nam">str</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">str</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t126" href="#t126">126</a></span><span class="t">    <span class="str">&quot;&quot;&quot;The image gym mode makes against a leader: gym&lt;number&gt;_&lt;name&gt;.png, or the Elite Four&#x27;s (number None).&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t126" href="#t126">126</a></span><span class="t">    <span class="str">&quot;&quot;&quot;The image gym_start makes against a leader: gym&lt;number&gt;_&lt;name&gt;.png, or the Elite Four&#x27;s (number None).&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t127" href="#t127">127</a></span><span class="t">    <span class="key">if</span> <span class="nam">number</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t128" href="#t128">128</a></span><span class="t">        <span class="key">return</span> <span class="nam">ELITE_FOUR_IMAGE</span><span class="op">.</span><span class="nam">format</span><span class="op">(</span><span class="nam">name</span><span class="op">=</span><span class="nam">safe_filename</span><span class="op">(</span><span class="nam">name</span><span class="op">)</span><span class="op">.</span><span class="nam">lower</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t129" href="#t129">129</a></span><span class="t">    <span class="key">return</span> <span class="nam">GYM_IMAGE</span><span class="op">.</span><span class="nam">format</span><span class="op">(</span><span class="nam">number</span><span class="op">=</span><span class="nam">number</span><span class="op">,</span> <span class="nam">name</span><span class="op">=</span><span class="nam">safe_filename</span><span class="op">(</span><span class="nam">name</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -222,7 +222,7 @@
             <a class="nav" href="z_adebc8a9b0574ea2_progress_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-21 13:49 +0100
+            created at 2026-12-21 17:45 +0100
         </p>
     </div>
 </footer>

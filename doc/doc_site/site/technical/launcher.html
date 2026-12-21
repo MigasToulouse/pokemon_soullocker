@@ -684,7 +684,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1790,7 +1790,7 @@
 </tr>
 <tr>
 <td><code>app/modes/</code></td>
-<td>One module per mode (<code>init_run.py</code>, <code>box.py</code>, <code>gym.py</code>, <code>encounters.py</code>, <code>switch_run.py</code>, <code>end_run.py</code>), each with a <code>run()</code> function. They work on the run.</td>
+<td>One module per mode (<code>init_run.py</code>, <code>box.py</code>, <code>gym_start.py</code>, <code>gym_finish.py</code>, <code>encounters.py</code>, <code>switch_run.py</code>, <code>end_run.py</code>), each with a <code>run()</code> function. They work on the run.</td>
 </tr>
 <tr>
 <td><code>app/dev_commands/</code></td>
@@ -1814,7 +1814,7 @@
 <li>Nothing is installed here. Only <code>init</code> and <code>install_dependencies</code> install packages, with uv (see <a href="../setup/packages.html">Packages</a>).</li>
 </ul>
 </li>
-<li><strong>Starts it:</strong> imports <code>app/modes/&lt;name&gt;.py</code> or <code>app/dev_commands/&lt;name&gt;.py</code> and calls its <code>run()</code>. The modules that need those packages are imported only now. Box, Gym and Encounters stop with a message if init_run hasn't been used yet, which they detect because <code>run_config.json</code> is missing.</li>
+<li><strong>Starts it:</strong> imports <code>app/modes/&lt;name&gt;.py</code> or <code>app/dev_commands/&lt;name&gt;.py</code> and calls its <code>run()</code>. The modules that need those packages are imported only now. Box, gym_start, gym_finish and Encounters stop with a message if init_run hasn't been used yet, which they detect because <code>run_config.json</code> is missing.</li>
 </ol>
 <p>The settings are read before anything else, from <code>app/config.json</code> and <code>app/static/data/games.json</code>, by <code>app/core/settings.py</code>. Everything in <code>app/core/</code> uses only the standard library, so it works even before the dependencies are installed.</p>
 

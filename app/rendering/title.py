@@ -1,4 +1,4 @@
-"""The strip across the top of every image, with the name of the game and, in box and gym modes, the level cap."""
+"""The strip across the top of every image, with the name of the game and, in box and gym_start, the level cap."""
 from __future__ import annotations
 
 from PIL import Image, ImageDraw

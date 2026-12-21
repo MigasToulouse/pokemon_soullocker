@@ -561,10 +561,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause" class="md-nav__link">
+  <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Optional clauses: the winners clause and the childhood friend clause
+        Optional clauses: the tributes clause and the childhood friend clause
       
     </span>
   </a>
@@ -891,7 +891,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1863,10 +1863,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause" class="md-nav__link">
+  <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Optional clauses: the winners clause and the childhood friend clause
+        Optional clauses: the tributes clause and the childhood friend clause
       
     </span>
   </a>
@@ -1990,7 +1990,7 @@
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
+    <td align="center" valign="top"><img src="examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the tributes, only with the optional <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">tributes clause</a>.</td>
     <td align="center" valign="top"><img src="examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -2022,7 +2022,7 @@
 <li><strong>Answer its questions.</strong> Press Enter to accept a suggested answer:<ul>
 <li>the base game, and the name of the romhack if you play one (up to 50 characters)</li>
 <li>up to which generation there are Pokémon</li>
-<li>the clauses: if the level cap is each leader's lowest or highest level, and if you want the <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause">optional ones</a></li>
+<li>the clauses: if the level cap is each leader's lowest or highest level, and if you want the <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">optional ones</a></li>
 <li>the gender and name of each player</li>
 </ul>
 </li>
@@ -2054,8 +2054,12 @@
 <td>Makes the image of all your pairs</td>
 </tr>
 <tr>
-<td><code>gym</code></td>
-<td>Saves your team for a leader and makes its image</td>
+<td><code>gym_start</code></td>
+<td>Before a gym: saves your team for a leader and makes its image</td>
+</tr>
+<tr>
+<td><code>gym_finish</code></td>
+<td>After a gym: marks the pairs that died and, with the tributes clause, decides the tributes</td>
 </tr>
 <tr>
 <td><code>encounters</code></td>
@@ -2136,6 +2140,10 @@
 <td><code>-f</code> or <code>-m</code> after its name: <code>Pikachu-f</code>, or <code>Pikachu-f*</code> if it's shiny too</td>
 </tr>
 <tr>
+<td>it's a regional form</td>
+<td><code>-a</code> (Alola), <code>-g</code> (Galar), <code>-h</code> (Hisui) or <code>-p</code> (Paldea) after its name: <code>Meowth-g</code> for Galarian Meowth, <code>Meowth-g*</code> if it's shiny too, and <code>Meowth-g-f</code> with the gender after it. The drop-down list doesn't have them: type them in the cell</td>
+</tr>
+<tr>
 <td>a pair has died</td>
 <td><code>+</code> after its nickname: <code>Rocky+</code></td>
 </tr>
@@ -2167,9 +2175,14 @@
 <td><code>images/box.png</code></td>
 </tr>
 <tr>
-<td><code>gym</code></td>
+<td><code>gym_start</code></td>
 <td>The leader, and up to 6 nicknames separated by commas</td>
 <td>In <code>images/gyms</code></td>
+</tr>
+<tr>
+<td><code>gym_finish</code></td>
+<td>The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose</td>
+<td>Nothing: it writes the result in <code>gym_list.xlsx</code></td>
 </tr>
 <tr>
 <td><code>encounters</code></td>
@@ -2178,20 +2191,47 @@
 </tr>
 </tbody>
 </table>
-<p>A typical round is <code>box</code> to see the level cap, <code>gym</code> before each leader, and <code>box</code> again after it: the level cap moves on to the next leader, even if you had typed your own.</p>
-<h3 id="optional-clauses-the-winners-clause-and-the-childhood-friend-clause">Optional clauses: the winners clause and the childhood friend clause<a class="headerlink" href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause" title="Permanent link">&para;</a></h3>
+<p>A typical round is <code>box</code> to see the level cap, <code>gym_start</code> before each leader, <code>gym_finish</code> after the fight, and <code>box</code> again: the level cap moves on to the next leader, even if you had typed your own. You can't start another gym until you finish the one you started, and until then <code>box</code>, <code>encounters</code> and the menu remind you to use <code>gym_finish</code>.</p>
+<h3 id="optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">Optional clauses: the tributes clause and the childhood friend clause<a class="headerlink" href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause" title="Permanent link">&para;</a></h3>
 <p>They aren't usual Nuzlocke rules, but extras of this program. <code>init_run</code> asks about them when you start the run, and they're off unless you say yes.</p>
 <ul>
-<li><strong>The winners clause</strong> makes a run harder: a pair that has fought a leader can't fight another one, and <code>box</code> draws it in gold. Without it, you can use the same pairs against every leader and nothing is drawn in gold.</li>
-<li><strong>The childhood friend clause</strong> is only asked if you take the winners clause, as it changes it: your starter pair (the one at <code>Starter</code> in the list) is never a winner. It can fight every leader, and it's never drawn in gold.</li>
+<li><strong>The tributes clause</strong> makes a run harder. After every gym, <code>gym_finish</code> takes three pairs of the team as tributes: they can't fight any later leader, and <code>box</code> draws them in gold. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one:</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Deaths</th>
+<th>Tributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>one chosen by each player, and one drawn</td>
+</tr>
+<tr>
+<td>1</td>
+<td>one chosen by both of you, and one drawn</td>
+</tr>
+<tr>
+<td>2</td>
+<td>only the drawn one</td>
+</tr>
+<tr>
+<td>3 or more</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Without it, you can use the same pairs against every leader and nothing is drawn in gold.
+- <strong>The childhood friend clause</strong> is only asked if you take the tributes clause, as it changes it: your starter pair (the one at <code>Starter</code> in the list) can't be chosen as a tribute, and it's a joker in the draw. If the draw falls on it, there's no random tribute that time.</p>
 <h2 id="have-several-runs">Have several runs<a class="headerlink" href="#have-several-runs" title="Permanent link">&para;</a></h2>
 <p>You can play several at once, for example one with each friend:</p>
 <ul>
 <li><strong>Start another one</strong> with <code>init_run</code>. The ones you have stay as they are, and the new one is the one in use.</li>
 <li><strong>Change to another</strong> with <code>switch_run</code>, and choose it from the list. Or go straight to it with its name: <code>switch_run emerald</code>.</li>
 </ul>
-<p><code>box</code>, <code>gym</code>, <code>encounters</code> and <code>end_run</code> always work on the run in use. If you have several, they say which one it is before they start.</p>
+<p><code>box</code>, <code>gym_start</code>, <code>gym_finish</code>, <code>encounters</code> and <code>end_run</code> always work on the run in use. If you have several, they say which one it is before they start.</p>
 <p>Each run has its own folder, so nothing you do in one changes the others. With Emerald and the romhack Radical Red:</p>
 <div class="highlight"><pre><span></span><code>Emerald_run_generated/
     resources/run_data/pokemon_list.xlsx        your pairs in Emerald
@@ -2242,8 +2282,9 @@ Radical_Red_run_generated/
 <p><strong>It says a file is locked.</strong> It's open in Excel or an image viewer. Close it and press Enter.</p>
 <p><strong>It says a list can't be read.</strong> It was damaged, or saved in another format. Restore it from a copy, or open it in Excel and save it as an Excel workbook (<code>.xlsx</code>).</p>
 <p><strong>A pair isn't in the image.</strong> Check that it has a nickname and that you saved the Excel file.</p>
-<p><strong>I can't choose a pair for a gym.</strong> The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the winners clause.</p>
-<p><strong>I chose the wrong team.</strong> Use <code>gym</code> again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
+<p><strong>I can't choose a pair for a gym.</strong> The program says why: it's dead, a Pokémon is missing, or it was a tribute and you turned on the tributes clause.</p>
+<p><strong>I chose the wrong team.</strong> Use <code>gym_start</code> again and choose the same leader: the new team replaces the old one, and the gym has to be finished again with <code>gym_finish</code>. If every leader is finished, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
+<p><strong>It says to finish a gym first.</strong> You started one with <code>gym_start</code> and haven't used <code>gym_finish</code> after the fight. Use it, or <code>gym_start</code> with the same leader to change its team.</p>
 <p><strong>An image is missing or I don't like it.</strong> Save your own over it, a Pokémon in <code>shared_sprites/pokemon</code> and the rest in <code>resources/sprites</code>, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.</p>
 <p><strong>The background of an image isn't removed well.</strong> Type <code>soullocker install_dependencies</code> and say yes to <code>rembg</code>, then make the image again.</p>
 <p><strong><code>init_run</code> was interrupted.</strong> Use <code>end_run</code>, then <code>init_run</code> again.</p>

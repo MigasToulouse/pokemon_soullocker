@@ -1,5 +1,6 @@
 """run_data/run_config.json: the game, the players, the rules and the leaders of this run, written by init_run, and
-its progress, kept up to date by later modes: level_cap (box) and winners (gym)."""
+its progress, kept up to date by later modes: level_cap (box and gym_finish), tributes (gym_finish) and started
+(the gym started and not finished, for the menu, which can't read gym_list.xlsx)."""
 from __future__ import annotations
 
 import json
@@ -17,6 +18,7 @@ Leader = Tuple[Optional[int], str]     # (gym number, name). The Elite Four has 
 ELITE_FOUR = "Elite Four"      # its name, unless the game has elite_four_name
 
 NOT_SET_UP = "There's no run yet. Use init_run first."
+GYM_STARTED = "The gym against {} was started: use gym_finish after the fight."
 NOT_FINISHED = "This run wasn't finished: init_run was interrupted. Use end_run, and then init_run again."
 
 
@@ -64,6 +66,17 @@ def load() -> Config:
         sys.exit(NOT_FINISHED if paths.runs() else NOT_SET_UP)
     except Exception as e:
         sys.exit(f'{rel(paths.RUN_CONFIG)} is not valid ({e}). Use end_run and then init_run.')
+
+
+def started_gym() -> str | None:
+    """progress.started of the active run, for the menu: the leader whose gym is started, or None. Never stops: the
+    menu works without a run, or with one that isn't valid."""
+    try:
+        with open(paths.RUN_CONFIG, encoding="utf-8") as f:
+            started = json.load(f)["progress"].get("started")
+        return started if isinstance(started, str) else None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def _file_name(name: object) -> bool:

@@ -1,6 +1,6 @@
 # The run: `run_config.json`
 
-`resources/run_data/run_config.json`, in the folder of the run, records everything init_run mode chose and generated. Box, Gym and Encounters modes read it instead of asking again.
+`resources/run_data/run_config.json`, in the folder of the run, records everything init_run mode chose and generated. Box, gym_start, gym_finish and Encounters read it instead of asking again.
 
 | Key | Contents |
 |---|---|
@@ -10,13 +10,14 @@
 | `generations` | The generation chosen: the run includes every Pokémon up to it. |
 | `players` | For each player: `name`, `gender`, and `image` (the trainer image's file). |
 | `rules` | The clauses chosen in init_run. They don't change during the run. |
-| `rules.winners_banned` | The winners clause, `false` unless it was turned on. `true` if a pair used against a leader can't be used against another one. |
-| `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the winners clause). `true` if the starter pair is never a winner. Runs of earlier versions may not have it: they count as `false`. |
+| `rules.tributes` | The tributes clause, `false` unless it was turned on. `true` if 3 pairs of each gym's team become tributes, banned from the later gyms. Runs of earlier versions have `winners_banned` instead, which isn't read: the clause counts as off. |
+| `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the tributes clause). `true` if the starter pair can't be chosen as a tribute and is a joker in the draw. Runs of earlier versions may not have it: they count as `false`. |
 | `rules.upper_cap` | `true` if the level cap is the highest level among each leader's Pokémon, `false` if it's the lowest. |
 | `progress` | What the other modes keep up to date. |
-| `progress.level_cap` | The level cap: the last one entered in Box mode, and the next leader's after each gym. `null` until Box or Gym is used. |
-| `progress.custom_cap` | `true` if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to `false`. Runs of earlier versions may not have it: they count as `false`. |
-| `progress.winners` | The nicknames in `gym_list.xlsx`, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if `rules.winners_banned` is `true`. Without the starter pair if `rules.childhood_friend` is `true`. |
+| `progress.level_cap` | The level cap: the last one entered in Box mode, and the next leader's after each gym. `null` until box or gym_finish is used. |
+| `progress.custom_cap` | `true` if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to `false` (gym_finish). Runs of earlier versions may not have it: they count as `false`. |
+| `progress.started` | The leader whose gym was started with gym_start and isn't finished, or `null`. A copy of what `gym_list.xlsx` says, kept up to date by gym_start, gym_finish, box and encounters, for the menu, which can't read Excel. Runs of earlier versions may not have it. |
+| `progress.tributes` | The nicknames that are `Chosen` or `Random` in the Banned column of `gym_list.xlsx`, without repeating any. init_run writes it empty, and gym_finish updates it. Box only marks them if `rules.tributes` is `true`. |
 | `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
 
 `levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. In a romhack they're the base game's, and box says so. Changing them here only affects this run.
@@ -37,14 +38,15 @@ A run made by an earlier version, with another structure, can't be used: the mod
     {"name": "Beto", "gender": "girl", "image": "soulsilver_trainer_girl.png"}
   ],
   "rules": {
-    "winners_banned": false,
+    "tributes": false,
     "childhood_friend": false,
     "upper_cap": true
   },
   "progress": {
     "level_cap": 17,
     "custom_cap": false,
-    "winners": ["Champ", "Ruby"]
+    "tributes": ["Champ", "Ruby"],
+    "started": null
   },
   "leaders": [
     {"number": 1, "name": "Falkner", "levels": {"min": 9, "max": 13}, "image": "gym1_falkner.png"},

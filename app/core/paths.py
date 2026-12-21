@@ -105,7 +105,7 @@ def use(name: str) -> None:
     LEADER_SPRITES = folder("leader_sprites")
     TRAINER_SPRITES = folder("trainer_sprites")
     MEDAL_SPRITES = folder("medal_sprites")
-    IMAGES = folder("images")                           # the images made by box, gym and encounters
+    IMAGES = folder("images")                           # the images made by box, gym_start and encounters
     GYMS = folder("gyms")
     FOLDERS = [RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES,
                GYMS]                                    # created by init_run
@@ -123,7 +123,7 @@ def use(name: str) -> None:
 
 
 def gym_image(number: int | None, name: str) -> str:
-    """The image gym mode makes against a leader: gym<number>_<name>.png, or the Elite Four's (number None)."""
+    """The image gym_start makes against a leader: gym<number>_<name>.png, or the Elite Four's (number None)."""
     if number is None:
         return ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower())
     return GYM_IMAGE.format(number=number, name=safe_filename(name))

@@ -22,6 +22,7 @@ In the rows with a location, both Pokémon cells have a **drop-down list** with 
 |---|---|---|
 | `Onix*` | Pokémon | Shiny |
 | `Pikachu-f`, `Meowstic-m` | Pokémon | Female or male: its own image, if it looks different. With both marks, `Pikachu-f*`. `Nidoran-f` and `Nidoran-m` are the two Nidoran, as `Nidoran♀` and `Nidoran♂`. |
+| `Meowth-g`, `Diglett-a` | Pokémon | Regional form: `-a` Alola, `-g` Galar, `-h` Hisui, `-p` Paldea, in capitals or not. It goes before the other marks: `Meowth-g-f*`. The drop-down list only has the species, so type it. PokeAPI's own name (`Diglett-Alola`) works too. |
 | `?`, or nothing | Pokémon | Not caught yet |
 | `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
 | `MISSED` | Nickname, exactly like this, in capitals | Missed encounter |
@@ -31,7 +32,7 @@ The same rules are written as hints to the right of the list. `Unown` is an ordi
 
 ### What each mode does with a row
 
-| Row | box | gym | encounters |
+| Row | box | gym_start | encounters |
 |---|---|---|---|
 | Both Pokémon and a nickname | Drawn | Can be chosen | – |
 | One or both Pokémon missing, with a nickname | Drawn, with Unown "?" | Can't be chosen | Drawn, with a blank |
@@ -45,10 +46,11 @@ Completely empty rows are ignored.
 
 ## gym_list.xlsx: the teams
 
-Gym mode fills in this one. It has the same columns plus **Leader**, with 6 rows for each leader in the order they're fought.
+gym_start and gym_finish fill in this one. It has the same columns plus **Leader**, with 6 rows for each leader in the order they're fought, and **Banned**, the result of the gym.
 
-- A leader **has a saved team** if any of its rows has a nickname.
-- Gym mode writes in the leader's rows and never adds any, so **don't delete rows** or change the Leader column.
+- A leader's gym is **started** if any of its rows has a nickname, and **finished** once every pair of its team has a value in Banned: `Dead`, `Chosen`, `Random`, `Joker` or `No` (see [gym_finish](gym.md#3-the-result-in-the-lists)).
+- gym_start writes the team in the leader's rows and empties Banned; gym_finish writes Banned. Neither adds rows, so **don't delete rows** or change the Leader column.
 - To remove a team, empty its pairs and keep the Leader column.
-- Every pair in this list is a **winner**. That only matters with the [winners clause](init_run.md#the-optional-clauses), and the starter pair isn't one with the childhood friend clause.
-- The rows are a copy made when the team was saved. If the pair dies later, only `pokemon_list.xlsx` changes.
+- The pairs `Chosen` or `Random` are the **tributes**. That only matters with the [tributes clause](init_run.md#the-optional-clauses).
+- Lists made by earlier versions have no Banned header: gym_finish adds it.
+- The rows are a copy made when the team was saved. gym_finish marks the deaths in `pokemon_list.xlsx` too; a pair that dies later only changes there.

@@ -1,11 +1,11 @@
 # Rendering
 
-Box, gym and encounters all call `rendering.render()` for their table. Only what they give it changes.
+Box, gym_start and encounters all call `rendering.render()` for their table. Only what they give it changes.
 
 ```mermaid
 flowchart TD
-    box["box<br/>rows, level cap,<br/>winners (winners clause)"]
-    gym["gym<br/>team, level cap, leader"]
+    box["box<br/>rows, level cap,<br/>tributes (tributes clause)"]
+    gym["gym_start<br/>team, level cap, leader"]
     enc["encounters<br/>rows left, unknown ones blank"]
 
     box & gym & enc --> render["rendering/table.py<br/>render()"]

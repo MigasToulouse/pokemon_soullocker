@@ -8,7 +8,7 @@ import pytest
 from conftest import fill
 
 from app.core import files, paths, settings, static
-from app.modes import box, encounters, gym, init_run
+from app.modes import box, encounters, gym_finish, gym_start, init_run
 from app.run import lists, run_config
 
 
@@ -115,18 +115,22 @@ def test_box_without_pairs(new_run):
         box.run()
 
 
+@pytest.mark.parametrize("mode", ["gym_start", "gym_finish"])
 @pytest.mark.parametrize("name", ["pokemon_list", "gym_list"])
-def test_a_deleted_list_is_noticed(new_run, answers, name):
+def test_a_deleted_list_is_noticed(new_run, answers, name, mode):
     new_run()
     fill()
+    answers("", "Onyx")
+    gym_start.run()
     os.remove(paths.POKEMON_LIST if name == "pokemon_list" else paths.GYM_LIST)
     answers("")
     with pytest.raises(SystemExit, match="Can't find"):
-        gym.run()
+        (gym_start if mode == "gym_start" else gym_finish).run()
 
 
+@pytest.mark.parametrize("mode", ["gym_start", "gym_finish"])
 @pytest.mark.parametrize("name", ["pokemon_list", "gym_list"])
-def test_a_damaged_list_is_noticed(new_run, answers, name):
+def test_a_damaged_list_is_noticed(new_run, answers, name, mode):
     """Damaged, or another file saved with its name: the program says which one and what to do."""
     new_run()
     fill()
@@ -135,7 +139,19 @@ def test_a_damaged_list_is_noticed(new_run, answers, name):
         f.write(b"this isn't Excel")
     answers("")
     with pytest.raises(SystemExit, match=f"{name}.xlsx can't be read: it isn't an Excel file any more"):
-        gym.run()
+        (gym_start if mode == "gym_start" else gym_finish).run()
+
+
+def test_gym_finish_stops_if_rows_of_a_leader_were_deleted(new_run, answers):
+    new_run()
+    fill()
+    answers("", "Onyx")
+    gym_start.run()
+    wb = openpyxl.load_workbook(paths.GYM_LIST)
+    wb.worksheets[0].delete_rows(3, 1)
+    wb.save(paths.GYM_LIST)
+    with pytest.raises(SystemExit, match="Roxanne"):
+        gym_finish.run()
 
 
 def test_gym_stops_if_rows_of_a_leader_were_deleted(new_run):
@@ -145,7 +161,7 @@ def test_gym_stops_if_rows_of_a_leader_were_deleted(new_run):
     wb.worksheets[0].delete_rows(2, 1)
     wb.save(paths.GYM_LIST)
     with pytest.raises(SystemExit, match="Roxanne"):
-        gym.run()
+        gym_start.run()
 
 
 def test_odd_values_in_the_list_are_read_as_text(new_run, answers):

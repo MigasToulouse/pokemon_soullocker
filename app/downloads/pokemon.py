@@ -17,7 +17,7 @@ from PIL import Image
 from ..core.files import save_whole
 from ..core.log import log
 from ..core.naming import slug
-from ..core.pairs import split_gender
+from ..core.pairs import split_gender, split_region
 from ..core.progress import Progress
 from ..core.settings import (
     CEMETERY_SPRITES,
@@ -82,20 +82,39 @@ def _female_id(species: str) -> int:
         return _species_id(species)
 
 
+def _regional_id(species: str, region: str) -> int:
+    """The id of a species' form of that region: species-region on /pokemon/ (meowth-galar), or else the first of the
+    species' forms starting with it (tauros-paldea-combat-breed)."""
+    try:
+        return get_json(POKEAPI_POKEMON_URL.format(f"{species}-{region}"))["id"]
+    except Exception as e:
+        log.debug("%s-%s isn't a Pokémon of PokeAPI, looking among the forms of the species: %s", species, region, e)
+    forms = get_json(POKEAPI_SPECIES_URL.format(species)).get("varieties", [])
+    for form in forms:
+        if form["pokemon"]["name"].startswith(f"{species}-{region}-"):
+            return int(re.search(r"/(\d+)/?$", form["pokemon"]["url"]).group(1))
+    raise RuntimeError(f"{species} has no {region.capitalize()} form")
+
+
 def is_female(base: str) -> bool:
     return split_gender(slug(base))[1] == "female"
 
 
 def pokemon_id(base: str) -> int:
     """Pokédex (or form) id of a Pokémon name, from pokedex.json or else PokeAPI (then cached). With a gender mark:
-    the female's own form if it has one (Meowstic-f), or else the species, whose id is the male's."""
+    the female's own form if it has one (Meowstic-f), or else the species, whose id is the male's. With a regional mark
+    (before the gender's): the form of that region (Meowth-g)."""
     key = slug(base)
     with _pokedex_lock:
         pid = _load_pokedex().get(key)
     if pid is None:
         species, gender = split_gender(key)
+        species, region = split_region(species)
         try:
-            pid = _female_id(species) if gender == "female" else _species_id(species)    # male: the species' own
+            if region:
+                pid = _regional_id(species, region)
+            else:
+                pid = _female_id(species) if gender == "female" else _species_id(species)  # male: the species' own
         except Exception as e:
             raise RuntimeError(f"not found on PokeAPI as '{key}' ({e})") from e
         with _pokedex_lock:

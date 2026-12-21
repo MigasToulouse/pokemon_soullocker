@@ -7,7 +7,7 @@ from conftest import fill, png
 
 from app.core import paths, settings, web
 from app.downloads import leaders, medals, pokemon, static_data, trainers
-from app.modes import box, gym, init_run
+from app.modes import box, gym_start, init_run
 from app.rendering import region_map, render_map, style
 from app.run import run_config
 
@@ -58,7 +58,7 @@ def test_a_leader_image_is_downloaded_again_for_gym(new_run, answers, internet):
         os.remove(os.path.join(paths.LEADER_SPRITES, name))
     os.remove(os.path.join(paths.MEDAL_SPRITES, os.listdir(paths.MEDAL_SPRITES)[0]))
     answers("1", "Onyx")
-    gym.run()
+    gym_start.run()
     assert os.path.exists(leaders.leader_path(1, "Roxanne")) and os.listdir(paths.GYMS)
 
 
@@ -70,7 +70,7 @@ def test_gym_without_leader_image_or_medal_only_warns(new_run, answers, internet
             os.remove(os.path.join(folder, name))
     internet.answers[""] = OSError("no internet")
     answers("1", "Onyx")
-    gym.run()
+    gym_start.run()
     shown = capsys.readouterr().out
     assert "couldn't download an image for Roxanne" in shown and "medal" in shown and os.listdir(paths.GYMS)
 
@@ -80,7 +80,7 @@ def test_elite_four_without_image_only_warns(new_run, answers, capsys):
     fill()
     os.remove(leaders.elite_four_path())
     answers("e", "Onyx")
-    gym.run()
+    gym_start.run()
     assert "can't find" in capsys.readouterr().out and os.listdir(paths.GYMS)
 
 

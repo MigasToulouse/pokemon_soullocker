@@ -1,4 +1,4 @@
-"""The VS banner with the gym leader, drawn under the table in gym mode."""
+"""The VS banner with the gym leader, drawn under the table by gym_start."""
 from __future__ import annotations
 
 import math

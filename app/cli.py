@@ -1,4 +1,4 @@
-"""Command line: picks a mode (init_run, box, gym...) or a dev command (init, build_docsite...) and runs it from
+"""Command line: picks a mode (init_run, box, gym_start...) or a dev command (init, build_docsite...) and runs it from
 modes/ or dev_commands/, with the Python of .venv. Modes work on the run, and dev commands on the program itself."""
 from __future__ import annotations
 
@@ -8,11 +8,13 @@ import sys
 from .core import dependencies, environment, paths
 from .core.log import start_log
 from .core.settings import DOCS_DEPENDENCIES, REQUIRED_DEPENDENCIES
+from .run import run_config
 
 MODES = {
     "init_run": "set up a new run",
     "box": "image with every pair",
-    "gym": "image of the team against a leader",
+    "gym_start": "image of the team against a leader",
+    "gym_finish": "after the fight: the deaths and the tributes",
     "encounters": "image with the encounters left",
     "switch_run": "choose the run to use, if there are several",
     "end_run": "end the run in use: its summary, and its lists and images in the history",
@@ -32,7 +34,10 @@ DEBUG = "--debug"               # writes every step in the log, not only what go
 
 
 def ask_name() -> str:
-    """Shows the modes and dev commands and asks for one."""
+    """Shows the modes and dev commands and asks for one. With a gym started, it reminds the players to finish it."""
+    started = run_config.started_gym()
+    if started:
+        print(run_config.GYM_STARTED.format(started) + "\n")
     for title, group in (("Modes", MODES), ("Dev commands", DEV_COMMANDS)):
         print(f"{title}:\n")
         for name, description in group.items():

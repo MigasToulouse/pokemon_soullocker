@@ -26,7 +26,7 @@ It always makes both. For example, with eight encounters left in SoulSilver:
 - `MISSED` rows aren't left: that chance is already used.
 - The missing Pokémon are blank, not an Unown "?" as in box mode, because most of the image would be Unowns.
 - A dead pair with a Pokémon missing counts as left.
-- The name of the game is across the top, without a level cap, and winners aren't golden.
+- The name of the game is across the top, without a level cap, and tributes aren't golden.
 
 If no encounters are left, it says so and makes no image. The earlier images aren't deleted.
 

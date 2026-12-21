@@ -7,7 +7,7 @@ import pytest
 from conftest import COPY, fill, inside, library_temporary
 
 from app.core import paths, settings
-from app.modes import box, encounters, end_run, gym, switch_run
+from app.modes import box, encounters, end_run, gym_finish, gym_start, switch_run
 
 ALLOWED = [settings.SHARED_SPRITES, settings.HISTORY, settings.ACTIVE_RUN, settings.LOG_FILE]
 
@@ -31,7 +31,9 @@ def test_a_whole_run_only_changes_its_own_files(new_run, answers, watch):
         answers("")
         box.run()
         answers("", "Onyx, Bird")
-        gym.run()
+        gym_start.run()
+        answers("Bird")
+        gym_finish.run()
         encounters.run()
         new_run("Red")
         switch_run.run("emerald")

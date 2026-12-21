@@ -35,7 +35,7 @@ On Linux, if the desktop runs the file without a terminal, it opens one first.
 | The launchers | Described above. |
 | `app/__main__.py` | The entry point of the program, described above. |
 | `app/cli.py` | Reads the mode or dev command from the command line (or asks for it) and starts it. |
-| `app/modes/` | One module per mode (`init_run.py`, `box.py`, `gym.py`, `encounters.py`, `switch_run.py`, `end_run.py`), each with a `run()` function. They work on the run. |
+| `app/modes/` | One module per mode (`init_run.py`, `box.py`, `gym_start.py`, `gym_finish.py`, `encounters.py`, `switch_run.py`, `end_run.py`), each with a `run()` function. They work on the run. |
 | `app/dev_commands/` | The same for dev commands (`init.py`, `install_dependencies.py`, `build_docsite.py`, `clean_project.py`), which look after the project. |
 
 `cli.main()` always does the same, in this order:
@@ -50,6 +50,6 @@ On Linux, if the desktop runs the file without a terminal, it opens one first.
    - If a package it needs is missing, **the program stops** and asks the user to use `install_dependencies`. Every mode needs the `required` ones. `build_docsite` needs the `docs` ones, and `init` and `install_dependencies` none.
    - In init_run mode, it also mentions a missing **optional** package (`rembg`) and goes on.
    - Nothing is installed here. Only `init` and `install_dependencies` install packages, with uv (see [Packages](../setup/packages.md)).
-5. **Starts it:** imports `app/modes/<name>.py` or `app/dev_commands/<name>.py` and calls its `run()`. The modules that need those packages are imported only now. Box, Gym and Encounters stop with a message if init_run hasn't been used yet, which they detect because `run_config.json` is missing.
+5. **Starts it:** imports `app/modes/<name>.py` or `app/dev_commands/<name>.py` and calls its `run()`. The modules that need those packages are imported only now. Box, gym_start, gym_finish and Encounters stop with a message if init_run hasn't been used yet, which they detect because `run_config.json` is missing.
 
 The settings are read before anything else, from `app/config.json` and `app/static/data/games.json`, by `app/core/settings.py`. Everything in `app/core/` uses only the standard library, so it works even before the dependencies are installed.

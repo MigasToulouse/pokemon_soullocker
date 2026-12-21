@@ -4,9 +4,12 @@ import os
 import shlex
 import sys
 
+import pytest
+
 from app import cli
 from app.core import dependencies, environment, files, paths, settings, terminal
 from app.core.progress import Progress
+from app.run import run_config
 
 
 # ---------- .venv ----------
@@ -177,6 +180,28 @@ def test_ask_name_takes_a_mode_or_a_command_in_any_case(answers, capsys):
     assert cli.ask_name() == "box"
     out = capsys.readouterr().out
     assert all(name in out for name in list(cli.MODES) + list(cli.DEV_COMMANDS))
+    assert "was started" not in out
+
+
+def test_the_menu_reminds_to_finish_a_started_gym(answers, capsys):
+    paths.use("Test")
+    os.makedirs(paths.RUN_DATA)
+    with open(paths.RUN_CONFIG, "w", encoding="utf-8") as f:
+        f.write('{"progress": {"started": "Roxanne"}}')
+    answers("gym_finish")
+    assert cli.ask_name() == "gym_finish"
+    assert capsys.readouterr().out.startswith("The gym against Roxanne was started: use gym_finish after the fight.")
+
+
+@pytest.mark.parametrize("text", [None, "not json", "[]", '{"progress": []}', '{"progress": {"started": 7}}'])
+def test_started_gym_never_stops_the_menu(text):
+    """No run, or a run_config.json that isn't valid: the menu has nothing to remind."""
+    paths.use("Test")
+    if text is not None:
+        os.makedirs(paths.RUN_DATA)
+        with open(paths.RUN_CONFIG, "w", encoding="utf-8") as f:
+            f.write(text)
+    assert run_config.started_gym() is None
 
 
 def test_check_active_with_one_run_says_nothing(capsys):

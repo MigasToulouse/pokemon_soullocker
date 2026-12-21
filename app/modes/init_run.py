@@ -4,9 +4,9 @@ First it asks everything, without creating or downloading anything:
 1. base game (its locations and leader levels are looked up in app/static/data, after the questions) and the name
    of the romhack, if it's one. The folder of the run is named after the romhack or, without one, the base game
 2. generations
-3. clauses, one subsection each: the level cap (each leader's lowest or highest level), the winners clause (the
-   winners of a gym are banned from the other ones) and, only with it, the childhood friend clause (the starter is
-   never a winner)
+3. clauses, one subsection each: the level cap (each leader's lowest or highest level), the tributes clause (after
+   every gym, 3 pairs of its team are banned from the later ones: 2 chosen, 1 drawn, deaths taking their place)
+   and, only with it, the childhood friend clause (the starter can't be chosen, and is a joker in the draw)
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
@@ -115,17 +115,20 @@ def ask_upper_cap() -> bool:
         print("\n  Please type 'min' or 'max' (or just '-' or '+').\n")
 
 
-def ask_winners_banned() -> bool:
-    subsection("Winners clause")
-    print("Optional. A pair used against a gym leader can't be used against another one, and box draws it in gold.\n")
+def ask_tributes() -> bool:
+    subsection("Tributes clause")
+    print("Optional. After every gym, 3 pairs of its team become tributes: they can't fight any later leader, and box\n"
+          "draws them in gold. Each player chooses one and the third is drawn at random from the rest. Every death\n"
+          "takes the place of one: 1 death = 1 chosen by both players and the random one, 2 = only the random one,\n"
+          "3 = none.\n")
     return ask_yes_no("Do you want to play with this clause? (yes / no, Enter = no): ", default=False)
 
 
 def ask_childhood_friend() -> bool:
-    """Only asked with the winners clause, which it changes."""
+    """Only asked with the tributes clause, which it changes."""
     subsection("Childhood friend clause")
-    print("Optional, as it changes the winners clause. The starter pair is never a winner: it can fight every leader,\n"
-          "and box never draws it in gold.\n")
+    print("Optional, as it changes the tributes clause. The starter pair can't be chosen as a tribute, and it's a\n"
+          "joker in the random draw: if the draw falls on it, there's no random tribute that time.\n")
     return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
@@ -172,9 +175,9 @@ def run() -> None:
     section(3, "Clauses")
     upper_cap = ask_upper_cap()
     print()
-    winners_banned = ask_winners_banned()
+    tributes = ask_tributes()
     childhood_friend = False
-    if winners_banned:
+    if tributes:
         print()
         childhood_friend = ask_childhood_friend()
 
@@ -222,10 +225,11 @@ def run() -> None:
         "romhack_name": romhack,            # None = the base game as it is
         "generations": generations,
         "players": players,
-        "rules": {"winners_banned": winners_banned, "childhood_friend": childhood_friend, "upper_cap": upper_cap},
-        "progress": {"level_cap": None,     # set by box mode, and by gym mode to the next leader's
+        "rules": {"tributes": tributes, "childhood_friend": childhood_friend, "upper_cap": upper_cap},
+        "progress": {"level_cap": None,     # set by box mode, and by gym_finish to the next leader's
                      "custom_cap": False,   # the level cap was typed by the user in box mode, until the next gym
-                     "winners": []},        # nicknames in gym_list.xlsx, kept up to date by gym mode
+                     "tributes": [],        # nicknames banned in gym_list.xlsx, kept up to date by gym_finish
+                     "started": None},      # the gym started and not finished (gym_list.xlsx), for the menu
         "leaders": [{"number": leader["number"], "name": leader["name"], "levels": leader_levels[leader["name"]],
                      **leader} for leader in leaders],
     })

@@ -5,7 +5,7 @@ import pytest
 
 from app.core import paths, prompts, settings, web
 from app.core.naming import SPECIAL_NAMES, game_key, leader_slugs, ordinal, pokemon_name, safe_filename, slug
-from app.core.pairs import clean_nick, is_dead, is_starter, is_unknown, split_gender
+from app.core.pairs import clean_nick, is_dead, is_starter, is_unknown, split_gender, split_region
 
 
 # ---------- names ----------
@@ -159,6 +159,14 @@ OPEN = web._open        # the real one: the tests replace it with a pretend inte
                                         ("f", ("f", None))])
 def test_split_gender_takes_the_mark_off(key, split):
     assert split_gender(key) == split
+
+
+@pytest.mark.parametrize("key, split", [("meowth-g", ("meowth", "galar")), ("diglett-a", ("diglett", "alola")),
+                                        ("growlithe-h", ("growlithe", "hisui")), ("wooper-p", ("wooper", "paldea")),
+                                        ("diglett-alola", ("diglett-alola", None)), ("onix", ("onix", None)),
+                                        ("ho-oh", ("ho-oh", None)), ("g", ("g", None))])
+def test_split_region_takes_the_mark_off(key, split):
+    assert split_region(key) == split
 
 
 @pytest.mark.parametrize("location, starter", [("Starter", True), (" starter ", True), ("Route 1", False), ("", False)])

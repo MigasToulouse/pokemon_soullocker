@@ -28,7 +28,7 @@ from .title import draw_title
 
 
 def gym_images(config: Config) -> list[str]:
-    """The images gym mode made in this run, in the order the leaders are fought. A leader without one is left out."""
+    """The images gym_start made in this run, in the order the leaders are fought. A leader without one is left out."""
     return [path for path in (paths.gym_image(number, name) for number, name in run_config.leader_order(config))
             if os.path.exists(path)]
 

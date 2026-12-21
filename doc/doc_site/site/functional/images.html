@@ -692,7 +692,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1731,8 +1731,8 @@
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Ten pairs make a block. The next ten go in a new block on the right, and after five blocks a new row of blocks starts below.</li>
-<li>The name of the game goes across the top: the romhack's or, without one, the base game's. A long name is drawn smaller, to fit. Below it, in box and gym modes, goes the level cap.</li>
-<li>Gym mode adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.</li>
+<li>The name of the game goes across the top: the romhack's or, without one, the base game's. A long name is drawn smaller, to fit. Below it, in box and gym_start, goes the level cap.</li>
+<li>gym_start adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.</li>
 </ul>
 <h2 id="how-a-pair-is-drawn">How a pair is drawn<a class="headerlink" href="#how-a-pair-is-drawn" title="Permanent link">&para;</a></h2>
 <p>If several apply, the first one in the table wins.</p>
@@ -1756,7 +1756,7 @@
 <td>Dark red, under a tombstone</td>
 </tr>
 <tr>
-<td>Winner (only in box mode, with the <a href="init_run.html#the-optional-clauses">winners clause</a>)</td>
+<td>Tribute (only in box mode, with the <a href="init_run.html#the-optional-clauses">tributes clause</a>)</td>
 <td>Golden</td>
 <td>Golden, under a medal</td>
 </tr>
@@ -1778,11 +1778,15 @@
 <tbody>
 <tr>
 <td>Shiny</td>
-<td>Its shiny colours with stars around it (grey if dead, golden if it's drawn as a winner)</td>
+<td>Its shiny colours with stars around it (grey if dead, golden if it's drawn as a tribute)</td>
 </tr>
 <tr>
 <td>Female or male (<code>-f</code>, <code>-m</code>)</td>
 <td>The image of that gender, if it looks different: the female's own form (Meowstic) or the female image of the species (Pikachu). Otherwise the usual one.</td>
+</tr>
+<tr>
+<td>Regional form (<code>-a</code>, <code>-g</code>, <code>-h</code>, <code>-p</code>)</td>
+<td>The image of its form of Alola, Galar, Hisui or Paldea. If the species has several there (Paldean Tauros), the first one.</td>
 </tr>
 <tr>
 <td>Not caught yet</td>
@@ -1804,7 +1808,7 @@
     mode --&gt;|no| unown["Unown ?"]
     unknown --&gt;|no| dead{"Dead pair?"}
     dead --&gt;|yes| grey["Greyscale&lt;br/&gt;shared_sprites/cemetery"]
-    dead --&gt;|no| winner{"Winner, in box mode&lt;br/&gt;with the winners clause?"}
+    dead --&gt;|no| winner{"Tribute, in box mode&lt;br/&gt;with the tributes clause?"}
     winner --&gt;|yes| gold["Golden&lt;br/&gt;shared_sprites/winners"]
     winner --&gt;|no| normal["Normal&lt;br/&gt;shared_sprites/pokemon or shiny"]
     grey &amp; gold &amp; normal --&gt; shiny{"Shiny?"}

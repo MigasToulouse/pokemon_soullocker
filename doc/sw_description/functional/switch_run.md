@@ -1,6 +1,6 @@
 # switch_run mode
 
-Chooses the **active run**: the one that `box`, `gym`, `encounters` and `end_run` work on. It's only needed with several runs in the project.
+Chooses the **active run**: the one that `box`, `gym_start`, `gym_finish`, `encounters` and `end_run` work on. It's only needed with several runs in the project.
 
 ## How to use it
 

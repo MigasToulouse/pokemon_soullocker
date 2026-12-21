@@ -1,5 +1,5 @@
 """Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the game and the cap
-on top. The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
+on top. The cap is kept in run_config.json, where gym_start reads it. Its default is the highest level among the
 next leader's Pokémon, or the lowest if upper_cap is false. A cap the user types that isn't that one is their own
 (progress.custom_cap): it's the default until the next gym, which goes back to the next leader's."""
 from __future__ import annotations
@@ -38,6 +38,7 @@ def ask_level_cap(default: int | None, why: str) -> int:
 
 def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
+    lists.remind_started(config)
     rows = lists.load_rows()
     level_cap = ask_level_cap(*default_level_cap(config))
     progress = config["progress"]
@@ -45,7 +46,6 @@ def run() -> None:
     if (level_cap, custom) != (progress.get("level_cap"), progress.get("custom_cap", False)):
         progress["level_cap"], progress["custom_cap"] = level_cap, custom
         run_config.save(config)
-    # winners are only marked with the winners clause, chosen in init_run (without the starter, with the childhood
-    # friend clause: gym leaves it out of them)
-    winners = progress.get("winners", ()) if config["rules"].get("winners_banned") else ()
-    render(rows, paths.BOX_IMAGE, level_cap=level_cap, winners=winners)
+    # tributes are only marked with the tributes clause, chosen in init_run
+    tributes = progress.get("tributes", ()) if config["rules"].get("tributes") else ()
+    render(rows, paths.BOX_IMAGE, level_cap=level_cap, winners=tributes)

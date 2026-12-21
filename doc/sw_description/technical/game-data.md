@@ -39,7 +39,7 @@ Paired versions only say what's different: `"sapphire": {"same_as": "ruby", "nam
 | `gyms` | The gyms in order: gym 1 first. Each has the leader's `name` and the image of its `medal` in the PokeAPI sprites. `sprites` lists several trainers to put in one image, e.g. Black/White's Cilan, Chili & Cress. |
 | `elite_four`, `champion` | The trainers combined into the Elite Four image. |
 | `elite_four_after` | Only in Gold, Silver, Crystal, HeartGold and SoulSilver: the gym the Elite Four comes after (8). Otherwise it comes after the last gym. |
-| `elite_four_name` | Only in Sword/Shield: what the game calls the Elite Four (`Champion Cup`). It's the name shown in Gym mode, its image and `gym_list.xlsx`, and the one used in `leaders_levels.json`. |
+| `elite_four_name` | Only in Sword/Shield: what the game calls the Elite Four (`Champion Cup`). It's the name shown in gym_start, its image and `gym_list.xlsx`, and the one used in `leaders_levels.json`. |
 
 ## leaders_levels.json and location_encounters.json
 

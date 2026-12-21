@@ -206,3 +206,51 @@ def test_a_shiny_female_is_drawn_with_its_shiny_female_image(draw, internet):
     draw([("Pikachu-f*", "Volt", "Zubat", "Route 1")])
     assert any(url.endswith("/other/home/shiny/female/1.png") for url in internet)     # 1: the pretend PokeAPI's
     assert os.path.exists(pokemon.sprite_path("Pikachu-f", shiny=True))
+
+
+# ---------- the regional mark ----------
+def test_a_regional_mark_gets_the_form_of_that_region(internet, sprites_folder):
+    """Meowth-g: PokeAPI has meowth-galar, with its own number."""
+    internet.answers["/pokemon/meowth-galar"] = b'{"id": 10161}'
+    assert pokemon.pokemon_id("Meowth-g") == 10161
+    assert any(url.endswith("/pokemon/meowth-galar") for url in internet)
+
+
+@pytest.mark.parametrize("name, form", [("Diglett-A", "diglett-alola"), ("Growlithe-h", "growlithe-hisui"),
+                                        ("Wooper-P", "wooper-paldea")])
+def test_every_region_has_its_mark_in_capitals_or_not(internet, sprites_folder, name, form):
+    pokemon.pokemon_id(name)
+    assert any(url.endswith(f"/pokemon/{form}") for url in internet)
+
+
+def test_a_regional_form_with_a_longer_name_is_found_among_the_forms_of_the_species(internet, sprites_folder):
+    """Tauros-p: PokeAPI has no tauros-paldea, only its three breeds; the first one is taken."""
+    internet.answers["/pokemon/tauros-paldea"] = not_found("tauros-paldea")
+    internet.answers["/pokemon-species/tauros"] = json.dumps({"varieties": [
+        {"pokemon": {"name": "tauros", "url": "https://pokeapi.co/api/v2/pokemon/128/"}},
+        {"pokemon": {"name": "tauros-paldea-combat-breed", "url": "https://pokeapi.co/api/v2/pokemon/10250/"}},
+        {"pokemon": {"name": "tauros-paldea-blaze-breed", "url": "https://pokeapi.co/api/v2/pokemon/10251/"}},
+    ]}).encode()
+    assert pokemon.pokemon_id("Tauros-p") == 10250
+
+
+def test_a_species_without_that_regional_form_is_reported(internet, sprites_folder):
+    internet.answers["/pokemon/onix-galar"] = not_found("onix-galar")
+    internet.answers["/pokemon-species/onix"] = json.dumps({"varieties": [
+        {"pokemon": {"name": "onix", "url": "https://pokeapi.co/api/v2/pokemon/95/"}}]}).encode()
+    with pytest.raises(RuntimeError, match="not found on PokeAPI as 'onix-g' .*onix has no Galar form"):
+        pokemon.pokemon_id("Onix-g")
+
+
+def test_a_regional_female_gets_the_regional_form_and_its_female_image(draw, internet):
+    """Meowth-g-f: the region's form, with the female image tried first, and the shiny one if it's shiny."""
+    internet.answers["/pokemon/meowth-galar"] = b'{"id": 10161}'
+    draw([("Meowth-g-f*", "Coin", "Zubat", "Route 1")])
+    assert any(url.endswith("/other/home/shiny/female/10161.png") for url in internet)
+    assert os.path.exists(pokemon.sprite_path("Meowth-g-f", shiny=True))
+
+
+def test_the_full_name_of_a_form_still_works(internet, sprites_folder):
+    """Diglett-Alola, as PokeAPI writes it, isn't a regional mark: it's looked up as it is."""
+    internet.answers["/pokemon/diglett-alola"] = b'{"id": 10105}'
+    assert pokemon.pokemon_id("Diglett-Alola") == 10105

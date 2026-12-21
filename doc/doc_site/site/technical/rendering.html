@@ -684,7 +684,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1702,10 +1702,10 @@
 
 
 <h1 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h1>
-<p>Box, gym and encounters all call <code>rendering.render()</code> for their table. Only what they give it changes.</p>
+<p>Box, gym_start and encounters all call <code>rendering.render()</code> for their table. Only what they give it changes.</p>
 <pre class="mermaid"><code>flowchart TD
-    box["box&lt;br/&gt;rows, level cap,&lt;br/&gt;winners (winners clause)"]
-    gym["gym&lt;br/&gt;team, level cap, leader"]
+    box["box&lt;br/&gt;rows, level cap,&lt;br/&gt;tributes (tributes clause)"]
+    gym["gym_start&lt;br/&gt;team, level cap, leader"]
     enc["encounters&lt;br/&gt;rows left, unknown ones blank"]
 
     box &amp; gym &amp; enc --&gt; render["rendering/table.py&lt;br/&gt;render()"]

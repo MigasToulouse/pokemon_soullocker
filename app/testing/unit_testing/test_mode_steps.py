@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from app.core import files, paths, settings
-from app.modes import box, end_run, gym, init_run, switch_run
+from app.modes import box, end_run, gym_finish, gym_start, init_run, switch_run
 
 ORDER = [(1, "Roxanne"), (2, "Brawly"), (None, "Elite Four")]
 
@@ -23,18 +23,52 @@ def test_ask_level_cap(answers, typed, cap):
 @pytest.mark.parametrize("typed, leader", [("", (2, "Brawly")), ("1", (1, "Roxanne")), ("e4", (None, "Elite Four"))])
 def test_ask_leader(answers, capsys, typed, leader):
     answers(typed)
-    assert gym.ask_leader(ORDER, {}, (2, "Brawly")) == leader
+    assert gym_start.ask_leader(ORDER, {}, (2, "Brawly")) == leader
     out = capsys.readouterr().out
     assert "1 - Roxanne" in out and "E - Elite Four" in out
 
 
-def test_ask_leader_shows_which_teams_are_saved_and_what_is_replaced(answers, capsys):
-    teams = {"roxanne": [("Onix", "Onyx+", "Zubat", "Route 1", "Roxanne")]}
+def test_ask_leader_shows_which_gyms_are_started_or_finished_and_what_is_replaced(answers, capsys):
+    teams = {"roxanne": [("Onix", "Onyx+", "Zubat", "Route 1", "Roxanne", "Dead")],
+             "brawly": [("Zubat", "Bat", "Pidgey", "Route 2", "Brawly", "")]}
     answers("Roxanne")
-    gym.ask_leader(ORDER, teams, (2, "Brawly"))
+    gym_start.ask_leader(ORDER, teams, (2, "Brawly"))
     out = capsys.readouterr().out
-    assert "1 - Roxanne (team saved)" in out and "2 - Brawly (team saved)" not in out
+    assert "1 - Roxanne (finished)" in out and "2 - Brawly (started)" in out and "E - Elite Four (" not in out
     assert "Its saved team will be replaced: Onyx" in out
+
+
+# ---------- gym_finish ----------
+def test_ask_deaths(answers, capsys):
+    answers("")
+    assert gym_finish.ask_deaths(["Onyx", "Bird"], []) == []
+    answers("bird, ONYX")
+    assert gym_finish.ask_deaths(["Onyx", "Bird"], []) == ["Bird", "Onyx"]
+    left = answers("Onyx", "Bird")
+    assert gym_finish.ask_deaths(["Onyx", "Bird"], ["Onyx"]) == ["Bird"]        # Onyx is already dead
+    assert not left and "'Onyx' isn't one of the team that's still alive: Bird." in capsys.readouterr().out
+
+
+def test_ask_tributes(answers):
+    left = answers("bird", "Bird", "Mud")
+    assert gym_finish.ask_tributes(["Onyx", "Bird", "Mud"], ["Ana", "Beto"]) == ["Bird", "Mud"]
+    assert not left
+    assert left.asked == ["Tribute chosen by Ana: ", "Tribute chosen by Beto: ", "Tribute chosen by Beto: "]
+
+
+def test_the_draw_is_one_of_the_pool():
+    pool = ["Onyx", "Bird", "Mud"]
+    assert {gym_finish.draw(pool) for _ in range(50)} <= set(pool)
+
+
+def test_decide_tributes(answers, monkeypatch, capsys):
+    config = {"rules": {"childhood_friend": True}, "players": [{"name": "Ana"}, {"name": "Beto"}]}
+    team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne", ""), ("Pidgey", "Bird", "Abra", "Route 1", "Roxanne", ""),
+            ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne", "")]
+    monkeypatch.setattr(gym_finish, "draw", lambda pool: pool[-1])
+    answers("Mud")
+    assert gym_finish.decide_tributes(config, team, ["Bird"]) == {"mud": "Chosen", "onyx": "Joker"}
+    assert "1 death, so 1 chosen and one drawn at random" in capsys.readouterr().out
 
 
 # ---------- init_run ----------
@@ -67,16 +101,18 @@ def test_ask_generations(answers, typed, generation):
     assert init_run.ask_generations(3) == generation
 
 
-@pytest.mark.parametrize("typed, banned", [("", False), ("yes", True)])
-def test_ask_winners_banned(answers, typed, banned):
+@pytest.mark.parametrize("typed, tributes", [("", False), ("yes", True)])
+def test_ask_tributes_clause(answers, capsys, typed, tributes):
     answers(typed)
-    assert init_run.ask_winners_banned() is banned
+    assert init_run.ask_tributes() is tributes
+    assert "-- Tributes clause --" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("typed, friend", [("", False), ("no", False), ("y", True)])
-def test_ask_childhood_friend(answers, typed, friend):
+def test_ask_childhood_friend(answers, capsys, typed, friend):
     answers(typed)
     assert init_run.ask_childhood_friend() is friend
+    assert "joker in the random draw" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("typed, upper", [("", True), ("max", True), ("-", False), ("MIN", False)])

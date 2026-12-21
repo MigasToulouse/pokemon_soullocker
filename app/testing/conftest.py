@@ -129,15 +129,23 @@ def inside(path, folder):
 
 
 # ---------- helpers ----------
+class Left(list):
+    """The answers not given yet, and the questions asked."""
+    def __init__(self, texts):
+        super().__init__(texts)
+        self.asked = []
+
+
 @pytest.fixture
 def answers(monkeypatch):
     """answers("yes", "", ...): what the user types in each question, in order. One question more is an error, and
-    the test can check that none is left over with the list it returns."""
+    the test can check that none is left over with the list it returns, whose asked holds the questions."""
     def prepare(*texts):
-        left = list(texts)
+        left = Left(texts)
 
         def answer(question=""):
             assert left, f"unexpected question: {question}"
+            left.asked.append(question)
             return left.pop(0)
 
         monkeypatch.setattr(builtins, "input", answer)
@@ -191,10 +199,10 @@ def internet(monkeypatch):
 
 @pytest.fixture
 def new_run(internet, answers):
-    """new_run(game="Emerald", romhack="", banned="no", cap="max", friend="no"): makes a run with init_run, up to
-    generation 1. friend (the childhood friend clause) is only asked with banned = yes (the winners clause)."""
-    def make(game="Emerald", romhack="", banned="no", cap="max", friend="no"):
-        rules = (banned, friend) if banned == "yes" else (banned,)
+    """new_run(game="Emerald", romhack="", tributes="no", cap="max", friend="no"): makes a run with init_run, up to
+    generation 1. friend (the childhood friend clause) is only asked with tributes = yes (the tributes clause)."""
+    def make(game="Emerald", romhack="", tributes="no", cap="max", friend="no"):
+        rules = (tributes, friend) if tributes == "yes" else (tributes,)
         left = answers(game, romhack, "1", cap, *rules, "boy", "Ana", "girl", "Beto")
         init_run.run()
         assert not left

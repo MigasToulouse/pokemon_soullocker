@@ -16,7 +16,7 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | A Pokémon has no image | An empty slot with its name is drawn. |
 | The Pokédex isn't available during `init_run` | There are no drop-down lists, and Pokémon are downloaded when they're first drawn. |
 | An image that comes with the program is missing | The table is drawn without it. If it's a map, only the list of encounters is made. |
-| No level cap has been saved (gym mode) | The image is made without it. |
+| No level cap has been saved (gym_start) | The image is made without it. |
 
 ## It stops
 
@@ -32,8 +32,10 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | `can't be read: it isn't an Excel file any more` | The list is damaged, or was saved in another format: restore it from a copy, or save it again from Excel as an Excel workbook (.xlsx). |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
 | `doesn't have the 6 rows init_run adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
-| `No pair can be chosen` | Every pair is dead, incomplete or, only with the winners clause, already used. |
-| `there are no leaders left` | Every leader has a team. Empty one to repeat it. |
+| `No pair can be chosen` | Every pair is dead, incomplete or, only with the tributes clause, a tribute. |
+| `Finish the gym against ... first, with gym_finish` | A gym was started with gym_start and not finished. Use gym_finish after the fight, or gym_start with the same leader to change its team. |
+| `There's no gym to finish` | gym_finish was used without a gym started: use gym_start first. |
+| `there are no leaders left` | Every leader's gym is finished. Empty a team to repeat it. |
 | `these Python packages are missing` | Type `soullocker install_dependencies`, then try again. |
 | `couldn't create the Python environment` | Check the messages above it. On Ubuntu and Debian, run `sudo apt install python3-venv`. |
 | `couldn't install` a package | Check the messages above it and your internet connection, then try again. |

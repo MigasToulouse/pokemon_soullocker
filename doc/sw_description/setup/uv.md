@@ -7,7 +7,7 @@
 | Command | What it does |
 |---|---|
 | `uv run soullocker` | Opens the menu |
-| `uv run init_run`, `box`, `gym`, `encounters`, `switch_run`, `end_run` | Starts that mode. `uv run switch_run emerald` goes straight to that run. |
+| `uv run init_run`, `box`, `gym_start`, `gym_finish`, `encounters`, `switch_run`, `end_run` | Starts that mode. `uv run switch_run emerald` goes straight to that run. |
 | `uv run init` | Gets the program ready, and offers the optional packages |
 | `uv run install_dependencies` | Installs the packages that are missing, and offers the optional ones |
 | `uv run build_docsite` | Builds the website of the documentation |
@@ -19,7 +19,7 @@ The names are in `pyproject.toml`, under `[project.scripts]`. They all call `scr
 
 ## Just the name of the mode
 
-With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters`, `switch_run` or `end_run`. `soullocker` opens the menu.
+With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym_start`, `gym_finish`, `encounters`, `switch_run` or `end_run`. `soullocker` opens the menu.
 
 **To have it always active,** say yes when `init` offers it: see [By itself](#by-itself). Otherwise, activate it once in each terminal, from the project folder:
 

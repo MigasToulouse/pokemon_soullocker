@@ -694,7 +694,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1769,7 +1769,7 @@
 </ul>
 <p><strong>It's only to look back at:</strong> you can't go on playing from it. The downloaded sprites aren't in it, and the program never reads it. If you don't keep the run, <strong>everything is deleted for good</strong>, <code>summary.png</code> too: before the confirmation, end_run says where it is, so you can copy it.</p>
 <h2 id="the-summary-image">The summary image<a class="headerlink" href="#the-summary-image" title="Permanent link">&para;</a></h2>
-<p>The gyms are in rows of up to 5, all at the same scale, so that a smaller team is a shorter image: the tallest is 850 pixels high. The last row is centred. A leader whose team was never saved with <code>gym</code> isn't in it. The size, the number in each row and the gap between them are in the style of <code>config.json</code> (<code>summary_h</code>, <code>summary_columns</code>, <code>summary_gap</code>). It's made by <code>app/rendering/summary.py</code>, the place for the statistics of a run in the future.</p>
+<p>The gyms are in rows of up to 5, all at the same scale, so that a smaller team is a shorter image: the tallest is 850 pixels high. The last row is centred. A leader whose team was never saved with <code>gym_start</code> isn't in it. The size, the number in each row and the gap between them are in the style of <code>config.json</code> (<code>summary_h</code>, <code>summary_columns</code>, <code>summary_gap</code>). It's made by <code>app/rendering/summary.py</code>, the place for the statistics of a run in the future.</p>
 <h2 id="special-cases">Special cases<a class="headerlink" href="#special-cases" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Without a run, it says so and only offers to delete the downloaded Pokémon, if there are any.</li>

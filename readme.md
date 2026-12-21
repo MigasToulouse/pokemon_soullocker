@@ -21,7 +21,7 @@ Each one is from a run of a different game:
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
+    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the tributes, only with the optional <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">tributes clause</a>.</td>
     <td align="center" valign="top"><img src="doc/examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -56,7 +56,7 @@ The first time, it starts by itself. For the next ones, type `init_run` in the t
 1. **Answer its questions.** Press Enter to accept a suggested answer:
    - the base game, and the name of the romhack if you play one (up to 50 characters)
    - up to which generation there are Pokémon
-   - the clauses: if the level cap is each leader's lowest or highest level, and if you want the [optional ones](#optional-clauses-the-winners-clause-and-the-childhood-friend-clause)
+   - the clauses: if the level cap is each leader's lowest or highest level, and if you want the [optional ones](#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause)
    - the gender and name of each player
 2. **Wait until it says `Ready`.** It's downloading hundreds of images, but it won't ask anything more. Your next runs will be quicker.
 
@@ -76,7 +76,8 @@ Everything else is done by typing one word in a terminal, the window where you w
 | Type | What it does |
 |---|---|
 | `box` | Makes the image of all your pairs |
-| `gym` | Saves your team for a leader and makes its image |
+| `gym_start` | Before a gym: saves your team for a leader and makes its image |
+| `gym_finish` | After a gym: marks the pairs that died and, with the tributes clause, decides the tributes |
 | `encounters` | Makes the list of the encounters you have left, and the map with them highlighted |
 | `init_run` | Starts a new run |
 | `switch_run` | Changes to another run, if you have several |
@@ -102,6 +103,7 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 |---|---|
 | a Pokémon is shiny | `*` after its name: `Gyarados*` |
 | it's a female or a male, if they look different | `-f` or `-m` after its name: `Pikachu-f`, or `Pikachu-f*` if it's shiny too |
+| it's a regional form | `-a` (Alola), `-g` (Galar), `-h` (Hisui) or `-p` (Paldea) after its name: `Meowth-g` for Galarian Meowth, `Meowth-g*` if it's shiny too, and `Meowth-g-f` with the gender after it. The drop-down list doesn't have them: type them in the cell |
 | a pair has died | `+` after its nickname: `Rocky+` |
 | you missed the encounter | `MISSED` as the nickname, in capitals |
 | you haven't caught it yet | nothing, or `?` |
@@ -115,17 +117,27 @@ In the terminal, type:
 | Type | What it asks | Your image |
 |---|---|---|
 | `box` | The level cap. It suggests the next leader's or, if you typed another one, yours until the next gym. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
-| `gym` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
+| `gym_start` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
+| `gym_finish` | The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose | Nothing: it writes the result in `gym_list.xlsx` |
 | `encounters` | Nothing | `images/encounters_left.png`, and `images/encounters_map.png` with the places on the map |
 
-A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the level cap moves on to the next leader, even if you had typed your own.
+A typical round is `box` to see the level cap, `gym_start` before each leader, `gym_finish` after the fight, and `box` again: the level cap moves on to the next leader, even if you had typed your own. You can't start another gym until you finish the one you started, and until then `box`, `encounters` and the menu remind you to use `gym_finish`.
 
-### Optional clauses: the winners clause and the childhood friend clause
+### Optional clauses: the tributes clause and the childhood friend clause
 
 They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks about them when you start the run, and they're off unless you say yes.
 
-- **The winners clause** makes a run harder: a pair that has fought a leader can't fight another one, and `box` draws it in gold. Without it, you can use the same pairs against every leader and nothing is drawn in gold.
-- **The childhood friend clause** is only asked if you take the winners clause, as it changes it: your starter pair (the one at `Starter` in the list) is never a winner. It can fight every leader, and it's never drawn in gold.
+- **The tributes clause** makes a run harder. After every gym, `gym_finish` takes three pairs of the team as tributes: they can't fight any later leader, and `box` draws them in gold. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one:
+
+  | Deaths | Tributes |
+  |---|---|
+  | 0 | one chosen by each player, and one drawn |
+  | 1 | one chosen by both of you, and one drawn |
+  | 2 | only the drawn one |
+  | 3 or more | none |
+
+  Without it, you can use the same pairs against every leader and nothing is drawn in gold.
+- **The childhood friend clause** is only asked if you take the tributes clause, as it changes it: your starter pair (the one at `Starter` in the list) can't be chosen as a tribute, and it's a joker in the draw. If the draw falls on it, there's no random tribute that time.
 
 ## Have several runs
 
@@ -134,7 +146,7 @@ You can play several at once, for example one with each friend:
 - **Start another one** with `init_run`. The ones you have stay as they are, and the new one is the one in use.
 - **Change to another** with `switch_run`, and choose it from the list. Or go straight to it with its name: `switch_run emerald`.
 
-`box`, `gym`, `encounters` and `end_run` always work on the run in use. If you have several, they say which one it is before they start.
+`box`, `gym_start`, `gym_finish`, `encounters` and `end_run` always work on the run in use. If you have several, they say which one it is before they start.
 
 Each run has its own folder, so nothing you do in one changes the others. With Emerald and the romhack Radical Red:
 
@@ -185,9 +197,11 @@ You only need these if the program asks for them or you want something more. The
 
 **A pair isn't in the image.** Check that it has a nickname and that you saved the Excel file.
 
-**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the winners clause.
+**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it was a tribute and you turned on the tributes clause.
 
-**I chose the wrong team.** Use `gym` again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
+**I chose the wrong team.** Use `gym_start` again and choose the same leader: the new team replaces the old one, and the gym has to be finished again with `gym_finish`. If every leader is finished, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
+
+**It says to finish a gym first.** You started one with `gym_start` and haven't used `gym_finish` after the fight. Use it, or `gym_start` with the same leader to change its team.
 
 **An image is missing or I don't like it.** Save your own over it, a Pokémon in `shared_sprites/pokemon` and the rest in `resources/sprites`, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.
 

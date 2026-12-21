@@ -789,7 +789,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1806,6 +1806,11 @@
 <td>Female or male: its own image, if it looks different. With both marks, <code>Pikachu-f*</code>. <code>Nidoran-f</code> and <code>Nidoran-m</code> are the two Nidoran, as <code>Nidoran♀</code> and <code>Nidoran♂</code>.</td>
 </tr>
 <tr>
+<td><code>Meowth-g</code>, <code>Diglett-a</code></td>
+<td>Pokémon</td>
+<td>Regional form: <code>-a</code> Alola, <code>-g</code> Galar, <code>-h</code> Hisui, <code>-p</code> Paldea, in capitals or not. It goes before the other marks: <code>Meowth-g-f*</code>. The drop-down list only has the species, so type it. PokeAPI's own name (<code>Diglett-Alola</code>) works too.</td>
+</tr>
+<tr>
 <td><code>?</code>, or nothing</td>
 <td>Pokémon</td>
 <td>Not caught yet</td>
@@ -1834,7 +1839,7 @@
 <tr>
 <th>Row</th>
 <th>box</th>
-<th>gym</th>
+<th>gym_start</th>
 <th>encounters</th>
 </tr>
 </thead>
@@ -1885,13 +1890,14 @@
 </table>
 <p>Completely empty rows are ignored.</p>
 <h2 id="gym_listxlsx-the-teams">gym_list.xlsx: the teams<a class="headerlink" href="#gym_listxlsx-the-teams" title="Permanent link">&para;</a></h2>
-<p>Gym mode fills in this one. It has the same columns plus <strong>Leader</strong>, with 6 rows for each leader in the order they're fought.</p>
+<p>gym_start and gym_finish fill in this one. It has the same columns plus <strong>Leader</strong>, with 6 rows for each leader in the order they're fought, and <strong>Banned</strong>, the result of the gym.</p>
 <ul>
-<li>A leader <strong>has a saved team</strong> if any of its rows has a nickname.</li>
-<li>Gym mode writes in the leader's rows and never adds any, so <strong>don't delete rows</strong> or change the Leader column.</li>
+<li>A leader's gym is <strong>started</strong> if any of its rows has a nickname, and <strong>finished</strong> once every pair of its team has a value in Banned: <code>Dead</code>, <code>Chosen</code>, <code>Random</code>, <code>Joker</code> or <code>No</code> (see <a href="gym.html#3-the-result-in-the-lists">gym_finish</a>).</li>
+<li>gym_start writes the team in the leader's rows and empties Banned; gym_finish writes Banned. Neither adds rows, so <strong>don't delete rows</strong> or change the Leader column.</li>
 <li>To remove a team, empty its pairs and keep the Leader column.</li>
-<li>Every pair in this list is a <strong>winner</strong>. That only matters with the <a href="init_run.html#the-optional-clauses">winners clause</a>, and the starter pair isn't one with the childhood friend clause.</li>
-<li>The rows are a copy made when the team was saved. If the pair dies later, only <code>pokemon_list.xlsx</code> changes.</li>
+<li>The pairs <code>Chosen</code> or <code>Random</code> are the <strong>tributes</strong>. That only matters with the <a href="init_run.html#the-optional-clauses">tributes clause</a>.</li>
+<li>Lists made by earlier versions have no Banned header: gym_finish adds it.</li>
+<li>The rows are a copy made when the team was saved. gym_finish marks the deaths in <code>pokemon_list.xlsx</code> too; a pair that dies later only changes there.</li>
 </ul>
 
 

@@ -12,6 +12,7 @@ UNKNOWN = "?"          # Pokémon cell not known yet (same as leaving it empty)
 STARTER = "Starter"    # location of the starter: the first one of every game in location_encounters.json
 GENDERS = {"m": "male", "f": "female"}      # after the Pokémon's name: Pikachu-f = the female's image
 SPECIES_WITH_MARK = {"nidoran-f", "nidoran-m"}      # two species, not the genders of one
+REGIONS = {"a": "alola", "g": "galar", "h": "hisui", "p": "paldea"}    # after the name: Meowth-g = Galarian Meowth
 
 
 def is_dead(nick: str) -> bool:
@@ -34,6 +35,15 @@ def split_gender(key: str) -> tuple[str, str | None]:
     base, _, mark = key.rpartition("-")
     if base and mark in GENDERS and key not in SPECIES_WITH_MARK:
         return base, GENDERS[mark]
+    return key, None
+
+
+def split_region(key: str) -> tuple[str, str | None]:
+    """A Pokémon's slug without its regional mark, and the region: 'meowth-g' -> ('meowth', 'galar'),
+    'diglett-alola' -> ('diglett-alola', None). Without the gender mark: split_gender goes first."""
+    base, _, mark = key.rpartition("-")
+    if base and mark in REGIONS:
+        return base, REGIONS[mark]
     return key, None
 
 

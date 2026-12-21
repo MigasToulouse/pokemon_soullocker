@@ -5,8 +5,8 @@ Every mode draws the same table, in PNG (encounters mode also makes [a map](enco
 ## Layout
 
 - Ten pairs make a block. The next ten go in a new block on the right, and after five blocks a new row of blocks starts below.
-- The name of the game goes across the top: the romhack's or, without one, the base game's. A long name is drawn smaller, to fit. Below it, in box and gym modes, goes the level cap.
-- Gym mode adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.
+- The name of the game goes across the top: the romhack's or, without one, the base game's. A long name is drawn smaller, to fit. Below it, in box and gym_start, goes the level cap.
+- gym_start adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.
 
 ## How a pair is drawn
 
@@ -16,15 +16,16 @@ If several apply, the first one in the table wins.
 |---|---|---|
 | Missed | Team Rocket's balloon, twice | `MISSED` in grey |
 | Dead | Greyscale | Dark red, under a tombstone |
-| Winner (only in box mode, with the [winners clause](init_run.md#the-optional-clauses)) | Golden | Golden, under a medal |
+| Tribute (only in box mode, with the [tributes clause](init_run.md#the-optional-clauses)) | Golden | Golden, under a medal |
 | Any other | In colour | Green |
 
 And for each Pokémon:
 
 | Pokémon | Drawn as |
 |---|---|
-| Shiny | Its shiny colours with stars around it (grey if dead, golden if it's drawn as a winner) |
+| Shiny | Its shiny colours with stars around it (grey if dead, golden if it's drawn as a tribute) |
 | Female or male (`-f`, `-m`) | The image of that gender, if it looks different: the female's own form (Meowstic) or the female image of the species (Pikachu). Otherwise the usual one. |
+| Regional form (`-a`, `-g`, `-h`, `-p`) | The image of its form of Alola, Galar, Hisui or Paldea. If the species has several there (Paldean Tauros), the first one. |
 | Not caught yet | Unown "?", or blank in encounters mode |
 | Without an image available | An empty slot with its name |
 
@@ -40,7 +41,7 @@ flowchart TD
     mode -->|no| unown["Unown ?"]
     unknown -->|no| dead{"Dead pair?"}
     dead -->|yes| grey["Greyscale<br/>shared_sprites/cemetery"]
-    dead -->|no| winner{"Winner, in box mode<br/>with the winners clause?"}
+    dead -->|no| winner{"Tribute, in box mode<br/>with the tributes clause?"}
     winner -->|yes| gold["Golden<br/>shared_sprites/winners"]
     winner -->|no| normal["Normal<br/>shared_sprites/pokemon or shiny"]
     grey & gold & normal --> shiny{"Shiny?"}

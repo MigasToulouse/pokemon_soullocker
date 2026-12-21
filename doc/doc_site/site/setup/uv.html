@@ -684,7 +684,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1773,7 +1773,7 @@
 <td>Opens the menu</td>
 </tr>
 <tr>
-<td><code>uv run init_run</code>, <code>box</code>, <code>gym</code>, <code>encounters</code>, <code>switch_run</code>, <code>end_run</code></td>
+<td><code>uv run init_run</code>, <code>box</code>, <code>gym_start</code>, <code>gym_finish</code>, <code>encounters</code>, <code>switch_run</code>, <code>end_run</code></td>
 <td>Starts that mode. <code>uv run switch_run emerald</code> goes straight to that run.</td>
 </tr>
 <tr>
@@ -1796,7 +1796,7 @@
 </ul>
 <p>The names are in <code>pyproject.toml</code>, under <code>[project.scripts]</code>. They all call <code>script()</code> in <code>app/__main__.py</code>, which takes the mode or dev command from the name used. A new mode or dev command has to be added there too.</p>
 <h2 id="just-the-name-of-the-mode">Just the name of the mode<a class="headerlink" href="#just-the-name-of-the-mode" title="Permanent link">&para;</a></h2>
-<p>With <code>.venv</code> active in the terminal, a mode starts with its name alone, from any folder: <code>init_run</code>, <code>box</code>, <code>gym</code>, <code>encounters</code>, <code>switch_run</code> or <code>end_run</code>. <code>soullocker</code> opens the menu.</p>
+<p>With <code>.venv</code> active in the terminal, a mode starts with its name alone, from any folder: <code>init_run</code>, <code>box</code>, <code>gym_start</code>, <code>gym_finish</code>, <code>encounters</code>, <code>switch_run</code> or <code>end_run</code>. <code>soullocker</code> opens the menu.</p>
 <p><strong>To have it always active,</strong> say yes when <code>init</code> offers it: see <a href="#by-itself">By itself</a>. Otherwise, activate it once in each terminal, from the project folder:</p>
 <table>
 <thead>

@@ -7,7 +7,7 @@ flowchart TD
     launcher["soullocker_windows.bat, soullocker_linux,<br/>soullocker_macos"]
     main["__main__.py<br/>errors, closing the window"]
     cli["cli.py<br/>picks the mode or dev command"]
-    modes["modes/<br/>init_run, box, gym, encounters,<br/>switch_run, end_run"]
+    modes["modes/<br/>init_run, box, gym_start, gym_finish,<br/>encounters, switch_run, end_run"]
     commands["dev_commands/<br/>init, install_dependencies,<br/>build_docsite, clean_project"]
     rendering["rendering/<br/>table, title, vs_banner, region_map,<br/>summary, sparkles, background, text, style"]
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]

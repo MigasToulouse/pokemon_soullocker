@@ -37,8 +37,8 @@ TYPES = {
 ENTRY_POINTS = {"app/__main__.py": {"run", "script"}, "app/cli.py": {"main"},
                 **{f"app/dev_commands/{name}.py": {"run"} for name in ("init", "install_dependencies", "build_docsite",
                                                                      "clean_project")},
-                **{f"app/modes/{name}.py": {"run"} for name in ("init_run", "box", "gym", "encounters", "switch_run",
-                                                                 "end_run")}}
+                **{f"app/modes/{name}.py": {"run"} for name in ("init_run", "box", "gym_start", "gym_finish",
+                                                                 "encounters", "switch_run", "end_run")}}
 
 
 def run_type(name):

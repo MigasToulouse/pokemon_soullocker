@@ -14,7 +14,7 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | **Dead pair** | A pair that fainted. It can't be used in a gym. |
 | **Missed encounter** | A location where the chance was lost. |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
-| **Winner** | A pair with a place in a leader's saved team. It only matters with the optional [winners clause](init_run.md#the-optional-clauses), which bans them from fighting again. The childhood friend clause leaves the starter pair out of them. |
+| **Tribute** | A pair of a gym's team banned from every later gym. Only with the optional [tributes clause](init_run.md#the-optional-clauses): 3 after each gym, chosen by the players and drawn, deaths taking their place. With the childhood friend clause, the starter can't be one. |
 | **Level cap** | The highest level allowed for now. It's the next leader's, unless you type your own in box mode, which lasts until the next gym. |
 
 ## Modes
@@ -33,7 +33,7 @@ There are also four [dev commands](dev-commands.md), which look after the projec
 ## Life of a run
 
 1. `init_run`, once. The first time you use the program, the dev command `init` goes before it.
-2. While playing: fill in the pairs in Excel, then use `box`, `gym` and `encounters` as often as you like, in any order.
+2. While playing: fill in the pairs in Excel, then use `box` and `encounters` as often as you like, in any order, and `gym_start` before each leader and `gym_finish` after it.
 3. `end_run`, when it's over: it makes the summary image and removes the run.
 
 You can have several runs at once: use `init_run` for each one, and [switch_run](switch_run.md) to go from one to another.
@@ -48,7 +48,7 @@ stateDiagram-v2
     [*] --> Clean
     Clean --> Unfinished: init_run creates the folders
     Unfinished --> Ready: init_run saves run_config.json
-    Ready --> Ready: box, gym, encounters
+    Ready --> Ready: box, gym_start, gym_finish, encounters
     Ready --> Clean: end_run
     Unfinished --> Clean: end_run
 ```
@@ -59,7 +59,7 @@ The program works out the state of each run from the files:
 |---|---|---|
 | No run | There's no `<name>_run_generated` folder | None |
 | Unfinished run | The folder exists, but without `run_config.json` | `end_run` |
-| Run ready | There's a valid `run_config.json` | `box`, `gym`, `encounters`, `end_run` |
+| Run ready | There's a valid `run_config.json` | `box`, `gym_start`, `gym_finish`, `encounters`, `end_run` |
 
 Every file of a run is in one folder of the project, `<name>_run_generated`, where the name is the romhack's or, without one, the base game's. The documents write paths such as `images/box.png` from inside it. With several runs, there's one folder for each.
 

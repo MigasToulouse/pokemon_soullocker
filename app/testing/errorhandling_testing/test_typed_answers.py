@@ -5,7 +5,7 @@ import pytest
 from conftest import files_in, fill
 
 from app.core import paths, prompts, settings
-from app.modes import box, end_run, gym, init_run, switch_run
+from app.modes import box, end_run, gym_start, init_run, switch_run
 from app.run import lists, run_config
 
 ORDER = [(1, "Roxanne"), (2, "Brawly"), (7, "Tate & Liza"), (None, "Elite Four")]
@@ -68,21 +68,21 @@ def test_level_cap_enter_keeps_the_default(answers):
 # ---------- gym ----------
 @pytest.mark.parametrize("typed", ["3", "1 Brawly", "nobody", "x", "-1", "99"])
 def test_find_leader_that_is_not_there(typed):
-    assert gym.find_leader(typed, ORDER) is None
+    assert gym_start.find_leader(typed, ORDER) is None
 
 
 def test_a_wrong_leader_is_asked_again(new_run, answers, capsys):
     new_run()
     fill()
     left = answers("Ash", "99", "2", "Onyx")
-    gym.run()
+    gym_start.run()
     assert not left and "isn't one of the leaders" in capsys.readouterr().out
     assert list(lists.load_teams()) == ["brawly"]
 
 
 def test_team_keeps_the_valid_ones_and_asks_for_the_rest(answers, capsys):
     left = answers("onyx, ghost", "Bat")
-    assert gym.ask_team([ONYX, BAT], {}) == [ONYX, BAT]
+    assert gym_start.ask_team([ONYX, BAT], {}) == [ONYX, BAT]
     assert not left
     assert "'ghost' isn't in the list" in capsys.readouterr().out
 
@@ -91,14 +91,14 @@ def test_team_cannot_have_more_than_the_maximum(answers):
     rows = [("Onix", f"N{n}", "Zubat", "") for n in range(settings.GYM_SIZE + 1)]
     names = [row[1] for row in rows]
     left = answers(", ".join(names), ", ".join(names[:-1]))
-    assert gym.ask_team(rows, {}) == rows[:-1]
+    assert gym_start.ask_team(rows, {}) == rows[:-1]
     assert not left
 
 
 def test_team_ignores_repeated_dead_and_missed(answers, capsys):
     dead, missed = ("Onix", "Rock+", "Zubat", ""), ("", "MISSED", "", "")
     answers("Onyx, onyx, Rock, MISSED", "")
-    assert gym.ask_team([ONYX, dead, missed], {}) == [ONYX]
+    assert gym_start.ask_team([ONYX, dead, missed], {}) == [ONYX]
     shown = capsys.readouterr().out
     assert "already chosen" in shown and "'Rock' is dead" in shown and "missed encounter" in shown
 
@@ -106,13 +106,13 @@ def test_team_ignores_repeated_dead_and_missed(answers, capsys):
 @pytest.mark.parametrize("typed", ["", ",", " , , "])
 def test_an_empty_team_is_asked_again(answers, typed):
     left = answers(typed, "Onyx")
-    assert gym.ask_team([ONYX], {}) == [ONYX]
+    assert gym_start.ask_team([ONYX], {}) == [ONYX]
     assert not left
 
 
 def test_no_pair_can_fight():
     with pytest.raises(SystemExit, match="No pair can be chosen"):
-        gym.ask_team([ONYX], {"onyx": "Roxanne"})
+        gym_start.ask_team([ONYX], {"onyx": "Roxanne"})
 
 
 def test_every_leader_already_has_a_team(new_run, answers):
@@ -121,9 +121,10 @@ def test_every_leader_already_has_a_team(new_run, answers):
     order = run_config.leader_order(run_config.load())
     for _, name in order:
         lists.save_team(name, [ONYX])
+        lists.save_results(name, {"onyx": "No"})
     answers("")
-    with pytest.raises(SystemExit, match="no leaders left"):
-        gym.run()
+    with pytest.raises(SystemExit, match="no leaders left, they're all finished"):
+        gym_start.run()
 
 
 # ---------- switch_run and end_run ----------
@@ -158,7 +159,7 @@ def test_a_repeated_name_in_a_full_team_is_left_out(answers, capsys):
     rows = [("Onix", f"N{n}", "Zubat", "") for n in range(settings.GYM_SIZE)]
     names = [row[1] for row in rows]
     left = answers(", ".join(names + names[:1]))            # the full team, and one of them again
-    assert gym.ask_team(rows, {}) == rows
+    assert gym_start.ask_team(rows, {}) == rows
     assert not left and "is already chosen" in capsys.readouterr().out
 
 

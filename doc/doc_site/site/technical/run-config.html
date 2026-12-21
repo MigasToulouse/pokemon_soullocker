@@ -682,7 +682,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1678,7 +1678,7 @@
 
 
 <h1 id="the-run-run_configjson">The run: <code>run_config.json</code><a class="headerlink" href="#the-run-run_configjson" title="Permanent link">&para;</a></h1>
-<p><code>resources/run_data/run_config.json</code>, in the folder of the run, records everything init_run mode chose and generated. Box, Gym and Encounters modes read it instead of asking again.</p>
+<p><code>resources/run_data/run_config.json</code>, in the folder of the run, records everything init_run mode chose and generated. Box, gym_start, gym_finish and Encounters read it instead of asking again.</p>
 <table>
 <thead>
 <tr>
@@ -1712,12 +1712,12 @@
 <td>The clauses chosen in init_run. They don't change during the run.</td>
 </tr>
 <tr>
-<td><code>rules.winners_banned</code></td>
-<td>The winners clause, <code>false</code> unless it was turned on. <code>true</code> if a pair used against a leader can't be used against another one.</td>
+<td><code>rules.tributes</code></td>
+<td>The tributes clause, <code>false</code> unless it was turned on. <code>true</code> if 3 pairs of each gym's team become tributes, banned from the later gyms. Runs of earlier versions have <code>winners_banned</code> instead, which isn't read: the clause counts as off.</td>
 </tr>
 <tr>
 <td><code>rules.childhood_friend</code></td>
-<td>The childhood friend clause, <code>false</code> unless it was turned on (only possible with the winners clause). <code>true</code> if the starter pair is never a winner. Runs of earlier versions may not have it: they count as <code>false</code>.</td>
+<td>The childhood friend clause, <code>false</code> unless it was turned on (only possible with the tributes clause). <code>true</code> if the starter pair can't be chosen as a tribute and is a joker in the draw. Runs of earlier versions may not have it: they count as <code>false</code>.</td>
 </tr>
 <tr>
 <td><code>rules.upper_cap</code></td>
@@ -1729,15 +1729,19 @@
 </tr>
 <tr>
 <td><code>progress.level_cap</code></td>
-<td>The level cap: the last one entered in Box mode, and the next leader's after each gym. <code>null</code> until Box or Gym is used.</td>
+<td>The level cap: the last one entered in Box mode, and the next leader's after each gym. <code>null</code> until box or gym_finish is used.</td>
 </tr>
 <tr>
 <td><code>progress.custom_cap</code></td>
-<td><code>true</code> if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to <code>false</code>. Runs of earlier versions may not have it: they count as <code>false</code>.</td>
+<td><code>true</code> if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to <code>false</code> (gym_finish). Runs of earlier versions may not have it: they count as <code>false</code>.</td>
 </tr>
 <tr>
-<td><code>progress.winners</code></td>
-<td>The nicknames in <code>gym_list.xlsx</code>, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if <code>rules.winners_banned</code> is <code>true</code>. Without the starter pair if <code>rules.childhood_friend</code> is <code>true</code>.</td>
+<td><code>progress.started</code></td>
+<td>The leader whose gym was started with gym_start and isn't finished, or <code>null</code>. A copy of what <code>gym_list.xlsx</code> says, kept up to date by gym_start, gym_finish, box and encounters, for the menu, which can't read Excel. Runs of earlier versions may not have it.</td>
+</tr>
+<tr>
+<td><code>progress.tributes</code></td>
+<td>The nicknames that are <code>Chosen</code> or <code>Random</code> in the Banned column of <code>gym_list.xlsx</code>, without repeating any. init_run writes it empty, and gym_finish updates it. Box only marks them if <code>rules.tributes</code> is <code>true</code>.</td>
 </tr>
 <tr>
 <td><code>leaders</code></td>
@@ -1759,14 +1763,15 @@
 <span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Beto"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gender"</span><span class="p">:</span><span class="w"> </span><span class="s2">"girl"</span><span class="p">,</span><span class="w"> </span><span class="nt">"image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"soulsilver_trainer_girl.png"</span><span class="p">}</span>
 <span class="w">  </span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"winners_banned"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"tributes"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"childhood_friend"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"upper_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"progress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"level_cap"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"custom_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"winners"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Champ"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Ruby"</span><span class="p">]</span>
+<span class="w">    </span><span class="nt">"tributes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Champ"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Ruby"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"started"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"leaders"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span><span class="nt">"number"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Falkner"</span><span class="p">,</span><span class="w"> </span><span class="nt">"levels"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"min"</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="nt">"max"</span><span class="p">:</span><span class="w"> </span><span class="mi">13</span><span class="p">},</span><span class="w"> </span><span class="nt">"image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gym1_falkner.png"</span><span class="p">},</span>

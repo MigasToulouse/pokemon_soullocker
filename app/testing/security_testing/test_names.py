@@ -8,7 +8,7 @@ from conftest import COPY, fill, inside, written_outside
 from app.core import paths, settings
 from app.core.naming import safe_filename, slug
 from app.downloads import pokemon
-from app.modes import box, end_run, gym, init_run
+from app.modes import box, end_run, gym_finish, gym_start, init_run
 from app.run import lists, run_config
 
 ESCAPES = ["../../evil", "..\\..\\evil", "/etc/passwd", "C:\\Windows\\System32", "~/evil", "%APPDATA%\\evil",
@@ -75,7 +75,9 @@ def test_nicknames_and_locations_are_only_text(new_run, answers, watch, name):
     fill([("Onix", name, "Zubat")])
     with watch() as seen:
         answers("", name)
-        gym.run()
+        gym_start.run()
+        answers("")
+        gym_finish.run()
     assert not written_outside(seen, paths.RUN, settings.SHARED_SPRITES)
 
 
@@ -91,6 +93,16 @@ def test_a_nickname_is_saved_as_text_and_not_as_a_formula(new_run, nickname):
     cell = openpyxl.load_workbook(paths.GYM_LIST).worksheets[0]["B2"]
     assert cell.data_type == "s" and cell.value == nickname
     assert lists.load_teams()["roxanne"][0][1] == nickname
+
+
+@pytest.mark.parametrize("nickname", FORMULAS)
+def test_a_dead_mark_keeps_a_nickname_as_text(new_run, nickname):
+    new_run()
+    fill([("Onix", nickname, "Zubat")])
+    lists.mark_dead([nickname])
+    import openpyxl
+    cell = openpyxl.load_workbook(paths.POKEMON_LIST).worksheets[0]["B2"]
+    assert cell.data_type == "s" and cell.value == nickname + "+"
 
 
 def test_a_formula_written_in_the_list_is_read_as_its_text(new_run, answers):
@@ -119,7 +131,7 @@ def test_images_named_in_run_config_stay_in_the_run(new_run, answers, monkeypatc
     monkeypatch.setattr(Image, "open", lambda path, *a, **k: opened.append(str(path)) or real(path, *a, **k))
     try:
         with pytest.raises(SystemExit, match="isn't the name of an image of the run"):
-            gym.run()
+            gym_start.run()
     finally:
         os.remove(secret)
     assert not [path for path in opened if os.path.realpath(path) == os.path.realpath(secret)]

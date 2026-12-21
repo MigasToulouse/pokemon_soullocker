@@ -16,7 +16,7 @@ It's split into sections:
 | `lists` | The column headers of `pokemon_list.xlsx` and `gym_list.xlsx`. |
 | `outputs` | Names of the output images. |
 | `dependencies` | Python packages, as `required`, `optional` and `docs` (the website of the documentation) lists. Each entry maps the package to the module it provides, to check if it's there. Their versions are in `pyproject.toml` (see [Packages](../setup/packages.md)). |
-| `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, winner): their file names in `app/static/images`. They come with the program and are never downloaded. |
+| `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, the medal of a tribute): their file names in `app/static/images`. They come with the program and are never downloaded. |
 | `urls` | Download sources: PokeAPI, the PokeAPI sprite repository, Serebii trainer renders (`render_names` holds the names it writes differently), Pokémon Showdown trainer sprites, and the User-Agent sent with every request. |
 | `downloads` | Download settings, e.g. how many sprites are downloaded in parallel. |
 | `generations` | The total number of Pokémon when a run includes generations 1..N, e.g. `"3": 386`. |

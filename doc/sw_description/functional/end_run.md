@@ -22,7 +22,7 @@ Each run you keep is a folder such as `history/20261217_Emerald_history` (date, 
 
 ## The summary image
 
-The gyms are in rows of up to 5, all at the same scale, so that a smaller team is a shorter image: the tallest is 850 pixels high. The last row is centred. A leader whose team was never saved with `gym` isn't in it. The size, the number in each row and the gap between them are in the style of `config.json` (`summary_h`, `summary_columns`, `summary_gap`). It's made by `app/rendering/summary.py`, the place for the statistics of a run in the future.
+The gyms are in rows of up to 5, all at the same scale, so that a smaller team is a shorter image: the tallest is 850 pixels high. The last row is centred. A leader whose team was never saved with `gym_start` isn't in it. The size, the number in each row and the gap between them are in the style of `config.json` (`summary_h`, `summary_columns`, `summary_gap`). It's made by `app/rendering/summary.py`, the place for the statistics of a run in the future.
 
 ## Special cases
 

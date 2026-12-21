@@ -3,7 +3,7 @@ import pytest
 
 from app.core import paths, settings
 from app.downloads import static_data, trainers
-from app.modes import box, encounters, gym, switch_run
+from app.modes import box, encounters, gym_finish, gym_start, switch_run
 from app.run import lists, run_config
 
 ORDER = [(1, "Roxanne"), (2, "Brawly"), (7, "Tate & Liza"), (None, "Elite Four")]
@@ -16,17 +16,45 @@ ONYX, BAT = ("Onix", "Onyx", "Zubat", "Route 1"), ("Zubat", "Bat", "Pidgey", "Ro
     ("e", None), ("E4", None), ("elite four", None),
 ])
 def test_find_leader(typed, number):
-    assert gym.find_leader(typed, ORDER)[0] == number
+    assert gym_start.find_leader(typed, ORDER)[0] == number
 
 
 def test_champion_cup_has_its_own_letter():
-    assert gym.find_leader("c", [(1, "Milo"), (None, "Champion Cup")]) == (None, "Champion Cup")
+    assert gym_start.find_leader("c", [(1, "Milo"), (None, "Champion Cup")]) == (None, "Champion Cup")
 
 
-def test_next_leader_is_the_first_without_a_team():
+def test_next_leader_is_the_first_not_finished():
+    done, started = ONYX + ("Roxanne", "No"), ONYX + ("Brawly", "")
     assert lists.next_leader(ORDER, {}) == (1, "Roxanne")
-    assert lists.next_leader(ORDER, {"roxanne": [ONYX], "tate & liza": [ONYX]}) == (2, "Brawly")
-    assert lists.next_leader(ORDER, {name.lower(): [ONYX] for _, name in ORDER}) is None
+    assert lists.next_leader(ORDER, {"roxanne": [done], "tate & liza": [done]}) == (2, "Brawly")
+    assert lists.next_leader(ORDER, {"roxanne": [done], "brawly": [started]}) == (2, "Brawly")
+    assert lists.next_leader(ORDER, {name.lower(): [done] for _, name in ORDER}) is None
+
+
+def test_started_leader_is_the_one_with_a_team_and_no_results():
+    done, started = ONYX + ("Roxanne", "No"), ONYX + ("Brawly", "")
+    assert lists.started_leader(ORDER, {}) is None
+    assert lists.started_leader(ORDER, {"roxanne": [done]}) is None
+    assert lists.started_leader(ORDER, {"roxanne": [done], "brawly": [started, done]}) == (2, "Brawly")
+
+
+@pytest.mark.parametrize("deaths, counts", [(0, (2, True)), (1, (1, True)), (2, (0, True)), (3, (0, False)),
+                                            (5, (0, False))])
+def test_every_death_takes_the_place_of_a_tribute(deaths, counts):
+    assert gym_finish.tribute_counts(deaths) == counts
+
+
+def test_each_player_chooses_a_tribute_or_both_choose_one():
+    assert gym_finish.choosers(2, ["Ana", "Beto"]) == ["Ana", "Beto"]
+    assert gym_finish.choosers(1, ["Ana", "Beto"]) == ["both players"]
+    assert gym_finish.choosers(0, ["Ana", "Beto"]) == []
+
+
+def test_dead_before_is_a_team_pair_dead_in_the_list():
+    team = [ONYX + ("Roxanne", ""), BAT + ("Roxanne", "")]
+    rows = [ONYX[:1] + ("Onyx+",) + ONYX[2:], BAT]
+    assert gym_finish.dead_before(team, rows) == ["Onyx"]
+    assert gym_finish.dead_before(team, rows + [ONYX]) == []            # a new Onyx is alive: the name was reused
 
 
 @pytest.mark.parametrize("game, gyms", [("emerald", 8), ("gold", 16)])
@@ -43,16 +71,16 @@ def test_elite_four_name():
 
 # ---------- teams ----------
 def test_why_a_pair_cannot_fight():
-    assert gym.why_not(ONYX, {}) is None
-    assert "dead" in gym.why_not(("Onix", "Onyx+", "Zubat", ""), {})
-    assert "Pokémon 2" in gym.why_not(("Onix", "Onyx", "?", ""), {})
-    assert "Pokémon 1 or Pokémon 2" in gym.why_not(("", "Onyx", "", ""), {})
-    assert "Roxanne" in gym.why_not(ONYX, {"onyx": "Roxanne"})
+    assert gym_start.why_not(ONYX, {}) is None
+    assert "dead" in gym_start.why_not(("Onix", "Onyx+", "Zubat", ""), {})
+    assert "Pokémon 2" in gym_start.why_not(("Onix", "Onyx", "?", ""), {})
+    assert "Pokémon 1 or Pokémon 2" in gym_start.why_not(("", "Onyx", "", ""), {})
+    assert "Roxanne" in gym_start.why_not(ONYX, {"onyx": "Roxanne"})
 
 
 def test_a_nickname_used_again_is_the_one_alive(answers):
     answers("Onyx")
-    assert gym.ask_team([("Onix", "Onyx+", "Zubat", ""), ONYX], {}) == [ONYX]
+    assert gym_start.ask_team([("Onix", "Onyx+", "Zubat", ""), ONYX], {}) == [ONYX]
 
 
 # ---------- encounters ----------
@@ -114,5 +142,5 @@ def test_battles_of_the_source():
 def test_after_the_last_leader_the_level_cap_stays(capsys):
     """No leader left after the Elite Four: the cap is the one there was."""
     config = {"rules": {}, "progress": {"level_cap": 70, "custom_cap": True}, "leaders": []}
-    gym.next_cap(config)
+    gym_finish.next_cap(config)
     assert config["progress"] == {"level_cap": 70, "custom_cap": True} and not capsys.readouterr().out

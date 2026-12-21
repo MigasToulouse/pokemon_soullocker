@@ -813,7 +813,7 @@
   <span class="md-ellipsis">
     
   
-    Gym mode
+    gym_start and gym_finish
   
 
     
@@ -1867,13 +1867,13 @@
 </tr>
 <tr>
 <td>3</td>
-<td>Do you want the winners clause?</td>
+<td>Do you want the tributes clause?</td>
 <td><code>yes</code> / <code>no</code>, <code>y</code> / <code>n</code></td>
 <td>No</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Only with the winners clause: do you want the childhood friend clause too?</td>
+<td>Only with the tributes clause: do you want the childhood friend clause too?</td>
 <td><code>yes</code> / <code>no</code>, <code>y</code> / <code>n</code></td>
 <td>No</td>
 </tr>
@@ -1888,18 +1888,18 @@
 <p>Both players may have the same gender. Nothing has been created for the run until the last answer, so cancelling before that changes nothing.</p>
 <p><strong>The romhack</strong> only gives its name to the run: the leaders, levels and locations are the base game's. If the romhack changes them, correct <code>levels</code> in <a href="../technical/run-config.html">run_config.json</a> and the locations in <code>pokemon_list.xlsx</code>.</p>
 <p><strong>The folder of the run</strong> is <code>&lt;name&gt;_run_generated</code>, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become <code>_</code>: <em>Radical Red 4.1</em> gives <code>Radical_Red_4_1_run_generated</code>. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.</p>
-<p>Section 3 is called <strong>Clauses</strong>, with a subsection for each question: <em>Level cap</em>, <em>Winners clause</em> and <em>Childhood friend clause</em> (only with the winners clause).</p>
+<p>Section 3 is called <strong>Clauses</strong>, with a subsection for each question: <em>Level cap</em>, <em>Tributes clause</em> and <em>Childhood friend clause</em> (only with the tributes clause). Each one explains its clause before the question: the childhood friend clause, that the starter is a joker in the random draw.</p>
 <h3 id="the-optional-clauses">The optional clauses<a class="headerlink" href="#the-optional-clauses" title="Permanent link">&para;</a></h3>
 <p><strong>They aren't standard Nuzlocke or Soul Link rules:</strong> they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.</p>
-<p><strong>The winners clause:</strong> a pair that has fought a leader can't be used against another one, for those who want a harder run.</p>
+<p><strong>The tributes clause:</strong> after every gym, 3 pairs of its team become tributes and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by both players and the random one, 2 only the random one, 3 none.</p>
 <ul>
-<li><strong>Without it,</strong> the same pairs can fight every leader, and no pair is marked as a winner.</li>
-<li><strong>With it,</strong> <a href="gym.html">gym</a> doesn't let you choose those pairs again, and <a href="box.html">box</a> draws them in gold, with a medal.</li>
+<li><strong>Without it,</strong> the same pairs can fight every leader, and no pair is a tribute.</li>
+<li><strong>With it,</strong> <a href="gym.html#gym_finish">gym_finish</a> asks for the tributes after each fight, <a href="gym.html#gym_start">gym_start</a> doesn't let you choose them again, and <a href="box.html">box</a> draws them in gold, with a medal.</li>
 </ul>
-<p><strong>The childhood friend clause:</strong> the starter pair is never a winner. It's only asked with the winners clause, as it changes it.</p>
+<p><strong>The childhood friend clause:</strong> the starter pair can't be a tribute chosen by the players, and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time. It's only asked with the tributes clause, as it changes it.</p>
 <ul>
 <li><strong>The starter pair</strong> is the one at the location <code>Starter</code>, the first row of <code>pokemon_list.xlsx</code> in every game.</li>
-<li><strong>With it,</strong> gym lets you choose that pair against every leader, and box never draws it in gold.</li>
+<li><strong>With it,</strong> the starter can go on fighting unless it dies, and box never draws it in gold.</li>
 </ul>
 <h2 id="what-it-does-next">What it does next<a class="headerlink" href="#what-it-does-next" title="Permanent link">&para;</a></h2>
 <ol>

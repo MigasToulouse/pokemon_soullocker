@@ -17,7 +17,7 @@ With [uv installed](uv.md), from the project folder:
 |---|---|
 | Run every type and make the reports | `uv run --group test python app/testing/run_tests.py` |
 | Only some types | `uv run --group test python app/testing/run_tests.py unit_testing security_testing` |
-| Only the tests with a word in their name, without reports | `uv run --group test pytest -k gym` |
+| Only the tests with a word in their name, without reports | `uv run --group test pytest -k tribute` |
 
 The four types run at the same time, in about 35 seconds. Each line says how many tests passed, the findings, the functions called and the coverage. Run them after every change, before the commit, as well as the check of the [code style](code-style.md).
 
