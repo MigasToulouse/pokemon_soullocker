@@ -215,6 +215,25 @@ def summary(done, files, total):
                 f"</title><style>{STYLE}</style></head><body>{''.join(parts)}</body></html>")
 
 
+def save_summary(done, files, total):
+    """The summary as data, for the page of the website (doc/doc_site/hooks.py)."""
+    data = {
+        "date": f"{datetime.datetime.now():%Y-%m-%d %H:%M}", "python": sys.version.split()[0], "goal": GOAL,
+        "types": [{"name": r["name"], "about": TYPES[r["name"]], "passed": r["code"] == 0, "tests": r["tests"],
+                   "failed": r["failed"] + r["errors"], "findings": len(r["findings"]), "seconds": round(r["seconds"]),
+                   "functions": functions(r), "coverage": r["coverage"]} for r in done],
+        "coverage": total,
+        "findings": [{"type": r["name"], "test": test, "problem": reason}
+                     for r in done for test, reason in r["findings"]],
+        "failed": [{"type": r["name"], "test": test, "why": message[:300]}
+                   for r in done for test, message in r["failures"]],
+        "below_goal": [{"file": name, "coverage": value, "lines": missing}
+                       for name, (value, missing) in sorted(files.items()) if value < GOAL],
+    }
+    with open(os.path.join(REPORTS, "summary.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
 def without_folders(text):
     """The text with the folders of this computer replaced: they include the name of its user. Paths can be written
     with one, two or four backslashes, depending on how many times the report escaped them."""
@@ -261,6 +280,7 @@ def main(chosen):
         done = list(pool.map(run_type, names))
     files, total = combined_coverage(names)
     summary(done, files, total)
+    save_summary(done, files, total)
     clean(REPORTS)
     for r in done:
         result = "passed" if r["code"] == 0 else "FAILED"

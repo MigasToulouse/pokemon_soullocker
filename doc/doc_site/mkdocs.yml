@@ -1,5 +1,6 @@
 # Makes the HTML version of the documentation in doc/doc_site/site. See "HTML version" in doc/README.md.
-# It reads doc/sw_description; hooks.py adds the pages that are outside it (README, ToDo, player guide).
+# It reads doc/sw_description; hooks.py adds the pages that are outside it (README, player guide) and the
+# results of the tests, from app/testing/reports/summary.json.
 site_name: Pokémon Soullocker
 docs_dir: ../sw_description
 site_dir: site
@@ -8,7 +9,6 @@ hooks:
   - hooks.py
 watch:                            # also update the preview when these change
   - ../README.md
-  - ../ToDo.md
   - ../../readme.md
 
 theme:
@@ -90,9 +90,11 @@ nav:
       - setup/uv.md
       - setup/packages.md
       - setup/code-style.md
-      - setup/tests.md
       - setup/docsite.md
-  - Technical:
+  - Tests:
+      - setup/tests.md
+      - Test results: test_results.md
+  - System design:
       - technical/system-context.md
       - technical/modules.md
       - technical/data-flow.md
@@ -102,4 +104,3 @@ nav:
       - technical/config.md
       - technical/game-data.md
       - technical/run-config.md
-  - To do: ToDo.md

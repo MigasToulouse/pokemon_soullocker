@@ -31,6 +31,7 @@ They're made in `app/testing/reports`, and they're part of the project, as evide
 | `<type>/report.html` | Each test of that type, and the details of what failed |
 | `<type>/coverage/index.html` | The lines of the program that type goes through, and the ones it doesn't |
 | `coverage/index.html` | The same, with every type together |
+| `summary.json` | The summary as data: the website makes its page of [test results](../test_results.md) from it. Build the website again after the tests, so it shows the last run. |
 
 **The coverage goal is 100%:** every line of the program, with every type together. The summary lists the files that are below it, with the lines that no test reaches.
 

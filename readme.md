@@ -48,7 +48,7 @@ When it's ready, it goes straight on to your first run.
 The first time, it starts by itself. For the next ones, type `init_run` in the terminal, as explained [below](#use-the-terminal).
 
 1. **Answer its questions.** Press Enter to accept a suggested answer:
-   - the base game, and the name of the romhack if you play one
+   - the base game, and the name of the romhack if you play one (up to 50 characters)
    - up to which generation there are Pokémon
    - the rules: if you want the [optional one](#optional-rule-ban-the-winners), and if the level cap is each leader's lowest or highest level
    - the gender and name of each player
@@ -99,7 +99,7 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | you missed the encounter | `MISSED` as the nickname, in capitals |
 | you haven't caught it yet | nothing, or `?` |
 
-Every pair needs a nickname to appear in the box and to go to a gym.
+Every pair needs a nickname to appear in the box and to go to a gym. Write plain text: a formula (anything starting with `=`) isn't calculated, and its text is drawn as it is.
 
 ## Make your images
 
@@ -168,6 +168,8 @@ You only need these if the program asks for them or you want something more. The
 
 **It says a file is locked.** It's open in Excel or an image viewer. Close it and press Enter.
 
+**It says a list can't be read.** It was damaged, or saved in another format. Restore it from a copy, or open it in Excel and save it as an Excel workbook (`.xlsx`).
+
 **A pair isn't in the image.** Check that it has a nickname and that you saved the Excel file.
 
 **I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the optional rule that bans the winners.
@@ -209,7 +211,7 @@ The code and documentation of this project are free software under the [GNU Gene
 This is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names, characters and images belong to them.
 
 The license doesn't cover what isn't part of this project's own work, which belongs to its owners:
-- **Images in `app/static/images` and `app/static/maps`**, and the ones the program downloads, also in the examples of `doc/examples`: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com) and 3D renders of the trainers (from Pokémon Masters) and region maps from [Serebii](https://www.serebii.net).
+- **Images in `app/static/images` and `app/static/maps`**, and the ones the program downloads, also in the examples of `doc/examples`: Pokémon images and medals from [PokeAPI](https://github.com/PokeAPI/sprites), trainer sprites from [Pokémon Showdown](https://pokemonshowdown.com), 3D renders of the trainers (from Pokémon Masters) and region maps from [Serebii](https://www.serebii.net), and the map of Alola from [FrontierNav](https://frontiernav.net).
 - **Locations and levels in `app/static/data`**, based on the [Nuzlocke Tracker data](https://github.com/domtronn/nuzlocke.data). The levels were checked against [Pokémon Database](https://pokemondb.net). The positions on the maps are based on Serebii's.
 
 If something here is yours and you want it credited differently or removed, please open an issue.

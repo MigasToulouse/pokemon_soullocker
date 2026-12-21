@@ -16,7 +16,8 @@ A **Soullocke** (Soul Link Nuzlocke) is a Nuzlocke for two players. The Pokémon
 | [Player guide](../readme.md) | How to start a run, make the images, have several runs and remove them. **Enough to play.** |
 | [How it works](#how-it-works) | Every mode in detail: questions, rules, results and messages. |
 | [Project setup](#project-setup) | How the program is installed and started, for those who want to know or change it. |
-| [Technical documentation](#technical-documentation) | How the program is built, for programmers. |
+| [Tests](#tests) | How the program is checked, and the results of the last run. |
+| [System design](#system-design) | How the program is built, for programmers. |
 
 ## How it works
 
@@ -48,10 +49,18 @@ How the program gets what it needs, and the other ways to use it.
 | [Using uv](sw_description/setup/uv.md) | The uv commands, and starting a mode with just its name. |
 | [Packages](sw_description/setup/packages.md) | How the Python packages are managed, and how to change them. |
 | [Code style](sw_description/setup/code-style.md) | The standard of the code, and how to check it. |
-| [Tests](sw_description/setup/tests.md) | How to check that the program works, and what the tests go through. |
 | [This documentation as a website](sw_description/setup/docsite.md) | How to build it and add documents. |
 
-## Technical documentation
+## Tests
+
+How the program is checked, and how it went the last time.
+
+| Document | Contents |
+|---|---|
+| [Tests](sw_description/setup/tests.md) | The four types of test, how to run them, and the reports they make. |
+| [Test results](../app/testing/reports/index.html) | The summary of the last run: tests, findings and coverage, with links to every report. |
+
+## System design
 
 How the program is built.
 

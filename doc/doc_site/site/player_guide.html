@@ -302,11 +302,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="technical/system-context.html" class="md-tabs__link">
+        <a href="setup/tests.html" class="md-tabs__link">
           
   
   
-  Technical
+  Tests
 
         </a>
       </li>
@@ -319,17 +319,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="ToDo.html" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="technical/system-context.html" class="md-tabs__link">
+          
   
-  To do
+  
+  System design
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -1314,34 +1315,6 @@
   
   
     <li class="md-nav__item">
-      <a href="setup/tests.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tests
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="setup/docsite.html" class="md-nav__link">
         
   
@@ -1400,7 +1373,7 @@
   <span class="md-ellipsis">
     
   
-    Technical
+    Tests
   
 
     
@@ -1416,7 +1389,122 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Technical
+    Tests
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="setup/tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="test_results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System design
   
 
           </label>
@@ -1681,33 +1769,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="ToDo.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    To do
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -1953,7 +2014,7 @@
 <p>The first time, it starts by itself. For the next ones, type <code>init_run</code> in the terminal, as explained <a href="#use-the-terminal">below</a>.</p>
 <ol>
 <li><strong>Answer its questions.</strong> Press Enter to accept a suggested answer:<ul>
-<li>the base game, and the name of the romhack if you play one</li>
+<li>the base game, and the name of the romhack if you play one (up to 50 characters)</li>
 <li>up to which generation there are Pokémon</li>
 <li>the rules: if you want the <a href="#optional-rule-ban-the-winners">optional one</a>, and if the level cap is each leader's lowest or highest level</li>
 <li>the gender and name of each player</li>
@@ -2078,7 +2139,7 @@
 </tr>
 </tbody>
 </table>
-<p>Every pair needs a nickname to appear in the box and to go to a gym.</p>
+<p>Every pair needs a nickname to appear in the box and to go to a gym. Write plain text: a formula (anything starting with <code>=</code>) isn't calculated, and its text is drawn as it is.</p>
 <h2 id="make-your-images">Make your images<a class="headerlink" href="#make-your-images" title="Permanent link">&para;</a></h2>
 <p>In the terminal, type:</p>
 <table>
@@ -2163,6 +2224,7 @@ Radical_Red_run_generated/
 <p><strong>It says the program isn't ready to be used.</strong> Double-click the file you used at the start: it gets ready by itself.</p>
 <p><strong>It says something is missing.</strong> Type <code>soullocker install_dependencies</code>, then try again.</p>
 <p><strong>It says a file is locked.</strong> It's open in Excel or an image viewer. Close it and press Enter.</p>
+<p><strong>It says a list can't be read.</strong> It was damaged, or saved in another format. Restore it from a copy, or open it in Excel and save it as an Excel workbook (<code>.xlsx</code>).</p>
 <p><strong>A pair isn't in the image.</strong> Check that it has a nickname and that you saved the Excel file.</p>
 <p><strong>I can't choose a pair for a gym.</strong> The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the optional rule that bans the winners.</p>
 <p><strong>I chose the wrong team.</strong> Use <code>gym</code> again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
@@ -2191,7 +2253,7 @@ Radical_Red_run_generated/
 <p>This is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon and its names, characters and images belong to them.</p>
 <p>The license doesn't cover what isn't part of this project's own work, which belongs to its owners:</p>
 <ul>
-<li><strong>Images in <code>app/static/images</code> and <code>app/static/maps</code></strong>, and the ones the program downloads, also in the examples of <code>doc/examples</code>: Pokémon images and medals from <a href="https://github.com/PokeAPI/sprites">PokeAPI</a>, trainer sprites from <a href="https://pokemonshowdown.com">Pokémon Showdown</a> and 3D renders of the trainers (from Pokémon Masters) and region maps from <a href="https://www.serebii.net">Serebii</a>.</li>
+<li><strong>Images in <code>app/static/images</code> and <code>app/static/maps</code></strong>, and the ones the program downloads, also in the examples of <code>doc/examples</code>: Pokémon images and medals from <a href="https://github.com/PokeAPI/sprites">PokeAPI</a>, trainer sprites from <a href="https://pokemonshowdown.com">Pokémon Showdown</a>, 3D renders of the trainers (from Pokémon Masters) and region maps from <a href="https://www.serebii.net">Serebii</a>, and the map of Alola from <a href="https://frontiernav.net">FrontierNav</a>.</li>
 <li><strong>Locations and levels in <code>app/static/data</code></strong>, based on the <a href="https://github.com/domtronn/nuzlocke.data">Nuzlocke Tracker data</a>. The levels were checked against <a href="https://pokemondb.net">Pokémon Database</a>. The positions on the maps are based on Serebii's.</li>
 </ul>
 <p>If something here is yours and you want it credited differently or removed, please open an issue.</p>
