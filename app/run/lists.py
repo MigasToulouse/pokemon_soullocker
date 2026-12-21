@@ -1,5 +1,5 @@
 """The Excel lists in run_data: pokemon_list.xlsx (Pokemon 1 | Nickname | Pokemon 2 | Location)
-and gym_list.xlsx (the same columns + Leader and Banned, with GYM_SIZE rows for each leader).
+and gym_list.xlsx (the same columns + Leader, with GYM_SIZE rows for each leader).
 First sheet, first row = headers."""
 from __future__ import annotations
 
@@ -19,15 +19,12 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from ..core import paths
 from ..core.files import rel, retry_if_locked
-from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, Row, clean_nick
+from ..core.pairs import DEAD_MARK, MISSED, TRIBUTE_MARK, UNKNOWN, Row, clean_nick, is_dead, is_tribute
 from ..core.settings import GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST_HEADERS
 from . import run_config
 from .run_config import Config, Leader
 
 COLUMN_WIDTHS = {"Location": 18, "Leader": 18}
-# the Banned column of gym_list.xlsx, written by gym_finish: what happened to each pair of the team. Empty = the gym
-# isn't finished. Only chosen and random ones are tributes (tributes clause): banned from every later gym
-BANNED = {"dead": "Dead", "chosen": "Chosen", "random": "Random", "joker": "Joker", "no": "No"}
 CHOICES_SHEET = "Pokemon"         # hidden sheet of pokemon_list.xlsx with the names of the drop-down lists
 CHOICES_NAME = "PokemonNames"     # defined name of its cells: Excel keeps it when saving, openpyxl can read it
 HINTS = [                    # written to the right of the columns of a new list, one per row
@@ -36,6 +33,8 @@ HINTS = [                    # written to the right of the columns of a new list
     "Pikachu-f / Pikachu-m = female / male (-f or -m after its name), Pikachu-f* if shiny too",
     "Meowth-g = regional form (-a Alola, -g Galar, -h Hisui, -p Paldea), Meowth-g* if shiny too",
     f"Kaladink{DEAD_MARK} = dead pair ({DEAD_MARK} after the nickname)",
+    f"Kaladink{TRIBUTE_MARK} = tributed pair ({TRIBUTE_MARK} after the nickname, by gym_finish), "
+    f"Kaladink{TRIBUTE_MARK}{DEAD_MARK} if it dies later",
     f"{MISSED} as the nickname, in capitals = missed encounter",
     f"{UNKNOWN} or an empty Pokémon cell = Pokémon not known yet",
     "No nickname = the row is only drawn in encounters mode",
@@ -164,48 +163,34 @@ def check_leaders(leaders: list[str]) -> None:
 
 def save_team(leader: str, team: list[Row]) -> None:
     """Writes the team in its leader's rows of gym_list.xlsx, replacing the one there: the rows left
-    over are emptied, and so is the Banned column, as the gym isn't finished yet."""
+    over are emptied."""
     wb = _open(paths.GYM_LIST)
     ws = wb.worksheets[0]
     empty = (None,) * len(POKEMON_LIST_HEADERS)
-    banned = GYM_LIST_HEADERS.index("Banned") + 1
     for i, row in enumerate(_leader_rows(ws, leader)):
         for column, value in enumerate(team[i] if i < len(team) else empty, 1):
             _text(ws, row, column, value).font = Font(name="Arial")
-        ws.cell(row=row, column=banned).value = None
     retry_if_locked(lambda: wb.save(paths.GYM_LIST), paths.GYM_LIST)
     print(f"Saved the team for {leader} in {rel(paths.GYM_LIST)}")
 
 
-def save_results(leader: str, results: dict[str, str]) -> None:
-    """Writes in the Banned column of the leader's team what happened to each pair (BANNED values), by nickname in
-    lower case: the gym is finished. The header is added if the list was made before the column existed."""
-    wb = _open(paths.GYM_LIST)
-    ws = wb.worksheets[0]
-    banned = GYM_LIST_HEADERS.index("Banned") + 1
-    _header(ws, banned, "Banned")
-    nick = GYM_LIST_HEADERS.index("Nickname") + 1
-    for row in _leader_rows(ws, leader):
-        result = results.get(clean_nick(str(ws.cell(row=row, column=nick).value or "")).lower())
-        if result:
-            _text(ws, row, banned, result).font = Font(name="Arial")
-    retry_if_locked(lambda: wb.save(paths.GYM_LIST), paths.GYM_LIST)
-    print(f"Saved the result of {leader} in {rel(paths.GYM_LIST)}")
-
-
-def mark_dead(nicknames: list[str]) -> None:
-    """Adds the dead mark to these nicknames in pokemon_list.xlsx: the first row of each that isn't dead yet."""
+def mark(marks: dict[str, str]) -> None:
+    """Adds marks to the end of nicknames in pokemon_list.xlsx: {nickname: DEAD_MARK or TRIBUTE_MARK}. Each goes to
+    the first row of that nickname that's neither dead nor tributed, the one that can fight."""
     wb = _open(paths.POKEMON_LIST)
     ws = wb.worksheets[0]
-    left = {nick.lower() for nick in nicknames}
+    left = {nick.lower(): added for nick, added in marks.items()}
+    column = POKEMON_LIST_HEADERS.index("Nickname") + 1
     for row in range(2, _last_row(ws, POKEMON_LIST_HEADERS) + 1):
-        cell = ws.cell(row=row, column=POKEMON_LIST_HEADERS.index("Nickname") + 1)
-        text = str(cell.value or "").strip()
-        if text.lower() in left:
-            left.discard(text.lower())
-            _text(ws, row, cell.column, text + DEAD_MARK)
+        text = str(ws.cell(row=row, column=column).value or "").strip()
+        key = clean_nick(text).lower()
+        if key in left and not is_dead(text) and not is_tribute(text):
+            _text(ws, row, column, text + left.pop(key))
     retry_if_locked(lambda: wb.save(paths.POKEMON_LIST), paths.POKEMON_LIST)
-    print(f"Marked as dead in {rel(paths.POKEMON_LIST)}:", ", ".join(nicknames))
+    for added, what in ((DEAD_MARK, "dead"), (TRIBUTE_MARK, "tributed")):
+        nicks = [nick for nick, mark_added in marks.items() if mark_added == added]
+        if nicks:
+            print(f"Marked as {what} ({added}) in {rel(paths.POKEMON_LIST)}:", ", ".join(nicks))
 
 
 # ---------- reading ----------
@@ -216,8 +201,7 @@ def _cells(values: Iterable[object], count: int) -> list[str]:
 
 
 def load_teams() -> dict[str, list[Row]]:
-    """The teams in gym_list.xlsx: {leader in lower case: [(Pokémon 1, Nickname, Pokémon 2, Location, Leader,
-    Banned)]}.
+    """The teams in gym_list.xlsx: {leader in lower case: [(Pokémon 1, Nickname, Pokémon 2, Location, Leader)]}.
     Only rows with a nickname, so a leader without a team isn't there."""
     if not os.path.exists(paths.GYM_LIST):
         sys.exit(f"Can't find {rel(paths.GYM_LIST)}. init_run creates it: restore it, or start again with end_run "
@@ -232,39 +216,17 @@ def load_teams() -> dict[str, list[Row]]:
     return teams
 
 
-def finished(team: list[Row]) -> bool:
-    """Whether gym_finish has been run for this team: every pair has its result in the Banned column."""
-    return bool(team) and all(row[5] for row in team)
-
-
-def next_leader(order: list[Leader], teams: dict[str, list[Row]]) -> Leader | None:
-    """The (number, name) of the first leader whose gym isn't finished (no team, or started only), or None if they
-    all are."""
-    return next((leader for leader in order if not finished(teams.get(leader[1].lower(), []))), None)
-
-
-def started_leader(order: list[Leader], teams: dict[str, list[Row]]) -> Leader | None:
-    """The (number, name) of the leader whose gym was started (its team is saved) and not finished, or None."""
-    return next((leader for leader in order if teams.get(leader[1].lower()) and
-                 not finished(teams[leader[1].lower()])), None)
-
-
-def sync_started(config: Config) -> str | None:
-    """The leader whose gym is started, from gym_list.xlsx, kept as progress.started for the menu, which can't read
-    the list. None if there isn't one, or no gym_list.xlsx."""
-    started = None
-    if os.path.exists(paths.GYM_LIST):
-        leader = started_leader(run_config.leader_order(config), load_teams())
-        started = leader[1] if leader else None
-    if config["progress"].get("started") != started:
-        config["progress"]["started"] = started
-        run_config.save(config)
-    return started
+def next_leader(order: list[Leader], teams: dict[str, list[Row]], started: str | None = None) -> Leader | None:
+    """The (number, name) of the leader to fight now: the one whose gym is started (progress.started), or else the
+    first one without a saved team. None if they all have one."""
+    if started:
+        return next((leader for leader in order if leader[1].lower() == started.lower()), None)
+    return next((leader for leader in order if leader[1].lower() not in teams), None)
 
 
 def remind_started(config: Config) -> None:
     """Reminds the players to use gym_finish, if a gym is started."""
-    started = sync_started(config)
+    started = config["progress"].get("started")
     if started:
         print(run_config.GYM_STARTED.format(started) + "\n")
 
@@ -274,7 +236,7 @@ def leader_cap(config: Config) -> tuple[int | None, str]:
     leader left or its level isn't known. In a romhack it says that the level is the base game's."""
     cap, name = ("max", "highest") if config["rules"].get("upper_cap", True) else ("min", "lowest")
     if os.path.exists(paths.GYM_LIST):
-        following = next_leader(run_config.leader_order(config), load_teams())
+        following = next_leader(run_config.leader_order(config), load_teams(), config["progress"].get("started"))
         level = next((leader.get("levels", {}).get(cap) for leader in config["leaders"]
                       if following and leader["name"] == following[1]), None)
         if run_config.valid_level(level):
@@ -282,23 +244,6 @@ def leader_cap(config: Config) -> tuple[int | None, str]:
                 name += " base game"
             return level, f"{following[1]}'s {name} lvl"
     return None, ""
-
-
-def tributes(teams: dict[str, list[Row]]) -> dict[str, str]:
-    """{nickname in lower case: leader} of the pairs banned in gym_list.xlsx (chosen or drawn), in order: the
-    tributes of the tributes clause. The dead ones aren't there: they're dead anyway."""
-    return {clean_nick(row[1]).lower(): row[4] for team in teams.values() for row in team
-            if row[5] in (BANNED["chosen"], BANNED["random"])}
-
-
-def tribute_names(teams: dict[str, list[Row]]) -> list[str]:
-    """The nicknames of tributes(teams), as they're written, in order and without repeating any."""
-    found = {}
-    for team in teams.values():
-        for row in team:
-            if row[5] in (BANNED["chosen"], BANNED["random"]):
-                found.setdefault(clean_nick(row[1]).lower(), clean_nick(row[1]))
-    return list(found.values())
 
 
 def load_rows(quiet: bool = False, need_nickname: bool = True) -> list[Row]:

@@ -1713,7 +1713,7 @@
 </tr>
 <tr>
 <td><code>rules.tributes</code></td>
-<td>The tributes clause, <code>false</code> unless it was turned on. <code>true</code> if 3 pairs of each gym's team become tributes, banned from the later gyms. Runs of earlier versions have <code>winners_banned</code> instead, which isn't read: the clause counts as off.</td>
+<td>The tributes clause, <code>false</code> unless it was turned on. <code>true</code> if 3 pairs of each gym's team are tributed (<code>#</code> in <code>pokemon_list.xlsx</code>), out of the later gyms. Runs of earlier versions have <code>winners_banned</code> instead, which isn't read: the clause counts as off.</td>
 </tr>
 <tr>
 <td><code>rules.childhood_friend</code></td>
@@ -1737,11 +1737,7 @@
 </tr>
 <tr>
 <td><code>progress.started</code></td>
-<td>The leader whose gym was started with gym_start and isn't finished, or <code>null</code>. A copy of what <code>gym_list.xlsx</code> says, kept up to date by gym_start, gym_finish, box and encounters, for the menu, which can't read Excel. Runs of earlier versions may not have it.</td>
-</tr>
-<tr>
-<td><code>progress.tributes</code></td>
-<td>The nicknames that are <code>Chosen</code> or <code>Random</code> in the Banned column of <code>gym_list.xlsx</code>, without repeating any. init_run writes it empty, and gym_finish updates it. Box only marks them if <code>rules.tributes</code> is <code>true</code>.</td>
+<td>The leader whose gym was started with gym_start and isn't finished yet, or <code>null</code>: gym_start writes it and gym_finish clears it. Only one gym is started at a time, and box, encounters and the menu remind it. Runs of earlier versions may not have it: they count as <code>null</code>.</td>
 </tr>
 <tr>
 <td><code>leaders</code></td>
@@ -1770,7 +1766,6 @@
 <span class="w">  </span><span class="nt">"progress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"level_cap"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"custom_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"tributes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Champ"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Ruby"</span><span class="p">],</span>
 <span class="w">    </span><span class="nt">"started"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"leaders"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>

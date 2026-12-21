@@ -30,6 +30,6 @@ The Elite Four's levels include the champion's, except in Black/White, where Ald
 
 ## What is drawn
 
-- Only with the [tributes clause](init_run.md#the-optional-clauses): the tributes, banned from the later gyms, are golden, with a medal above the nickname. A dead tribute is drawn as dead.
+- With the [tributes clause](init_run.md#the-optional-clauses): the tributed pairs (`#` after the nickname), out of the later gyms, are golden, with a medal above the nickname. A tributed pair that died (`#+`) is drawn as dead.
 - Dead, missed, shiny and unknown Pokémon: see [Images](images.md).
 - Rows without a nickname are left out, and the program says how many.

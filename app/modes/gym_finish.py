@@ -1,24 +1,25 @@
-"""gym_finish mode: after the fight against the leader started with gym_start.
-1. asks which pairs of its team died (Enter = none) and marks them dead in pokemon_list.xlsx (+)
-2. with the tributes clause, the tributes: 3 pairs of the team banned from every later gym, 2 chosen by the players
+"""gym_finish mode: after the fight against the leader started with gym_start (progress.started in run_config.json).
+1. asks which pairs of its team died (Enter = none)
+2. with the tributes clause, the tributed pairs: 3 of the team, out of every later gym, 2 chosen by the players
    (one each) and 1 drawn at random from the rest. Every death takes the place of one: 1 death = 1 chosen by both
    players and the random one, 2 = only the random one, 3 or more = none. With the childhood friend clause, the
    starter can't be chosen, and if the draw falls on it, it's a joker: there's no random tribute
-3. writes what happened to each pair in the Banned column of gym_list.xlsx, which finishes the gym, keeps the
-   tributes in run_config.json (box draws them in gold) and sets the level cap to the next leader's."""
+3. marks them in pokemon_list.xlsx, the only file with these signals: + after the nickname of the dead ones, # after
+   the tributed ones (box draws them in gold). Then the gym is finished and the level cap is the next leader's."""
 from __future__ import annotations
 
 import secrets
 import sys
 
-from ..core.pairs import Row, clean_nick, is_dead, is_starter
+from ..core import paths
+from ..core.files import rel
+from ..core.pairs import DEAD_MARK, TRIBUTE_MARK, Row, clean_nick, is_dead, is_starter
 from ..core.prompts import in_columns
 from ..run import lists, run_config
-from ..run.lists import BANNED
 from ..run.run_config import Config
 from .gym_start import label
 
-TRIBUTES = 3        # banned after every gym with the tributes clause, deaths included
+TRIBUTES = 3        # tributed after every gym with the tributes clause, deaths included
 CHOSEN = 2          # of them, chosen by the players: one each
 
 
@@ -94,8 +95,8 @@ def draw(pool: list[str]) -> str:
     return secrets.choice(pool)
 
 
-def decide_tributes(config: Config, team: list[Row], deaths: list[str]) -> dict[str, str]:
-    """{nickname in lower case: BANNED value} of the chosen and drawn tributes, and the joker."""
+def decide_tributes(config: Config, team: list[Row], deaths: list[str]) -> list[str]:
+    """The nicknames tributed after the gym: the chosen ones and the drawn one, unless the draw was the joker."""
     chosen_count, drawn = tribute_counts(len(deaths))
     alive = [clean_nick(row[1]) for row in team if clean_nick(row[1]) not in deaths]
     starter = None
@@ -107,23 +108,20 @@ def decide_tributes(config: Config, team: list[Row], deaths: list[str]) -> dict[
         print(f"{starter} is the starter (childhood friend clause): it can't be chosen, and if it's drawn, it's a "
               "joker and there's no random tribute.")
     print()
-    results = {}
     players = [player["name"] for player in config["players"]]
-    for nick in ask_tributes([nick for nick in alive if nick != starter], choosers(chosen_count, players)):
-        results[nick.lower()] = BANNED["chosen"]
-    pool = [nick for nick in alive if nick.lower() not in results]
+    tributes = ask_tributes([nick for nick in alive if nick != starter], choosers(chosen_count, players))
+    pool = [nick for nick in alive if nick not in tributes]
     if drawn and pool:
         print("Drawing one of:", ", ".join(pool))
         nick = draw(pool)
         if nick == starter:
-            print(f"Drawn: {nick}, the joker. There's no random tribute this time.")
-            results[nick.lower()] = BANNED["joker"]
+            print(f"Lucky! The draw fell on {nick}, your childhood friend. No random tribute!")
         else:
             print(f"Drawn: {nick}.")
-            results[nick.lower()] = BANNED["random"]
+            tributes.append(nick)
     elif drawn:
         print("No pair left to draw.")
-    return results
+    return tributes
 
 
 # ---------- level cap ----------
@@ -144,32 +142,30 @@ def run() -> None:
     order = run_config.leader_order(config)
     teams = lists.load_teams()
     lists.check_leaders([leader for _, leader in order])
-    started = lists.started_leader(order, teams)
-    if started is None:
+    started = config["progress"].get("started")
+    if not started:
         sys.exit("\nThere's no gym to finish: start one with gym_start. Nothing was changed.")
-    name = started[1]
-    team = teams[name.lower()]
+    leader = lists.next_leader(order, teams, started)
+    team = teams.get(started.lower(), [])
+    if leader is None or not team:
+        config["progress"]["started"] = None
+        run_config.save(config)
+        sys.exit(f"\nThe team against {started} isn't in {rel(paths.GYM_LIST)} any more: start the gym again with "
+                 "gym_start.")
     nicknames = [clean_nick(row[1]) for row in team]
-    print(f"\nGym: {label(started)}. Team: {', '.join(nicknames)}\n")
+    print(f"\nGym: {label(leader)}. Team: {', '.join(nicknames)}\n")
 
     already = dead_before(team, rows)
     new_deaths = ask_deaths(nicknames, already)
     deaths = [nick for nick in nicknames if nick in already or nick in new_deaths]
-    print()
-    if new_deaths:
-        lists.mark_dead(new_deaths)
-    results = {nick.lower(): BANNED["dead"] for nick in deaths}
+    marks = {nick: DEAD_MARK for nick in new_deaths}
     if config["rules"].get("tributes"):                     # the tributes clause
-        results.update(decide_tributes(config, team, deaths))
-        print()
-    results = {nick.lower(): results.get(nick.lower(), BANNED["no"]) for nick in nicknames}
-    lists.save_results(name, results)
+        marks.update({nick: TRIBUTE_MARK for nick in decide_tributes(config, team, deaths)})
+    print()
+    if marks:
+        lists.mark(marks)
 
-    if config["rules"].get("tributes"):
-        tributes = lists.tribute_names(lists.load_teams())
-        if tributes != config["progress"].get("tributes"):
-            config["progress"]["tributes"] = tributes
-            run_config.save(config)
+    config["progress"]["started"] = None
+    run_config.save(config)
     next_cap(config)
-    lists.sync_started(config)
-    print(f"\nThe gym against {name} is finished.")
+    print(f"\nThe gym against {leader[1]} is finished.")

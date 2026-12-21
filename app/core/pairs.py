@@ -7,6 +7,7 @@ from typing import Tuple
 Row = Tuple[str, ...]
 
 DEAD_MARK = "+"        # a nickname ending in "+" means the pair is dead
+TRIBUTE_MARK = "#"     # a nickname ending in "#" means the pair is tributed (tributes clause). With both: "Rocky#+"
 MISSED = "MISSED"      # nickname of a missed encounter (exact, in capitals)
 UNKNOWN = "?"          # Pokémon cell not known yet (same as leaving it empty)
 STARTER = "Starter"    # location of the starter: the first one of every game in location_encounters.json
@@ -15,8 +16,22 @@ SPECIES_WITH_MARK = {"nidoran-f", "nidoran-m"}      # two species, not the gende
 REGIONS = {"a": "alola", "g": "galar", "h": "hisui", "p": "paldea"}    # after the name: Meowth-g = Galarian Meowth
 
 
+def split_marks(nick: str) -> tuple[str, str]:
+    """A nickname without the marks at its end, and the marks: 'Rocky#+' -> ('Rocky', '#+'). In any order, and with
+    spaces in between."""
+    base, marks = nick.rstrip(), ""
+    while base and base[-1] in (DEAD_MARK, TRIBUTE_MARK):
+        marks = base[-1] + marks
+        base = base[:-1].rstrip()
+    return base, marks
+
+
 def is_dead(nick: str) -> bool:
-    return nick.rstrip().endswith(DEAD_MARK)
+    return DEAD_MARK in split_marks(nick)[1]
+
+
+def is_tribute(nick: str) -> bool:
+    return TRIBUTE_MARK in split_marks(nick)[1]
 
 
 def is_starter(row: Row) -> bool:
@@ -48,5 +63,5 @@ def split_region(key: str) -> tuple[str, str | None]:
 
 
 def clean_nick(nick: str) -> str:
-    """Nickname as shown: without the dead mark at the end ('Kaladink+' -> 'Kaladink')."""
-    return nick.rstrip().rstrip(DEAD_MARK).rstrip()
+    """Nickname as shown: without the marks at the end ('Kaladink+' -> 'Kaladink', 'Rocky#+' -> 'Rocky')."""
+    return split_marks(nick)[0]

@@ -1644,11 +1644,11 @@
     pokemon --&gt; box &amp; gym &amp; encounters
     gyms --&gt;|"next leader"| box
     gyms &lt;--&gt;|"teams"| gym
-    gyms &lt;--&gt;|"results"| finish
-    finish --&gt;|"deaths"| pokemon
-    config &lt;--&gt;|"level cap, tributes"| box
-    config --&gt;|"level cap, tributes"| gym
-    config &lt;--&gt;|"tributes, level cap"| finish
+    gyms --&gt;|"team"| finish
+    finish --&gt;|"+ dead, # tributed"| pokemon
+    config &lt;--&gt;|"level cap"| box
+    config &lt;--&gt;|"level cap, started"| gym
+    config &lt;--&gt;|"started, level cap"| finish
     config --&gt;|"players"| encounters
     sprites --&gt; box &amp; gym &amp; encounters
     box &amp; gym &amp; encounters --&gt; images</code></pre>
@@ -1670,7 +1670,7 @@
 <td>Creates</td>
 <td>Reads</td>
 <td>Reads</td>
-<td>Reads, marks the deaths</td>
+<td>Reads, marks the dead (<code>+</code>) and tributed (<code>#</code>)</td>
 <td>Reads</td>
 </tr>
 <tr>
@@ -1678,15 +1678,15 @@
 <td>Creates</td>
 <td>Reads</td>
 <td>Reads, writes the team</td>
-<td>Reads, writes Banned</td>
+<td>Reads</td>
 <td>–</td>
 </tr>
 <tr>
 <td><code>run_config.json</code></td>
 <td>Creates</td>
 <td>Reads, writes <code>level_cap</code></td>
-<td>Reads</td>
-<td>Reads, writes <code>tributes</code> and <code>level_cap</code></td>
+<td>Reads, writes <code>started</code></td>
+<td>Reads, clears <code>started</code>, writes <code>level_cap</code></td>
 <td>Reads</td>
 </tr>
 <tr>
@@ -1699,8 +1699,8 @@
 </tr>
 </tbody>
 </table>
-<p><code>gym_list.xlsx</code> decides who the tributes are: <code>run_config.json</code> only keeps a copy of them, which box mode uses with the tributes clause.</p>
-<p>The level cap is how box and the gym modes are connected: box suggests it from the first leader whose gym isn't finished in <code>gym_list.xlsx</code> and saves it, gym_start shows it, and gym_finish moves it on to the next leader.</p>
+<p><code>pokemon_list.xlsx</code> is the only file with the signals of a pair: <code>+</code> dead, <code>#</code> tributed. Box draws them from there.</p>
+<p>The level cap is how box and the gym modes are connected: box suggests it from the started gym or else the first leader without a team in <code>gym_list.xlsx</code> and saves it, gym_start shows it, and gym_finish moves it on to the next leader.</p>
 
 
 

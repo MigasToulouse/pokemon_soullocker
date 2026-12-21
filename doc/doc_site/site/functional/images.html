@@ -1756,7 +1756,7 @@
 <td>Dark red, under a tombstone</td>
 </tr>
 <tr>
-<td>Tribute (only in box mode, with the <a href="init_run.html#the-optional-clauses">tributes clause</a>)</td>
+<td>Tributed, <code>#</code> after the nickname (<a href="init_run.html#the-optional-clauses">tributes clause</a>)</td>
 <td>Golden</td>
 <td>Golden, under a medal</td>
 </tr>
@@ -1778,7 +1778,7 @@
 <tbody>
 <tr>
 <td>Shiny</td>
-<td>Its shiny colours with stars around it (grey if dead, golden if it's drawn as a tribute)</td>
+<td>Its shiny colours with stars around it (grey if dead, golden if it's tributed)</td>
 </tr>
 <tr>
 <td>Female or male (<code>-f</code>, <code>-m</code>)</td>
@@ -1808,7 +1808,7 @@
     mode --&gt;|no| unown["Unown ?"]
     unknown --&gt;|no| dead{"Dead pair?"}
     dead --&gt;|yes| grey["Greyscale&lt;br/&gt;shared_sprites/cemetery"]
-    dead --&gt;|no| winner{"Tribute, in box mode&lt;br/&gt;with the tributes clause?"}
+    dead --&gt;|no| winner{"Tributed?&lt;br/&gt;# after the nickname"}
     winner --&gt;|yes| gold["Golden&lt;br/&gt;shared_sprites/winners"]
     winner --&gt;|no| normal["Normal&lt;br/&gt;shared_sprites/pokemon or shiny"]
     grey &amp; gold &amp; normal --&gt; shiny{"Shiny?"}

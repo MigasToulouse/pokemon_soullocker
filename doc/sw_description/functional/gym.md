@@ -2,8 +2,10 @@
 
 A gym is played in two modes:
 
-- **`gym_start`**, before the fight: chooses the team for a leader, saves it in `gym_list.xlsx` and draws it. Nothing is banned here.
-- **`gym_finish`**, after the fight: asks which pairs died and, with the [tributes clause](init_run.md#the-optional-clauses), decides the tributes. It writes the result in `gym_list.xlsx`, which finishes the gym.
+- **`gym_start`**, before the fight: chooses the team for a leader, saves it in `gym_list.xlsx` and draws it. No pair is tributed here.
+- **`gym_finish`**, after the fight: asks which pairs died and, with the [tributes clause](init_run.md#the-optional-clauses), decides the tributed pairs. It marks them in `pokemon_list.xlsx`, `+` after the dead ones and `#` after the tributed ones, and finishes the gym.
+
+`run_config.json` remembers which gym is started (`progress.started`): `gym_start` writes it and `gym_finish` clears it.
 
 Only one gym can be started at a time: `gym_start` won't start another leader's until `gym_finish` has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, `box`, `encounters` and the menu remind you:
 
@@ -37,13 +39,13 @@ flowchart TD
 
 ### 1. The leader
 
-Shows the leaders in the order they're fought, marking those *started* (team saved, not finished) and *finished*. Answer with:
+Shows the leaders in the order they're fought, marking the one *started* and those *finished* (with a saved team). Answer with:
 
 - the number (`5`), the name (`Norman`) or both (`5 Norman`)
 - `E` for the Elite Four (`C` or `E` for the Champion Cup in Sword/Shield)
-- Enter, for the gym that's started or else the next one: the first leader not finished
+- Enter, for the gym that's started or else the next one: the first leader without a saved team
 
-If a gym is started and not finished, only that leader can be chosen: choosing it again **replaces its team** (a wrong team, for example). Choosing a finished leader replaces its team too, and its result is emptied: it's started again. Once every leader is finished, gym_start says so and stops. To repeat a leader then, empty its pairs in `gym_list.xlsx`, keeping the Leader column.
+If a gym is started and not finished, only that leader can be chosen: choosing it again **replaces its team** (a wrong team, for example). Choosing a finished leader replaces its team too, and it's started again; the pairs tributed after it stay tributed (remove their `#` by hand to free them). Once every leader has a saved team, gym_start says so and stops. To repeat a leader then, empty its pairs in `gym_list.xlsx`, keeping the Leader column.
 
 ### 2. The team
 
@@ -53,7 +55,7 @@ A pair can't be chosen if:
 
 - it's dead or `MISSED`
 - either Pokémon is missing
-- only with the [tributes clause](init_run.md#the-optional-clauses): it was a tribute of **another** leader. The chosen leader's own tributes don't count, as its result is being replaced.
+- it's tributed: its nickname ends with `#`, written by gym_finish with the [tributes clause](init_run.md#the-optional-clauses)
 
 If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:
 
@@ -67,11 +69,11 @@ So far: Luna
 Up to 5 more (Enter = continue with these):
 ```
 
-If that would make more than 6, none of the new ones are added. If a dead pair and a living one share a nickname, the living one is used.
+If that would make more than 6, none of the new ones are added. If a dead or tributed pair and another one share a nickname, the one that can fight is used.
 
 ### 3. The result
 
-1. The team is saved in the leader's rows of `gym_list.xlsx`, with the Banned column empty: the gym is started.
+1. The team is saved in the leader's rows of `gym_list.xlsx`, and the gym is started (`progress.started` in `run_config.json`).
 2. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.
 
 | Leader | Image |
@@ -91,23 +93,22 @@ flowchart TD
     start(["gym_finish"]) --> started{"Is a gym<br/>started?"}
     started -->|no| stop(["Stops: use gym_start"])
     started -->|yes| deaths["1. Which pairs died?<br/>(Enter = none)"]
-    deaths --> mark["Mark them dead<br/>in pokemon_list.xlsx"]
-    mark --> clause{"Tributes<br/>clause?"}
-    clause -->|yes| tributes["2. The tributes: chosen<br/>and drawn, deaths first"]
+    deaths --> clause{"Tributes<br/>clause?"}
+    clause -->|yes| tributes["2. The tributed pairs: chosen<br/>and drawn, deaths first"]
     clause -->|no| save
-    tributes --> save["3. Save the result<br/>in gym_list.xlsx"]
-    save --> cap["Level cap: the next leader's"]
+    tributes --> save["3. Mark them in pokemon_list.xlsx:<br/>+ dead, # tributed"]
+    save --> cap["Gym finished<br/>Level cap: the next leader's"]
 ```
 
 ### 1. The deaths
 
-Shows the leader and its team, and asks which pairs died in the fight, separated by commas. Enter means none. Only nicknames of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again. Each one gets the dead mark (`+`) in `pokemon_list.xlsx`.
+Shows the leader and its team, and asks which pairs died in the fight, separated by commas. Enter means none. Only nicknames of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again.
 
 A pair of the team already marked dead in `pokemon_list.xlsx` (by hand, before gym_finish) counts as a death without being asked.
 
 ### 2. The tributes
 
-Only with the tributes clause. Three pairs of the team become tributes: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:
+Only with the tributes clause. Three pairs of the team are tributed: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:
 
 | Deaths | Chosen by the players | Drawn at random |
 |---|---|---|
@@ -118,19 +119,25 @@ Only with the tributes clause. Three pairs of the team become tributes: they can
 
 The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.
 
-With the **childhood friend clause**, the starter pair (at the location `Starter`) can't be chosen, and it takes part in the draw as a **joker**: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. A dead starter is no joker.
+With the **childhood friend clause**, the starter pair (at the location `Starter`) can't be chosen, and it takes part in the draw as a **joker**: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. When that happens, gym_finish celebrates it:
 
-### 3. The result in the lists
+```
+Lucky! The draw fell on Onyx, your childhood friend. No random tribute!
+```
 
-1. The Banned column of the leader's rows in `gym_list.xlsx` says what happened to each pair, which finishes the gym:
+It's never tributed, but it can die like any other pair: its death counts as one, and a dead starter is no joker.
 
-   | Banned | Meaning |
+### 3. The marks
+
+1. The marks are written at the end of the nicknames in `pokemon_list.xlsx`, the only file with them:
+
+   | Mark | Meaning |
    |---|---|
-   | `Dead` | Died in the fight |
-   | `Chosen` | Tribute chosen by the players |
-   | `Random` | Tribute drawn at random |
-   | `Joker` | The starter, drawn with the childhood friend clause: no tribute |
-   | `No` | Nothing: it can fight again |
+   | `+` | Died in the fight (`Rocky+`) |
+   | `#` | Tributed: chosen by the players or drawn (`Rocky#`) |
 
-2. With the tributes clause, the list of tributes is updated in `run_config.json` for box mode. It's always worked out from `gym_list.xlsx`, which is the source of truth.
+   Each goes to the row of that nickname that can still fight. A tributed pair that dies later gets both: `Rocky#+`, drawn as dead. Nothing is written for the joker or the pairs that can fight again. To free a tributed pair, remove its `#`.
+2. The gym is finished: `progress.started` is cleared in `run_config.json`.
 3. The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.
+
+If the started team was emptied in `gym_list.xlsx` by hand, gym_finish says so, clears the started gym and stops: start it again with gym_start.

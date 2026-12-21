@@ -7,7 +7,7 @@ from conftest import PAIRS, files_in, fill
 from PIL import Image
 
 from app import cli
-from app.core import environment, paths, settings, static
+from app.core import environment, pairs, paths, settings, static
 from app.modes import box, encounters, end_run, gym_finish, gym_start, switch_run
 from app.run import lists, run_config
 
@@ -33,8 +33,11 @@ def finish(answers, monkeypatch, *typed, drawn=None):
     return pools
 
 
-def banned_column(leader):
-    return {row[1]: row[5] for row in lists.load_teams()[leader.lower()]}
+def marks(leader):
+    """{nickname: its marks in pokemon_list.xlsx} of the leader's team: "+" dead, "#" tributed, "" neither."""
+    team = [row[1] for row in lists.load_teams()[leader.lower()]]
+    return {pairs.clean_nick(row[1]): pairs.split_marks(row[1])[1] for row in lists.load_rows(quiet=True)
+            if pairs.clean_nick(row[1]) in team}
 
 
 # ---------- init_run ----------
@@ -44,7 +47,7 @@ def test_init_run(new_run):
     assert config["game"] == "emerald" and config["romhack_name"] is None and config["generations"] == 1
     assert [player["name"] for player in config["players"]] == ["Ana", "Beto"]
     assert config["rules"] == {"tributes": False, "childhood_friend": False, "upper_cap": True}
-    assert config["progress"] == {"level_cap": None, "custom_cap": False, "tributes": [], "started": None}
+    assert config["progress"] == {"level_cap": None, "custom_cap": False, "started": None}
     names = [leader["name"] for leader in config["leaders"]]
     assert names == [g["name"] for g in settings.GAMES["emerald"]["gyms"]] + ["Elite Four"]
     for leader in config["leaders"]:
@@ -62,6 +65,7 @@ def test_init_run_fills_the_lists(new_run):
     assert [row[3] for row in lists.load_rows(quiet=True, need_nickname=False)] == static.locations("emerald")
     assert len(ws.data_validations.dataValidation) == 1
     ws = openpyxl.load_workbook(paths.GYM_LIST).worksheets[0]
+    assert [cell.value for cell in ws[1]][:6] == [*settings.GYM_LIST_HEADERS, None]   # a gap before the hints
     leaders = [ws.cell(row=row, column=5).value for row in range(2, ws.max_row + 1)]
     expected = [leader["name"] for leader in run_config.load()["leaders"]]
     assert leaders == [name for name in expected for _ in range(settings.GYM_SIZE)]
@@ -107,7 +111,7 @@ def test_an_own_level_cap_lasts_until_the_next_gym(new_run, answers, monkeypatch
     assert box.default_level_cap(run_config.load()) == (12, "your own, until the next gym")
     answers("")
     box.run()                                               # Enter keeps it
-    assert run_config.load()["progress"] == {"level_cap": 12, "custom_cap": True, "tributes": [], "started": None}
+    assert run_config.load()["progress"] == {"level_cap": 12, "custom_cap": True, "started": None}
     fight(answers, "2", "Onyx")
     assert drawn == [levels["Roxanne"]["max"], 12]          # the 2nd gym shows the players' own cap
     assert run_config.load()["progress"]["level_cap"] == 12
@@ -141,9 +145,10 @@ def test_gym_start_saves_the_team_without_finishing_the_gym(new_run, answers):
     assert os.listdir(paths.GYMS) == ["gym1_Roxanne.png"]
     teams = lists.load_teams()
     assert [row[1] for row in teams["roxanne"]] == ["Onyx", "Bird"]
-    assert banned_column("Roxanne") == {"Onyx": "", "Bird": ""}
-    order = run_config.leader_order(run_config.load())
-    assert lists.started_leader(order, teams) == lists.next_leader(order, teams) == (1, "Roxanne")
+    assert marks("Roxanne") == {"Onyx": "", "Bird": ""}
+    config = run_config.load()
+    assert config["progress"]["started"] == "Roxanne"
+    assert lists.next_leader(run_config.leader_order(config), teams, "Roxanne") == (1, "Roxanne")
 
 
 def test_a_started_gym_is_offered_again_and_its_team_replaced(new_run, answers, capsys):
@@ -182,15 +187,17 @@ def test_box_and_encounters_remind_to_finish_a_started_gym(new_run, answers, mon
     assert "was started" not in capsys.readouterr().out
 
 
-def test_a_team_emptied_by_hand_is_no_longer_started(new_run, answers, capsys):
-    """gym_list.xlsx is the source of truth: the copy for the menu follows it."""
+def test_a_started_team_emptied_by_hand_has_to_be_started_again(new_run, answers, monkeypatch):
     new_run()
     fill()
     fight(answers, "1", "Onyx")
     lists.save_team("Roxanne", [])
-    encounters.run()
-    assert "was started" not in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="The team against Roxanne isn't in .*gym_list.xlsx any more: start the gym "
+                                         "again with gym_start"):
+        finish(answers, monkeypatch)
     assert run_config.started_gym() is None
+    fight(answers, "", "Bird")                                  # Roxanne again: the first without a team
+    assert run_config.started_gym() == "Roxanne"
 
 
 def test_gym_elite_four(new_run, answers):
@@ -213,18 +220,17 @@ def test_gym_finish_without_deaths_finishes_the_gym(new_run, answers, monkeypatc
     fill()
     fight(answers, "1", "Onyx, Bird")
     finish(answers, monkeypatch, "")
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "No"}
+    assert marks("Roxanne") == {"Onyx": "", "Bird": ""}
     assert "The gym against Roxanne is finished." in capsys.readouterr().out
     assert lists.next_leader(run_config.leader_order(run_config.load()), lists.load_teams()) == (2, "Brawly")
-    assert run_config.load()["progress"]["tributes"] == []
 
 
-def test_deaths_are_marked_in_both_lists(new_run, answers, monkeypatch, capsys):
+def test_deaths_are_marked_in_pokemon_list(new_run, answers, monkeypatch, capsys):
     new_run()
     fill()
     fight(answers, "1", "Onyx, Bird")
     finish(answers, monkeypatch, "bird")
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Dead"}
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "+"}
     assert [row[1] for row in lists.load_rows(quiet=True)][:2] == ["Onyx", "Bird+"]
     fight(answers, "2", "Bird", "Onyx")
     assert "'Bird' is dead." in capsys.readouterr().out
@@ -238,7 +244,7 @@ def test_a_death_must_be_one_of_the_team(new_run, answers, monkeypatch, capsys):
     shown = capsys.readouterr().out
     assert "'Mud' isn't one of the team that's still alive: Onyx, Bird." in shown
     assert "'Bird' is already there." in shown
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Dead"}
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "+"}
 
 
 def test_a_pair_marked_dead_by_hand_counts_as_a_death(new_run, answers, monkeypatch, capsys):
@@ -248,7 +254,7 @@ def test_a_pair_marked_dead_by_hand_counts_as_a_death(new_run, answers, monkeypa
     fill([("Onix", "Onyx", "Zubat"), ("Pidgey*", "Bird+", "Abra")])
     finish(answers, monkeypatch, "")
     assert "Already dead in the list, so they count as deaths: Bird" in capsys.readouterr().out
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Dead"}
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "+"}
 
 
 def test_a_team_all_dead_by_hand_is_not_asked_for_deaths(new_run, answers, monkeypatch):
@@ -257,7 +263,7 @@ def test_a_team_all_dead_by_hand_is_not_asked_for_deaths(new_run, answers, monke
     fight(answers, "1", "Bird")
     fill([("Onix", "Onyx", "Zubat"), ("Pidgey*", "Bird+", "Abra")])
     finish(answers, monkeypatch)
-    assert banned_column("Roxanne") == {"Bird": "Dead"}
+    assert marks("Roxanne") == {"Bird": "+"}
 
 
 # ---------- the tributes clause ----------
@@ -268,10 +274,9 @@ def test_two_tributes_are_chosen_and_one_is_drawn(new_run, answers, monkeypatch,
     pools = finish(answers, monkeypatch, "", "Bird", "mud", drawn="Chic")
     assert finish.asked[1:] == ["Tribute chosen by Ana: ", "Tribute chosen by Beto: "]
     assert pools == [["Onyx", "Chic"]]
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Chosen", "Mud": "Chosen", "Chic": "Random"}
-    assert run_config.load()["progress"]["tributes"] == ["Bird", "Mud", "Chic"]
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#", "Chic": "#"}
     fight(answers, "2", "Bird, Onyx", "")
-    assert "'Bird' was a tribute against Roxanne, and the tributes clause is on." in capsys.readouterr().out
+    assert "'Bird' is tributed (# in pokemon_list.xlsx): it can't fight any more leaders." in capsys.readouterr().out
     assert [row[1] for row in lists.load_teams()["brawly"]] == ["Onyx"]
 
 
@@ -281,7 +286,7 @@ def test_a_tribute_must_be_one_of_the_team_alive(new_run, answers, monkeypatch, 
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "Mud", "Mud", "Vee", "Bird", drawn="Onyx")
     assert capsys.readouterr().out.count("Please type one of: Onyx, Bird.") == 2
-    assert banned_column("Roxanne") == {"Onyx": "Random", "Bird": "Chosen", "Mud": "Dead"}
+    assert marks("Roxanne") == {"Onyx": "#", "Bird": "#", "Mud": "+"}
 
 
 def test_one_death_leaves_one_tribute_chosen_by_both_players(new_run, answers, monkeypatch):
@@ -291,7 +296,7 @@ def test_one_death_leaves_one_tribute_chosen_by_both_players(new_run, answers, m
     pools = finish(answers, monkeypatch, "Chic", "Bird", drawn="Mud")
     assert finish.asked[1:] == ["Tribute chosen by both players: "]
     assert pools == [["Onyx", "Mud"]]
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Chosen", "Mud": "Random", "Chic": "Dead"}
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#", "Chic": "+"}
 
 
 def test_two_deaths_leave_only_the_drawn_tribute(new_run, answers, monkeypatch):
@@ -300,7 +305,7 @@ def test_two_deaths_leave_only_the_drawn_tribute(new_run, answers, monkeypatch):
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     pools = finish(answers, monkeypatch, "Chic, Mud", drawn="Bird")
     assert pools == [["Onyx", "Bird"]]
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Random", "Mud": "Dead", "Chic": "Dead"}
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "+", "Chic": "+"}
 
 
 def test_three_deaths_leave_no_tributes(new_run, answers, monkeypatch):
@@ -309,8 +314,7 @@ def test_three_deaths_leave_no_tributes(new_run, answers, monkeypatch):
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     pools = finish(answers, monkeypatch, "Chic, Mud, Bird")
     assert pools == []
-    assert banned_column("Roxanne") == {"Onyx": "No", "Bird": "Dead", "Mud": "Dead", "Chic": "Dead"}
-    assert run_config.load()["progress"]["tributes"] == []
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "+", "Mud": "+", "Chic": "+"}
 
 
 def test_a_small_team_gives_the_tributes_it_has(new_run, answers, monkeypatch, capsys):
@@ -320,7 +324,7 @@ def test_a_small_team_gives_the_tributes_it_has(new_run, answers, monkeypatch, c
     pools = finish(answers, monkeypatch, "", "Bird")
     shown = capsys.readouterr().out
     assert "No pair left to choose." in shown and "No pair left to draw." in shown and pools == []
-    assert banned_column("Roxanne") == {"Bird": "Chosen"}
+    assert marks("Roxanne") == {"Bird": "#"}
 
 
 def test_without_the_clause_there_are_no_tributes(new_run, answers, monkeypatch):
@@ -328,20 +332,34 @@ def test_without_the_clause_there_are_no_tributes(new_run, answers, monkeypatch)
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
     pools = finish(answers, monkeypatch, "")
-    assert pools == [] and set(banned_column("Roxanne").values()) == {"No"}
+    assert pools == [] and set(marks("Roxanne").values()) == {""}
     fight(answers, "2", "Onyx, Bird, Mud")
     assert [row[1] for row in lists.load_teams()["brawly"]] == ["Onyx", "Bird", "Mud"]
 
 
-def test_repeating_a_finished_gym_frees_its_own_tributes(new_run, answers, monkeypatch):
+def test_repeating_a_finished_gym_keeps_the_tributed_pairs(new_run, answers, monkeypatch, capsys):
+    """The mark is in pokemon_list.xlsx: to free a pair, the players take its # away."""
     new_run(tributes="yes")
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "", "Bird", "Mud", drawn="Onyx")
-    fight(answers, "1", "Bird, Chic")                       # its own tributes can fight it again
-    assert banned_column("Roxanne") == {"Bird": "", "Chic": ""}
-    finish(answers, monkeypatch, "", "Bird", "Chic")
-    assert run_config.load()["progress"]["tributes"] == ["Bird", "Chic"]
+    fight(answers, "1", "Bird, Chic", "")
+    assert "'Bird' is tributed (# in pokemon_list.xlsx)" in capsys.readouterr().out
+    assert [row[1] for row in lists.load_teams()["roxanne"]] == ["Chic"]
+
+
+def test_a_tributed_pair_that_dies_later_is_drawn_dead(new_run, answers, monkeypatch, capsys):
+    new_run(tributes="yes")
+    fill(MORE)
+    fight(answers, "1", "Onyx, Bird, Mud")
+    finish(answers, monkeypatch, "", "Bird", "Mud", drawn="Onyx")
+    fill([*MORE[:1], ("Pidgey*", "Bird#+", "Abra"), *MORE[2:5], ("Mudkip", "Mud#", "Treecko")])   # by hand
+    answers("")
+    box.run()
+    assert settings.WINNER_SPRITE.format(name="pidgey_shiny") not in os.listdir(settings.WINNER_SPRITES)
+    assert settings.WINNER_SPRITE.format(name="treecko") in os.listdir(settings.WINNER_SPRITES)
+    fight(answers, "2", "Bird", "Onyx")
+    assert "'Bird' is dead." in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("tributes, golden", [("yes", {"pidgey_shiny", "abra", "onix", "zubat"}), ("no", set())])
@@ -365,10 +383,9 @@ def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answer
     pools = finish(answers, monkeypatch, "", "Onyx", "Bird", "Mud", drawn="Onyx")
     shown = capsys.readouterr().out
     assert "Onyx is the starter (childhood friend clause)" in shown and "Please type one of: Bird, Mud." in shown
-    assert "Drawn: Onyx, the joker. There's no random tribute this time." in shown
+    assert "Lucky! The draw fell on Onyx, your childhood friend. No random tribute!" in shown
     assert pools == [["Onyx"]]
-    assert banned_column("Roxanne") == {"Onyx": "Joker", "Bird": "Chosen", "Mud": "Chosen"}
-    assert run_config.load()["progress"]["tributes"] == ["Bird", "Mud"]
+    assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#"}
     fight(answers, "2", "Onyx")                         # the joker can fight again
     answers("")
     box.run()
@@ -382,7 +399,7 @@ def test_a_dead_starter_is_no_joker(new_run, answers, monkeypatch):
     fight(answers, "1", "Onyx, Bird, Mud")
     pools = finish(answers, monkeypatch, "Onyx", "Bird", drawn="Mud")
     assert pools == [["Mud"]]
-    assert banned_column("Roxanne") == {"Onyx": "Dead", "Bird": "Chosen", "Mud": "Random"}
+    assert marks("Roxanne") == {"Onyx": "+", "Bird": "#", "Mud": "#"}
 
 
 def test_the_starter_can_be_a_tribute_without_the_childhood_friend_clause(new_run, answers, monkeypatch):
@@ -390,7 +407,7 @@ def test_the_starter_can_be_a_tribute_without_the_childhood_friend_clause(new_ru
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "", "Onyx", "Bird", drawn="Mud")
-    assert banned_column("Roxanne") == {"Onyx": "Chosen", "Bird": "Chosen", "Mud": "Random"}
+    assert marks("Roxanne") == {"Onyx": "#", "Bird": "#", "Mud": "#"}
 
 
 # ---------- encounters ----------

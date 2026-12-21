@@ -32,7 +32,7 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | `can't be read: it isn't an Excel file any more` | The list is damaged, or was saved in another format: restore it from a copy, or save it again from Excel as an Excel workbook (.xlsx). |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
 | `doesn't have the 6 rows init_run adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
-| `No pair can be chosen` | Every pair is dead, incomplete or, only with the tributes clause, a tribute. |
+| `No pair can be chosen` | Every pair is dead, incomplete or tributed (`#`). |
 | `Finish the gym against ... first, with gym_finish` | A gym was started with gym_start and not finished. Use gym_finish after the fight, or gym_start with the same leader to change its team. |
 | `There's no gym to finish` | gym_finish was used without a gym started: use gym_start first. |
 | `there are no leaders left` | Every leader's gym is finished. Empty a team to repeat it. |

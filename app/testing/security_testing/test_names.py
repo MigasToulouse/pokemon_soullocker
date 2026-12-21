@@ -96,10 +96,10 @@ def test_a_nickname_is_saved_as_text_and_not_as_a_formula(new_run, nickname):
 
 
 @pytest.mark.parametrize("nickname", FORMULAS)
-def test_a_dead_mark_keeps_a_nickname_as_text(new_run, nickname):
+def test_a_mark_keeps_a_nickname_as_text(new_run, nickname):
     new_run()
     fill([("Onix", nickname, "Zubat")])
-    lists.mark_dead([nickname])
+    lists.mark({nickname: "+"})
     import openpyxl
     cell = openpyxl.load_workbook(paths.POKEMON_LIST).worksheets[0]["B2"]
     assert cell.data_type == "s" and cell.value == nickname + "+"

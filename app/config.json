@@ -49,7 +49,7 @@
 
   "lists": {
     "pokemon_list_headers": ["Pokemon 1", "Nickname", "Pokemon 2", "Location"],
-    "gym_list_headers": ["Pokemon 1", "Nickname", "Pokemon 2", "Location", "Leader", "Banned"]
+    "gym_list_headers": ["Pokemon 1", "Nickname", "Pokemon 2", "Location", "Leader"]
   },
 
   "outputs": {

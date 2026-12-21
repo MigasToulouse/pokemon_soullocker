@@ -1891,12 +1891,12 @@
 <p>Section 3 is called <strong>Clauses</strong>, with a subsection for each question: <em>Level cap</em>, <em>Tributes clause</em> and <em>Childhood friend clause</em> (only with the tributes clause). Each one explains its clause before the question: the childhood friend clause, that the starter is a joker in the random draw.</p>
 <h3 id="the-optional-clauses">The optional clauses<a class="headerlink" href="#the-optional-clauses" title="Permanent link">&para;</a></h3>
 <p><strong>They aren't standard Nuzlocke or Soul Link rules:</strong> they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.</p>
-<p><strong>The tributes clause:</strong> after every gym, 3 pairs of its team become tributes and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by both players and the random one, 2 only the random one, 3 none.</p>
+<p><strong>The tributes clause:</strong> after every gym, 3 pairs of its team are tributed (<code>#</code> after the nickname in <code>pokemon_list.xlsx</code>) and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by both players and the random one, 2 only the random one, 3 none.</p>
 <ul>
-<li><strong>Without it,</strong> the same pairs can fight every leader, and no pair is a tribute.</li>
+<li><strong>Without it,</strong> the same pairs can fight every leader, and no pair is tributed.</li>
 <li><strong>With it,</strong> <a href="gym.html#gym_finish">gym_finish</a> asks for the tributes after each fight, <a href="gym.html#gym_start">gym_start</a> doesn't let you choose them again, and <a href="box.html">box</a> draws them in gold, with a medal.</li>
 </ul>
-<p><strong>The childhood friend clause:</strong> the starter pair can't be a tribute chosen by the players, and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time. It's only asked with the tributes clause, as it changes it.</p>
+<p><strong>The childhood friend clause:</strong> the starter pair is never tributed: it can't be chosen by the players, and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time. It can still die like any other pair, and its death counts as one. It's only asked with the tributes clause, as it changes it.</p>
 <ul>
 <li><strong>The starter pair</strong> is the one at the location <code>Starter</code>, the first row of <code>pokemon_list.xlsx</code> in every game.</li>
 <li><strong>With it,</strong> the starter can go on fighting unless it dies, and box never draws it in gold.</li>

@@ -5,7 +5,16 @@ import pytest
 
 from app.core import paths, prompts, settings, web
 from app.core.naming import SPECIAL_NAMES, game_key, leader_slugs, ordinal, pokemon_name, safe_filename, slug
-from app.core.pairs import clean_nick, is_dead, is_starter, is_unknown, split_gender, split_region
+from app.core.pairs import (
+    clean_nick,
+    is_dead,
+    is_starter,
+    is_tribute,
+    is_unknown,
+    split_gender,
+    split_marks,
+    split_region,
+)
 
 
 # ---------- names ----------
@@ -56,6 +65,19 @@ def test_ordinal(n, expected):
 def test_dead_pairs():
     assert is_dead("Onyx+") and is_dead("Onyx+ ") and not is_dead("Onyx") and not is_dead("O+nyx")
     assert clean_nick("Onyx+ ") == "Onyx"
+
+
+@pytest.mark.parametrize("nick, split", [
+    ("Rocky", ("Rocky", "")), ("Rocky+", ("Rocky", "+")), ("Rocky#", ("Rocky", "#")), ("Rocky#+", ("Rocky", "#+")),
+    ("Rocky + # ", ("Rocky", "+#")), ("#", ("", "#")), ("Ro#cky", ("Ro#cky", "")),
+])
+def test_split_marks_takes_both_marks_off_in_any_order(nick, split):
+    assert split_marks(nick) == split
+
+
+def test_is_tribute():
+    assert is_tribute("Rocky#") and is_tribute("Rocky#+") and is_tribute("Rocky+#") and not is_tribute("Rocky+")
+    assert not is_dead("Rocky#") and is_dead("Rocky#+") and clean_nick("Rocky#+") == "Rocky"
 
 
 def test_unknown_pokemon():

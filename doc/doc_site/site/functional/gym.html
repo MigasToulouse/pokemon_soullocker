@@ -831,10 +831,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-the-result-in-the-lists" class="md-nav__link">
+  <a href="#3-the-marks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. The result in the lists
+        3. The marks
       
     </span>
   </a>
@@ -1830,10 +1830,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-the-result-in-the-lists" class="md-nav__link">
+  <a href="#3-the-marks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. The result in the lists
+        3. The marks
       
     </span>
   </a>
@@ -1865,9 +1865,10 @@
 <h1 id="gym_start-and-gym_finish">gym_start and gym_finish<a class="headerlink" href="#gym_start-and-gym_finish" title="Permanent link">&para;</a></h1>
 <p>A gym is played in two modes:</p>
 <ul>
-<li><strong><code>gym_start</code></strong>, before the fight: chooses the team for a leader, saves it in <code>gym_list.xlsx</code> and draws it. Nothing is banned here.</li>
-<li><strong><code>gym_finish</code></strong>, after the fight: asks which pairs died and, with the <a href="init_run.html#the-optional-clauses">tributes clause</a>, decides the tributes. It writes the result in <code>gym_list.xlsx</code>, which finishes the gym.</li>
+<li><strong><code>gym_start</code></strong>, before the fight: chooses the team for a leader, saves it in <code>gym_list.xlsx</code> and draws it. No pair is tributed here.</li>
+<li><strong><code>gym_finish</code></strong>, after the fight: asks which pairs died and, with the <a href="init_run.html#the-optional-clauses">tributes clause</a>, decides the tributed pairs. It marks them in <code>pokemon_list.xlsx</code>, <code>+</code> after the dead ones and <code>#</code> after the tributed ones, and finishes the gym.</li>
 </ul>
+<p><code>run_config.json</code> remembers which gym is started (<code>progress.started</code>): <code>gym_start</code> writes it and <code>gym_finish</code> clears it.</p>
 <p>Only one gym can be started at a time: <code>gym_start</code> won't start another leader's until <code>gym_finish</code> has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, <code>box</code>, <code>encounters</code> and the menu remind you:</p>
 <div class="highlight"><pre><span></span><code>The gym against Roxanne was started: use gym_finish after the fight.
 </code></pre></div>
@@ -1892,20 +1893,20 @@
 <li><strong>The team is saved before drawing,</strong> so it isn't lost if the image fails.</li>
 </ul>
 <h3 id="1-the-leader">1. The leader<a class="headerlink" href="#1-the-leader" title="Permanent link">&para;</a></h3>
-<p>Shows the leaders in the order they're fought, marking those <em>started</em> (team saved, not finished) and <em>finished</em>. Answer with:</p>
+<p>Shows the leaders in the order they're fought, marking the one <em>started</em> and those <em>finished</em> (with a saved team). Answer with:</p>
 <ul>
 <li>the number (<code>5</code>), the name (<code>Norman</code>) or both (<code>5 Norman</code>)</li>
 <li><code>E</code> for the Elite Four (<code>C</code> or <code>E</code> for the Champion Cup in Sword/Shield)</li>
-<li>Enter, for the gym that's started or else the next one: the first leader not finished</li>
+<li>Enter, for the gym that's started or else the next one: the first leader without a saved team</li>
 </ul>
-<p>If a gym is started and not finished, only that leader can be chosen: choosing it again <strong>replaces its team</strong> (a wrong team, for example). Choosing a finished leader replaces its team too, and its result is emptied: it's started again. Once every leader is finished, gym_start says so and stops. To repeat a leader then, empty its pairs in <code>gym_list.xlsx</code>, keeping the Leader column.</p>
+<p>If a gym is started and not finished, only that leader can be chosen: choosing it again <strong>replaces its team</strong> (a wrong team, for example). Choosing a finished leader replaces its team too, and it's started again; the pairs tributed after it stay tributed (remove their <code>#</code> by hand to free them). Once every leader has a saved team, gym_start says so and stops. To repeat a leader then, empty its pairs in <code>gym_list.xlsx</code>, keeping the Leader column.</p>
 <h3 id="2-the-team">2. The team<a class="headerlink" href="#2-the-team" title="Permanent link">&para;</a></h3>
 <p>Shows the nicknames that can be chosen and asks for 1 to 6, separated by commas, in the order they'll be drawn. Capitals don't matter.</p>
 <p>A pair can't be chosen if:</p>
 <ul>
 <li>it's dead or <code>MISSED</code></li>
 <li>either Pokémon is missing</li>
-<li>only with the <a href="init_run.html#the-optional-clauses">tributes clause</a>: it was a tribute of <strong>another</strong> leader. The chosen leader's own tributes don't count, as its result is being replaced.</li>
+<li>it's tributed: its nickname ends with <code>#</code>, written by gym_finish with the <a href="init_run.html#the-optional-clauses">tributes clause</a></li>
 </ul>
 <p>If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:</p>
 <div class="highlight"><pre><span></span><code>Team: 1 to 6 nicknames separated by ', ': Luna, Fallen, Solo
@@ -1916,10 +1917,10 @@
 So far: Luna
 Up to 5 more (Enter = continue with these):
 </code></pre></div>
-<p>If that would make more than 6, none of the new ones are added. If a dead pair and a living one share a nickname, the living one is used.</p>
+<p>If that would make more than 6, none of the new ones are added. If a dead or tributed pair and another one share a nickname, the one that can fight is used.</p>
 <h3 id="3-the-result">3. The result<a class="headerlink" href="#3-the-result" title="Permanent link">&para;</a></h3>
 <ol>
-<li>The team is saved in the leader's rows of <code>gym_list.xlsx</code>, with the Banned column empty: the gym is started.</li>
+<li>The team is saved in the leader's rows of <code>gym_list.xlsx</code>, and the gym is started (<code>progress.started</code> in <code>run_config.json</code>).</li>
 <li>The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.</li>
 </ol>
 <table>
@@ -1951,17 +1952,16 @@ Up to 5 more (Enter = continue with these):
     start(["gym_finish"]) --&gt; started{"Is a gym&lt;br/&gt;started?"}
     started --&gt;|no| stop(["Stops: use gym_start"])
     started --&gt;|yes| deaths["1. Which pairs died?&lt;br/&gt;(Enter = none)"]
-    deaths --&gt; mark["Mark them dead&lt;br/&gt;in pokemon_list.xlsx"]
-    mark --&gt; clause{"Tributes&lt;br/&gt;clause?"}
-    clause --&gt;|yes| tributes["2. The tributes: chosen&lt;br/&gt;and drawn, deaths first"]
+    deaths --&gt; clause{"Tributes&lt;br/&gt;clause?"}
+    clause --&gt;|yes| tributes["2. The tributed pairs: chosen&lt;br/&gt;and drawn, deaths first"]
     clause --&gt;|no| save
-    tributes --&gt; save["3. Save the result&lt;br/&gt;in gym_list.xlsx"]
-    save --&gt; cap["Level cap: the next leader's"]</code></pre>
+    tributes --&gt; save["3. Mark them in pokemon_list.xlsx:&lt;br/&gt;+ dead, # tributed"]
+    save --&gt; cap["Gym finished&lt;br/&gt;Level cap: the next leader's"]</code></pre>
 <h3 id="1-the-deaths">1. The deaths<a class="headerlink" href="#1-the-deaths" title="Permanent link">&para;</a></h3>
-<p>Shows the leader and its team, and asks which pairs died in the fight, separated by commas. Enter means none. Only nicknames of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again. Each one gets the dead mark (<code>+</code>) in <code>pokemon_list.xlsx</code>.</p>
+<p>Shows the leader and its team, and asks which pairs died in the fight, separated by commas. Enter means none. Only nicknames of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again.</p>
 <p>A pair of the team already marked dead in <code>pokemon_list.xlsx</code> (by hand, before gym_finish) counts as a death without being asked.</p>
 <h3 id="2-the-tributes">2. The tributes<a class="headerlink" href="#2-the-tributes" title="Permanent link">&para;</a></h3>
-<p>Only with the tributes clause. Three pairs of the team become tributes: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:</p>
+<p>Only with the tributes clause. Three pairs of the team are tributed: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:</p>
 <table>
 <thead>
 <tr>
@@ -1994,45 +1994,36 @@ Up to 5 more (Enter = continue with these):
 </tbody>
 </table>
 <p>The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.</p>
-<p>With the <strong>childhood friend clause</strong>, the starter pair (at the location <code>Starter</code>) can't be chosen, and it takes part in the draw as a <strong>joker</strong>: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. A dead starter is no joker.</p>
-<h3 id="3-the-result-in-the-lists">3. The result in the lists<a class="headerlink" href="#3-the-result-in-the-lists" title="Permanent link">&para;</a></h3>
+<p>With the <strong>childhood friend clause</strong>, the starter pair (at the location <code>Starter</code>) can't be chosen, and it takes part in the draw as a <strong>joker</strong>: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. When that happens, gym_finish celebrates it:</p>
+<div class="highlight"><pre><span></span><code>Lucky! The draw fell on Onyx, your childhood friend. No random tribute!
+</code></pre></div>
+<p>It's never tributed, but it can die like any other pair: its death counts as one, and a dead starter is no joker.</p>
+<h3 id="3-the-marks">3. The marks<a class="headerlink" href="#3-the-marks" title="Permanent link">&para;</a></h3>
 <ol>
-<li>The Banned column of the leader's rows in <code>gym_list.xlsx</code> says what happened to each pair, which finishes the gym:</li>
+<li>The marks are written at the end of the nicknames in <code>pokemon_list.xlsx</code>, the only file with them:</li>
 </ol>
 <table>
 <thead>
 <tr>
-<th>Banned</th>
+<th>Mark</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Dead</code></td>
-<td>Died in the fight</td>
+<td><code>+</code></td>
+<td>Died in the fight (<code>Rocky+</code>)</td>
 </tr>
 <tr>
-<td><code>Chosen</code></td>
-<td>Tribute chosen by the players</td>
-</tr>
-<tr>
-<td><code>Random</code></td>
-<td>Tribute drawn at random</td>
-</tr>
-<tr>
-<td><code>Joker</code></td>
-<td>The starter, drawn with the childhood friend clause: no tribute</td>
-</tr>
-<tr>
-<td><code>No</code></td>
-<td>Nothing: it can fight again</td>
+<td><code>#</code></td>
+<td>Tributed: chosen by the players or drawn (<code>Rocky#</code>)</td>
 </tr>
 </tbody>
 </table>
-<ol start="2">
-<li>With the tributes clause, the list of tributes is updated in <code>run_config.json</code> for box mode. It's always worked out from <code>gym_list.xlsx</code>, which is the source of truth.</li>
-<li>The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.</li>
-</ol>
+<p>Each goes to the row of that nickname that can still fight. A tributed pair that dies later gets both: <code>Rocky#+</code>, drawn as dead. Nothing is written for the joker or the pairs that can fight again. To free a tributed pair, remove its <code>#</code>.
+2. The gym is finished: <code>progress.started</code> is cleared in <code>run_config.json</code>.
+3. The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.</p>
+<p>If the started team was emptied in <code>gym_list.xlsx</code> by hand, gym_finish says so, clears the started gym and stops: start it again with gym_start.</p>
 
 
 

@@ -4,7 +4,7 @@ Box, gym_start and encounters all call `rendering.render()` for their table. Onl
 
 ```mermaid
 flowchart TD
-    box["box<br/>rows, level cap,<br/>tributes (tributes clause)"]
+    box["box<br/>rows (# = tributed, in gold),<br/>level cap"]
     gym["gym_start<br/>team, level cap, leader"]
     enc["encounters<br/>rows left, unknown ones blank"]
 

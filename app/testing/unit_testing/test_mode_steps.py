@@ -29,10 +29,10 @@ def test_ask_leader(answers, capsys, typed, leader):
 
 
 def test_ask_leader_shows_which_gyms_are_started_or_finished_and_what_is_replaced(answers, capsys):
-    teams = {"roxanne": [("Onix", "Onyx+", "Zubat", "Route 1", "Roxanne", "Dead")],
-             "brawly": [("Zubat", "Bat", "Pidgey", "Route 2", "Brawly", "")]}
+    teams = {"roxanne": [("Onix", "Onyx+", "Zubat", "Route 1", "Roxanne")],
+             "brawly": [("Zubat", "Bat", "Pidgey", "Route 2", "Brawly")]}
     answers("Roxanne")
-    gym_start.ask_leader(ORDER, teams, (2, "Brawly"))
+    gym_start.ask_leader(ORDER, teams, (2, "Brawly"), "Brawly")
     out = capsys.readouterr().out
     assert "1 - Roxanne (finished)" in out and "2 - Brawly (started)" in out and "E - Elite Four (" not in out
     assert "Its saved team will be replaced: Onyx" in out
@@ -63,11 +63,11 @@ def test_the_draw_is_one_of_the_pool():
 
 def test_decide_tributes(answers, monkeypatch, capsys):
     config = {"rules": {"childhood_friend": True}, "players": [{"name": "Ana"}, {"name": "Beto"}]}
-    team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne", ""), ("Pidgey", "Bird", "Abra", "Route 1", "Roxanne", ""),
-            ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne", "")]
+    team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne"), ("Pidgey", "Bird", "Abra", "Route 1", "Roxanne"),
+            ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne")]
     monkeypatch.setattr(gym_finish, "draw", lambda pool: pool[-1])
     answers("Mud")
-    assert gym_finish.decide_tributes(config, team, ["Bird"]) == {"mud": "Chosen", "onyx": "Joker"}
+    assert gym_finish.decide_tributes(config, team, ["Bird"]) == ["Mud"]                # Onyx drawn: the joker
     assert "1 death, so 1 chosen and one drawn at random" in capsys.readouterr().out
 
 
@@ -112,7 +112,8 @@ def test_ask_tributes_clause(answers, capsys, typed, tributes):
 def test_ask_childhood_friend(answers, capsys, typed, friend):
     answers(typed)
     assert init_run.ask_childhood_friend() is friend
-    assert "joker in the random draw" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "joker in the random draw" in out and "It can still die, like any other pair" in out
 
 
 @pytest.mark.parametrize("typed, upper", [("", True), ("max", True), ("-", False), ("MIN", False)])

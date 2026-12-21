@@ -25,6 +25,7 @@ In the rows with a location, both Pokémon cells have a **drop-down list** with 
 | `Meowth-g`, `Diglett-a` | Pokémon | Regional form: `-a` Alola, `-g` Galar, `-h` Hisui, `-p` Paldea, in capitals or not. It goes before the other marks: `Meowth-g-f*`. The drop-down list only has the species, so type it. PokeAPI's own name (`Diglett-Alola`) works too. |
 | `?`, or nothing | Pokémon | Not caught yet |
 | `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
+| `Kaladink#` | Nickname | The pair is tributed ([tributes clause](init_run.md#the-optional-clauses)): it can't fight any more leaders, and box draws it in gold. gym_finish writes it. If it dies later, `Kaladink#+`. The `#` isn't shown. |
 | `MISSED` | Nickname, exactly like this, in capitals | Missed encounter |
 | nothing | Nickname | The row only appears in encounters mode |
 
@@ -46,11 +47,10 @@ Completely empty rows are ignored.
 
 ## gym_list.xlsx: the teams
 
-gym_start and gym_finish fill in this one. It has the same columns plus **Leader**, with 6 rows for each leader in the order they're fought, and **Banned**, the result of the gym.
+gym_start fills in this one. It has the same columns plus **Leader**, with 6 rows for each leader in the order they're fought.
 
-- A leader's gym is **started** if any of its rows has a nickname, and **finished** once every pair of its team has a value in Banned: `Dead`, `Chosen`, `Random`, `Joker` or `No` (see [gym_finish](gym.md#3-the-result-in-the-lists)).
-- gym_start writes the team in the leader's rows and empties Banned; gym_finish writes Banned. Neither adds rows, so **don't delete rows** or change the Leader column.
+- A leader **has a saved team** if any of its rows has a nickname. Which gym is started isn't here, but in `run_config.json`.
+- gym_start writes in the leader's rows and never adds any, so **don't delete rows** or change the Leader column.
 - To remove a team, empty its pairs and keep the Leader column.
-- The pairs `Chosen` or `Random` are the **tributes**. That only matters with the [tributes clause](init_run.md#the-optional-clauses).
-- Lists made by earlier versions have no Banned header: gym_finish adds it.
-- The rows are a copy made when the team was saved. gym_finish marks the deaths in `pokemon_list.xlsx` too; a pair that dies later only changes there.
+- The rows are a copy made when the team was saved. What happens to a pair afterwards, death or tribute, is only marked in `pokemon_list.xlsx`.
+- Lists made by a version with a **Banned** column keep it, but it isn't read any more: delete it if you want.

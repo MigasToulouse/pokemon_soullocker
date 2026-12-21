@@ -46,6 +46,4 @@ def run() -> None:
     if (level_cap, custom) != (progress.get("level_cap"), progress.get("custom_cap", False)):
         progress["level_cap"], progress["custom_cap"] = level_cap, custom
         run_config.save(config)
-    # tributes are only marked with the tributes clause, chosen in init_run
-    tributes = progress.get("tributes", ()) if config["rules"].get("tributes") else ()
-    render(rows, paths.BOX_IMAGE, level_cap=level_cap, winners=tributes)
+    render(rows, paths.BOX_IMAGE, level_cap=level_cap)      # the tributed pairs (#) are drawn in gold

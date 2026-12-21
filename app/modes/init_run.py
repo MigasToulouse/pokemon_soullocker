@@ -5,8 +5,9 @@ First it asks everything, without creating or downloading anything:
    of the romhack, if it's one. The folder of the run is named after the romhack or, without one, the base game
 2. generations
 3. clauses, one subsection each: the level cap (each leader's lowest or highest level), the tributes clause (after
-   every gym, 3 pairs of its team are banned from the later ones: 2 chosen, 1 drawn, deaths taking their place)
-   and, only with it, the childhood friend clause (the starter can't be chosen, and is a joker in the draw)
+   every gym, 3 pairs of its team are tributed, out of the later ones: 2 chosen, 1 drawn, deaths taking their place)
+   and, only with it, the childhood friend clause (the starter is never tributed: it can't be chosen, and is a
+   joker in the draw; it can still die)
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
@@ -117,7 +118,7 @@ def ask_upper_cap() -> bool:
 
 def ask_tributes() -> bool:
     subsection("Tributes clause")
-    print("Optional. After every gym, 3 pairs of its team become tributes: they can't fight any later leader, and box\n"
+    print("Optional. After every gym, 3 pairs of its team are tributed: they can't fight any later leader, and box\n"
           "draws them in gold. Each player chooses one and the third is drawn at random from the rest. Every death\n"
           "takes the place of one: 1 death = 1 chosen by both players and the random one, 2 = only the random one,\n"
           "3 = none.\n")
@@ -127,8 +128,9 @@ def ask_tributes() -> bool:
 def ask_childhood_friend() -> bool:
     """Only asked with the tributes clause, which it changes."""
     subsection("Childhood friend clause")
-    print("Optional, as it changes the tributes clause. The starter pair can't be chosen as a tribute, and it's a\n"
-          "joker in the random draw: if the draw falls on it, there's no random tribute that time.\n")
+    print("Optional, as it changes the tributes clause. The starter pair is never tributed: it can't be chosen,\n"
+          "and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time.\n"
+          "It can still die, like any other pair, and its death counts as one.\n")
     return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
@@ -228,8 +230,7 @@ def run() -> None:
         "rules": {"tributes": tributes, "childhood_friend": childhood_friend, "upper_cap": upper_cap},
         "progress": {"level_cap": None,     # set by box mode, and by gym_finish to the next leader's
                      "custom_cap": False,   # the level cap was typed by the user in box mode, until the next gym
-                     "tributes": [],        # nicknames banned in gym_list.xlsx, kept up to date by gym_finish
-                     "started": None},      # the gym started and not finished (gym_list.xlsx), for the menu
+                     "started": None},      # the leader of the gym started by gym_start, until gym_finish
         "leaders": [{"number": leader["number"], "name": leader["name"], "levels": leader_levels[leader["name"]],
                      **leader} for leader in leaders],
     })

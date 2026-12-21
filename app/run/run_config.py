@@ -1,6 +1,6 @@
 """run_data/run_config.json: the game, the players, the rules and the leaders of this run, written by init_run, and
-its progress, kept up to date by later modes: level_cap (box and gym_finish), tributes (gym_finish) and started
-(the gym started and not finished, for the menu, which can't read gym_list.xlsx)."""
+its progress, kept up to date by later modes: level_cap (box and gym_finish) and started (the leader of the gym
+started by gym_start, until gym_finish)."""
 from __future__ import annotations
 
 import json

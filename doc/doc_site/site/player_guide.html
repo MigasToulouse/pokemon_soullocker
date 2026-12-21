@@ -1990,7 +1990,7 @@
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the tributes, only with the optional <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">tributes clause</a>.</td>
+    <td align="center" valign="top"><img src="examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the tributed pairs, only with the optional <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">tributes clause</a>.</td>
     <td align="center" valign="top"><img src="examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -2059,7 +2059,7 @@
 </tr>
 <tr>
 <td><code>gym_finish</code></td>
-<td>After a gym: marks the pairs that died and, with the tributes clause, decides the tributes</td>
+<td>After a gym: marks the pairs that died and, with the tributes clause, decides the tributed ones</td>
 </tr>
 <tr>
 <td><code>encounters</code></td>
@@ -2148,6 +2148,10 @@
 <td><code>+</code> after its nickname: <code>Rocky+</code></td>
 </tr>
 <tr>
+<td>a pair is tributed, with the tributes clause</td>
+<td><code>#</code> after its nickname: <code>Rocky#</code>, or <code>Rocky#+</code> if it dies later. <code>gym_finish</code> writes it for you</td>
+</tr>
+<tr>
 <td>you missed the encounter</td>
 <td><code>MISSED</code> as the nickname, in capitals</td>
 </tr>
@@ -2182,7 +2186,7 @@
 <tr>
 <td><code>gym_finish</code></td>
 <td>The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose</td>
-<td>Nothing: it writes the result in <code>gym_list.xlsx</code></td>
+<td>Nothing: it adds <code>+</code> and <code>#</code> to the nicknames in <code>pokemon_list.xlsx</code></td>
 </tr>
 <tr>
 <td><code>encounters</code></td>
@@ -2195,7 +2199,7 @@
 <h3 id="optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">Optional clauses: the tributes clause and the childhood friend clause<a class="headerlink" href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause" title="Permanent link">&para;</a></h3>
 <p>They aren't usual Nuzlocke rules, but extras of this program. <code>init_run</code> asks about them when you start the run, and they're off unless you say yes.</p>
 <ul>
-<li><strong>The tributes clause</strong> makes a run harder. After every gym, <code>gym_finish</code> takes three pairs of the team as tributes: they can't fight any later leader, and <code>box</code> draws them in gold. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one:</li>
+<li><strong>The tributes clause</strong> makes a run harder. After every gym, <code>gym_finish</code> takes three pairs of the team as tributes and marks them with <code>#</code> in your list: they can't fight any later leader, and <code>box</code> draws them in gold. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one:</li>
 </ul>
 <table>
 <thead>
@@ -2224,7 +2228,7 @@
 </tbody>
 </table>
 <p>Without it, you can use the same pairs against every leader and nothing is drawn in gold.
-- <strong>The childhood friend clause</strong> is only asked if you take the tributes clause, as it changes it: your starter pair (the one at <code>Starter</code> in the list) can't be chosen as a tribute, and it's a joker in the draw. If the draw falls on it, there's no random tribute that time.</p>
+- <strong>The childhood friend clause</strong> is only asked if you take the tributes clause, as it changes it: your starter pair (the one at <code>Starter</code> in the list) is never tributed: it can't be chosen as a tribute, and it's a joker in the draw. If the draw falls on it, there's no random tribute that time. It can still die like any other pair, and its death counts as one.</p>
 <h2 id="have-several-runs">Have several runs<a class="headerlink" href="#have-several-runs" title="Permanent link">&para;</a></h2>
 <p>You can play several at once, for example one with each friend:</p>
 <ul>
@@ -2282,7 +2286,7 @@ Radical_Red_run_generated/
 <p><strong>It says a file is locked.</strong> It's open in Excel or an image viewer. Close it and press Enter.</p>
 <p><strong>It says a list can't be read.</strong> It was damaged, or saved in another format. Restore it from a copy, or open it in Excel and save it as an Excel workbook (<code>.xlsx</code>).</p>
 <p><strong>A pair isn't in the image.</strong> Check that it has a nickname and that you saved the Excel file.</p>
-<p><strong>I can't choose a pair for a gym.</strong> The program says why: it's dead, a Pokémon is missing, or it was a tribute and you turned on the tributes clause.</p>
+<p><strong>I can't choose a pair for a gym.</strong> The program says why: it's dead, a Pokémon is missing, or it's tributed (<code>#</code>). To free a tributed pair, remove its <code>#</code>.</p>
 <p><strong>I chose the wrong team.</strong> Use <code>gym_start</code> again and choose the same leader: the new team replaces the old one, and the gym has to be finished again with <code>gym_finish</code>. If every leader is finished, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
 <p><strong>It says to finish a gym first.</strong> You started one with <code>gym_start</code> and haven't used <code>gym_finish</code> after the fight. Use it, or <code>gym_start</code> with the same leader to change its team.</p>
 <p><strong>An image is missing or I don't like it.</strong> Save your own over it, a Pokémon in <code>shared_sprites/pokemon</code> and the rest in <code>resources/sprites</code>, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.</p>

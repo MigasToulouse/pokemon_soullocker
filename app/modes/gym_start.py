@@ -1,7 +1,7 @@
 """gym_start mode: asks for the leader and the team (1 to 6 pairs), saves the team in gym_list.xlsx and
 renders it with the leader -> images/gyms/gym<n>_<leader>.png (<name>.png for the Elite Four, e.g. elite_four.png).
-No bans here: gym_finish decides them after the fight. The leader is asked first: which pairs can be chosen depends
-on it with the tributes clause (its own tributes are being replaced). Only one gym is started at a time."""
+No tributes here: gym_finish decides them after the fight. The gym is started (progress.started in run_config.json)
+until gym_finish, and only one is started at a time."""
 from __future__ import annotations
 
 import sys
@@ -9,7 +9,7 @@ import sys
 from ..core import paths
 from ..core.files import rel
 from ..core.naming import leader_slugs
-from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_unknown
+from ..core.pairs import MISSED, TRIBUTE_MARK, Row, clean_nick, is_dead, is_tribute, is_unknown
 from ..core.prompts import in_columns
 from ..core.settings import GYM_SIZE
 from ..rendering import render
@@ -38,15 +38,17 @@ def label(leader: Leader) -> str:
     return f"{leader[0] or leader[1][0]} - {leader[1]}"
 
 
-def ask_leader(order: list[Leader], teams: dict[str, list[Row]], following: Leader) -> Leader:
-    """Shows the run's leaders and asks for one. Enter = following, the next one."""
+def ask_leader(order: list[Leader], teams: dict[str, list[Row]], following: Leader, started: str | None = None
+               ) -> Leader:
+    """Shows the run's leaders and asks for one. Enter = following, the next one. started = the leader whose gym is
+    started, if there's one."""
     def has_team(leader: Leader) -> bool:
         return bool(teams.get(leader[1].lower()))
 
     def state(leader: Leader) -> str:
-        if not has_team(leader):
-            return ""
-        return " (finished)" if lists.finished(teams[leader[1].lower()]) else " (started)"
+        if started and leader[1].lower() == started.lower():
+            return " (started)"
+        return " (finished)" if has_team(leader) else ""
 
     print("\nLeaders:\n")
     print(in_columns([label(leader) + state(leader) for leader in order]))
@@ -65,31 +67,31 @@ def ask_leader(order: list[Leader], teams: dict[str, list[Row]], following: Lead
 
 
 # ---------- team ----------
-def why_not(row: Row, used: dict[str, str]) -> str | None:
-    """Why a pair can't be in the team, or None if it can. used = {nickname: leader} of the tributes."""
+def why_not(row: Row) -> str | None:
+    """Why a pair can't be in the team, or None if it can."""
     nick = clean_nick(row[1])
     if is_dead(row[1]):
         return f"'{nick}' is dead."
+    if is_tribute(row[1]):
+        return f"'{nick}' is tributed ({TRIBUTE_MARK} in pokemon_list.xlsx): it can't fight any more leaders."
     missing = [f"Pokémon {n}" for n, pokemon in ((1, row[0]), (2, row[2])) if is_unknown(pokemon)]
     if missing:
         return f"'{nick}' has no {' or '.join(missing)} yet. Fill it in pokemon_list.xlsx first."
-    if nick.lower() in used:
-        return f"'{nick}' was a tribute against {used[nick.lower()]}, and the tributes clause is on."
     return None
 
 
-def ask_team(rows: list[Row], used: dict[str, str]) -> list[Row]:
+def ask_team(rows: list[Row]) -> list[Row]:
     """Shows the nicknames that can be chosen, asks for 1 to GYM_SIZE of them separated by commas and
     returns their rows in that order.
     The valid ones are kept when another one is wrong, so only that one has to be typed again."""
     by_nick = {}
     for row in rows:
         key = clean_nick(row[1]).lower()
-        if row[1] != MISSED and (key not in by_nick or is_dead(by_nick[key][1])):    # a reused nickname: the alive one
+        if row[1] != MISSED and (key not in by_nick or why_not(by_nick[key])):      # a reused nickname: the usable one
             by_nick[key] = row
-    available = [clean_nick(row[1]) for row in by_nick.values() if not why_not(row, used)]
+    available = [clean_nick(row[1]) for row in by_nick.values() if not why_not(row)]
     if not available:
-        sys.exit("\nNo pair can be chosen: they're all dead, missing a Pokémon or tributes.")
+        sys.exit("\nNo pair can be chosen: they're all dead, missing a Pokémon or tributed.")
     print("\nAvailable nicknames:\n")
     print(in_columns([f"- {nick}" for nick in available], fit=True))
     print()
@@ -113,7 +115,7 @@ def ask_team(rows: list[Row], used: dict[str, str]) -> list[Row]:
             elif row in chosen or row in valid:
                 problems.append(f"'{clean_nick(row[1])}' is already chosen.")
             else:
-                reason = why_not(row, used)
+                reason = why_not(row)
                 if reason:
                     problems.append(reason)
                 else:
@@ -142,28 +144,24 @@ def run() -> None:
     order = run_config.leader_order(config)
     teams = lists.load_teams()
     lists.check_leaders([leader for _, leader in order])
-    started = lists.started_leader(order, teams)
-    following = started or lists.next_leader(order, teams)
-    if following is None:
-        sys.exit("\nWARNING: there are no leaders left, they're all finished. Nothing was changed.\n"
+    started = config["progress"].get("started")
+    following = lists.next_leader(order, teams, started)
+    if following is None and not started:
+        sys.exit("\nWARNING: there are no leaders left, they all have a saved team. Nothing was changed.\n"
                  f"To repeat one, empty its pairs in {rel(paths.GYM_LIST)} (keep the Leader column) and run gym_start "
                  "again.")
     if started:
-        print(f"\nThe gym against {started[1]} was started and isn't finished: its team can be chosen again, or run "
+        print(f"\nThe gym against {started} was started and isn't finished: its team can be chosen again, or run "
               "gym_finish after the fight.")
-    number, name = ask_leader(order, teams, following)
-    if started and (number, name) != started:
-        sys.exit(f"\nFinish the gym against {started[1]} first, with gym_finish. Nothing was changed.")
-
-    used = {}
-    if config["rules"].get("tributes"):                     # the tributes clause
-        used = {nick: leader or "another leader" for nick, leader in lists.tributes(teams).items()
-                if leader.lower() != name.lower()}
-    team = ask_team(rows, used)
+    number, name = ask_leader(order, teams, following or order[0], started)
+    if started and name.lower() != started.lower():
+        sys.exit(f"\nFinish the gym against {started} first, with gym_finish. Nothing was changed.")
+    team = ask_team(rows)
 
     print()
     lists.save_team(name, team)
-    lists.sync_started(config)
+    config["progress"]["started"] = name
+    run_config.save(config)
     level_cap = run_config.level_cap(config)                # box's, even the user's own
     if level_cap is None:
         print("No level cap saved yet, so the image won't show it. Box mode asks for it.")

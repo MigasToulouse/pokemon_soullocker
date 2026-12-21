@@ -16,14 +16,14 @@ If several apply, the first one in the table wins.
 |---|---|---|
 | Missed | Team Rocket's balloon, twice | `MISSED` in grey |
 | Dead | Greyscale | Dark red, under a tombstone |
-| Tribute (only in box mode, with the [tributes clause](init_run.md#the-optional-clauses)) | Golden | Golden, under a medal |
+| Tributed, `#` after the nickname ([tributes clause](init_run.md#the-optional-clauses)) | Golden | Golden, under a medal |
 | Any other | In colour | Green |
 
 And for each Pokémon:
 
 | Pokémon | Drawn as |
 |---|---|
-| Shiny | Its shiny colours with stars around it (grey if dead, golden if it's drawn as a tribute) |
+| Shiny | Its shiny colours with stars around it (grey if dead, golden if it's tributed) |
 | Female or male (`-f`, `-m`) | The image of that gender, if it looks different: the female's own form (Meowstic) or the female image of the species (Pikachu). Otherwise the usual one. |
 | Regional form (`-a`, `-g`, `-h`, `-p`) | The image of its form of Alola, Galar, Hisui or Paldea. If the species has several there (Paldean Tauros), the first one. |
 | Not caught yet | Unown "?", or blank in encounters mode |
@@ -41,7 +41,7 @@ flowchart TD
     mode -->|no| unown["Unown ?"]
     unknown -->|no| dead{"Dead pair?"}
     dead -->|yes| grey["Greyscale<br/>shared_sprites/cemetery"]
-    dead -->|no| winner{"Tribute, in box mode<br/>with the tributes clause?"}
+    dead -->|no| winner{"Tributed?<br/># after the nickname"}
     winner -->|yes| gold["Golden<br/>shared_sprites/winners"]
     winner -->|no| normal["Normal<br/>shared_sprites/pokemon or shiny"]
     grey & gold & normal --> shiny{"Shiny?"}

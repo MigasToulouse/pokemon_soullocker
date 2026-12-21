@@ -1,14 +1,13 @@
-"""The Soullocke table: Pokémon 1 | Nickname | Pokémon 2 | Location (box, gym and encounters modes)."""
+"""The Soullocke table: Pokémon 1 | Nickname | Pokémon 2 | Location (box, gym_start and encounters)."""
 from __future__ import annotations
 
 import os
-from typing import Iterable
 
 from PIL import Image, ImageDraw
 
 from ..core import paths
 from ..core.files import retry_if_locked
-from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_unknown
+from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_tribute, is_unknown
 from ..core.settings import CENTER_IMG, MISSED_IMG, POKEBALL_IMG, TOMBSTONE_IMG, UNOWN_IMG, WINNER_IMG
 from ..core.static import static_image
 from ..downloads.leaders import get_leader_image
@@ -85,12 +84,12 @@ def draw_placeholder(d: ImageDraw.ImageDraw, cx: float, cy: float, name: str) ->
 
 
 def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw_unknown: bool = True,
-           level_cap: int | None = None, winners: Iterable[str] = ()) -> None:
+           level_cap: int | None = None) -> None:
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
     draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
-    winners = nicknames of the pairs that have won a gym, drawn in gold unless they're dead.
+    A nickname with the tribute mark (#) is drawn in gold, unless it's dead too.
     A strip across the top, above every block, has the name of the game and, if there's one, the level_cap."""
     run = run_config.load()
     blocks = [rows[k:k + ROWS_PER_BLOCK] for k in range(0, len(rows), ROWS_PER_BLOCK)] or [[]]
@@ -143,8 +142,7 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     tombstone = load_static(TOMBSTONE_IMG) if any(is_dead(row[1]) for row in rows) else None
     if tombstone:
         tombstone = fit(tombstone, COL_W[1] - 2 * TEXT_MARGIN, TOMBSTONE_H)
-    won = {clean_nick(nick).lower() for nick in winners}
-    won = {row[1] for row in rows if row[1] != MISSED and not is_dead(row[1]) and clean_nick(row[1]).lower() in won}
+    won = {row[1] for row in rows if row[1] != MISSED and is_tribute(row[1]) and not is_dead(row[1])}
     trophy = load_static(WINNER_IMG) if won else None
     if trophy:
         trophy = fit(trophy, COL_W[1] - 2 * TEXT_MARGIN, WINNER_H)

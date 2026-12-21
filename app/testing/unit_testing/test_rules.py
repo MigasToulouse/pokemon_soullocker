@@ -23,19 +23,12 @@ def test_champion_cup_has_its_own_letter():
     assert gym_start.find_leader("c", [(1, "Milo"), (None, "Champion Cup")]) == (None, "Champion Cup")
 
 
-def test_next_leader_is_the_first_not_finished():
-    done, started = ONYX + ("Roxanne", "No"), ONYX + ("Brawly", "")
+def test_next_leader_is_the_started_one_or_the_first_without_a_team():
     assert lists.next_leader(ORDER, {}) == (1, "Roxanne")
-    assert lists.next_leader(ORDER, {"roxanne": [done], "tate & liza": [done]}) == (2, "Brawly")
-    assert lists.next_leader(ORDER, {"roxanne": [done], "brawly": [started]}) == (2, "Brawly")
-    assert lists.next_leader(ORDER, {name.lower(): [done] for _, name in ORDER}) is None
-
-
-def test_started_leader_is_the_one_with_a_team_and_no_results():
-    done, started = ONYX + ("Roxanne", "No"), ONYX + ("Brawly", "")
-    assert lists.started_leader(ORDER, {}) is None
-    assert lists.started_leader(ORDER, {"roxanne": [done]}) is None
-    assert lists.started_leader(ORDER, {"roxanne": [done], "brawly": [started, done]}) == (2, "Brawly")
+    assert lists.next_leader(ORDER, {"roxanne": [ONYX], "tate & liza": [ONYX]}) == (2, "Brawly")
+    assert lists.next_leader(ORDER, {"roxanne": [ONYX], "brawly": [ONYX]}, "brawly") == (2, "Brawly")
+    assert lists.next_leader(ORDER, {name.lower(): [ONYX] for _, name in ORDER}) is None
+    assert lists.next_leader(ORDER, {}, "Somebody else") is None
 
 
 @pytest.mark.parametrize("deaths, counts", [(0, (2, True)), (1, (1, True)), (2, (0, True)), (3, (0, False)),
@@ -51,7 +44,7 @@ def test_each_player_chooses_a_tribute_or_both_choose_one():
 
 
 def test_dead_before_is_a_team_pair_dead_in_the_list():
-    team = [ONYX + ("Roxanne", ""), BAT + ("Roxanne", "")]
+    team = [ONYX + ("Roxanne",), BAT + ("Roxanne",)]
     rows = [ONYX[:1] + ("Onyx+",) + ONYX[2:], BAT]
     assert gym_finish.dead_before(team, rows) == ["Onyx"]
     assert gym_finish.dead_before(team, rows + [ONYX]) == []            # a new Onyx is alive: the name was reused
@@ -71,16 +64,17 @@ def test_elite_four_name():
 
 # ---------- teams ----------
 def test_why_a_pair_cannot_fight():
-    assert gym_start.why_not(ONYX, {}) is None
-    assert "dead" in gym_start.why_not(("Onix", "Onyx+", "Zubat", ""), {})
-    assert "Pokémon 2" in gym_start.why_not(("Onix", "Onyx", "?", ""), {})
-    assert "Pokémon 1 or Pokémon 2" in gym_start.why_not(("", "Onyx", "", ""), {})
-    assert "Roxanne" in gym_start.why_not(ONYX, {"onyx": "Roxanne"})
+    assert gym_start.why_not(ONYX) is None
+    assert "dead" in gym_start.why_not(("Onix", "Onyx+", "Zubat", ""))
+    assert "Pokémon 2" in gym_start.why_not(("Onix", "Onyx", "?", ""))
+    assert "Pokémon 1 or Pokémon 2" in gym_start.why_not(("", "Onyx", "", ""))
+    assert "tributed" in gym_start.why_not(("Onix", "Onyx #", "Zubat", ""))
+    assert "dead" in gym_start.why_not(("Onix", "Onyx#+", "Zubat", ""))
 
 
 def test_a_nickname_used_again_is_the_one_alive(answers):
     answers("Onyx")
-    assert gym_start.ask_team([("Onix", "Onyx+", "Zubat", ""), ONYX], {}) == [ONYX]
+    assert gym_start.ask_team([("Onix", "Onyx+", "Zubat", ""), ONYX]) == [ONYX]
 
 
 # ---------- encounters ----------

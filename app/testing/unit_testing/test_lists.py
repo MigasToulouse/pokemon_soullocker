@@ -90,67 +90,37 @@ def test_a_saved_team_is_read_back_and_replaced(lists_made):
     lists.add_leaders(["Roxanne", "Brawly"])
     lists.save_team("Roxanne", [ONYX, BAT])
     lists.save_team("Brawly", [ONYX[:4] + ("Brawly",)])
-    assert lists.load_teams() == {"roxanne": [ONYX + ("",), BAT + ("",)], "brawly": [ONYX[:4] + ("Brawly", "")]}
-    lists.save_results("Roxanne", {"onyx": "Chosen", "bat": "Dead"})
-    lists.save_team("Roxanne", [BAT])                                  # a new team, smaller, not finished yet
-    assert lists.load_teams()["roxanne"] == [BAT + ("",)]
+    assert lists.load_teams() == {"roxanne": [ONYX, BAT], "brawly": [ONYX[:4] + ("Brawly",)]}
+    lists.save_team("Roxanne", [BAT])                                  # a new team, smaller
+    assert lists.load_teams()["roxanne"] == [BAT]
     assert column(paths.GYM_LIST, "Leader", settings.GYM_LIST_HEADERS).count("Roxanne") == settings.GYM_SIZE
 
 
-def test_results_finish_a_gym_and_give_its_tributes(lists_made):
-    lists.add_leaders(["Roxanne", "Brawly"])
-    pooch = ("Poochyena", "Pooch", "Lotad", "Route 3", "Roxanne")
-    lists.save_team("Roxanne", [ONYX, BAT, pooch])
-    teams = lists.load_teams()
-    assert not lists.finished(teams["roxanne"]) and not lists.finished([])
-    lists.save_results("Roxanne", {"onyx": "Chosen", "bat": "Dead", "pooch": "Random"})
-    lists.save_team("Brawly", [ONYX[:4] + ("Brawly",)])
-    lists.save_results("Brawly", {"onyx": "Chosen"})
-    teams = lists.load_teams()
-    assert [row[5] for row in teams["roxanne"]] == ["Chosen", "Dead", "Random"] and lists.finished(teams["roxanne"])
-    assert lists.tributes(teams) == {"onyx": "Brawly", "pooch": "Roxanne"}       # the last leader it was given to
-    assert lists.tribute_names(teams) == ["Onyx", "Pooch"]                         # once each, dead ones left out
-
-
-def test_results_add_the_banned_header_to_an_older_list(lists_made):
-    """gym_list.xlsx made before the Banned column: its header is added with the first results."""
+def test_an_older_banned_column_is_not_read(lists_made):
+    """gym_list.xlsx of a version with a Banned column: only the five columns are read."""
     lists.add_leaders(["Roxanne"])
+    lists.save_team("Roxanne", [ONYX])
     wb = openpyxl.load_workbook(paths.GYM_LIST)
-    wb.worksheets[0].cell(row=1, column=6).value = None
+    wb.worksheets[0].cell(row=1, column=6).value, wb.worksheets[0].cell(row=2, column=6).value = "Banned", "No"
     wb.save(paths.GYM_LIST)
-    lists.save_team("Roxanne", [ONYX])
-    lists.save_results("Roxanne", {"onyx": "No"})
-    assert sheet(paths.GYM_LIST).cell(row=1, column=6).value == "Banned"
-    assert lists.load_teams()["roxanne"] == [ONYX + ("No",)]
+    assert lists.load_teams() == {"roxanne": [ONYX]}
 
 
-def test_the_started_gym_is_kept_for_the_menu(lists_made, capsys):
-    config = {"rules": {}, "progress": {}, "leaders": [{"number": 1, "name": "Roxanne"}],
-              "players": [{"name": "Ana"}, {"name": "Beto"}]}
-    lists.add_leaders(["Roxanne"])
-    lists.remind_started(config)
-    assert config["progress"].get("started") is None and "was started" not in capsys.readouterr().out
-    lists.save_team("Roxanne", [ONYX])
-    lists.remind_started(config)
+def test_a_started_gym_is_reminded(capsys):
+    lists.remind_started({"progress": {}})
+    assert not capsys.readouterr().out
+    lists.remind_started({"progress": {"started": "Roxanne"}})
     assert "The gym against Roxanne was started: use gym_finish" in capsys.readouterr().out
-    assert run_config.started_gym() == "Roxanne"
-    lists.save_results("Roxanne", {"onyx": "No"})
-    assert lists.sync_started(config) is None and run_config.started_gym() is None
 
 
-def test_without_gym_list_no_gym_is_started(lists_made):
-    os.remove(paths.GYM_LIST)
-    config = {"progress": {"started": "Roxanne"}, "leaders": []}
-    assert lists.sync_started(config) is None and config["progress"]["started"] is None
-
-
-def test_mark_dead_adds_the_mark_to_the_alive_pair(lists_made, capsys):
+def test_marks_go_to_the_pair_that_can_fight(lists_made, capsys):
     from conftest import fill
-    lists.add_locations(paths.POKEMON_LIST, ["Route 101", "Route 102", "Route 103"])
-    fill([("Onix", "Onyx+", "Zubat"), ("Onix", "Onyx", "Zubat"), ("Abra", "Bird", "Ralts")])
-    lists.mark_dead(["Onyx", "Bird"])
-    assert [row[1] for row in lists.load_rows(quiet=True)] == ["Onyx+", "Onyx+", "Bird+"]
-    assert "Marked as dead in" in capsys.readouterr().out
+    lists.add_locations(paths.POKEMON_LIST, ["Route 101", "Route 102", "Route 103", "Route 104"])
+    fill([("Onix", "Onyx+", "Zubat"), ("Onix", "Onyx", "Zubat"), ("Abra", "Bird#", "Ralts"), ("Abra", "Bird", "Ralts")])
+    lists.mark({"Onyx": "+", "bird": "#"})
+    assert [row[1] for row in lists.load_rows(quiet=True)] == ["Onyx+", "Onyx+", "Bird#", "Bird#"]
+    out = capsys.readouterr().out
+    assert "Marked as dead (+) in" in out and "Marked as tributed (#) in" in out
 
 
 def test_cells_are_always_texts_and_always_as_many():
@@ -195,12 +165,3 @@ def test_run_config_has_one_line_per_player_and_leader():
 
 def test_leader_order_is_number_and_name():
     assert run_config.leader_order(CONFIG) == [(1, "Roxanne"), (None, "Elite Four")]
-
-
-def test_a_joker_is_not_a_tribute(lists_made):
-    """The childhood friend clause: the starter drawn is a joker, and no tribute."""
-    lists.add_leaders(["Roxanne"])
-    starter = ("Treecko", "Leaf", "Mudkip", "Starter", "Roxanne")
-    lists.save_team("Roxanne", [starter, ONYX])
-    lists.save_results("Roxanne", {"leaf": "Joker", "onyx": "Chosen"})
-    assert lists.tribute_names(lists.load_teams()) == ["Onyx"]

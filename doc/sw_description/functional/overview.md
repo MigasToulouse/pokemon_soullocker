@@ -14,7 +14,7 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | **Dead pair** | A pair that fainted. It can't be used in a gym. |
 | **Missed encounter** | A location where the chance was lost. |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
-| **Tribute** | A pair of a gym's team banned from every later gym. Only with the optional [tributes clause](init_run.md#the-optional-clauses): 3 after each gym, chosen by the players and drawn, deaths taking their place. With the childhood friend clause, the starter can't be one. |
+| **Tributed pair** | A pair of a gym's team that can't fight any later leader, marked `#` after its nickname. Only with the optional [tributes clause](init_run.md#the-optional-clauses): 3 after each gym, chosen by the players and drawn, deaths taking their place. With the childhood friend clause, the starter can't be one. |
 | **Level cap** | The highest level allowed for now. It's the next leader's, unless you type your own in box mode, which lasts until the next gym. |
 
 ## Modes

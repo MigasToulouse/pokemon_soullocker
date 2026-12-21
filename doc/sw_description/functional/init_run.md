@@ -54,12 +54,12 @@ Section 3 is called **Clauses**, with a subsection for each question: *Level cap
 
 **They aren't standard Nuzlocke or Soul Link rules:** they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.
 
-**The tributes clause:** after every gym, 3 pairs of its team become tributes and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by both players and the random one, 2 only the random one, 3 none.
+**The tributes clause:** after every gym, 3 pairs of its team are tributed (`#` after the nickname in `pokemon_list.xlsx`) and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by both players and the random one, 2 only the random one, 3 none.
 
-- **Without it,** the same pairs can fight every leader, and no pair is a tribute.
+- **Without it,** the same pairs can fight every leader, and no pair is tributed.
 - **With it,** [gym_finish](gym.md#gym_finish) asks for the tributes after each fight, [gym_start](gym.md#gym_start) doesn't let you choose them again, and [box](box.md) draws them in gold, with a medal.
 
-**The childhood friend clause:** the starter pair can't be a tribute chosen by the players, and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time. It's only asked with the tributes clause, as it changes it.
+**The childhood friend clause:** the starter pair is never tributed: it can't be chosen by the players, and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time. It can still die like any other pair, and its death counts as one. It's only asked with the tributes clause, as it changes it.
 
 - **The starter pair** is the one at the location `Starter`, the first row of `pokemon_list.xlsx` in every game.
 - **With it,** the starter can go on fighting unless it dies, and box never draws it in gold.

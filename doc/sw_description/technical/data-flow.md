@@ -33,11 +33,11 @@ flowchart LR
     pokemon --> box & gym & encounters
     gyms -->|"next leader"| box
     gyms <-->|"teams"| gym
-    gyms <-->|"results"| finish
-    finish -->|"deaths"| pokemon
-    config <-->|"level cap, tributes"| box
-    config -->|"level cap, tributes"| gym
-    config <-->|"tributes, level cap"| finish
+    gyms -->|"team"| finish
+    finish -->|"+ dead, # tributed"| pokemon
+    config <-->|"level cap"| box
+    config <-->|"level cap, started"| gym
+    config <-->|"started, level cap"| finish
     config -->|"players"| encounters
     sprites --> box & gym & encounters
     box & gym & encounters --> images
@@ -47,11 +47,11 @@ flowchart LR
 
 | File | init_run | box | gym_start | gym_finish | encounters |
 |---|---|---|---|---|---|
-| `pokemon_list.xlsx` | Creates | Reads | Reads | Reads, marks the deaths | Reads |
-| `gym_list.xlsx` | Creates | Reads | Reads, writes the team | Reads, writes Banned | – |
-| `run_config.json` | Creates | Reads, writes `level_cap` | Reads | Reads, writes `tributes` and `level_cap` | Reads |
+| `pokemon_list.xlsx` | Creates | Reads | Reads | Reads, marks the dead (`+`) and tributed (`#`) | Reads |
+| `gym_list.xlsx` | Creates | Reads | Reads, writes the team | Reads | – |
+| `run_config.json` | Creates | Reads, writes `level_cap` | Reads, writes `started` | Reads, clears `started`, writes `level_cap` | Reads |
 | `resources/sprites`, `shared_sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | – | Reads, adds what's missing |
 
-`gym_list.xlsx` decides who the tributes are: `run_config.json` only keeps a copy of them, which box mode uses with the tributes clause.
+`pokemon_list.xlsx` is the only file with the signals of a pair: `+` dead, `#` tributed. Box draws them from there.
 
-The level cap is how box and the gym modes are connected: box suggests it from the first leader whose gym isn't finished in `gym_list.xlsx` and saves it, gym_start shows it, and gym_finish moves it on to the next leader.
+The level cap is how box and the gym modes are connected: box suggests it from the started gym or else the first leader without a team in `gym_list.xlsx` and saves it, gym_start shows it, and gym_finish moves it on to the next leader.

@@ -34,12 +34,12 @@ def test_level_cap_and_leader_make_the_image_taller(draw):
     assert draw([ONYX], leader=(1, "Roxanne")).height == plain.height + style.VS_H
 
 
-def test_winners_are_golden_but_dead_goes_first(draw):
+def test_tributed_pairs_are_golden_but_dead_goes_first(draw):
     dead = ("Onix", "Onyx+", "Zubat", "Route 1")
-    plain, winner, gone = draw([ONYX]), draw([ONYX], winners=["onyx"]), draw([dead])
-    assert winner.tobytes() != plain.tobytes()
+    plain, tributed, gone = draw([ONYX]), draw([("Onix", "Onyx#", "Zubat", "Route 1")]), draw([dead])
+    assert tributed.tobytes() != plain.tobytes()
     assert gone.tobytes() != plain.tobytes()
-    assert draw([dead], winners=["Onyx"]).tobytes() == gone.tobytes()
+    assert draw([("Onix", "Onyx#+", "Zubat", "Route 1")]).tobytes() == gone.tobytes()
 
 
 def test_unknown_pokemon_can_be_left_empty(draw):
