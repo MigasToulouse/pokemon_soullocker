@@ -10,7 +10,7 @@ The Python packages are managed with [uv](uv.md) and installed in `.venv`, insid
 
 ## How they're installed
 
-`app/core/environment.py` does it, for the commands `init` and `install_dependencies`:
+`app/core/environment.py` does it, for the dev commands `init` and `install_dependencies`:
 
 1. **Finds uv:** the one in the system, if its version is accepted. Otherwise, a copy that it installs in `.venv` with pip, always the same version.
 2. **Creates `.venv`** (only `init`), with `uv venv`, or with Python's `venv` if the system's uv can't be used.

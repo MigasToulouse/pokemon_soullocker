@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1773,7 +1773,7 @@
 <td>Opens the menu</td>
 </tr>
 <tr>
-<td><code>uv run init_run</code>, <code>box</code>, <code>gym</code>, <code>encounters</code>, <code>switch_run</code>, <code>reset</code></td>
+<td><code>uv run init_run</code>, <code>box</code>, <code>gym</code>, <code>encounters</code>, <code>switch_run</code>, <code>end_run</code></td>
 <td>Starts that mode. <code>uv run switch_run emerald</code> goes straight to that run.</td>
 </tr>
 <tr>
@@ -1794,9 +1794,9 @@
 <li><strong>They don't need <code>init</code> first.</strong> uv creates <code>.venv</code> and installs the required packages by itself if they aren't there. The optional ones still need <code>init</code> or <code>install_dependencies</code>.</li>
 <li><strong>They don't start <code>init_run</code> by themselves,</strong> as the launchers do.</li>
 </ul>
-<p>The names are in <code>pyproject.toml</code>, under <code>[project.scripts]</code>. They all call <code>script()</code> in <code>app/__main__.py</code>, which takes the mode or command from the name used. A new mode or command has to be added there too.</p>
+<p>The names are in <code>pyproject.toml</code>, under <code>[project.scripts]</code>. They all call <code>script()</code> in <code>app/__main__.py</code>, which takes the mode or dev command from the name used. A new mode or dev command has to be added there too.</p>
 <h2 id="just-the-name-of-the-mode">Just the name of the mode<a class="headerlink" href="#just-the-name-of-the-mode" title="Permanent link">&para;</a></h2>
-<p>With <code>.venv</code> active in the terminal, a mode starts with its name alone, from any folder: <code>init_run</code>, <code>box</code>, <code>gym</code>, <code>encounters</code>, <code>switch_run</code> or <code>reset</code>. <code>soullocker</code> opens the menu.</p>
+<p>With <code>.venv</code> active in the terminal, a mode starts with its name alone, from any folder: <code>init_run</code>, <code>box</code>, <code>gym</code>, <code>encounters</code>, <code>switch_run</code> or <code>end_run</code>. <code>soullocker</code> opens the menu.</p>
 <p><strong>To have it always active,</strong> say yes when <code>init</code> offers it: see <a href="#by-itself">By itself</a>. Otherwise, activate it once in each terminal, from the project folder:</p>
 <table>
 <thead>
@@ -1819,8 +1819,7 @@
 <ul>
 <li><strong><code>.venv</code> has to be there:</strong> open a launcher, or use <code>uv run init</code>, before.</li>
 <li><strong>The names only exist in that terminal.</strong> <code>deactivate</code>, or closing it, removes them. Nothing is installed in the system.</li>
-<li><strong>Only for modes.</strong> The commands <code>init</code>, <code>install_dependencies</code> and <code>build_docsite</code> need <code>uv run</code> or <code>soullocker</code> in front: <code>soullocker build_docsite</code>.</li>
-<li><strong>On Linux and macOS,</strong> <code>reset</code> hides the system's command of that name while <code>.venv</code> is active.</li>
+<li><strong>Only for modes.</strong> The dev commands <code>init</code>, <code>install_dependencies</code>, <code>build_docsite</code> and <code>clean_project</code> need <code>uv run</code> or <code>soullocker</code> in front: <code>soullocker build_docsite</code>.</li>
 </ul>
 <h3 id="by-itself">By itself<a class="headerlink" href="#by-itself" title="Permanent link">&para;</a></h3>
 <p><code>init</code> offers to activate <code>.venv</code> in every terminal <strong>opened in the project folder</strong>, or in one inside it. If you say yes, it adds two lines to the end of your terminal's settings file, and changes nothing else in it:</p>

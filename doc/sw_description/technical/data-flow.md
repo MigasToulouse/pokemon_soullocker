@@ -39,7 +39,7 @@ flowchart LR
     box & gym & encounters --> images
 ```
 
-`switch_run` isn't shown: it only writes `.active_run`, which says which run the others use. `reset` isn't either: it removes the folder of the run, and `shared_sprites` if you ask, after moving `run_data` and `images` to `history` if you want to keep them.
+`switch_run` isn't shown: it only writes `.active_run`, which says which run the others use. `end_run` isn't either: it makes `summary.png` from the gym images, then removes the folder of the run, and `shared_sprites` if you ask, after moving `run_data` and `images` to `history` if you want to keep them.
 
 | File | init_run | box | gym | encounters |
 |---|---|---|---|---|

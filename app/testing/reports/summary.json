@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21 07:33",
+  "date": "2026-12-21 12:20",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -7,45 +7,45 @@
       "name": "unit_testing",
       "about": "Every function works in normal conditions",
       "passed": true,
-      "tests": 384,
+      "tests": 415,
       "failed": 0,
       "findings": 0,
-      "seconds": 18,
-      "functions": "226/237",
-      "coverage": 84.80429777436684
+      "seconds": 17,
+      "functions": "240/252",
+      "coverage": 85.14887436456064
     },
     {
       "name": "integration_testing",
-      "about": "The player's workflow, from init_run to reset",
+      "about": "The player's workflow, from init_run to end_run",
       "passed": true,
-      "tests": 45,
+      "tests": 46,
       "failed": 0,
       "findings": 0,
-      "seconds": 25,
-      "functions": "223/237",
-      "coverage": 87.83576362240983
+      "seconds": 27,
+      "functions": "238/252",
+      "coverage": 87.00072621641249
     },
     {
       "name": "errorhandling_testing",
       "about": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
       "passed": true,
-      "tests": 130,
+      "tests": 139,
       "failed": 0,
       "findings": 0,
-      "seconds": 29,
-      "functions": "202/237",
-      "coverage": 84.03683806600154
+      "seconds": 31,
+      "functions": "214/252",
+      "coverage": 83.11546840958606
     },
     {
       "name": "security_testing",
       "about": "The program only changes its own files, and can't be made to reach the rest of the computer",
       "passed": true,
-      "tests": 298,
+      "tests": 312,
       "failed": 0,
       "findings": 0,
-      "seconds": 41,
-      "functions": "193/237",
-      "coverage": 79.20184190330008
+      "seconds": 46,
+      "functions": "207/252",
+      "coverage": 79.59331880900508
     }
   ],
   "coverage": 100.0,

@@ -31,3 +31,10 @@ def start_log(title: str, debug: bool = False) -> None:
 
 def log_started() -> bool:
     return any(isinstance(handler, RotatingFileHandler) for handler in log.handlers)
+
+
+def stop_log() -> None:
+    """Closes the file, so that it can be deleted (clean_project). What comes after isn't written anywhere."""
+    for handler in [h for h in log.handlers if isinstance(h, RotatingFileHandler)]:
+        log.removeHandler(handler)
+        handler.close()

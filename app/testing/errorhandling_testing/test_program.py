@@ -93,6 +93,6 @@ def test_modes_stop_with_several_runs_and_none_chosen(monkeypatch):
 def test_an_unknown_mode_is_asked_again(monkeypatch, answers, capsys):
     monkeypatch.setattr(environment, "inside", lambda: True)
     monkeypatch.setattr(sys, "argv", ["app"])
-    left = answers("bocs", "", "reset")
+    left = answers("bocs", "", "end_run")
     assert cli.main() == 0
     assert not left and "Please type one of the names above" in capsys.readouterr().out

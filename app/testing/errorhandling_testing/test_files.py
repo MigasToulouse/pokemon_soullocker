@@ -254,22 +254,22 @@ def test_empty_rows_in_the_middle_of_the_list_are_skipped(new_run):
 
 
 # ---------- runs left half made ----------
-def test_reset_of_an_interrupted_init_run(new_run, answers, capsys):
+def test_end_run_of_an_interrupted_init_run(new_run, answers, capsys):
     new_run()
     os.remove(paths.RUN_CONFIG)                     # as if init_run had stopped before writing it
-    answers("no", "no", "reset")
-    from app.modes import reset
-    reset.run()
+    answers("no", "no", "end_run")
+    from app.modes import end_run
+    end_run.run()
     assert "no valid run config" in capsys.readouterr().out and not paths.runs()
 
 
-def test_reset_of_a_run_with_a_damaged_list(new_run, answers, capsys):
+def test_end_run_of_a_run_with_a_damaged_list(new_run, answers, capsys):
     new_run()
     with open(paths.POKEMON_LIST, "wb") as f:
         f.write(b"not an Excel file")
-    answers("no", "no", "reset")
-    from app.modes import reset
-    reset.run()
+    answers("no", "no", "end_run")
+    from app.modes import end_run
+    end_run.run()
     assert "couldn't be read" in capsys.readouterr().out and not paths.runs()
 
 
@@ -286,3 +286,16 @@ def test_switch_run_without_runs(capsys):
     from app.modes import switch_run
     with pytest.raises(SystemExit, match="There's no run yet"):
         switch_run.run()
+
+
+def test_end_run_of_a_run_with_a_damaged_run_config(new_run, answers, capsys):
+    """run_config.json edited by hand and broken: the run can still be ended, without its summary."""
+    new_run()
+    with open(paths.RUN_CONFIG, "w", encoding="utf-8") as f:
+        f.write("{")
+    answers("no", "no", "end_run")
+    from app.modes import end_run
+    end_run.run()
+    out = capsys.readouterr().out
+    assert "No summary.png: " in out and "is not valid" in out
+    assert not paths.runs()

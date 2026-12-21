@@ -7,7 +7,7 @@
 | Command | What it does |
 |---|---|
 | `uv run soullocker` | Opens the menu |
-| `uv run init_run`, `box`, `gym`, `encounters`, `switch_run`, `reset` | Starts that mode. `uv run switch_run emerald` goes straight to that run. |
+| `uv run init_run`, `box`, `gym`, `encounters`, `switch_run`, `end_run` | Starts that mode. `uv run switch_run emerald` goes straight to that run. |
 | `uv run init` | Gets the program ready, and offers the optional packages |
 | `uv run install_dependencies` | Installs the packages that are missing, and offers the optional ones |
 | `uv run build_docsite` | Builds the website of the documentation |
@@ -15,11 +15,11 @@
 - **They don't need `init` first.** uv creates `.venv` and installs the required packages by itself if they aren't there. The optional ones still need `init` or `install_dependencies`.
 - **They don't start `init_run` by themselves,** as the launchers do.
 
-The names are in `pyproject.toml`, under `[project.scripts]`. They all call `script()` in `app/__main__.py`, which takes the mode or command from the name used. A new mode or command has to be added there too.
+The names are in `pyproject.toml`, under `[project.scripts]`. They all call `script()` in `app/__main__.py`, which takes the mode or dev command from the name used. A new mode or dev command has to be added there too.
 
 ## Just the name of the mode
 
-With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters`, `switch_run` or `reset`. `soullocker` opens the menu.
+With `.venv` active in the terminal, a mode starts with its name alone, from any folder: `init_run`, `box`, `gym`, `encounters`, `switch_run` or `end_run`. `soullocker` opens the menu.
 
 **To have it always active,** say yes when `init` offers it: see [By itself](#by-itself). Otherwise, activate it once in each terminal, from the project folder:
 
@@ -30,8 +30,7 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 
 - **`.venv` has to be there:** open a launcher, or use `uv run init`, before.
 - **The names only exist in that terminal.** `deactivate`, or closing it, removes them. Nothing is installed in the system.
-- **Only for modes.** The commands `init`, `install_dependencies` and `build_docsite` need `uv run` or `soullocker` in front: `soullocker build_docsite`.
-- **On Linux and macOS,** `reset` hides the system's command of that name while `.venv` is active.
+- **Only for modes.** The dev commands `init`, `install_dependencies`, `build_docsite` and `clean_project` need `uv run` or `soullocker` in front: `soullocker build_docsite`.
 
 ### By itself
 

@@ -5,7 +5,7 @@ Only for changing the program's code. The tests use the program by themselves an
 | Type | Folder | What it checks |
 |---|---|---|
 | Unit | `unit_testing` | Every function works in normal conditions, called on its own |
-| Integration | `integration_testing` | The player's workflow with the program, from `init_run` to `reset` |
+| Integration | `integration_testing` | The player's workflow with the program, from `init_run` to `end_run` |
 | Error handling | `errorhandling_testing` | Wrong answers and broken, missing or locked files: the program recovers, or stops saying why if it can't go on |
 | Security | `security_testing` | The program only changes its own files, and nothing typed or downloaded can make it reach the rest of the computer |
 
@@ -35,7 +35,7 @@ They're made in `app/testing/reports`, and they're part of the project, as evide
 
 **The coverage goal is 100%:** every line of the program, with every type together. The summary lists the files that are below it, with the lines that no test reaches.
 
-**Unit testing calls every function,** except the entry points: the `run()` of each mode and command, `cli.main` and `__main__.run` and `script`. They only put the other functions together, so integration testing runs them, as the player does. They are listed in `ENTRY_POINTS`, in `run_tests.py`, and the summary lists any other function that unit testing doesn't call. Each type alone covers part of the lines: unit testing doesn't go through the errors, which error handling tests, nor the checks of security testing.
+**Unit testing calls every function,** except the entry points: the `run()` of each mode and dev command, `cli.main` and `__main__.run` and `script`. They only put the other functions together, so integration testing runs them, as the player does. They are listed in `ENTRY_POINTS`, in `run_tests.py`, and the summary lists any other function that unit testing doesn't call. Each type alone covers part of the lines: unit testing doesn't go through the errors, which error handling tests, nor the checks of security testing.
 
 ## Findings
 

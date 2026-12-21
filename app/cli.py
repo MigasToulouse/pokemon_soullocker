@@ -1,5 +1,5 @@
-"""Command line: picks a mode (init_run, box, gym...) or a command (init, build_docsite...) and runs it from
-modes/ or commands/, with the Python of .venv. Modes work on the run, and commands on the program itself."""
+"""Command line: picks a mode (init_run, box, gym...) or a dev command (init, build_docsite...) and runs it from
+modes/ or dev_commands/, with the Python of .venv. Modes work on the run, and dev commands on the program itself."""
 from __future__ import annotations
 
 import importlib
@@ -15,30 +15,32 @@ MODES = {
     "gym": "image of the team against a leader",
     "encounters": "image with the encounters left",
     "switch_run": "choose the run to use, if there are several",
-    "reset": "remove the run in use",
+    "end_run": "end the run in use: its summary, and its lists and images in the history",
 }
-COMMANDS = {
+DEV_COMMANDS = {
     "init": "get the program ready: use it first, only once",
     "install_dependencies": "install the Python packages that are missing",
     "build_docsite": "build the website of the documentation",
+    "clean_project": "remove every run, the history and the downloads, to test from scratch",
 }
-# the packages each command needs. Every mode needs the required ones
-COMMAND_PACKAGES = {"init": {}, "install_dependencies": {}, "build_docsite": DOCS_DEPENDENCIES}
+# the packages each dev command needs. Every mode needs the required ones
+DEV_COMMAND_PACKAGES = {"init": {}, "install_dependencies": {}, "build_docsite": DOCS_DEPENDENCIES,
+                        "clean_project": {}}
 
 LAUNCHER = "--launcher"         # added by the files that open the program: see prepare
 DEBUG = "--debug"               # writes every step in the log, not only what goes wrong
 
 
 def ask_name() -> str:
-    """Shows the modes and commands and asks for one."""
-    for title, group in (("Modes", MODES), ("Commands", COMMANDS)):
+    """Shows the modes and dev commands and asks for one."""
+    for title, group in (("Modes", MODES), ("Dev commands", DEV_COMMANDS)):
         print(f"{title}:\n")
         for name, description in group.items():
             print(f"    {name:<22}{description}")
         print()
     while True:
-        name = input("Which mode or command? ").strip().lower()
-        if name in MODES or name in COMMANDS:
+        name = input("Which mode or dev command? ").strip().lower()
+        if name in MODES or name in DEV_COMMANDS:
             return name
         print("\n  Please type one of the names above, e.g. 'box'.\n")
 
@@ -62,13 +64,13 @@ def prepare() -> int:
 
 
 def main() -> int:
-    """Runs the mode or command in the arguments, or asks for one. Returns the exit code.
+    """Runs the mode or dev command in the arguments, or asks for one. Returns the exit code.
     From a launcher, init goes first if it's needed, and without a run it starts init_run instead of asking."""
     args = [a.lower() for a in sys.argv[1:]]
     launcher = LAUNCHER in args
     debug = DEBUG in args
     args = [a for a in args if a not in (LAUNCHER, DEBUG)]
-    name = next((a for a in args if a in MODES or a in COMMANDS), None)
+    name = next((a for a in args if a in MODES or a in DEV_COMMANDS), None)
     words = args[args.index(name) + 1:] if name == "switch_run" else []     # the run to change to
     if launcher and name not in ("init", "install_dependencies"):      # they would ask the same twice
         code = prepare()
@@ -87,10 +89,10 @@ def main() -> int:
     start_log(f"{name}, {'run: ' + paths.run_name() if paths.active_run() else 'no active run'}", debug)
     if name in MODES and name not in ("init_run", "switch_run"):
         check_active()
-    dependencies.check(COMMAND_PACKAGES.get(name, REQUIRED_DEPENDENCIES))
+    dependencies.check(DEV_COMMAND_PACKAGES.get(name, REQUIRED_DEPENDENCIES))
     if name == "init_run":
         dependencies.mention_optional()
     # imported only now: they need the packages checked above
-    folder = "commands" if name in COMMANDS else "modes"
+    folder = "dev_commands" if name in DEV_COMMANDS else "modes"
     importlib.import_module(f".{folder}.{name}", __package__).run(*words)
     return 0

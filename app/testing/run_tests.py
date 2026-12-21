@@ -29,15 +29,16 @@ REPORTS = os.path.join(TESTS, "reports")
 GOAL = 100              # coverage wanted, in %
 TYPES = {
     "unit_testing": "Every function works in normal conditions",
-    "integration_testing": "The player's workflow, from init_run to reset",
+    "integration_testing": "The player's workflow, from init_run to end_run",
     "errorhandling_testing": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
     "security_testing": "The program only changes its own files, and can't be made to reach the rest of the computer",
 }
 # What only integration_testing runs: whole flows, put together from the functions that unit_testing calls one by one
 ENTRY_POINTS = {"app/__main__.py": {"run", "script"}, "app/cli.py": {"main"},
-                **{f"app/commands/{name}.py": {"run"} for name in ("init", "install_dependencies", "build_docsite")},
+                **{f"app/dev_commands/{name}.py": {"run"} for name in ("init", "install_dependencies", "build_docsite",
+                                                                     "clean_project")},
                 **{f"app/modes/{name}.py": {"run"} for name in ("init_run", "box", "gym", "encounters", "switch_run",
-                                                                 "reset")}}
+                                                                 "end_run")}}
 
 
 def run_type(name):

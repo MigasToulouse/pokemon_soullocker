@@ -6,7 +6,7 @@ The program tells apart three kinds of problem.
 
 A wrong answer, or a locked file. If a list or an image is open in Excel or another program, close it and press Enter. Nothing is lost.
 
-If `init_run` says `There's already a run called ...`, type another name for the new one, or cancel with Ctrl+C and remove the other with `reset`.
+If `init_run` says `There's already a run called ...`, type another name for the new one, or cancel with Ctrl+C and end the other with `end_run`.
 
 ## It warns and goes on
 
@@ -24,11 +24,11 @@ If `init_run` says `There's already a run called ...`, type another name for the
 |---|---|
 | `the program isn't ready to be used yet` | Use `init`, then try again. |
 | `There's no run yet` | Use `init_run`. |
-| `This run wasn't finished` | `init_run` was interrupted: use `reset`, then `init_run`. |
+| `This run wasn't finished` | `init_run` was interrupted: use `end_run`, then `init_run`. |
 | `there are several runs` | None is active: choose one with `switch_run`. |
 | `isn't one of them, or it could be several` | `switch_run` doesn't know which run you mean: type its whole name, or use it without a name to see the list. |
-| `run_config.json is not valid` | It's damaged, from an earlier version or edited by hand (a game the program doesn't know, an image that isn't a file of the run): `reset`, then `init_run`. |
-| `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `reset` and `init_run`. |
+| `run_config.json is not valid` | It's damaged, from an earlier version or edited by hand (a game the program doesn't know, an image that isn't a file of the run): `end_run`, then `init_run`. |
+| `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `end_run` and `init_run`. |
 | `can't be read: it isn't an Excel file any more` | The list is damaged, or was saved in another format: restore it from a copy, or save it again from Excel as an Excel workbook (.xlsx). |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
 | `doesn't have the 6 rows init_run adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
@@ -49,12 +49,12 @@ The technical details are written in `soullocker.log`, in the project folder. It
 
 | Level | What it has |
 |---|---|
-| `INFO` | Each time the program is used: the mode or command, the run, and the versions of Python and the system |
+| `INFO` | Each time the program is used: the mode or dev command, the run, and the versions of Python and the system |
 | `WARNING` | What failed without stopping the program, such as each download with its address, and the messages of the table above |
 | `ERROR` | Unexpected errors, with the place in the code |
 | `DEBUG` | Every download, only when adding `--debug`: `box --debug` |
 
 - **It stays on your computer:** the program never sends it. Before sharing it, note that it can have the names of your folders, which often include your user name.
-- **One file for every run:** `reset` doesn't delete it. You can delete it at any moment.
+- **One file for every run:** `end_run` doesn't delete it, `clean_project` does. You can delete it at any moment.
 - **It doesn't keep growing:** at 500 KB it's renamed to `soullocker.log.1` and a new one starts. Only one old file is kept.
 - **Before `.venv` is ready** there's no log, so unexpected errors are shown whole in the terminal. The messages of uv when installing packages aren't in the log either.

@@ -24,10 +24,11 @@ box = "app.__main__:script"
 gym = "app.__main__:script"
 encounters = "app.__main__:script"
 switch_run = "app.__main__:script"
-reset = "app.__main__:script"
+end_run = "app.__main__:script"
 init = "app.__main__:script"
 install_dependencies = "app.__main__:script"
 build_docsite = "app.__main__:script"
+clean_project = "app.__main__:script"
 
 # the scripts need the project installed in .venv. uv does it linked to this folder, without copying the program
 [build-system]

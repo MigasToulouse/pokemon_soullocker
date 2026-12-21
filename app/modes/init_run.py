@@ -68,7 +68,8 @@ def ask_run_name(title: str) -> str:
     name = safe_filename(title)
     while not name or os.path.exists(paths.new_run(name)):
         if name:
-            print(f"\nThere's already a run called {name}. To start it again, cancel with Ctrl+C and use reset first.")
+            print(f"\nThere's already a run called {name}. To start it again, cancel with Ctrl+C and use end_run "
+                  "first.")
         name = folder_name(input(f"Another name for this run, up to {NAME_LENGTH} characters "
                                  f"(e.g. {safe_filename(title)[:NAME_LENGTH - 2]}_2): "))
     return name

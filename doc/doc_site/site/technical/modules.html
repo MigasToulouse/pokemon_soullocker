@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1684,10 +1684,10 @@
 <pre class="mermaid"><code>flowchart TD
     launcher["soullocker_windows.bat, soullocker_linux,&lt;br/&gt;soullocker_macos"]
     main["__main__.py&lt;br/&gt;errors, closing the window"]
-    cli["cli.py&lt;br/&gt;picks the mode or command"]
-    modes["modes/&lt;br/&gt;init_run, box, gym, encounters,&lt;br/&gt;switch_run, reset"]
-    commands["commands/&lt;br/&gt;init, install_dependencies,&lt;br/&gt;build_docsite"]
-    rendering["rendering/&lt;br/&gt;table, title, vs_banner, region_map,&lt;br/&gt;sparkles, background, text, style"]
+    cli["cli.py&lt;br/&gt;picks the mode or dev command"]
+    modes["modes/&lt;br/&gt;init_run, box, gym, encounters,&lt;br/&gt;switch_run, end_run"]
+    commands["dev_commands/&lt;br/&gt;init, install_dependencies,&lt;br/&gt;build_docsite, clean_project"]
+    rendering["rendering/&lt;br/&gt;table, title, vs_banner, region_map,&lt;br/&gt;summary, sparkles, background, text, style"]
     downloads["downloads/&lt;br/&gt;pokemon, trainers, leaders,&lt;br/&gt;medals, static_data"]
     imaging["imaging.py&lt;br/&gt;image operations"]
     run["run/&lt;br/&gt;lists, run_config"]
@@ -1717,8 +1717,8 @@
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Imports only go down.</strong> <code>core</code> imports nothing else from the program, and <code>imaging</code> only Pillow and the log.</li>
-<li><strong><code>cli.py</code>, <code>core/</code>, <code>commands/init.py</code> and <code>commands/install_dependencies.py</code> use only the standard library.</strong> They run when Pillow and openpyxl may not be installed, which is why <code>cli</code> imports the mode or command at the last moment.</li>
-<li><strong>The program always runs with the Python of <code>.venv</code>.</strong> <code>cli.py</code> runs the mode or command with that one if another Python started the program, so the packages never go in the system's.</li>
+<li><strong><code>cli.py</code>, <code>core/</code>, <code>dev_commands/init.py</code>, <code>dev_commands/install_dependencies.py</code> and <code>dev_commands/clean_project.py</code> use only the standard library.</strong> They run when Pillow and openpyxl may not be installed, which is why <code>cli</code> imports the mode or command at the last moment.</li>
+<li><strong>The program always runs with the Python of <code>.venv</code>.</strong> <code>cli.py</code> runs the mode or dev command with that one if another Python started the program, so the packages never go in the system's.</li>
 <li><strong>Only <code>core/settings.py</code> reads <code>config.json</code> and <code>games.json</code>.</strong> The rest import its constants.</li>
 <li><strong>The paths of the run are only in <code>core/paths.py</code>.</strong> They depend on the name of its folder, so the other modules use <code>paths.X</code> each time instead of importing them.</li>
 <li><strong><code>init_run</code> writes <code>run_config.json</code> last.</strong> The other modes need it, so an interrupted <code>init_run</code> can never pass for a finished one.</li>
@@ -1755,7 +1755,7 @@
 </tr>
 <tr>
 <td><code>rendering/</code></td>
-<td>Drawing the table, the banner and the map</td>
+<td>Drawing the table, the banner, the map and the summary of end_run</td>
 <td>Pillow</td>
 </tr>
 <tr>
@@ -1764,8 +1764,8 @@
 <td>None directly</td>
 </tr>
 <tr>
-<td><code>commands/</code></td>
-<td>The commands, which look after the program</td>
+<td><code>dev_commands/</code></td>
+<td>The dev commands, which look after the project</td>
 <td>uv, MkDocs (run as separate programs)</td>
 </tr>
 </tbody>

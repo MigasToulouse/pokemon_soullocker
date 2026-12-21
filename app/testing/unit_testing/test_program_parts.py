@@ -176,7 +176,7 @@ def test_ask_name_takes_a_mode_or_a_command_in_any_case(answers, capsys):
     answers(" BOX ")
     assert cli.ask_name() == "box"
     out = capsys.readouterr().out
-    assert all(name in out for name in list(cli.MODES) + list(cli.COMMANDS))
+    assert all(name in out for name in list(cli.MODES) + list(cli.DEV_COMMANDS))
 
 
 def test_check_active_with_one_run_says_nothing(capsys):
@@ -232,3 +232,34 @@ def test_offer_adds_the_lines_once(monkeypatch, tmp_path, answers):
     left = answers()
     terminal.offer()                                    # already there: nothing asked
     assert not left and settings_file.read_text(encoding="utf-8").count(terminal.NOTE) == 1
+
+
+# ---------- clean_project ----------
+def test_to_remove_is_what_the_program_made():
+    from app.dev_commands import clean_project
+    assert clean_project.to_remove() == ([], [])
+    run = paths.new_run("Red")
+    for folder in (run, settings.SHARED_SPRITES, settings.HISTORY):
+        os.makedirs(folder)
+    for file in (settings.ACTIVE_RUN, settings.LOG_FILE, settings.LOG_FILE + ".1"):
+        open(file, "w").close()
+    assert clean_project.to_remove() == ([run, settings.SHARED_SPRITES, settings.HISTORY],
+                                         [settings.ACTIVE_RUN, settings.LOG_FILE, settings.LOG_FILE + ".1"])
+
+
+def test_venv_note_asks_to_delete_venv_by_hand(computer, capsys):
+    from app.dev_commands import clean_project
+    clean_project.venv_note()
+    assert not capsys.readouterr().out                      # without .venv, nothing to say
+    computer.make_venv()
+    clean_project.venv_note()
+    assert "delete the folder .venv by hand" in capsys.readouterr().out
+
+
+def test_stop_log_closes_the_file_so_it_can_be_deleted():
+    from app.core.log import log_started, start_log, stop_log
+    start_log("box")
+    assert log_started()
+    stop_log()
+    assert not log_started()
+    os.remove(settings.LOG_FILE)

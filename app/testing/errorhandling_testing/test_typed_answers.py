@@ -1,9 +1,11 @@
 """Wrong answers to the questions: the program says what's wrong and asks again, without losing what was right."""
+import os
+
 import pytest
 from conftest import files_in, fill
 
 from app.core import paths, prompts, settings
-from app.modes import box, gym, init_run, reset, switch_run
+from app.modes import box, end_run, gym, init_run, switch_run
 from app.run import lists, run_config
 
 ORDER = [(1, "Roxanne"), (2, "Brawly"), (7, "Tate & Liza"), (None, "Elite Four")]
@@ -124,7 +126,7 @@ def test_every_leader_already_has_a_team(new_run, answers):
         gym.run()
 
 
-# ---------- switch_run and reset ----------
+# ---------- switch_run and end_run ----------
 def test_a_wrong_run_is_asked_again(new_run, answers, capsys):
     new_run("Red")
     new_run("Emerald")
@@ -133,22 +135,22 @@ def test_a_wrong_run_is_asked_again(new_run, answers, capsys):
     assert not left and paths.run_name(paths.active_run()) == "Red"
 
 
-def test_reset_cancelled_changes_nothing(new_run, answers):
+def test_end_run_cancelled_changes_nothing(new_run, answers):
     new_run()
     before = files_in(settings.ROOT)
     answers("no", "yes", "yes")
-    reset.run()
+    end_run.run()
     assert files_in(settings.ROOT) == before
 
 
 def test_a_history_name_that_is_taken_is_asked_again(new_run, answers, monkeypatch):
     new_run()
-    taken = reset.history_folder("Emerald")
-    monkeypatch.setattr(reset, "history_folder", lambda name: taken if name == "Emerald" else "x_" + name)
+    taken = end_run.history_folder("Emerald")
+    monkeypatch.setattr(end_run, "history_folder", lambda name: taken if name == "Emerald" else "x_" + name)
     import os
     os.makedirs(taken)
     left = answers("", "", "Emerald", "!!", "Other")
-    assert reset.ask_history() == "x_Other"
+    assert end_run.ask_history() == "x_Other"
     assert not left
 
 
@@ -158,3 +160,21 @@ def test_a_repeated_name_in_a_full_team_is_left_out(answers, capsys):
     left = answers(", ".join(names + names[:1]))            # the full team, and one of them again
     assert gym.ask_team(rows, {}) == rows
     assert not left and "is already chosen" in capsys.readouterr().out
+
+
+# ---------- clean_project ----------
+@pytest.mark.parametrize("typed", ["", "yes", "clean", "end_run"])
+def test_clean_project_cancelled_changes_nothing(new_run, answers, capsys, typed):
+    from app.dev_commands import clean_project
+    new_run()
+    answers(typed)
+    clean_project.run()
+    assert "Cancelled. Nothing was changed." in capsys.readouterr().out
+    assert len(paths.runs()) == 1 and os.path.isdir(settings.SHARED_SPRITES)
+
+
+def test_clean_project_with_nothing_to_clean_asks_nothing(answers, capsys):
+    from app.dev_commands import clean_project
+    left = answers()
+    clean_project.run()
+    assert not left and "Nothing to clean" in capsys.readouterr().out

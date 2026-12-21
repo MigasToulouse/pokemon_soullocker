@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1509,10 +1509,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#from-the-launcher-to-the-modes-and-commands" class="md-nav__link">
+  <a href="#from-the-launcher-to-the-modes-and-dev-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From the launcher to the modes and commands
+        From the launcher to the modes and dev commands
       
     </span>
   </a>
@@ -1696,10 +1696,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#from-the-launcher-to-the-modes-and-commands" class="md-nav__link">
+  <a href="#from-the-launcher-to-the-modes-and-dev-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
-        From the launcher to the modes and commands
+        From the launcher to the modes and dev commands
       
     </span>
   </a>
@@ -1767,7 +1767,7 @@
 </ul>
 </li>
 </ol>
-<h2 id="from-the-launcher-to-the-modes-and-commands">From the launcher to the modes and commands<a class="headerlink" href="#from-the-launcher-to-the-modes-and-commands" title="Permanent link">&para;</a></h2>
+<h2 id="from-the-launcher-to-the-modes-and-dev-commands">From the launcher to the modes and dev commands<a class="headerlink" href="#from-the-launcher-to-the-modes-and-dev-commands" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1786,25 +1786,25 @@
 </tr>
 <tr>
 <td><code>app/cli.py</code></td>
-<td>Reads the mode or command from the command line (or asks for it) and starts it.</td>
+<td>Reads the mode or dev command from the command line (or asks for it) and starts it.</td>
 </tr>
 <tr>
 <td><code>app/modes/</code></td>
-<td>One module per mode (<code>init_run.py</code>, <code>box.py</code>, <code>gym.py</code>, <code>encounters.py</code>, <code>switch_run.py</code>, <code>reset.py</code>), each with a <code>run()</code> function. They work on the run.</td>
+<td>One module per mode (<code>init_run.py</code>, <code>box.py</code>, <code>gym.py</code>, <code>encounters.py</code>, <code>switch_run.py</code>, <code>end_run.py</code>), each with a <code>run()</code> function. They work on the run.</td>
 </tr>
 <tr>
-<td><code>app/commands/</code></td>
-<td>The same for commands (<code>init.py</code>, <code>install_dependencies.py</code>, <code>build_docsite.py</code>), which look after the program and never touch the run.</td>
+<td><code>app/dev_commands/</code></td>
+<td>The same for dev commands (<code>init.py</code>, <code>install_dependencies.py</code>, <code>build_docsite.py</code>, <code>clean_project.py</code>), which look after the project.</td>
 </tr>
 </tbody>
 </table>
 <p><code>cli.main()</code> always does the same, in this order:</p>
 <ol>
-<li><strong>Picks the mode or command:</strong> the first argument that is one, otherwise it asks. With <code>--launcher</code>, it first runs <code>init</code> if <code>.venv</code> or a required package is missing (<code>prepare</code>), and without a name or a run it picks <code>init_run</code> instead of asking. See the diagram in <a href="../setup/overview.html#how-it-works">Project setup</a>.</li>
+<li><strong>Picks the mode or dev command:</strong> the first argument that is one, otherwise it asks. With <code>--launcher</code>, it first runs <code>init</code> if <code>.venv</code> or a required package is missing (<code>prepare</code>), and without a name or a run it picks <code>init_run</code> instead of asking. See the diagram in <a href="../setup/overview.html#how-it-works">Project setup</a>.</li>
 <li><strong>Moves to <code>.venv</code></strong> (<code>app/core/environment.py</code>), the project's own Python environment, unless it's already in it:<ul>
 <li><code>init</code> creates it if it isn't there or no longer works. This needs no internet.</li>
 <li>Anything else stops if it isn't there, and asks the user to use <code>init</code>.</li>
-<li>The mode or command is run with the Python of <code>.venv</code>, as <code>python -m app &lt;name&gt;</code>, and its exit code is returned. The system's Python does nothing more.</li>
+<li>The mode or dev command is run with the Python of <code>.venv</code>, as <code>python -m app &lt;name&gt;</code>, and its exit code is returned. The system's Python does nothing more.</li>
 </ul>
 </li>
 <li><strong>Checks the active run,</strong> except in init_run and switch_run. With several runs it says which one it is, or stops if none was chosen.</li>
@@ -1814,7 +1814,7 @@
 <li>Nothing is installed here. Only <code>init</code> and <code>install_dependencies</code> install packages, with uv (see <a href="../setup/packages.html">Packages</a>).</li>
 </ul>
 </li>
-<li><strong>Starts it:</strong> imports <code>app/modes/&lt;name&gt;.py</code> or <code>app/commands/&lt;name&gt;.py</code> and calls its <code>run()</code>. The modules that need those packages are imported only now. Box, Gym and Encounters stop with a message if init_run hasn't been used yet, which they detect because <code>run_config.json</code> is missing.</li>
+<li><strong>Starts it:</strong> imports <code>app/modes/&lt;name&gt;.py</code> or <code>app/dev_commands/&lt;name&gt;.py</code> and calls its <code>run()</code>. The modules that need those packages are imported only now. Box, Gym and Encounters stop with a message if init_run hasn't been used yet, which they detect because <code>run_config.json</code> is missing.</li>
 </ol>
 <p>The settings are read before anything else, from <code>app/config.json</code> and <code>app/static/data/games.json</code>, by <code>app/core/settings.py</code>. Everything in <code>app/core/</code> uses only the standard library, so it works even before the dependencies are installed.</p>
 

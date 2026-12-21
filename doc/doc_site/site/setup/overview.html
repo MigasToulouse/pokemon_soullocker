@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1784,7 +1784,7 @@
     ready --&gt;|no| init["init&lt;br/&gt;creates .venv and&lt;br/&gt;installs the packages"]
     ready --&gt;|yes| named{"Opened with&lt;br/&gt;a name?"}
     init --&gt; named
-    named --&gt;|"yes, e.g. box"| mode["That mode or command"]
+    named --&gt;|"yes, e.g. box"| mode["That mode or dev command"]
     named --&gt;|no| run{"Is there&lt;br/&gt;a run?"}
     run --&gt;|no| init_run["init_run&lt;br/&gt;sets up the run"]
     run --&gt;|yes| menu["Menu"]
@@ -1794,7 +1794,7 @@
 <li><strong><code>init</code> counts as done</strong> if <code>.venv</code> works and has the required packages. Otherwise the launcher starts it again, for example if it was interrupted.</li>
 <li><strong>With <code>init</code> or <code>install_dependencies</code> as the name,</strong> it goes straight to them.</li>
 <li><strong>If <code>init</code> fails or is cancelled,</strong> the launcher stops there.</li>
-<li><strong>A run counts as existing</strong> if there's a <code>&lt;name&gt;_run_generated</code> folder, even if it wasn't finished. When the last one is removed with <code>reset</code>, the launcher starts <code>init_run</code> again.</li>
+<li><strong>A run counts as existing</strong> if there's a <code>&lt;name&gt;_run_generated</code> folder, even if it wasn't finished. When the last one is removed with <code>end_run</code> or <code>clean_project</code>, the launcher starts <code>init_run</code> again.</li>
 </ul>
 <h2 id="set-it-up-by-hand">Set it up by hand<a class="headerlink" href="#set-it-up-by-hand" title="Permanent link">&para;</a></h2>
 <p>From the project folder, in one of these ways:</p>

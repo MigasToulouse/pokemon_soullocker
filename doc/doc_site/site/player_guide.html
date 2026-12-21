@@ -588,10 +588,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#remove-a-run" class="md-nav__link">
+  <a href="#end-a-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Remove a run
+        End a run
       
     </span>
   </a>
@@ -968,14 +968,14 @@
   
   
     <li class="md-nav__item">
-      <a href="functional/reset.html" class="md-nav__link">
+      <a href="functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -1004,14 +1004,14 @@
   
   
     <li class="md-nav__item">
-      <a href="functional/commands.html" class="md-nav__link">
+      <a href="functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1890,10 +1890,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#remove-a-run" class="md-nav__link">
+  <a href="#end-a-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Remove a run
+        End a run
       
     </span>
   </a>
@@ -2000,6 +2000,12 @@
   <tr>
     <td colspan="3" align="center" valign="top"><img src="examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something. You always get both images: the list, and the same places highlighted on the map.</td>
   </tr>
+  <tr>
+    <th colspan="3" align="center">Summary (X)</th>
+  </tr>
+  <tr>
+    <td colspan="3" align="center" valign="top"><img src="examples/summary.png" width="640" alt="The teams of a whole run of X, from Viola to the Elite Four"><br>Made when you <a href="#end-a-run">end a run</a>: the team you took to each leader, in order, with your names and the start and end dates of the run.</td>
+  </tr>
 </table>
 
 <h2 id="get-the-program">Get the program<a class="headerlink" href="#get-the-program" title="Permanent link">&para;</a></h2>
@@ -2064,8 +2070,8 @@
 <td>Changes to another run, if you have several</td>
 </tr>
 <tr>
-<td><code>reset</code></td>
-<td>Removes a run</td>
+<td><code>end_run</code></td>
+<td>Ends a run: makes its summary image and removes it, keeping its lists and images if you want</td>
 </tr>
 <tr>
 <td><code>soullocker</code></td>
@@ -2126,6 +2132,10 @@
 <td><code>*</code> after its name: <code>Gyarados*</code></td>
 </tr>
 <tr>
+<td>it's a female or a male, if they look different</td>
+<td><code>-f</code> or <code>-m</code> after its name: <code>Pikachu-f</code>, or <code>Pikachu-f*</code> if it's shiny too</td>
+</tr>
+<tr>
 <td>a pair has died</td>
 <td><code>+</code> after its nickname: <code>Rocky+</code></td>
 </tr>
@@ -2177,7 +2187,7 @@
 <li><strong>Start another one</strong> with <code>init_run</code>. The ones you have stay as they are, and the new one is the one in use.</li>
 <li><strong>Change to another</strong> with <code>switch_run</code>, and choose it from the list. Or go straight to it with its name: <code>switch_run emerald</code>.</li>
 </ul>
-<p><code>box</code>, <code>gym</code>, <code>encounters</code> and <code>reset</code> always work on the run in use. If you have several, they say which one it is before they start.</p>
+<p><code>box</code>, <code>gym</code>, <code>encounters</code> and <code>end_run</code> always work on the run in use. If you have several, they say which one it is before they start.</p>
 <p>Each run has its own folder, so nothing you do in one changes the others. With Emerald and the romhack Radical Red:</p>
 <div class="highlight"><pre><span></span><code>Emerald_run_generated/
     resources/run_data/pokemon_list.xlsx        your pairs in Emerald
@@ -2186,14 +2196,16 @@ Radical_Red_run_generated/
     resources/run_data/pokemon_list.xlsx        your pairs in Radical Red
     images/                                     your images of Radical Red
 </code></pre></div>
-<h2 id="remove-a-run">Remove a run<a class="headerlink" href="#remove-a-run" title="Permanent link">&para;</a></h2>
-<p>Type <code>reset</code> when a run is over, or to start it again from zero:</p>
+<h2 id="end-a-run">End a run<a class="headerlink" href="#end-a-run" title="Permanent link">&para;</a></h2>
+<p>Type <code>end_run</code> when a run is over, or to start it again from zero:</p>
 <ol>
 <li><strong>It shows the run</strong> that will be removed. If it isn't the one you want, press Ctrl+C and use <code>switch_run</code> first.</li>
+<li><strong>It makes the summary image,</strong> <code>images/summary.png</code>: all your gym images together, in the order you fought them, with your names and the start and end dates of the run.</li>
 <li><strong>It offers to keep your lists and images</strong> in the <code>history</code> folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.</li>
 <li><strong>It asks if you want to delete the downloaded Pokémon too.</strong> Press Enter to keep them: your next run will be ready sooner.</li>
-<li><strong>Type <code>reset</code> to confirm.</strong> Anything else cancels, and nothing changes.</li>
+<li><strong>Type <code>end_run</code> to confirm.</strong> Anything else cancels, and only the summary image has been made.</li>
 </ol>
+<p>If you don't keep the history, the summary image is deleted with the run: copy it before you confirm.</p>
 <h2 id="extras">Extras<a class="headerlink" href="#extras" title="Permanent link">&para;</a></h2>
 <p>You only need these if the program asks for them or you want something more. They never touch your runs:</p>
 <table>
@@ -2230,7 +2242,7 @@ Radical_Red_run_generated/
 <p><strong>I chose the wrong team.</strong> Use <code>gym</code> again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
 <p><strong>An image is missing or I don't like it.</strong> Save your own over it, a Pokémon in <code>shared_sprites/pokemon</code> and the rest in <code>resources/sprites</code>, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.</p>
 <p><strong>The background of an image isn't removed well.</strong> Type <code>soullocker install_dependencies</code> and say yes to <code>rembg</code>, then make the image again.</p>
-<p><strong><code>init_run</code> was interrupted.</strong> Use <code>reset</code>, then <code>init_run</code> again.</p>
+<p><strong><code>init_run</code> was interrupted.</strong> Use <code>end_run</code>, then <code>init_run</code> again.</p>
 <p><strong>It says something went wrong.</strong> It's an error in the program. The details are in the file <code>soullocker.log</code>, in the folder of the program: send it to whoever helps you. It can have your computer's user name, in the names of the folders.</p>
 <p>More in <a href="functional/errors.html">Errors and warnings</a>.</p>
 <h2 id="games">Games<a class="headerlink" href="#games" title="Permanent link">&para;</a></h2>

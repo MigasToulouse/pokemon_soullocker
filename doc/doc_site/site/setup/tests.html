@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1808,7 +1808,7 @@
 <tr>
 <td>Integration</td>
 <td><code>integration_testing</code></td>
-<td>The player's workflow with the program, from <code>init_run</code> to <code>reset</code></td>
+<td>The player's workflow with the program, from <code>init_run</code> to <code>end_run</code></td>
 </tr>
 <tr>
 <td>Error handling</td>
@@ -1880,7 +1880,7 @@
 </tbody>
 </table>
 <p><strong>The coverage goal is 100%:</strong> every line of the program, with every type together. The summary lists the files that are below it, with the lines that no test reaches.</p>
-<p><strong>Unit testing calls every function,</strong> except the entry points: the <code>run()</code> of each mode and command, <code>cli.main</code> and <code>__main__.run</code> and <code>script</code>. They only put the other functions together, so integration testing runs them, as the player does. They are listed in <code>ENTRY_POINTS</code>, in <code>run_tests.py</code>, and the summary lists any other function that unit testing doesn't call. Each type alone covers part of the lines: unit testing doesn't go through the errors, which error handling tests, nor the checks of security testing.</p>
+<p><strong>Unit testing calls every function,</strong> except the entry points: the <code>run()</code> of each mode and dev command, <code>cli.main</code> and <code>__main__.run</code> and <code>script</code>. They only put the other functions together, so integration testing runs them, as the player does. They are listed in <code>ENTRY_POINTS</code>, in <code>run_tests.py</code>, and the summary lists any other function that unit testing doesn't call. Each type alone covers part of the lines: unit testing doesn't go through the errors, which error handling tests, nor the checks of security testing.</p>
 <h2 id="findings">Findings<a class="headerlink" href="#findings" title="Permanent link">&para;</a></h2>
 <p>A <strong>finding</strong> is a problem of the program that a test has found and that isn't fixed yet. The test is written as it should be, and marked as expected to fail, with the reason:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">xfail</span><span class="p">(</span><span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">reason</span><span class="o">=</span><span class="s2">"Finding: ..."</span><span class="p">)</span>

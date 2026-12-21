@@ -30,3 +30,13 @@ Encounters mode then calls `rendering.render_map()` (`region_map.py`) with the l
 2. It draws each map enlarged and slightly darkened (`map_shade` in `config.json`), and the places in their full colour with an outline. What the game doesn't have (`map_grey` in `games.json`) is grey.
 3. It puts the numbers, the smallest places first. One that would cover another moves along its own place.
 4. It writes the list of numbers below, then the games that have what's in grey, and the locations that aren't on the map.
+
+## The summary
+
+`end_run` calls `rendering.render_summary()` (`summary.py`) before it asks anything, and saves `images/summary.png`:
+
+1. It takes the gym images there are, in the order the leaders are fought (`run_config.leader_order`, with the names of `paths.gym_image`). A leader without one is left out, and without any it makes nothing.
+2. It scales them all by the same factor, so that the tallest is `summary_h` pixels high, and places them in rows of `summary_columns`, with `summary_gap` between them, centring the last row.
+3. It draws the name of the game on top (`title.draw_title`), and below it the players, the start date (`created` in `run_config.json`; a run of an earlier version may not have it) and the end date, today.
+
+It's the first piece of the statistics of a run: what's added later goes in this module.

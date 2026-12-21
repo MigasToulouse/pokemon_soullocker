@@ -1,5 +1,5 @@
-"""The Python packages listed in config.json: every mode and command checks the ones it needs,
-and only the commands init and install_dependencies install them, in .venv (environment.sync).
+"""The Python packages listed in config.json: every mode and dev command checks the ones it needs,
+and only the dev commands init and install_dependencies install them, in .venv (environment.sync).
 Standard library only: it runs before anything that needs those packages is imported."""
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from . import environment
 from .prompts import ask_yes_no
 from .settings import DOCS_DEPENDENCIES, OPTIONAL_DEPENDENCIES, REQUIRED_DEPENDENCIES
 
-INSTALL = "Use the command install_dependencies"
+INSTALL = "Type soullocker install_dependencies"
 
 
 def _installed(package: str, module: str) -> bool:

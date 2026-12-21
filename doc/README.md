@@ -32,8 +32,8 @@ What the program does, seen from outside. No programming knowledge needed.
 | [Gym](sw_description/functional/gym.md) | The team against each leader. |
 | [Encounters](sw_description/functional/encounters.md) | The encounters still to be done, as a list and on the map. |
 | [switch_run](sw_description/functional/switch_run.md) | Going from one run to another. |
-| [Reset](sw_description/functional/reset.md) | Removing a run, and keeping its lists and images in the history if you want. |
-| [Commands](sw_description/functional/commands.md) | `init`, `install_dependencies` and `build_docsite`: getting the program ready, and building the website of this documentation. |
+| [end_run](sw_description/functional/end_run.md) | Ending a run: its summary image, and its lists and images in the history if you want. |
+| [Dev commands](sw_description/functional/dev-commands.md) | `init`, `install_dependencies`, `build_docsite` and `clean_project`: getting the program ready, building the website of this documentation, and testing from scratch. |
 | [Images](sw_description/functional/images.md) | How the images are laid out and how each Pokémon is drawn. |
 | [Games](sw_description/functional/games.md) | The supported games and their special cases. |
 | [Errors and warnings](sw_description/functional/errors.md) | What the program does when something goes wrong. |

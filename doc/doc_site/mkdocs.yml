@@ -79,8 +79,8 @@ nav:
           - functional/gym.md
           - functional/encounters.md
           - functional/switch_run.md
-          - functional/reset.md
-      - functional/commands.md
+          - functional/end_run.md
+      - functional/dev-commands.md
       - functional/images.md
       - functional/games.md
       - functional/errors.md

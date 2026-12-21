@@ -13,10 +13,10 @@ app/                                the program
         maps/                       the region maps of encounters mode
         data/                       games.json, leaders_levels.json, location_encounters.json, region_maps.json
     core/ run/ downloads/           the code (see the modules diagram)
-    rendering/ modes/ commands/
+    rendering/ modes/ dev_commands/
     testing/                        the tests, only to change the program; reports/ is made by run_tests.py
 
-<name>_run_generated/               created by init_run, deleted by reset; the name of the romhack or the base game
+<name>_run_generated/               created by init_run, deleted by end_run or clean_project; the name of the romhack or the base game
     resources/
         run_data/
             pokemon_list.xlsx       the pairs, filled in by the players
@@ -32,19 +32,19 @@ app/                                the program
         encounters_map.png
         gyms/                       gym<n>_<leader>.png, elite_four.png or champion_cup.png
 
-shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by reset only if you ask
+shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by end_run only if you ask, and by clean_project
     pokemon/                        <pokemon>.png + pokedex.json (name -> number)
     shiny/                          <pokemon>_shiny.png
     cemetery/                       greyscale Pokémon, for dead pairs
     winners/                        <pokemon>_winner.png, golden Pokémon
 
-.active_run                         the run in use, written by init_run and switch_run; reset deletes it with its run
+.active_run                         the run in use, written by init_run and switch_run; end_run deletes it with its run, clean_project always
 
 soullocker.log                      the technical details of the errors, to find their cause
 
 .venv/                              the project's own Python environment, with its packages; created by init
 
-history/                            created by reset, if the old run is kept; only to look back at
+history/                            created by end_run, if the run is kept; only to look back at; deleted by clean_project
     <yyyymmdd>_<name>_history/      run_data/ and images/ of an old run
 ```
 

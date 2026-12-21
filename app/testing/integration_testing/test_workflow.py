@@ -8,7 +8,7 @@ from PIL import Image
 
 from app import cli
 from app.core import environment, paths, settings, static
-from app.modes import box, encounters, gym, reset, switch_run
+from app.modes import box, encounters, end_run, gym, switch_run
 from app.run import lists, run_config
 
 
@@ -150,15 +150,15 @@ def test_encounters_with_none_left(new_run, capsys):
     assert "No encounters left" in capsys.readouterr().out and not files_in(paths.IMAGES)
 
 
-# ---------- reset ----------
-def test_reset_keeps_the_history(new_run, answers):
+# ---------- end_run ----------
+def test_end_run_keeps_the_history(new_run, answers):
     new_run()
     fill()
     encounters.run()
     with open(os.path.join(paths.RUN, "notes.txt"), "w") as f:
         f.write("mine")
-    answers("", "", "", "reset")
-    reset.run()
+    answers("", "", "", "end_run")
+    end_run.run()
     assert not paths.runs() and os.path.isdir(settings.SHARED_SPRITES)
     (name,) = os.listdir(settings.HISTORY)
     assert name.endswith("_Emerald_history")
@@ -167,35 +167,35 @@ def test_reset_keeps_the_history(new_run, answers):
         "images/encounters_left.png", "images/encounters_map.png"}
 
 
-def test_reset_deletes_everything_if_asked(new_run, answers):
+def test_end_run_deletes_everything_if_asked(new_run, answers):
     new_run()
-    answers("no", "yes", "reset")
-    reset.run()
+    answers("no", "yes", "end_run")
+    end_run.run()
     assert not paths.runs()
     assert not os.path.exists(settings.SHARED_SPRITES) and not os.path.exists(settings.HISTORY)
     assert not os.path.exists(settings.ACTIVE_RUN)          # it named the run that was removed
 
 
-def test_reset_only_removes_the_active_run(new_run, answers):
+def test_end_run_only_removes_the_active_run(new_run, answers):
     new_run("Red")
     new_run("Emerald")
-    answers("no", "no", "reset")
-    reset.run()
+    answers("no", "no", "end_run")
+    end_run.run()
     assert [paths.run_name(folder) for folder in paths.runs()] == ["Red"]
     assert not os.path.exists(settings.ACTIVE_RUN)
 
 
-def test_reset_leaves_the_choice_of_another_run(new_run, answers):
+def test_end_run_leaves_the_choice_of_another_run(new_run, answers):
     new_run("Red")
     new_run("Emerald")
     new_run("Crystal")
     switch_run.run("emerald")
-    answers("no", "no", "reset")
-    reset.run()                                             # Emerald
+    answers("no", "no", "end_run")
+    end_run.run()                                             # Emerald
     switch_run.run("red")
-    paths.use("Crystal")                                    # as if Crystal was reset while Red was the active run
-    answers("no", "no", "reset")
-    reset.run()
+    paths.use("Crystal")                                    # as if Crystal was ended while Red was the active run
+    answers("no", "no", "end_run")
+    end_run.run()
     assert [paths.run_name(folder) for folder in paths.runs()] == ["Red"]
     with open(settings.ACTIVE_RUN, encoding="utf-8") as f:
         assert f.read().strip() == "Red_run_generated"
@@ -223,6 +223,42 @@ def test_switch_run(new_run, answers):
 def test_the_menu_asks_for_a_mode(monkeypatch, answers, capsys):
     monkeypatch.setattr(environment, "inside", lambda: True)
     monkeypatch.setattr("sys.argv", ["app"])
-    left = answers("bocs", "reset")
+    left = answers("bocs", "end_run")
     assert cli.main() == 0
-    assert not left and "There's no run to reset" in capsys.readouterr().out
+    assert not left and "There's no run to end" in capsys.readouterr().out
+
+
+# ---------- clean_project ----------
+def program_files():
+    """Every file of the program, with what it has: clean_project must leave them as they were."""
+    found = {}
+    for folder, _, names in os.walk(settings.APP):
+        if "__pycache__" not in folder:
+            for name in names:
+                with open(os.path.join(folder, name), "rb") as f:
+                    found[os.path.join(folder, name)] = f.read()
+    return found
+
+
+def test_clean_project_takes_the_project_back_to_the_start(new_run, answers, capsys):
+    """A developer plays two runs, keeps one in the history, then cleans the project to test it from scratch."""
+    from app.core.log import start_log
+    from app.dev_commands import clean_project
+    before = program_files()
+    start_log("box")                                        # the log is open while the program runs
+    new_run()
+    fill()
+    answers("")
+    box.run()
+    answers("", "", "", "end_run")                          # kept in the history
+    end_run.run()
+    new_run("Crystal")
+    answers(clean_project.CONFIRM_WORD)
+    clean_project.run()
+    assert not paths.runs() and not os.path.exists(settings.ACTIVE_RUN)
+    for path in (settings.SHARED_SPRITES, settings.HISTORY, settings.LOG_FILE):
+        assert not os.path.exists(path)
+    assert program_files() == before
+    assert "Done: the project is as it was before any init_run." in capsys.readouterr().out
+    new_run()                                               # and it works again from scratch
+    assert len(paths.runs()) == 1 and os.listdir(settings.POKEMON_SPRITES)

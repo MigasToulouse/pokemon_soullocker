@@ -142,3 +142,67 @@ def test_create_makes_the_file_of_every_game(internet, monkeypatch, tmp_path, cr
 def test_restore_missing_leaves_the_files_that_are_there(internet):
     static_data.restore_missing()
     assert not internet
+
+
+# ---------- the gender mark ----------
+@pytest.fixture
+def sprites_folder():
+    """As init_run leaves it."""
+    os.makedirs(settings.POKEMON_SPRITES)
+
+
+def not_found(url):
+    from urllib.error import HTTPError
+    return HTTPError(url, 404, "Not Found", None, None)
+
+
+def test_a_female_with_a_form_of_its_own_gets_that_form(internet, sprites_folder):
+    """Meowstic-f: PokeAPI has meowstic-female, with its own number."""
+    internet.answers["/pokemon/meowstic-female"] = b'{"id": 10025}'
+    assert pokemon.pokemon_id("Meowstic-f") == 10025
+
+
+def test_a_female_without_a_form_gets_the_female_image_of_the_species(internet, sprites_folder, tmp_path):
+    """Pikachu-f: no pikachu-female on PokeAPI, so the species, and its female image first."""
+    internet.answers["/pokemon/pikachu-female"] = not_found("pikachu-female")
+    internet.answers["/pokemon/pikachu"] = b'{"id": 25}'
+    pid = pokemon.pokemon_id("Pikachu-f")
+    assert pid == 25 and pokemon.is_female("Pikachu-f")
+    pokemon.download_pokemon_sprite(pid, str(tmp_path / "pikachu-f.png"), female=True)
+    assert internet[-1].endswith("/other/home/female/25.png")
+
+
+def test_a_female_that_looks_like_the_male_gets_the_normal_image(internet, tmp_path):
+    """Onix-f: PokeAPI has no female image of Onix, so the next source is the normal one."""
+    internet.answers["/female/"] = not_found("female")
+    pokemon.download_pokemon_sprite(95, str(tmp_path / "onix-f.png"), female=True)
+    assert [url.split("/pokemon/")[-1] for url in internet] == ["other/home/female/95.png", "female/95.png",
+                                                               "other/home/95.png"]
+
+
+def test_a_male_is_the_species(internet, sprites_folder):
+    """Pyroar-m: /pokemon/ only knows pyroar-male, but the species pyroar has the same number."""
+    internet.answers["/pokemon/pyroar"] = not_found("pyroar")
+    internet.answers["/pokemon-species/pyroar"] = b'{"id": 668}'
+    assert pokemon.pokemon_id("Pyroar-m") == 668
+    assert not pokemon.is_female("Pyroar-m")
+
+
+def test_the_two_nidoran_are_species_and_not_genders(internet, sprites_folder):
+    internet.answers["/pokemon/nidoran-f"] = b'{"id": 29}'
+    internet.answers["/pokemon/nidoran-m"] = b'{"id": 32}'
+    assert (pokemon.pokemon_id("Nidoran♀"), pokemon.pokemon_id("Nidoran-m")) == (29, 32)
+    assert not pokemon.is_female("Nidoran♀")
+
+
+def test_a_name_unknown_as_pokemon_and_as_species_is_reported(internet, sprites_folder):
+    internet.answers["/pokemon"] = not_found("pokemon")
+    with pytest.raises(RuntimeError, match="not found on PokeAPI as 'missingno-f'"):
+        pokemon.pokemon_id("Missingno-f")
+
+
+def test_a_shiny_female_is_drawn_with_its_shiny_female_image(draw, internet):
+    internet.answers["/pokemon/pikachu-female"] = not_found("pikachu-female")
+    draw([("Pikachu-f*", "Volt", "Zubat", "Route 1")])
+    assert any(url.endswith("/other/home/shiny/female/1.png") for url in internet)     # 1: the pretend PokeAPI's
+    assert os.path.exists(pokemon.sprite_path("Pikachu-f", shiny=True))

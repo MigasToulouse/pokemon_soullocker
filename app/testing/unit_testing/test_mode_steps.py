@@ -6,8 +6,8 @@ from datetime import date
 
 import pytest
 
-from app.core import paths, settings
-from app.modes import box, gym, init_run, reset, switch_run
+from app.core import files, paths, settings
+from app.modes import box, end_run, gym, init_run, switch_run
 
 ORDER = [(1, "Roxanne"), (2, "Brawly"), (None, "Elite Four")]
 
@@ -91,16 +91,18 @@ def test_create_structure_makes_every_folder_and_both_lists():
     assert all(os.path.isdir(folder) for folder in paths.FOLDERS + settings.SHARED_FOLDERS)
 
 
-# ---------- reset ----------
+# ---------- end_run ----------
 def test_contains_is_the_folder_or_inside_it():
     run = paths.new_run("Red")
-    assert reset._contains(run, run) and reset._contains(run, os.path.join(run, "images", "box.png"))
-    assert not reset._contains(run, paths.new_run("Gold")) and not reset._contains(run, run + "_old")
+    assert files.contains(run, run) and files.contains(run, os.path.join(run, "images", "box.png"))
+    assert not files.contains(run, paths.new_run("Gold")) and not files.contains(run, run + "_old")
 
 
-def test_check_folder_lets_the_run_through():
-    reset.check_folder(paths.new_run("Red"))
-    reset.check_folder(settings.SHARED_SPRITES)
+def test_check_folder_lets_the_run_through_but_never_the_history():
+    end_run.check_folder(paths.new_run("Red"))
+    end_run.check_folder(settings.SHARED_SPRITES)
+    with pytest.raises(SystemExit, match="isn't a safe folder"):
+        end_run.check_folder(settings.HISTORY)
 
 
 def test_to_keep_is_run_data_images_and_what_the_player_added():
@@ -108,22 +110,22 @@ def test_to_keep_is_run_data_images_and_what_the_player_added():
     for folder in (paths.RUN_DATA, paths.SPRITES, paths.IMAGES):
         os.makedirs(folder)
     open(os.path.join(paths.RUN, "notes.txt"), "w").close()
-    assert reset.to_keep() == [paths.RUN_DATA, paths.IMAGES, os.path.join(paths.RUN, "notes.txt")]
+    assert end_run.to_keep() == [paths.RUN_DATA, paths.IMAGES, os.path.join(paths.RUN, "notes.txt")]
 
 
-def test_show_summary_says_what_will_be_removed(new_run, capsys):
+def test_show_run_says_what_will_be_removed(new_run, capsys):
     new_run()
     capsys.readouterr()
     os.makedirs(paths.GYMS, exist_ok=True)
     open(os.path.join(paths.GYMS, "gym1_Roxanne.png"), "w").close()
-    reset.show_summary()
+    end_run.show_run()
     out = capsys.readouterr().out
     assert "Base game: Emerald" in out and "Romhack: it's not a romhack" in out and "Players: Ana / Beto" in out
     assert "Pairs in pokemon_list.xlsx: 0" in out and "Images made: 1" in out
 
 
 def test_history_folder_has_the_date_and_the_name():
-    folder = reset.history_folder("Emerald")
+    folder = end_run.history_folder("Emerald")
     assert os.path.dirname(folder) == settings.HISTORY
     assert os.path.basename(folder) == f"{date.today():%Y%m%d}_Emerald_history"
 
@@ -131,19 +133,41 @@ def test_history_folder_has_the_date_and_the_name():
 def test_ask_history_offers_the_name_of_the_run(answers):
     paths.use("Emerald")
     answers("", "")
-    assert reset.ask_history() == reset.history_folder("Emerald")
+    assert end_run.ask_history() == end_run.history_folder("Emerald")
 
 
 def test_ask_shared_without_downloaded_pokemon_asks_nothing(answers):
     left = answers()
-    assert reset.ask_shared() is False and not left
+    assert end_run.ask_shared() is False and not left
 
 
-def test_delete_removes_the_folder(tmp_path, capsys):
+def test_remove_folder_removes_it(tmp_path, capsys):
     folder = paths.new_run("Red")
     os.makedirs(os.path.join(folder, "images"))
-    reset.delete(folder)
+    files.remove_folder(folder)
     assert not os.path.exists(folder) and "Deleted Red_run_generated" in capsys.readouterr().out
+
+
+def test_make_summary_puts_the_gym_images_together(new_run, capsys):
+    from PIL import Image
+    new_run()
+    for number, name in ((1, "Roxanne"), (2, "Brawly")):
+        Image.new("RGB", (1280, 1700), "white").save(paths.gym_image(number, name))
+    assert end_run.make_summary()
+    with Image.open(paths.SUMMARY_IMAGE) as summary:
+        assert summary.height > 850
+    assert "with 2 gym images" in capsys.readouterr().out
+
+
+def test_make_summary_without_gym_images_makes_nothing(new_run, capsys):
+    new_run()
+    assert not end_run.make_summary()
+    assert not os.path.exists(paths.SUMMARY_IMAGE) and "No summary.png: no gym image" in capsys.readouterr().out
+
+
+def test_make_summary_of_an_interrupted_init_run_says_nothing(capsys):
+    paths.use("Red")
+    assert not end_run.make_summary() and not capsys.readouterr().out
 
 
 # ---------- switch_run ----------

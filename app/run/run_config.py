@@ -17,7 +17,7 @@ Leader = Tuple[Optional[int], str]     # (gym number, name). The Elite Four has 
 ELITE_FOUR = "Elite Four"      # its name, unless the game has elite_four_name
 
 NOT_SET_UP = "There's no run yet. Use init_run first."
-NOT_FINISHED = "This run wasn't finished: init_run was interrupted. Use reset, and then init_run again."
+NOT_FINISHED = "This run wasn't finished: init_run was interrupted. Use end_run, and then init_run again."
 
 
 def _dump(data: Config) -> str:
@@ -63,7 +63,7 @@ def load() -> Config:
     except FileNotFoundError:
         sys.exit(NOT_FINISHED if paths.runs() else NOT_SET_UP)
     except Exception as e:
-        sys.exit(f'{rel(paths.RUN_CONFIG)} is not valid ({e}). Use reset and then init_run.')
+        sys.exit(f'{rel(paths.RUN_CONFIG)} is not valid ({e}). Use end_run and then init_run.')
 
 
 def _file_name(name: object) -> bool:

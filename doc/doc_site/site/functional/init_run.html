@@ -890,14 +890,14 @@
   
   
     <li class="md-nav__item">
-      <a href="reset.html" class="md-nav__link">
+      <a href="end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -926,14 +926,14 @@
   
   
     <li class="md-nav__item">
-      <a href="commands.html" class="md-nav__link">
+      <a href="dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1809,7 +1809,7 @@
 <h1 id="init_run-mode">init_run mode<a class="headerlink" href="#init_run-mode" title="Permanent link">&para;</a></h1>
 <p>Sets up a new run. It first asks everything, then does the rest by itself, so it can be left running.</p>
 <p><strong>Needs:</strong> internet. If there are other runs, they stay as they are, and the new one becomes the active one (see <a href="switch_run.html">switch_run</a>).</p>
-<p><strong>It doesn't install anything.</strong> The command <a href="commands.html">init</a> has to be used once before it, which the launchers do by themselves. They also start <code>init_run</code> when there's no run. If a Python package is missing, it says which and asks you to use <code>install_dependencies</code>. If only the optional <code>rembg</code> is missing, it mentions it and goes on.</p>
+<p><strong>It doesn't install anything.</strong> The dev command <a href="dev-commands.html">init</a> has to be used once before it, which the launchers do by themselves. They also start <code>init_run</code> when there's no run. If a Python package is missing, it says which and asks you to use <code>install_dependencies</code>. If only the optional <code>rembg</code> is missing, it mentions it and goes on.</p>
 <h2 id="flow">Flow<a class="headerlink" href="#flow" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     start(["init_run"]) --&gt; packages{"Is the program&lt;br/&gt;ready?"}
@@ -1896,7 +1896,7 @@
 <li><strong>Locations and leaders in the lists.</strong> Fills in the Location column of <code>pokemon_list.xlsx</code> and the Leader column of <code>gym_list.xlsx</code>.</li>
 <li><strong>Pokémon.</strong> Downloads every Pokémon up to the chosen generation and adds the drop-down lists. The ones from earlier runs are in <code>shared_sprites</code> and aren't downloaded again, so this is only slow the first time.</li>
 <li><strong>Players.</strong> Downloads the game's main character for each player.</li>
-<li><strong>Run config.</strong> Saves the choices. This is always last: if <code>init_run</code> is interrupted before it, the run isn't valid and needs a <code>reset</code>.</li>
+<li><strong>Run config.</strong> Saves the choices. This is always last: if <code>init_run</code> is interrupted before it, the run isn't valid and needs an <code>end_run</code>.</li>
 </ol>
 <p>It ends with a line such as <code>Ready: Ana / Beto - Emerald (up to 3rd gen, 386 Pokémon)</code>, with the romhack's name if there is one.</p>
 <h2 id="images-of-trainers">Images of trainers<a class="headerlink" href="#images-of-trainers" title="Permanent link">&para;</a></h2>

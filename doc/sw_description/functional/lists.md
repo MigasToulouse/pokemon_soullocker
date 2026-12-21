@@ -21,6 +21,7 @@ In the rows with a location, both Pokémon cells have a **drop-down list** with 
 | You write | Where | Meaning |
 |---|---|---|
 | `Onix*` | Pokémon | Shiny |
+| `Pikachu-f`, `Meowstic-m` | Pokémon | Female or male: its own image, if it looks different. With both marks, `Pikachu-f*`. `Nidoran-f` and `Nidoran-m` are the two Nidoran, as `Nidoran♀` and `Nidoran♂`. |
 | `?`, or nothing | Pokémon | Not caught yet |
 | `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
 | `MISSED` | Nickname, exactly like this, in capitals | Missed encounter |

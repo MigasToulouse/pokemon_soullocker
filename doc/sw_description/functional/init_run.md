@@ -4,7 +4,7 @@ Sets up a new run. It first asks everything, then does the rest by itself, so it
 
 **Needs:** internet. If there are other runs, they stay as they are, and the new one becomes the active one (see [switch_run](switch_run.md)).
 
-**It doesn't install anything.** The command [init](commands.md) has to be used once before it, which the launchers do by themselves. They also start `init_run` when there's no run. If a Python package is missing, it says which and asks you to use `install_dependencies`. If only the optional `rembg` is missing, it mentions it and goes on.
+**It doesn't install anything.** The dev command [init](dev-commands.md) has to be used once before it, which the launchers do by themselves. They also start `init_run` when there's no run. If a Python package is missing, it says which and asks you to use `install_dependencies`. If only the optional `rembg` is missing, it mentions it and goes on.
 
 ## Flow
 
@@ -62,7 +62,7 @@ A pair that has fought a leader can't be used against another one. **It isn't a 
 3. **Locations and leaders in the lists.** Fills in the Location column of `pokemon_list.xlsx` and the Leader column of `gym_list.xlsx`.
 4. **Pokémon.** Downloads every Pokémon up to the chosen generation and adds the drop-down lists. The ones from earlier runs are in `shared_sprites` and aren't downloaded again, so this is only slow the first time.
 5. **Players.** Downloads the game's main character for each player.
-6. **Run config.** Saves the choices. This is always last: if `init_run` is interrupted before it, the run isn't valid and needs a `reset`.
+6. **Run config.** Saves the choices. This is always last: if `init_run` is interrupted before it, the run isn't valid and needs an `end_run`.
 
 It ends with a line such as `Ready: Ana / Beto - Emerald (up to 3rd gen, 386 Pokémon)`, with the romhack's name if there is one.
 

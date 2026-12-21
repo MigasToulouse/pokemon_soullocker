@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1648,7 +1648,7 @@
     config --&gt;|"players"| encounters
     sprites --&gt; box &amp; gym &amp; encounters
     box &amp; gym &amp; encounters --&gt; images</code></pre>
-<p><code>switch_run</code> isn't shown: it only writes <code>.active_run</code>, which says which run the others use. <code>reset</code> isn't either: it removes the folder of the run, and <code>shared_sprites</code> if you ask, after moving <code>run_data</code> and <code>images</code> to <code>history</code> if you want to keep them.</p>
+<p><code>switch_run</code> isn't shown: it only writes <code>.active_run</code>, which says which run the others use. <code>end_run</code> isn't either: it makes <code>summary.png</code> from the gym images, then removes the folder of the run, and <code>shared_sprites</code> if you ask, after moving <code>run_data</code> and <code>images</code> to <code>history</code> if you want to keep them.</p>
 <table>
 <thead>
 <tr>

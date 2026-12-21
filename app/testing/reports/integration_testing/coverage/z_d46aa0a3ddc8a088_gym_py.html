@@ -54,18 +54,18 @@
             </div>
         </aside>
         <h2>
-            <span class="text">126 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">111<span class="text"> run</span></button>
+            <span class="text">123 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">108<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">15<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
-            <a id="prevFileLink" class="nav" href="z_d46aa0a3ddc8a088_encounters_py.html">&#xab; prev</a> &nbsp; &nbsp;
+            <a id="prevFileLink" class="nav" href="z_d46aa0a3ddc8a088_end_run_py.html">&#xab; prev</a> &nbsp; &nbsp;
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a id="nextFileLink" class="nav" href="z_d46aa0a3ddc8a088_init_run_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-21 07:33 +0100
+            created at 2026-12-21 12:20 +0100
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -89,7 +89,7 @@
     <p class="pln"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span> <span class="key">import</span> <span class="nam">paths</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">files</span> <span class="key">import</span> <span class="nam">rel</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">naming</span> <span class="key">import</span> <span class="nam">leader_slugs</span><span class="op">,</span> <span class="nam">safe_filename</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">naming</span> <span class="key">import</span> <span class="nam">leader_slugs</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">pairs</span> <span class="key">import</span> <span class="nam">MISSED</span><span class="op">,</span> <span class="nam">Row</span><span class="op">,</span> <span class="nam">clean_nick</span><span class="op">,</span> <span class="nam">is_dead</span><span class="op">,</span> <span class="nam">is_unknown</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">prompts</span> <span class="key">import</span> <span class="nam">in_columns</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t"><span class="key">from</span> <span class="op">.</span><span class="op">.</span><span class="nam">core</span><span class="op">.</span><span class="nam">settings</span> <span class="key">import</span> <span class="nam">GYM_SIZE</span>&nbsp;</span><span class="r"></span></p>
@@ -239,21 +239,17 @@
     <p class="run"><span class="n"><a id="t157" href="#t157">157</a></span><span class="t">    <span class="nam">level_cap</span> <span class="op">=</span> <span class="nam">run_config</span><span class="op">.</span><span class="nam">level_cap</span><span class="op">(</span><span class="nam">config</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t158" href="#t158">158</a></span><span class="t">    <span class="key">if</span> <span class="nam">level_cap</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t159" href="#t159">159</a></span><span class="t">        <span class="nam">print</span><span class="op">(</span><span class="str">&quot;No level cap saved yet, so the image won&#x27;t show it. Box mode asks for it.&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t160" href="#t160">160</a></span><span class="t">    <span class="key">if</span> <span class="nam">number</span> <span class="key">is</span> <span class="key">None</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t161" href="#t161">161</a></span><span class="t">        <span class="nam">output</span> <span class="op">=</span> <span class="nam">paths</span><span class="op">.</span><span class="nam">ELITE_FOUR_IMAGE</span><span class="op">.</span><span class="nam">format</span><span class="op">(</span><span class="nam">name</span><span class="op">=</span><span class="nam">safe_filename</span><span class="op">(</span><span class="nam">name</span><span class="op">)</span><span class="op">.</span><span class="nam">lower</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t162" href="#t162">162</a></span><span class="t">    <span class="key">else</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t163" href="#t163">163</a></span><span class="t">        <span class="nam">output</span> <span class="op">=</span> <span class="nam">paths</span><span class="op">.</span><span class="nam">GYM_IMAGE</span><span class="op">.</span><span class="nam">format</span><span class="op">(</span><span class="nam">number</span><span class="op">=</span><span class="nam">number</span><span class="op">,</span> <span class="nam">name</span><span class="op">=</span><span class="nam">safe_filename</span><span class="op">(</span><span class="nam">name</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t164" href="#t164">164</a></span><span class="t">    <span class="nam">render</span><span class="op">(</span><span class="nam">team</span><span class="op">,</span> <span class="nam">output</span><span class="op">,</span> <span class="op">(</span><span class="nam">number</span><span class="op">,</span> <span class="nam">name</span><span class="op">)</span><span class="op">,</span> <span class="nam">level_cap</span><span class="op">=</span><span class="nam">level_cap</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t160" href="#t160">160</a></span><span class="t">    <span class="nam">render</span><span class="op">(</span><span class="nam">team</span><span class="op">,</span> <span class="nam">paths</span><span class="op">.</span><span class="nam">gym_image</span><span class="op">(</span><span class="nam">number</span><span class="op">,</span> <span class="nam">name</span><span class="op">)</span><span class="op">,</span> <span class="op">(</span><span class="nam">number</span><span class="op">,</span> <span class="nam">name</span><span class="op">)</span><span class="op">,</span> <span class="nam">level_cap</span><span class="op">=</span><span class="nam">level_cap</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
         <p>
-            <a class="nav" href="z_d46aa0a3ddc8a088_encounters_py.html">&#xab; prev</a> &nbsp; &nbsp;
+            <a class="nav" href="z_d46aa0a3ddc8a088_end_run_py.html">&#xab; prev</a> &nbsp; &nbsp;
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a class="nav" href="z_d46aa0a3ddc8a088_init_run_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-21 07:33 +0100
+            created at 2026-12-21 12:20 +0100
         </p>
     </div>
 </footer>

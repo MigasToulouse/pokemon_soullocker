@@ -1,5 +1,5 @@
 """The project's own Python environment, .venv: the program always runs in it, and install_dependencies installs
-the packages there with uv, never in the system's Python. The command init creates it.
+the packages there with uv, never in the system's Python. The dev command init creates it.
 Standard library only: the Python that creates it may not have anything else."""
 from __future__ import annotations
 
@@ -38,9 +38,9 @@ def ready() -> bool:
 
 
 def check() -> None:
-    """Stops with a warning if .venv can't be used. Only the command init creates it."""
+    """Stops with a warning if .venv can't be used. Only the dev command init creates it."""
     if not _works():
-        sys.exit("WARNING: the program isn't ready to be used yet.\nUse the command init first, then try again. "
+        sys.exit("WARNING: the program isn't ready to be used yet.\nType soullocker init first, then try again. "
                  "Nothing was changed.")
 
 
@@ -97,7 +97,7 @@ def sync(*groups: str) -> bool:
 
 
 def run_again(name: str, *words: str) -> int:
-    """Runs a mode or command with the Python of .venv and returns its exit code."""
+    """Runs a mode or dev command with the Python of .venv and returns its exit code."""
     sys.stdout.flush()                  # or its messages could come out after the other one's
     process = subprocess.Popen([PYTHON, "-m", "app", name, *words])
     while True:

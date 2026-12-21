@@ -8,7 +8,7 @@ from conftest import COPY, fill, inside, written_outside
 from app.core import paths, settings
 from app.core.naming import safe_filename, slug
 from app.downloads import pokemon
-from app.modes import box, gym, init_run, reset
+from app.modes import box, end_run, gym, init_run
 from app.run import lists, run_config
 
 ESCAPES = ["../../evil", "..\\..\\evil", "/etc/passwd", "C:\\Windows\\System32", "~/evil", "%APPDATA%\\evil",
@@ -51,8 +51,8 @@ def test_a_history_name_cannot_choose_the_folder(new_run, answers, watch, name):
     new_run()
     with watch() as seen:
         again = [""] if len(name) > 50 else []          # too long: asked again, and Enter keeps the run's name
-        answers("", name, *again, "", "reset")
-        reset.run()
+        answers("", name, *again, "", "end_run")
+        end_run.run()
     (kept,) = os.listdir(settings.HISTORY)
     assert os.path.isdir(os.path.join(settings.HISTORY, kept))
     assert not written_outside(seen, COPY)

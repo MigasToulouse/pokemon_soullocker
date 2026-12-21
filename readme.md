@@ -31,6 +31,12 @@ Each one is from a run of a different game:
   <tr>
     <td colspan="3" align="center" valign="top"><img src="doc/examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="doc/examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something. You always get both images: the list, and the same places highlighted on the map.</td>
   </tr>
+  <tr>
+    <th colspan="3" align="center">Summary (X)</th>
+  </tr>
+  <tr>
+    <td colspan="3" align="center" valign="top"><img src="doc/examples/summary.png" width="640" alt="The teams of a whole run of X, from Viola to the Elite Four"><br>Made when you <a href="#end-a-run">end a run</a>: the team you took to each leader, in order, with your names and the start and end dates of the run.</td>
+  </tr>
 </table>
 
 ## Get the program
@@ -74,7 +80,7 @@ Everything else is done by typing one word in a terminal, the window where you w
 | `encounters` | Makes the list of the encounters you have left, and the map with them highlighted |
 | `init_run` | Starts a new run |
 | `switch_run` | Changes to another run, if you have several |
-| `reset` | Removes a run |
+| `end_run` | Ends a run: makes its summary image and removes it, keeping its lists and images if you want |
 | `soullocker` | Shows a menu with all of these, if you don't remember the names |
 
 To stop at any moment, press Ctrl+C.
@@ -95,6 +101,7 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | To say that... | Write |
 |---|---|
 | a Pokémon is shiny | `*` after its name: `Gyarados*` |
+| it's a female or a male, if they look different | `-f` or `-m` after its name: `Pikachu-f`, or `Pikachu-f*` if it's shiny too |
 | a pair has died | `+` after its nickname: `Rocky+` |
 | you missed the encounter | `MISSED` as the nickname, in capitals |
 | you haven't caught it yet | nothing, or `?` |
@@ -124,7 +131,7 @@ You can play several at once, for example one with each friend:
 - **Start another one** with `init_run`. The ones you have stay as they are, and the new one is the one in use.
 - **Change to another** with `switch_run`, and choose it from the list. Or go straight to it with its name: `switch_run emerald`.
 
-`box`, `gym`, `encounters` and `reset` always work on the run in use. If you have several, they say which one it is before they start.
+`box`, `gym`, `encounters` and `end_run` always work on the run in use. If you have several, they say which one it is before they start.
 
 Each run has its own folder, so nothing you do in one changes the others. With Emerald and the romhack Radical Red:
 
@@ -137,14 +144,17 @@ Radical_Red_run_generated/
     images/                                     your images of Radical Red
 ```
 
-## Remove a run
+## End a run
 
-Type `reset` when a run is over, or to start it again from zero:
+Type `end_run` when a run is over, or to start it again from zero:
 
 1. **It shows the run** that will be removed. If it isn't the one you want, press Ctrl+C and use `switch_run` first.
-2. **It offers to keep your lists and images** in the `history` folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.
-3. **It asks if you want to delete the downloaded Pokémon too.** Press Enter to keep them: your next run will be ready sooner.
-4. **Type `reset` to confirm.** Anything else cancels, and nothing changes.
+2. **It makes the summary image,** `images/summary.png`: all your gym images together, in the order you fought them, with your names and the start and end dates of the run.
+3. **It offers to keep your lists and images** in the `history` folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.
+4. **It asks if you want to delete the downloaded Pokémon too.** Press Enter to keep them: your next run will be ready sooner.
+5. **Type `end_run` to confirm.** Anything else cancels, and only the summary image has been made.
+
+If you don't keep the history, the summary image is deleted with the run: copy it before you confirm.
 
 ## Extras
 
@@ -180,7 +190,7 @@ You only need these if the program asks for them or you want something more. The
 
 **The background of an image isn't removed well.** Type `soullocker install_dependencies` and say yes to `rembg`, then make the image again.
 
-**`init_run` was interrupted.** Use `reset`, then `init_run` again.
+**`init_run` was interrupted.** Use `end_run`, then `init_run` again.
 
 **It says something went wrong.** It's an error in the program. The details are in the file `soullocker.log`, in the folder of the program: send it to whoever helps you. It can have your computer's user name, in the names of the folders.
 

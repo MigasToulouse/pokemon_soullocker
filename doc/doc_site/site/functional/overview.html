@@ -860,14 +860,14 @@
   
   
     <li class="md-nav__item">
-      <a href="reset.html" class="md-nav__link">
+      <a href="end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -896,14 +896,14 @@
   
   
     <li class="md-nav__item">
-      <a href="commands.html" class="md-nav__link">
+      <a href="dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1836,19 +1836,19 @@
 <td>The other modes use that run</td>
 </tr>
 <tr>
-<td><a href="reset.html">reset</a></td>
-<td>Removes the run in use</td>
+<td><a href="end_run.html">end_run</a></td>
+<td>Ends the run in use</td>
 <td>History, shared Pokémon, confirmation</td>
-<td>One run less</td>
+<td><code>summary.png</code>, in the history if kept; one run less</td>
 </tr>
 </tbody>
 </table>
-<p>There are also three <a href="commands.html">commands</a>, which look after the program and don't touch the run: <code>init</code> gets it ready the first time, <code>install_dependencies</code> installs the Python packages that are missing, and <code>build_docsite</code> builds the website of the documentation.</p>
+<p>There are also four <a href="dev-commands.html">dev commands</a>, which look after the project: <code>init</code> gets it ready the first time, <code>install_dependencies</code> installs the Python packages that are missing, <code>build_docsite</code> builds the website of the documentation, and <code>clean_project</code> removes every run, the history and the downloads, to test the program from scratch.</p>
 <h2 id="life-of-a-run">Life of a run<a class="headerlink" href="#life-of-a-run" title="Permanent link">&para;</a></h2>
 <ol>
-<li><code>init_run</code>, once. The first time you use the program, the command <code>init</code> goes before it.</li>
+<li><code>init_run</code>, once. The first time you use the program, the dev command <code>init</code> goes before it.</li>
 <li>While playing: fill in the pairs in Excel, then use <code>box</code>, <code>gym</code> and <code>encounters</code> as often as you like, in any order.</li>
-<li><code>reset</code>, when it's over and you want to remove it.</li>
+<li><code>end_run</code>, when it's over: it makes the summary image and removes the run.</li>
 </ol>
 <p>You can have several runs at once: use <code>init_run</code> for each one, and <a href="switch_run.html">switch_run</a> to go from one to another.</p>
 <pre class="mermaid"><code>stateDiagram-v2
@@ -1861,8 +1861,8 @@
     Clean --&gt; Unfinished: init_run creates the folders
     Unfinished --&gt; Ready: init_run saves run_config.json
     Ready --&gt; Ready: box, gym, encounters
-    Ready --&gt; Clean: reset
-    Unfinished --&gt; Clean: reset</code></pre>
+    Ready --&gt; Clean: end_run
+    Unfinished --&gt; Clean: end_run</code></pre>
 <p>The program works out the state of each run from the files:</p>
 <table>
 <thead>
@@ -1881,19 +1881,19 @@
 <tr>
 <td>Unfinished run</td>
 <td>The folder exists, but without <code>run_config.json</code></td>
-<td><code>reset</code></td>
+<td><code>end_run</code></td>
 </tr>
 <tr>
 <td>Run ready</td>
 <td>There's a valid <code>run_config.json</code></td>
-<td><code>box</code>, <code>gym</code>, <code>encounters</code>, <code>reset</code></td>
+<td><code>box</code>, <code>gym</code>, <code>encounters</code>, <code>end_run</code></td>
 </tr>
 </tbody>
 </table>
 <p>Every file of a run is in one folder of the project, <code>&lt;name&gt;_run_generated</code>, where the name is the romhack's or, without one, the base game's. The documents write paths such as <code>images/box.png</code> from inside it. With several runs, there's one folder for each.</p>
 <p><code>init_run</code> always works, as it sets up another run, and so does <code>switch_run</code> if there are several.</p>
 <p>Cancelling <code>init_run</code> during its questions creates nothing.</p>
-<p><code>reset</code> also works without a run, but only to offer to delete the downloaded Pokémon.</p>
+<p><code>end_run</code> also works without a run, but only to offer to delete the downloaded Pokémon.</p>
 <h2 id="rules-that-apply-to-every-mode">Rules that apply to every mode<a class="headerlink" href="#rules-that-apply-to-every-mode" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The Excel lists are the source of truth.</strong> Each mode reads them again, so a change counts from the next image on. Only the rules and the progress of the run are kept elsewhere (<a href="../technical/run-config.html">run_config.json</a>).</li>

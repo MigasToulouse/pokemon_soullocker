@@ -19,7 +19,7 @@
 
 `levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. In a romhack they're the base game's, and box says so. Changing them here only affects this run.
 
-A run made by an earlier version, with another structure, can't be used: the modes say so and stop. Reset still works on it.
+A run made by an earlier version, with another structure, can't be used: the modes say so and stop. end_run still works on it.
 
 ## Example
 

@@ -10,7 +10,8 @@ from app.core import settings, terminal, web
 from app.modes import box
 
 HOSTS = {urlparse(url.split("{")[0]).netloc for url in [
-    settings.POKEAPI_POKEMON_URL, settings.POKEAPI_SPECIES_LIST_URL, *settings.POKEMON_SPRITE_URLS,
+    settings.POKEAPI_POKEMON_URL, settings.POKEAPI_SPECIES_LIST_URL, settings.POKEAPI_SPECIES_URL,
+    *settings.POKEMON_SPRITE_URLS, *settings.POKEMON_FEMALE_SPRITE_URLS,
     settings.TRAINER_RENDER_URL, settings.SHOWDOWN_TRAINER_INDEX, settings.SHOWDOWN_TRAINER_URL, settings.MEDAL_URL,
     settings.ROUTES_URL, settings.LEAGUES_URL]}
 
@@ -27,7 +28,8 @@ def test_it_only_downloads_from_its_sources(new_run, internet, answers):
 
 def test_every_source_is_https():
     assert all(urlparse(url).scheme == "https" for url in [
-        settings.POKEAPI_POKEMON_URL, *settings.POKEMON_SPRITE_URLS, settings.TRAINER_RENDER_URL,
+        settings.POKEAPI_POKEMON_URL, settings.POKEAPI_SPECIES_URL, *settings.POKEMON_SPRITE_URLS,
+        *settings.POKEMON_FEMALE_SPRITE_URLS, settings.TRAINER_RENDER_URL,
         settings.SHOWDOWN_TRAINER_URL, settings.MEDAL_URL, settings.ROUTES_URL, settings.LEAGUES_URL])
 
 

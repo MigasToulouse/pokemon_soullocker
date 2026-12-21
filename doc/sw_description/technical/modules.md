@@ -6,10 +6,10 @@ How the code in `app/` is split. An arrow means "imports".
 flowchart TD
     launcher["soullocker_windows.bat, soullocker_linux,<br/>soullocker_macos"]
     main["__main__.py<br/>errors, closing the window"]
-    cli["cli.py<br/>picks the mode or command"]
-    modes["modes/<br/>init_run, box, gym, encounters,<br/>switch_run, reset"]
-    commands["commands/<br/>init, install_dependencies,<br/>build_docsite"]
-    rendering["rendering/<br/>table, title, vs_banner, region_map,<br/>sparkles, background, text, style"]
+    cli["cli.py<br/>picks the mode or dev command"]
+    modes["modes/<br/>init_run, box, gym, encounters,<br/>switch_run, end_run"]
+    commands["dev_commands/<br/>init, install_dependencies,<br/>build_docsite, clean_project"]
+    rendering["rendering/<br/>table, title, vs_banner, region_map,<br/>summary, sparkles, background, text, style"]
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
     imaging["imaging.py<br/>image operations"]
     run["run/<br/>lists, run_config"]
@@ -41,8 +41,8 @@ flowchart TD
 ## Rules
 
 - **Imports only go down.** `core` imports nothing else from the program, and `imaging` only Pillow and the log.
-- **`cli.py`, `core/`, `commands/init.py` and `commands/install_dependencies.py` use only the standard library.** They run when Pillow and openpyxl may not be installed, which is why `cli` imports the mode or command at the last moment.
-- **The program always runs with the Python of `.venv`.** `cli.py` runs the mode or command with that one if another Python started the program, so the packages never go in the system's.
+- **`cli.py`, `core/`, `dev_commands/init.py`, `dev_commands/install_dependencies.py` and `dev_commands/clean_project.py` use only the standard library.** They run when Pillow and openpyxl may not be installed, which is why `cli` imports the mode or command at the last moment.
+- **The program always runs with the Python of `.venv`.** `cli.py` runs the mode or dev command with that one if another Python started the program, so the packages never go in the system's.
 - **Only `core/settings.py` reads `config.json` and `games.json`.** The rest import its constants.
 - **The paths of the run are only in `core/paths.py`.** They depend on the name of its folder, so the other modules use `paths.X` each time instead of importing them.
 - **`init_run` writes `run_config.json` last.** The other modes need it, so an interrupted `init_run` can never pass for a finished one.
@@ -54,6 +54,6 @@ flowchart TD
 | `run/` | The run's files: both lists and `run_config.json` | openpyxl |
 | `imaging.py` | Backgrounds, resizing, recolouring and joining images | Pillow, rembg (optional) |
 | `downloads/` | Getting images and keeping them in `resources/sprites` and `shared_sprites` | Pillow |
-| `rendering/` | Drawing the table, the banner and the map | Pillow |
+| `rendering/` | Drawing the table, the banner, the map and the summary of end_run | Pillow |
 | `modes/` | The steps of each mode, which work on the run | None directly |
-| `commands/` | The commands, which look after the program | uv, MkDocs (run as separate programs) |
+| `dev_commands/` | The dev commands, which look after the project | uv, MkDocs (run as separate programs) |

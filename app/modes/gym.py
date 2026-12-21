@@ -7,7 +7,7 @@ import sys
 
 from ..core import paths
 from ..core.files import rel
-from ..core.naming import leader_slugs, safe_filename
+from ..core.naming import leader_slugs
 from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_unknown
 from ..core.prompts import in_columns
 from ..core.settings import GYM_SIZE
@@ -157,8 +157,4 @@ def run() -> None:
     level_cap = run_config.level_cap(config)
     if level_cap is None:
         print("No level cap saved yet, so the image won't show it. Box mode asks for it.")
-    if number is None:
-        output = paths.ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower())
-    else:
-        output = paths.GYM_IMAGE.format(number=number, name=safe_filename(name))
-    render(team, output, (number, name), level_cap=level_cap)
+    render(team, paths.gym_image(number, name), (number, name), level_cap=level_cap)

@@ -7,7 +7,7 @@ import pytest
 from conftest import COPY, fill, inside, library_temporary
 
 from app.core import paths, settings
-from app.modes import box, encounters, gym, reset, switch_run
+from app.modes import box, encounters, end_run, gym, switch_run
 
 ALLOWED = [settings.SHARED_SPRITES, settings.HISTORY, settings.ACTIVE_RUN, settings.LOG_FILE]
 
@@ -35,8 +35,8 @@ def test_a_whole_run_only_changes_its_own_files(new_run, answers, watch):
         encounters.run()
         new_run("Red")
         switch_run.run("emerald")
-        answers("", "", "yes", "reset")
-        reset.run()
+        answers("", "", "yes", "end_run")
+        end_run.run()
     assert seen and not outside_its_files(seen)
     assert not [what for kind, what in seen if kind in ("program", "internet")]
 
@@ -50,12 +50,12 @@ def test_the_program_itself_is_never_changed(new_run, answers, watch):
     assert not [path for kind, path in seen if kind == "write" and inside(path, settings.APP)]
 
 
-def test_reset_only_deletes_the_active_run(new_run, answers, watch):
+def test_end_run_only_deletes_the_active_run(new_run, answers, watch):
     new_run("Red")
     new_run("Emerald")
     with watch() as seen:
-        answers("no", "no", "reset")
-        reset.run()
+        answers("no", "no", "end_run")
+        end_run.run()
     deleted = [path for kind, path in seen if kind == "write" and not library_temporary(path)]
     assert deleted and all(inside(path, paths.new_run("Emerald")) or path == settings.ACTIVE_RUN for path in deleted)
     assert os.path.isdir(paths.new_run("Red"))
@@ -69,19 +69,19 @@ def test_reset_only_deletes_the_active_run(new_run, answers, watch):
     *[pytest.param(os.path.join(settings.ROOT, name), id=name)
       for name in (".venv", ".git", ".claude")],
     pytest.param(os.path.join(settings.ROOT, ".git", "objects"), id="inside .git")])
-def test_reset_never_removes_the_program_or_anything_outside(folder):
+def test_end_run_never_removes_the_program_or_anything_outside(folder):
     with pytest.raises(SystemExit, match="isn't a safe folder"):
-        reset.check_folder(folder)
+        end_run.check_folder(folder)
 
 
 @pytest.mark.parametrize("target", ["project", "app", "outside"])
-def test_reset_refuses_if_the_paths_were_changed(new_run, answers, monkeypatch, watch, target):
+def test_end_run_refuses_if_the_paths_were_changed(new_run, answers, monkeypatch, watch, target):
     """As if somebody edited config.json so that the run is another folder."""
     new_run()
     folder = {"project": settings.ROOT, "app": settings.APP, "outside": os.path.dirname(settings.ROOT)}[target]
     monkeypatch.setattr(paths, "RUN", folder)
     with watch() as seen, pytest.raises(SystemExit, match="isn't a safe folder"):
-        reset.run()
+        end_run.run()
     assert not seen
 
 
@@ -100,3 +100,35 @@ def test_switch_run_only_goes_to_runs(new_run, typed):
     new_run("Red")
     with pytest.raises(SystemExit, match="Nothing was changed"):
         switch_run.run(typed)
+
+
+# ---------- clean_project ----------
+@pytest.mark.parametrize("target", ["project", "app", "outside", ".venv", ".git"])
+def test_clean_project_refuses_if_the_paths_were_changed(new_run, answers, monkeypatch, watch, target):
+    """As if somebody edited config.json so that the history is another folder: nothing is removed, not even the
+    runs."""
+    from app.dev_commands import clean_project
+    new_run()
+    folder = {"project": settings.ROOT, "app": settings.APP, "outside": os.path.dirname(settings.ROOT),
+              ".venv": settings.VENV, ".git": os.path.join(settings.ROOT, ".git")}[target]
+    os.makedirs(folder, exist_ok=True)
+    monkeypatch.setattr(clean_project, "HISTORY", folder)
+    left = answers()
+    with watch() as seen, pytest.raises(SystemExit, match="isn't a safe folder"):
+        clean_project.run()
+    assert not seen and not left and len(paths.runs()) == 1
+
+
+def test_clean_project_only_removes_what_the_program_made(new_run, answers, watch):
+    from app.dev_commands import clean_project
+    new_run()
+    mine = os.path.join(settings.ROOT, "my_notes.txt")       # something of the developer's, in the project folder
+    with open(mine, "w") as f:
+        f.write("notes")
+    answers(clean_project.CONFIRM_WORD)
+    with watch() as seen:
+        clean_project.run()
+    allowed = (paths.new_run("Emerald"), settings.SHARED_SPRITES, settings.ACTIVE_RUN)
+    written = [path for kind, path in seen if kind == "write" and not library_temporary(path)]
+    assert written and all(any(inside(path, folder) for folder in allowed) for path in written)
+    assert os.path.exists(mine)

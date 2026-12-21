@@ -26,7 +26,7 @@ def test_a_venv_whose_python_was_removed_is_not_ready(computer, monkeypatch):
     os.remove(environment.PYTHON)                           # e.g. that version of Python was uninstalled
     assert not environment.ready()
     monkeypatch.setattr(sys, "argv", ["app", "box"])
-    with pytest.raises(SystemExit, match="Use the command init first"):
+    with pytest.raises(SystemExit, match="Type soullocker init first"):
         cli.main()
 
 
@@ -79,18 +79,18 @@ def test_a_mode_without_its_packages_points_to_install_dependencies(computer, mo
     computer.make_venv({"pillow"})
     monkeypatch.setattr(environment, "inside", lambda: True)
     monkeypatch.setattr(sys, "argv", ["app", "box"])
-    with pytest.raises(SystemExit, match="Use the command install_dependencies first"):
+    with pytest.raises(SystemExit, match="Type soullocker install_dependencies first"):
         cli.main()
 
 
 def test_build_docsite_without_the_documentation_folder(computer, monkeypatch):
-    from app.commands import build_docsite
+    from app.dev_commands import build_docsite
     with pytest.raises(SystemExit, match="restore it from the repository"):
         build_docsite.run()
 
 
 def test_a_website_that_cannot_be_built(computer):
-    from app.commands import build_docsite
+    from app.dev_commands import build_docsite
     computer.make_venv(settings.DOCS_DEPENDENCIES)
     computer.mkdocs_works = False                           # e.g. a page that isn't in the nav (--strict)
     os.makedirs(settings.DOC_SITE)

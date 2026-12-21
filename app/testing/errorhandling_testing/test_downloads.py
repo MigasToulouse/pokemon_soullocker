@@ -6,7 +6,7 @@ import pytest
 from conftest import fill, png
 
 from app.core import paths, settings, web
-from app.downloads import leaders, medals, static_data, trainers
+from app.downloads import leaders, medals, pokemon, static_data, trainers
 from app.modes import box, gym, init_run
 from app.rendering import region_map, render_map, style
 from app.run import run_config
@@ -186,3 +186,14 @@ def test_a_game_without_locations_in_the_source_stops_init_run(internet, monkeyp
     with pytest.raises(SystemExit, match="Couldn't create .*no locations for emerald"):
         static_data.restore_missing()
     assert not (tmp_path / "location_encounters.json").exists()
+
+
+@pytest.mark.parametrize("name, number", [("Aegislash", 681), ("Meowstic", 678), ("Pyroar", 668)])
+def test_a_pokemon_with_forms_outside_the_generations_gets_its_image(draw, internet, capsys, name, number):
+    """What PokeAPI really answers: the name of the species isn't a Pokémon of /pokemon/, but it is a species."""
+    from urllib.error import HTTPError
+    internet.answers[f"/pokemon/{name.lower()}"] = HTTPError("", 404, "Not Found", None, None)
+    internet.answers[f"/pokemon-species/{name.lower()}"] = f'{{"id": {number}}}'.encode()
+    draw([(name, "Blade", "Zubat", "Route 1")])
+    assert "not found on PokeAPI" not in capsys.readouterr().out
+    assert os.path.exists(pokemon.sprite_path(name))

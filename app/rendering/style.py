@@ -31,6 +31,9 @@ LEGEND_ROW_H = STYLE["legend_row_h"]
 LEGEND_NOTE_H = STYLE["legend_note_h"]    # each line of the notes below the numbers
 LEGEND_SIZE = STYLE["legend_size"]        # maximum text size of the legend
 VS_H = STYLE["vs_h"]                      # height of the VS banner (gym mode)
+SUMMARY_H = STYLE["summary_h"]            # height of the tallest gym image in summary.png (end_run)
+SUMMARY_COLUMNS = STYLE["summary_columns"]
+SUMMARY_GAP = STYLE["summary_gap"]
 
 _colors = STYLE["colors"]
 DARK_GREEN = tuple(_colors["dark_green"])

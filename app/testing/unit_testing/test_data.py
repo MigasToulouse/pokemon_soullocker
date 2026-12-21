@@ -96,12 +96,34 @@ def _pyproject():
         return f.read()
 
 
-def test_every_mode_and_command_is_a_script_and_a_module():
+def test_every_mode_and_dev_command_is_a_script_and_a_module():
     scripts = set(re.findall(r'^(\w+) = "app\.__main__:script"$', _pyproject(), re.M))
-    assert scripts == {"soullocker", *cli.MODES, *cli.COMMANDS}
-    assert set(cli.COMMAND_PACKAGES) == set(cli.COMMANDS)
-    for folder, names in (("modes", cli.MODES), ("commands", cli.COMMANDS)):
+    assert scripts == {"soullocker", *cli.MODES, *cli.DEV_COMMANDS}
+    assert set(cli.DEV_COMMAND_PACKAGES) == set(cli.DEV_COMMANDS)
+    for folder, names in (("modes", cli.MODES), ("dev_commands", cli.DEV_COMMANDS)):
         assert all(os.path.exists(os.path.join(settings.APP, folder, name + ".py")) for name in names)
+
+
+BEFORE_THE_PACKAGES = ["cli.py", "__main__.py", "core", "dev_commands/init.py", "dev_commands/install_dependencies.py",
+                       "dev_commands/clean_project.py"]
+
+
+@pytest.mark.parametrize("part", BEFORE_THE_PACKAGES)
+def test_what_runs_before_the_packages_are_installed_uses_only_the_standard_library(part):
+    """They run when Pillow and openpyxl may not be there yet: init installs them."""
+    import ast
+    import sys
+    path = os.path.join(settings.APP, *part.split("/"))
+    sources = [os.path.join(path, name) for name in os.listdir(path) if name.endswith(".py")] if os.path.isdir(path) \
+        else [path]
+    for source in sources:
+        with open(source, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        modules = {alias.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import)
+                   for alias in node.names}
+        modules |= {node.module.split(".")[0] for node in ast.walk(tree)
+                    if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module}
+        assert modules <= set(sys.stdlib_module_names), (source, modules - set(sys.stdlib_module_names))
 
 
 def test_packages_are_the_same_in_both_files():

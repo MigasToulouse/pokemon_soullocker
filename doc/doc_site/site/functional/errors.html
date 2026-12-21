@@ -769,14 +769,14 @@
   
   
     <li class="md-nav__item">
-      <a href="reset.html" class="md-nav__link">
+      <a href="end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -805,14 +805,14 @@
   
   
     <li class="md-nav__item">
-      <a href="commands.html" class="md-nav__link">
+      <a href="dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1752,7 +1752,7 @@
 <p>The program tells apart three kinds of problem.</p>
 <h2 id="it-asks-again">It asks again<a class="headerlink" href="#it-asks-again" title="Permanent link">&para;</a></h2>
 <p>A wrong answer, or a locked file. If a list or an image is open in Excel or another program, close it and press Enter. Nothing is lost.</p>
-<p>If <code>init_run</code> says <code>There's already a run called ...</code>, type another name for the new one, or cancel with Ctrl+C and remove the other with <code>reset</code>.</p>
+<p>If <code>init_run</code> says <code>There's already a run called ...</code>, type another name for the new one, or cancel with Ctrl+C and end the other with <code>end_run</code>.</p>
 <h2 id="it-warns-and-goes-on">It warns and goes on<a class="headerlink" href="#it-warns-and-goes-on" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1803,7 +1803,7 @@
 </tr>
 <tr>
 <td><code>This run wasn't finished</code></td>
-<td><code>init_run</code> was interrupted: use <code>reset</code>, then <code>init_run</code>.</td>
+<td><code>init_run</code> was interrupted: use <code>end_run</code>, then <code>init_run</code>.</td>
 </tr>
 <tr>
 <td><code>there are several runs</code></td>
@@ -1815,11 +1815,11 @@
 </tr>
 <tr>
 <td><code>run_config.json is not valid</code></td>
-<td>It's damaged, from an earlier version or edited by hand (a game the program doesn't know, an image that isn't a file of the run): <code>reset</code>, then <code>init_run</code>.</td>
+<td>It's damaged, from an earlier version or edited by hand (a game the program doesn't know, an image that isn't a file of the run): <code>end_run</code>, then <code>init_run</code>.</td>
 </tr>
 <tr>
 <td><code>Can't find ...pokemon_list.xlsx</code> or <code>...gym_list.xlsx</code></td>
-<td>Put the file back, or start again with <code>reset</code> and <code>init_run</code>.</td>
+<td>Put the file back, or start again with <code>end_run</code> and <code>init_run</code>.</td>
 </tr>
 <tr>
 <td><code>can't be read: it isn't an Excel file any more</code></td>
@@ -1880,7 +1880,7 @@
 <tbody>
 <tr>
 <td><code>INFO</code></td>
-<td>Each time the program is used: the mode or command, the run, and the versions of Python and the system</td>
+<td>Each time the program is used: the mode or dev command, the run, and the versions of Python and the system</td>
 </tr>
 <tr>
 <td><code>WARNING</code></td>
@@ -1898,7 +1898,7 @@
 </table>
 <ul>
 <li><strong>It stays on your computer:</strong> the program never sends it. Before sharing it, note that it can have the names of your folders, which often include your user name.</li>
-<li><strong>One file for every run:</strong> <code>reset</code> doesn't delete it. You can delete it at any moment.</li>
+<li><strong>One file for every run:</strong> <code>end_run</code> doesn't delete it, <code>clean_project</code> does. You can delete it at any moment.</li>
 <li><strong>It doesn't keep growing:</strong> at 500 KB it's renamed to <code>soullocker.log.1</code> and a new one starts. Only one old file is kept.</li>
 <li><strong>Before <code>.venv</code> is ready</strong> there's no log, so unexpected errors are shown whole in the terminal. The messages of uv when installing packages aren't in the log either.</li>
 </ul>

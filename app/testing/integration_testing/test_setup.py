@@ -1,6 +1,6 @@
-"""Getting the program ready and starting it, as the player does: the launchers on a new computer, the commands init,
-install_dependencies and build_docsite, the names of uv run and a double click. The programs they start (Python, uv,
-PowerShell, MkDocs) are the pretend ones of the computer fixture."""
+"""Getting the program ready and starting it, as the player does: the launchers on a new computer, the dev commands
+init, install_dependencies and build_docsite, the names of uv run and a double click. The programs they start (Python,
+uv, PowerShell, MkDocs) are the pretend ones of the computer fixture."""
 import builtins
 import os
 import runpy
@@ -21,7 +21,7 @@ def in_venv(monkeypatch):
 
 
 def started_in_venv(computer):
-    """The modes and commands the program started in .venv, with their words."""
+    """The modes and dev commands the program started in .venv, with their words."""
     return [command[3:] for command in computer.started if command[:3] == [environment.PYTHON, "-m", "app"]]
 
 
@@ -74,7 +74,7 @@ def test_the_program_knows_when_it_runs_in_venv(monkeypatch):
     assert environment.inside()
 
 
-# ---------- the commands ----------
+# ---------- the dev commands ----------
 def test_init_installs_the_required_packages_and_only_offers_the_rest(computer, monkeypatch, answers, in_venv,
                                                                       capsys):
     computer.make_venv()
@@ -158,7 +158,7 @@ def test_the_names_of_uv_run(computer, monkeypatch, answers, name, words):
     assert sys.argv[1:] == words
 
 
-def test_commands_only_run_through_uv(computer, monkeypatch, capsys):
+def test_dev_commands_only_run_through_uv(computer, monkeypatch, capsys):
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     monkeypatch.delenv("UV", raising=False)
     monkeypatch.setattr(sys, "argv", ["init"])
@@ -211,25 +211,25 @@ def test_an_old_python_is_told_what_to_do(monkeypatch, as_a_program):
 
 
 # ---------- runs made in other ways ----------
-def test_reset_of_a_run_copied_without_its_choice(new_run, answers):
+def test_end_run_of_a_run_copied_without_its_choice(new_run, answers):
     new_run()
     os.remove(settings.ACTIVE_RUN)          # copied from another computer: only the folder of the run
-    answers("no", "no", "reset")
-    from app.modes import reset
-    reset.run()
+    answers("no", "no", "end_run")
+    from app.modes import end_run
+    end_run.run()
     assert not paths.runs()
 
 
-def test_reset_without_a_run_can_still_delete_the_pokemon(new_run, answers, capsys):
+def test_end_run_without_a_run_can_still_delete_the_pokemon(new_run, answers, capsys):
     new_run()
-    answers("no", "no", "reset")
-    from app.modes import reset
-    reset.run()
+    answers("no", "no", "end_run")
+    from app.modes import end_run
+    end_run.run()
     assert os.path.isdir(settings.SHARED_SPRITES)
     answers("yes")
-    reset.run()
+    end_run.run()
     assert not os.path.exists(settings.SHARED_SPRITES)
-    assert "There's no run to reset." in capsys.readouterr().out
+    assert "There's no run to end." in capsys.readouterr().out
 
 
 def test_switch_run_with_only_one_run_changes_nothing(new_run, capsys):

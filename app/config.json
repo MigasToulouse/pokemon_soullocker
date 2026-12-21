@@ -3,7 +3,7 @@
     "static_images": "app/static/images",
     "static_maps": "app/static/maps",
     "static_data": "app/static/data",
-    "_shared": "the Pokémon, shared by every run: reset keeps them, so the next run doesn't download them again",
+    "_shared": "the Pokémon, shared by every run: end_run keeps them, so the next run doesn't download them again",
     "pokemon_sprites": "shared_sprites/pokemon",
     "shiny_sprites": "shared_sprites/shiny",
     "cemetery_sprites": "shared_sprites/cemetery",
@@ -53,12 +53,13 @@
   },
 
   "outputs": {
-    "_comment": "box and encounters are saved in run_paths.images, and gym and elite_four in run_paths.gyms.",
+    "_comment": "box, encounters and summary (made by end_run) are saved in run_paths.images, and gym and elite_four in run_paths.gyms.",
     "box": "box.png",
     "gym": "gym{number}_{name}.png",
     "elite_four": "{name}.png",
     "encounters": "encounters_left.png",
-    "encounters_map": "encounters_map.png"
+    "encounters_map": "encounters_map.png",
+    "summary": "summary.png"
   },
 
   "limits": {
@@ -92,10 +93,16 @@
     "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) soullocker/1.0",
     "pokeapi_pokemon": "https://pokeapi.co/api/v2/pokemon/{}",
     "pokeapi_species_list": "https://pokeapi.co/api/v2/pokemon-species?limit={}",
+    "pokeapi_species": "https://pokeapi.co/api/v2/pokemon-species/{}",
     "pokemon_sprites": [
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/{shiny}{id}.png",
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{shiny}{id}.png",
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{shiny}{id}.png"
+    ],
+    "_pokemon_female_sprites": "the female image of a Pokémon that looks different as a female (Pikachu-f), tried first. Without one, the normal image",
+    "pokemon_female_sprites": [
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/{shiny}female/{id}.png",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{shiny}female/{id}.png"
     ],
     "_trainer_renders": "3D renders of the trainers (Pokémon Masters) for the games with renders = true. {} = the name without spaces, or the one in render_names.",
     "trainer_renders": "https://www.serebii.net/pokemonmasters/syncpairs/{}.png",
@@ -154,6 +161,10 @@
     "loc_size": 60,
     "text_margin": 16,
     "vs_h": 520,
+    "_summary": "summary.png of end_run: every gym image at the same scale, the tallest summary_h pixels high, summary_columns in each row, summary_gap between them",
+    "summary_h": 850,
+    "summary_columns": 5,
+    "summary_gap": 40,
     "_map": "the map of encounters mode. map_w = maximum width, map_marker = diameter of the numbers, map_shade = how much the rest of the map is darkened (0 = nothing, 1 = black), map_grey_shade = the same for the places in grey, the ones the game doesn't have",
     "map_w": 2400,
     "map_margin": 40,

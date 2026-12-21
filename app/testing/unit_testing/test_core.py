@@ -5,7 +5,7 @@ import pytest
 
 from app.core import paths, prompts, settings, web
 from app.core.naming import SPECIAL_NAMES, game_key, leader_slugs, ordinal, pokemon_name, safe_filename, slug
-from app.core.pairs import clean_nick, is_dead, is_unknown
+from app.core.pairs import clean_nick, is_dead, is_unknown, split_gender
 
 
 # ---------- names ----------
@@ -151,3 +151,11 @@ def test_a_download_waits_at_most_30_seconds(monkeypatch):
 
 
 OPEN = web._open        # the real one: the tests replace it with a pretend internet
+
+
+@pytest.mark.parametrize("key, split", [("pikachu-f", ("pikachu", "female")), ("meowstic-m", ("meowstic", "male")),
+                                        ("onix", ("onix", None)), ("nidoran-f", ("nidoran-f", None)),
+                                        ("nidoran-m", ("nidoran-m", None)), ("porygon-z", ("porygon-z", None)),
+                                        ("f", ("f", None))])
+def test_split_gender_takes_the_mark_off(key, split):
+    assert split_gender(key) == split

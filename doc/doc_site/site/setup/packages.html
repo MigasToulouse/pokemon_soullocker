@@ -761,14 +761,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/reset.html" class="md-nav__link">
+      <a href="../functional/end_run.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reset mode
+    end_run mode
   
 
     
@@ -797,14 +797,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../functional/commands.html" class="md-nav__link">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Commands
+    Dev commands
   
 
     
@@ -1748,7 +1748,7 @@
 </tbody>
 </table>
 <h2 id="how-theyre-installed">How they're installed<a class="headerlink" href="#how-theyre-installed" title="Permanent link">&para;</a></h2>
-<p><code>app/core/environment.py</code> does it, for the commands <code>init</code> and <code>install_dependencies</code>:</p>
+<p><code>app/core/environment.py</code> does it, for the dev commands <code>init</code> and <code>install_dependencies</code>:</p>
 <ol>
 <li><strong>Finds uv:</strong> the one in the system, if its version is accepted. Otherwise, a copy that it installs in <code>.venv</code> with pip, always the same version.</li>
 <li><strong>Creates <code>.venv</code></strong> (only <code>init</code>), with <code>uv venv</code>, or with Python's <code>venv</code> if the system's uv can't be used.</li>

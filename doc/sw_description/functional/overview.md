@@ -26,15 +26,15 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `images/gyms/<leader>.png` and the team in `gym_list.xlsx` |
 | [encounters](encounters.md) | Draws the encounters left, as a list and on the map | Nothing | `images/encounters_left.png` and `images/encounters_map.png` |
 | [switch_run](switch_run.md) | Chooses the run to use, if there are several | The run | The other modes use that run |
-| [reset](reset.md) | Removes the run in use | History, shared Pokémon, confirmation | One run less |
+| [end_run](end_run.md) | Ends the run in use | History, shared Pokémon, confirmation | `summary.png`, in the history if kept; one run less |
 
-There are also three [commands](commands.md), which look after the program and don't touch the run: `init` gets it ready the first time, `install_dependencies` installs the Python packages that are missing, and `build_docsite` builds the website of the documentation.
+There are also four [dev commands](dev-commands.md), which look after the project: `init` gets it ready the first time, `install_dependencies` installs the Python packages that are missing, `build_docsite` builds the website of the documentation, and `clean_project` removes every run, the history and the downloads, to test the program from scratch.
 
 ## Life of a run
 
-1. `init_run`, once. The first time you use the program, the command `init` goes before it.
+1. `init_run`, once. The first time you use the program, the dev command `init` goes before it.
 2. While playing: fill in the pairs in Excel, then use `box`, `gym` and `encounters` as often as you like, in any order.
-3. `reset`, when it's over and you want to remove it.
+3. `end_run`, when it's over: it makes the summary image and removes the run.
 
 You can have several runs at once: use `init_run` for each one, and [switch_run](switch_run.md) to go from one to another.
 
@@ -49,8 +49,8 @@ stateDiagram-v2
     Clean --> Unfinished: init_run creates the folders
     Unfinished --> Ready: init_run saves run_config.json
     Ready --> Ready: box, gym, encounters
-    Ready --> Clean: reset
-    Unfinished --> Clean: reset
+    Ready --> Clean: end_run
+    Unfinished --> Clean: end_run
 ```
 
 The program works out the state of each run from the files:
@@ -58,8 +58,8 @@ The program works out the state of each run from the files:
 | State | How it's recognised | Modes that work |
 |---|---|---|
 | No run | There's no `<name>_run_generated` folder | None |
-| Unfinished run | The folder exists, but without `run_config.json` | `reset` |
-| Run ready | There's a valid `run_config.json` | `box`, `gym`, `encounters`, `reset` |
+| Unfinished run | The folder exists, but without `run_config.json` | `end_run` |
+| Run ready | There's a valid `run_config.json` | `box`, `gym`, `encounters`, `end_run` |
 
 Every file of a run is in one folder of the project, `<name>_run_generated`, where the name is the romhack's or, without one, the base game's. The documents write paths such as `images/box.png` from inside it. With several runs, there's one folder for each.
 
@@ -67,7 +67,7 @@ Every file of a run is in one folder of the project, `<name>_run_generated`, whe
 
 Cancelling `init_run` during its questions creates nothing.
 
-`reset` also works without a run, but only to offer to delete the downloaded Pokémon.
+`end_run` also works without a run, but only to offer to delete the downloaded Pokémon.
 
 ## Rules that apply to every mode
 

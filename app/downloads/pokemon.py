@@ -1,6 +1,6 @@
 """Pokémon sprites: downloaded from PokeAPI to shared_sprites/pokemon (shinies to shared_sprites/shiny), with their ids
 cached in pokedex.json, and the greyscale sprites of dead Pokémon (shared_sprites/cemetery).
-Every run uses the same ones, and reset keeps them.
+Every run uses the same ones, and end_run keeps them.
 Single downloads raise an exception saying why they failed; the batch functions report their
 progress on one line and list the failures at the end, without stopping."""
 from __future__ import annotations
@@ -17,12 +17,15 @@ from PIL import Image
 from ..core.files import save_whole
 from ..core.log import log
 from ..core.naming import slug
+from ..core.pairs import split_gender
 from ..core.progress import Progress
 from ..core.settings import (
     CEMETERY_SPRITES,
     POKEAPI_POKEMON_URL,
     POKEAPI_SPECIES_LIST_URL,
+    POKEAPI_SPECIES_URL,
     POKEDEX,
+    POKEMON_FEMALE_SPRITE_URLS,
     POKEMON_SPRITE_URLS,
     POKEMON_SPRITES,
     POKEMON_THREADS,
@@ -54,14 +57,45 @@ def _save_pokedex(pokedex: dict[str, int]) -> None:
     save_whole(POKEDEX, save)
 
 
+def _api_id(name: str) -> int:
+    """The id of a name on PokeAPI: a Pokémon or form of /pokemon/, or else a species, whose id is the one of its
+    default form (Aegislash is only aegislash-shield and aegislash-blade in /pokemon/)."""
+    try:
+        return get_json(POKEAPI_POKEMON_URL.format(name))["id"]
+    except Exception as e:
+        log.debug("%s isn't a Pokémon of PokeAPI, trying it as a species: %s", name, e)
+        return get_json(POKEAPI_SPECIES_URL.format(name))["id"]
+
+
+def _species_id(name: str) -> int:
+    with _pokedex_lock:
+        pid = _load_pokedex().get(name)
+    return pid if pid is not None else _api_id(name)
+
+
+def _female_id(species: str) -> int:
+    """The female's own form (meowstic-female), or else the species: its female image is tried when downloading."""
+    try:
+        return _api_id(f"{species}-female")
+    except Exception as e:
+        log.debug("%s has no female form, so the species is used: %s", species, e)
+        return _species_id(species)
+
+
+def is_female(base: str) -> bool:
+    return split_gender(slug(base))[1] == "female"
+
+
 def pokemon_id(base: str) -> int:
-    """Pokédex (or form) id of a Pokémon name, from pokedex.json or else PokeAPI (then cached)."""
+    """Pokédex (or form) id of a Pokémon name, from pokedex.json or else PokeAPI (then cached). With a gender mark:
+    the female's own form if it has one (Meowstic-f), or else the species, whose id is the male's."""
     key = slug(base)
     with _pokedex_lock:
         pid = _load_pokedex().get(key)
     if pid is None:
+        species, gender = split_gender(key)
         try:
-            pid = get_json(POKEAPI_POKEMON_URL.format(key))["id"]
+            pid = _female_id(species) if gender == "female" else _species_id(species)    # male: the species' own
         except Exception as e:
             raise RuntimeError(f"not found on PokeAPI as '{key}' ({e})") from e
         with _pokedex_lock:
@@ -78,10 +112,10 @@ def sprite_path(base: str, shiny: bool = False) -> str:
     return os.path.join(POKEMON_SPRITES, f"{slug(base)}.png")
 
 
-def download_pokemon_sprite(pid: int, dest: str, shiny: bool = False) -> None:
-    """Tries each source in POKEMON_SPRITE_URLS (HOME render first). What isn't an image (an error page, or one made
-    to fill the memory when opened) is removed, and the next source is tried."""
-    for url in POKEMON_SPRITE_URLS:
+def download_pokemon_sprite(pid: int, dest: str, shiny: bool = False, female: bool = False) -> None:
+    """Tries each source in POKEMON_SPRITE_URLS (HOME render first), after the female images if it's female. What isn't
+    an image (an error page, or one made to fill the memory when opened) is removed, and the next source is tried."""
+    for url in (POKEMON_FEMALE_SPRITE_URLS if female else []) + POKEMON_SPRITE_URLS:
         try:
             download_url(url.format(id=pid, shiny="shiny/" if shiny else ""), dest)
             check_image(dest)
@@ -145,7 +179,8 @@ def prefetch_sprites(names: Iterable[str]) -> None:
     for folder in (POKEMON_SPRITES, SHINY_SPRITES):
         os.makedirs(folder, exist_ok=True)
     jobs = [(base + (" (shiny)" if shiny else ""),
-             lambda base=base, shiny=shiny: download_pokemon_sprite(pokemon_id(base), sprite_path(base, shiny), shiny))
+             lambda base=base, shiny=shiny: download_pokemon_sprite(pokemon_id(base), sprite_path(base, shiny), shiny,
+                                                                    is_female(base)))
             for base, shiny in missing.values()]
     _download_sprites(jobs, "Pokémon sprites")
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 
+from .naming import safe_filename
 from .settings import ACTIVE_RUN, CONFIG, ROOT
 
 _folders, _files, _outputs = CONFIG["run_paths"], CONFIG["files"], CONFIG["outputs"]
@@ -31,6 +32,7 @@ ENCOUNTERS_IMAGE: str
 ENCOUNTERS_MAP: str
 GYM_IMAGE: str
 ELITE_FOUR_IMAGE: str
+SUMMARY_IMAGE: str
 
 
 def runs() -> list[str]:
@@ -90,6 +92,7 @@ def use(name: str) -> None:
     """Makes every path here belong to the run with this name, which has to be valid in a file name."""
     global RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES, GYMS, FOLDERS
     global RUN_CONFIG, POKEMON_LIST, GYM_LIST, BOX_IMAGE, ENCOUNTERS_IMAGE, ENCOUNTERS_MAP, GYM_IMAGE, ELITE_FOUR_IMAGE
+    global SUMMARY_IMAGE
 
     RUN = new_run(name)
 
@@ -116,6 +119,14 @@ def use(name: str) -> None:
     ENCOUNTERS_MAP = os.path.join(IMAGES, _outputs["encounters_map"])
     GYM_IMAGE = os.path.join(GYMS, _outputs["gym"])                     # {number}, {name}
     ELITE_FOUR_IMAGE = os.path.join(GYMS, _outputs["elite_four"])       # {name}
+    SUMMARY_IMAGE = os.path.join(IMAGES, _outputs["summary"])
+
+
+def gym_image(number: int | None, name: str) -> str:
+    """The image gym mode makes against a leader: gym<number>_<name>.png, or the Elite Four's (number None)."""
+    if number is None:
+        return ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower())
+    return GYM_IMAGE.format(number=number, name=safe_filename(name))
 
 
 # without an active run, a folder that doesn't exist: its files are just not found

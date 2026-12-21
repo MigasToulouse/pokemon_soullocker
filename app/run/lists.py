@@ -28,6 +28,7 @@ CHOICES_NAME = "PokemonNames"     # defined name of its cells: Excel keeps it wh
 HINTS = [                    # written to the right of the columns of a new list, one per row
     "How to fill in this list:",
     "Onix* = shiny Pokémon (* after its name)",
+    "Pikachu-f / Pikachu-m = female / male (-f or -m after its name), Pikachu-f* if shiny too",
     f"Kaladink{DEAD_MARK} = dead pair ({DEAD_MARK} after the nickname)",
     f"{MISSED} as the nickname, in capitals = missed encounter",
     f"{UNKNOWN} or an empty Pokémon cell = Pokémon not known yet",
@@ -150,7 +151,7 @@ def check_leaders(leaders: list[str]) -> None:
     lacking = [leader for leader in leaders if len(_leader_rows(ws, leader)) < GYM_SIZE]
     if lacking:
         sys.exit(f"{rel(paths.GYM_LIST)} doesn't have the {GYM_SIZE} rows init_run adds for: {', '.join(lacking)}.\n"
-                 "Add them with the name in the Leader column, or start again with reset and init_run.")
+                 "Add them with the name in the Leader column, or start again with end_run and init_run.")
 
 
 def save_team(leader: str, team: list[Row]) -> None:
@@ -177,7 +178,7 @@ def load_teams() -> dict[str, list[Row]]:
     """The teams in gym_list.xlsx: {leader in lower case: [(Pokémon 1, Nickname, Pokémon 2, Location, Leader)]}.
     Only rows with a nickname, so a leader without a team isn't there."""
     if not os.path.exists(paths.GYM_LIST):
-        sys.exit(f"Can't find {rel(paths.GYM_LIST)}. init_run creates it: restore it, or start again with reset "
+        sys.exit(f"Can't find {rel(paths.GYM_LIST)}. init_run creates it: restore it, or start again with end_run "
                  "and init_run.")
     wb = _open(paths.GYM_LIST, read_only=True)
     teams = {}
