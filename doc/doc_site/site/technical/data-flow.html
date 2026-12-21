@@ -1380,6 +1380,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data flow
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="data-flow.html" class="md-nav__link md-nav__link--active">
         
   
@@ -1396,6 +1414,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#state-machine-of-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State machine of a run
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1597,6 +1645,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#state-machine-of-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State machine of a run
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1701,6 +1768,64 @@
 </table>
 <p><code>pokemon_list.xlsx</code> is the only file with the signals of a pair: <code>+</code> dead, <code>#</code> tributed. Box draws them from there.</p>
 <p>The level cap is how box and the gym modes are connected: box suggests it from the started gym or else the first leader without a team in <code>gym_list.xlsx</code> and saves it, gym_start shows it, and gym_finish moves it on to the next leader.</p>
+<h2 id="state-machine-of-a-run">State machine of a run<a class="headerlink" href="#state-machine-of-a-run" title="Permanent link">&para;</a></h2>
+<p>The modes behave as a state machine, worked out from the files of each run every time a mode starts: nothing else keeps the state. The <a href="../functional/overview.html#state-machine">overview</a> shows it from the player's side; here it is with what decides each state.</p>
+<pre class="mermaid"><code>stateDiagram-v2
+    state "No run" as Clean
+    state "Unfinished run" as Unfinished
+    state "Run ready" as Ready
+    state Ready {
+        state "Between gyms" as Between
+        state "Gym started" as Started
+
+        [*] --&gt; Between
+        Between --&gt; Started: gym_start writes progress.started
+        Started --&gt; Started: gym_start with the same leader
+        Started --&gt; Between: gym_finish clears progress.started
+    }
+
+    [*] --&gt; Clean
+    Clean --&gt; Unfinished: init_run makes the folder
+    Unfinished --&gt; Ready: init_run writes run_config.json last
+    Ready --&gt; Clean: end_run removes the folder
+    Unfinished --&gt; Clean: end_run removes the folder</code></pre>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Decided by</th>
+<th>Checked in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No run</td>
+<td>No <code>&lt;name&gt;_run_generated</code> folder (<code>paths.runs</code>)</td>
+<td><code>cli.check_active</code>, <code>run_config.load</code> (stops: use init_run)</td>
+</tr>
+<tr>
+<td>Unfinished run</td>
+<td>The folder, without <code>run_data/run_config.json</code></td>
+<td><code>run_config.load</code> (stops: use end_run, then init_run)</td>
+</tr>
+<tr>
+<td>Between gyms</td>
+<td>A valid <code>run_config.json</code> whose <code>progress.started</code> is <code>null</code> or missing</td>
+<td><code>gym_finish.run</code> (stops: no gym to finish)</td>
+</tr>
+<tr>
+<td>Gym started</td>
+<td><code>progress.started</code> = the leader whose team gym_start saved</td>
+<td><code>gym_start.run</code> (only that leader), <code>lists.remind_started</code> (box, encounters), <code>run_config.started_gym</code> (the menu)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>run_config.json</code> is written last</strong> by init_run, so a run interrupted before it stays unfinished, and only end_run works on it.</li>
+<li><strong><code>progress.started</code> is the only state kept on purpose.</strong> It's in <code>run_config.json</code> and not in the Excel lists because the menu reads it without openpyxl. gym_finish clears it even when the team was emptied by hand, so a run is never stuck in a started gym.</li>
+<li><strong>Box and encounters don't change the state:</strong> they work in both, and only remind the players while a gym is started.</li>
+<li><strong>Every leader with a saved team</strong> doesn't make a state of its own: the run stays between gyms, and gym_start stops because <code>lists.next_leader</code> gives <code>None</code>.</li>
+</ul>
 
 
 
