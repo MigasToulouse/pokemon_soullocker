@@ -1,5 +1,7 @@
 """Command line: picks a mode (init_run, box, gym...) or a command (init, build_docsite...) and runs it from
 modes/ or commands/, with the Python of .venv. Modes work on the run, and commands on the program itself."""
+from __future__ import annotations
+
 import importlib
 import sys
 
@@ -27,7 +29,7 @@ LAUNCHER = "--launcher"         # added by the files that open the program: see 
 DEBUG = "--debug"               # writes every step in the log, not only what goes wrong
 
 
-def ask_name():
+def ask_name() -> str:
     """Shows the modes and commands and asks for one."""
     for title, group in (("Modes", MODES), ("Commands", COMMANDS)):
         print(f"{title}:\n")
@@ -41,7 +43,7 @@ def ask_name():
         print("\n  Please type one of the names above, e.g. 'box'.\n")
 
 
-def check_active():
+def check_active() -> None:
     """The modes work on the active run. With several runs it says which one it is, or stops if none was chosen."""
     found = paths.runs()
     if len(found) > 1:
@@ -51,7 +53,7 @@ def check_active():
         print(f"Active run: {paths.run_name()} (use switch_run to change it)\n")
 
 
-def prepare():
+def prepare() -> int:
     """The first steps of the launchers: runs init, unless it was already done. Returns its exit code."""
     if environment.ready():
         return 0
@@ -59,7 +61,7 @@ def prepare():
     return environment.run_again("init")
 
 
-def main():
+def main() -> int:
     """Runs the mode or command in the arguments, or asks for one. Returns the exit code.
     From a launcher, init goes first if it's needed, and without a run it starts init_run instead of asking."""
     args = [a.lower() for a in sys.argv[1:]]

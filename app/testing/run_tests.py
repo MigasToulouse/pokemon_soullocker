@@ -33,6 +33,11 @@ TYPES = {
     "errorhandling_testing": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
     "security_testing": "The program only changes its own files, and can't be made to reach the rest of the computer",
 }
+# What only integration_testing runs: whole flows, put together from the functions that unit_testing calls one by one
+ENTRY_POINTS = {"app/__main__.py": {"run", "script"}, "app/cli.py": {"main"},
+                **{f"app/commands/{name}.py": {"run"} for name in ("init", "install_dependencies", "build_docsite")},
+                **{f"app/modes/{name}.py": {"run"} for name in ("init_run", "box", "gym", "encounters", "switch_run",
+                                                                 "reset")}}
 
 
 def run_type(name):
@@ -57,9 +62,10 @@ def run_type(name):
 
 def results(folder):
     """What pytest and coverage saved: counts, findings and coverage."""
-    found = {"tests": 0, "failed": 0, "errors": 0, "skipped": 0, "findings": [], "failures": [], "coverage": None}
+    found = {"tests": 0, "failed": 0, "errors": 0, "skipped": 0, "findings": [], "failures": [], "coverage": None,
+             "functions": 0, "not_called": []}
     try:
-        suite = ElementTree.parse(os.path.join(folder, "results.xml")).getroot().find("testsuite")
+        suite = ElementTree.parse(os.path.join(folder, "results.xml")).getroot().find("testsuite")  # noqa: S314 (written by pytest)
     except (OSError, ElementTree.ParseError):
         return found
     for case in suite.iter("testcase"):
@@ -76,10 +82,28 @@ def results(folder):
             found["failures"].append((test, problem.get("message", "")))
     try:
         with open(os.path.join(folder, "coverage.json"), encoding="utf-8") as f:
-            found["coverage"] = json.load(f)["totals"]["percent_covered"]
+            report = json.load(f)
+        found["coverage"] = report["totals"]["percent_covered"]
+        for file, info in report["files"].items():
+            for function, lines in info["functions"].items():
+                if function and lines["summary"]["num_statements"]:      # "" is the module's own lines
+                    found["functions"] += 1
+                    if not lines["summary"]["covered_lines"]:
+                        found["not_called"].append((file.replace(os.sep, "/"), function))
     except (OSError, ValueError, KeyError):
         pass
     return found
+
+
+def functions(r):
+    """Called / all the functions of the program, as text."""
+    return f"{r['functions'] - len(r['not_called'])}/{r['functions']}" if r["functions"] else "-"
+
+
+def missed_by_unit(done):
+    """The functions that unit_testing should call and doesn't: all but the entry points."""
+    return [(file, name) for r in done if r["name"] == "unit_testing" for file, name in r["not_called"]
+            if name not in ENTRY_POINTS.get(file, ())]
 
 
 def combined_coverage(names):
@@ -139,7 +163,8 @@ def summary(done, files, total):
             f'<tr><td><b>{escape(r["name"])}</b><br><span class="note">{escape(TYPES[r["name"]])}</span></td>'
             f'<td class="{state}">{"Passed" if state == "ok" else "Failed"}</td><td>{r["tests"]}</td><td>{passed}</td>'
             f'<td class="{"bad" if r["failed"] + r["errors"] else ""}">{r["failed"] + r["errors"]}</td>'
-            f'<td>{len(r["findings"])}</td><td>{r["seconds"]:.0f} s</td><td>{percent(r["coverage"])}</td>'
+            f'<td>{len(r["findings"])}</td><td>{r["seconds"]:.0f} s</td><td>{functions(r)}</td>'
+            f'<td>{percent(r["coverage"])}</td>'
             f'<td><a href="{r["name"]}/report.html">tests</a> · <a href="{r["name"]}/coverage/index.html">coverage</a>'
             "</td></tr>")
     tests = sum(r["tests"] for r in done)
@@ -155,10 +180,19 @@ def summary(done, files, total):
         f"<h1>Tests of Pokémon Soullocker</h1><p class='note'>{datetime.datetime.now():%Y-%m-%d %H:%M}, Python "
         f"{sys.version.split()[0]}, {tests} tests. Coverage goal: {GOAL}%.</p>",
         "<h2>By type</h2>",
-        table(["Type", "Result", "Tests", "Passed", "Failed", "Findings", "Time", "Coverage", "Reports"], rows),
+        table(["Type", "Result", "Tests", "Passed", "Failed", "Findings", "Time", "Functions called", "Coverage",
+               "Reports"], rows),
         f"<p><b>Coverage of every type together:</b> {percent(total)} · "
         f"<a href='coverage/index.html'>report</a></p>",
+        "<p class='note'>Unit testing calls every function, except the entry points, which only run the others "
+        "together: " + ", ".join(f"<code>{escape(file)}</code> ({', '.join(sorted(names))})"
+                                 for file, names in ENTRY_POINTS.items()) + ". Integration testing runs them.</p>",
     ]
+    missed = missed_by_unit(done)
+    if missed:
+        parts += ["<h2 class='low'>Functions unit testing doesn't call</h2>", table(["File", "Function"], [
+            f"<tr><td><code>{escape(file)}</code></td><td><code>{escape(name)}</code></td></tr>"
+            for file, name in missed])]
     if failed:
         parts += ["<h2 class='bad'>Failed</h2>", table(["Type", "Test", "Why"], [
             f"<tr><td>{escape(t)}</td><td><code>{escape(n)}</code></td><td>{escape(m[:300])}</td></tr>"
@@ -232,8 +266,11 @@ def main(chosen):
         result = "passed" if r["code"] == 0 else "FAILED"
         coverage = f"{r['coverage']:.1f}%" if r["coverage"] is not None else "-"
         print(f"  {r['name']:<24}{result:<8}{r['tests']:>5} tests  {len(r['findings']):>3} findings  "
-              f"coverage {coverage:>6}  {r['seconds']:.0f} s")
-    print(f"  {'all together':<24}{'':<8}{'':>5}{'':>21}coverage {total or 0:>5.1f}%")
+              f"functions {functions(r):>7}  coverage {coverage:>6}  {r['seconds']:.0f} s")
+    print(f"  {'all together':<24}{'':<8}{'':>5}{'':>21}{'':>19}coverage {total or 0:>5.1f}%")
+    missed = missed_by_unit(done)
+    if missed:
+        print("\nFunctions unit_testing doesn't call: " + ", ".join(f"{file}:{name}" for file, name in missed))
     print(f"\nSummary: {os.path.relpath(os.path.join(REPORTS, 'index.html'), PROJECT)}")
     return 1 if any(r["code"] for r in done) else 0
 

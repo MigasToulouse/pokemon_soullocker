@@ -1,8 +1,12 @@
 """Name normalisation shared by downloads, file names and user input."""
+from __future__ import annotations
+
 import unicodedata
 
+from .settings import NAME_LENGTH
 
-def slug(name):
+
+def slug(name: str) -> str:
     """'Mr. Mime' -> 'mr-mime', 'Nidoran♀' -> 'nidoran-f', 'Farfetch'd' -> 'farfetchd'."""
     n = name.strip().lower().replace("♀", "-f").replace("♂", "-m")
     n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
@@ -23,31 +27,36 @@ SPECIAL_NAMES = {
 }
 
 
-def pokemon_name(species):
+def pokemon_name(species: str) -> str:
     """'mr-mime' -> 'Mr. Mime', 'tapu-koko' -> 'Tapu Koko'. The opposite of slug()."""
     return SPECIAL_NAMES.get(species) or " ".join(word.capitalize() for word in species.split("-"))
 
 
-def leader_slugs(name):
+def leader_slugs(name: str) -> list[str]:
     """'Tate & Liza' -> ['tateandliza', 'tate-liza', 'tate'], 'Norman' -> ['norman']."""
     base = slug(name.replace("&", " and "))
     options = [base.replace("-", ""), base.replace("-and-", "-"), base.split("-")[0]]
     return list(dict.fromkeys(o for o in options if o))
 
 
-def game_key(text):
+def game_key(text: str) -> str:
     """Key of a game in games.json, from its name as typed: 'Pokémon Ultra Sun' -> 'ultrasun'."""
     t = slug(text).replace("-", "")
     return t[len("pokemon"):] if t.startswith("pokemon") else t
 
 
-def safe_filename(text):
+def safe_filename(text: str) -> str:
     """The text with only letters, numbers, - and _, to use it in the name of a file or folder."""
     keep = "".join(c if c.isalnum() or c in "-_" else "_" for c in text.replace("&", "and").replace(" ", "_"))
     return "_".join(p for p in keep.split("_") if p)
 
 
-def ordinal(n):
+def folder_name(typed: str) -> str:
+    """The name typed for a folder, made safe; "" if it has no letters or numbers or is too long."""
+    return safe_filename(typed) if len(typed.strip()) <= NAME_LENGTH else ""
+
+
+def ordinal(n: int) -> str:
     """1 -> '1st', 2 -> '2nd'..."""
     if 10 <= n % 100 <= 20:
         return f"{n}th"

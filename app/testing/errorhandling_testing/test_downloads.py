@@ -33,11 +33,14 @@ def test_a_pokemon_without_an_image_does_not_stop_it(draw, monkeypatch, capsys):
     assert "Agumon" in capsys.readouterr().out
 
 
-@pytest.mark.xfail(strict=True, reason="Finding: a download that isn't an image (an error page, for example) is saved "
-                                       "as the sprite, and then the program fails with an error it doesn't explain")
-def test_a_sprite_that_is_not_an_image_does_not_stop_it(draw, internet):
+def test_a_sprite_that_is_not_an_image_does_not_stop_it(draw, internet, capsys):
+    """A site answers with an error page: it isn't kept, the next source is tried, and the slot is left empty."""
     internet.answers["/sprites/pokemon/"] = b"<html>Too many requests</html>"
     assert draw([("Onix", "Onyx", "Zubat", "Route 1")]).width == style.W
+    assert "no sprite found for #" in capsys.readouterr().out
+    assert not [name for name in os.listdir(settings.POKEMON_SPRITES) if name.endswith(".png")]
+    for source in settings.POKEMON_SPRITE_URLS:                     # every source was tried
+        assert any(url.startswith(source.split("{")[0]) for url in internet)
 
 
 def test_a_leader_image_that_is_not_an_image_is_not_kept(new_run, internet, answers, capsys):
@@ -124,3 +127,62 @@ def test_box_with_every_download_failing(new_run, answers, internet):
     answers("")
     box.run()
     assert os.path.exists(paths.BOX_IMAGE)
+
+
+def test_a_sprite_missing_from_the_first_source_comes_from_the_next(internet, tmp_path):
+    from app.downloads import pokemon
+    first, second = (url.split("{")[0] for url in settings.POKEMON_SPRITE_URLS[:2])
+    internet.answers[first] = OSError("HTTP Error 404: Not Found")         # Pokémon HOME has no image of it
+    pokemon.download_pokemon_sprite(151, str(tmp_path / "mew.png"))
+    assert [url.split("151")[0] for url in internet] == [first, second]
+
+
+def test_a_sprite_missing_from_every_source_says_so(internet, tmp_path):
+    from app.downloads import pokemon
+    for url in settings.POKEMON_SPRITE_URLS:
+        internet.answers[url.split("{")[0]] = OSError("HTTP Error 404: Not Found")
+    with pytest.raises(RuntimeError, match="no shiny sprite found for #151"):
+        pokemon.download_pokemon_sprite(151, str(tmp_path / "mew.png"), shiny=True)
+
+
+def test_a_computer_without_the_usual_fonts_still_draws(draw, monkeypatch):
+    from PIL import ImageFont
+
+    from app.rendering import text
+
+    installed = ImageFont.truetype
+
+    def missing(font, *args, **kwargs):
+        if isinstance(font, str):                           # a font of the computer: there's none
+            raise OSError("cannot open resource")
+        return installed(font, *args, **kwargs)             # the one inside Pillow is still there
+
+    monkeypatch.setattr(ImageFont, "truetype", missing)     # e.g. a Linux without DejaVu
+    monkeypatch.setattr(text, "_fonts", {})
+    assert draw([("Onix", "Onyx", "Zubat", "Route 1")]).size[0] > 0
+
+
+def test_a_name_too_long_for_its_column_is_drawn_small(draw):
+    image = draw([("Onix", "Supercalifragilistic" * 4, "Zubat", "Route" * 30)])
+    assert image.size[0] > 0
+
+
+def test_a_leader_missing_from_the_source_is_an_error():
+    """The Nuzlocke Tracker files change: if a gym leader isn't in them any more, the levels aren't made up."""
+    from conftest import nuzlocke_files
+    leagues, _ = nuzlocke_files()
+    text = leagues[settings.GAMES["emerald"]["league_file"]].replace("|Roxanne|", "|Someone Else|")
+    with pytest.raises(ValueError, match="Roxanne isn't in the data"):
+        static_data.game_levels("emerald", text)
+
+
+def test_a_game_without_locations_in_the_source_stops_init_run(internet, monkeypatch, tmp_path):
+    from conftest import nuzlocke_files
+    _, routes = nuzlocke_files()
+    for name, text in routes.items():
+        internet.answers[settings.ROUTES_URL.format(name)] = text.encode()
+    internet.answers[settings.ROUTES_URL.format(settings.GAMES["emerald"]["route_file"])] = b"# moved somewhere else"
+    monkeypatch.setattr(static_data, "LOCATION_ENCOUNTERS", str(tmp_path / "location_encounters.json"))
+    with pytest.raises(SystemExit, match="Couldn't create .*no locations for emerald"):
+        static_data.restore_missing()
+    assert not (tmp_path / "location_encounters.json").exists()

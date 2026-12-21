@@ -62,10 +62,11 @@
   },
 
   "limits": {
-    "_comment": "gym_size = maximum pairs in a team. level_range = level caps accepted. log_size = bytes of the log before it starts again, keeping one old copy.",
+    "_comment": "gym_size = maximum pairs in a team. level_range = level caps accepted. log_size = bytes of the log before it starts again, keeping one old copy. name_length = characters of a name that becomes a folder (romhack, run, history): Windows limits the length of paths.",
     "gym_size": 6,
     "level_range": [1, 100],
-    "log_size": 500000
+    "log_size": 500000,
+    "name_length": 50
   },
 
   "dependencies": {

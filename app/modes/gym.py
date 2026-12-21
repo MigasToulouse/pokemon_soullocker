@@ -1,22 +1,25 @@
 """Gym mode: asks for the leader and the team (1 to 6 pairs), saves the team in gym_list.xlsx and
 renders it with the leader -> images/gyms/gym<n>_<leader>.png (<name>.png for the Elite Four, e.g. elite_four.png).
 The leader is asked first: which pairs can be chosen depends on it when winners are banned."""
+from __future__ import annotations
+
 import sys
 
 from ..core import paths
 from ..core.files import rel
 from ..core.naming import leader_slugs, safe_filename
-from ..core.pairs import MISSED, clean_nick, is_dead, is_unknown
+from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_unknown
 from ..core.prompts import in_columns
 from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
+from ..run.run_config import Leader
 
 ELITE_FOUR_KEYS = ("e", "e4", "elite", "elite4")      # besides its name and its first letter
 
 
 # ---------- leader ----------
-def find_leader(typed, order):
+def find_leader(typed: str, order: list[Leader]) -> Leader | None:
     """The (number, name) typed as a number, a name or both ('5', 'Norman', '5 Norman'), or None."""
     number, _, rest = typed.partition(" ")
     for leader in order:
@@ -30,12 +33,12 @@ def find_leader(typed, order):
     return None
 
 
-def ask_leader(order, teams, following):
+def ask_leader(order: list[Leader], teams: dict[str, list[Row]], following: Leader) -> Leader:
     """Shows the run's leaders and asks for one. Enter = following, the next one."""
-    def label(leader):
+    def label(leader: Leader) -> str:
         return f"{leader[0] or leader[1][0]} - {leader[1]}"
 
-    def has_team(leader):
+    def has_team(leader: Leader) -> bool:
         return bool(teams.get(leader[1].lower()))
 
     print("\nLeaders:\n")
@@ -55,7 +58,7 @@ def ask_leader(order, teams, following):
 
 
 # ---------- team ----------
-def why_not(row, used):
+def why_not(row: Row, used: dict[str, str]) -> str | None:
     """Why a pair can't be in the team, or None if it can. used = {nickname: leader} of the banned winners."""
     nick = clean_nick(row[1])
     if is_dead(row[1]):
@@ -68,7 +71,7 @@ def why_not(row, used):
     return None
 
 
-def ask_team(rows, used):
+def ask_team(rows: list[Row], used: dict[str, str]) -> list[Row]:
     """Shows the nicknames that can be chosen, asks for 1 to GYM_SIZE of them separated by commas and
     returns their rows in that order.
     The valid ones are kept when another one is wrong, so only that one has to be typed again."""
@@ -126,7 +129,7 @@ def ask_team(rows, used):
 
 
 # ---------- gym ----------
-def run():
+def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
     rows = lists.load_rows()
     order = run_config.leader_order(config)

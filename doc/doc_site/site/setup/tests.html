@@ -1742,7 +1742,7 @@
 <tr>
 <td>Unit</td>
 <td><code>unit_testing</code></td>
-<td>Every function works in normal conditions</td>
+<td>Every function works in normal conditions, called on its own</td>
 </tr>
 <tr>
 <td>Integration</td>
@@ -1785,7 +1785,7 @@
 </tr>
 </tbody>
 </table>
-<p>The four types run at the same time, in about 35 seconds. Each line says how many tests passed, the findings and the coverage. Run them after every change, before the commit, as well as the check of the <a href="code-style.html">code style</a>.</p>
+<p>The four types run at the same time, in about 35 seconds. Each line says how many tests passed, the findings, the functions called and the coverage. Run them after every change, before the commit, as well as the check of the <a href="code-style.html">code style</a>.</p>
 <h2 id="the-reports">The reports<a class="headerlink" href="#the-reports" title="Permanent link">&para;</a></h2>
 <p>They're made in <code>app/testing/reports</code>, and they're part of the project, as evidence of the tests: commit them with the code they tested. Each run makes them again. The folders of your computer are replaced in them by <code>[project]</code>, <code>[copy]</code> and <code>[home]</code>, so they don't show your user name.</p>
 <table>
@@ -1798,7 +1798,7 @@
 <tbody>
 <tr>
 <td><code>index.html</code></td>
-<td>The summary: each type, the coverage of all of them together, the findings and the files below 100%</td>
+<td>The summary: each type, the functions it calls, the coverage of all of them together, the findings and the files below 100%</td>
 </tr>
 <tr>
 <td><code>&lt;type&gt;/report.html</code></td>
@@ -1815,6 +1815,7 @@
 </tbody>
 </table>
 <p><strong>The coverage goal is 100%:</strong> every line of the program, with every type together. The summary lists the files that are below it, with the lines that no test reaches.</p>
+<p><strong>Unit testing calls every function,</strong> except the entry points: the <code>run()</code> of each mode and command, <code>cli.main</code> and <code>__main__.run</code> and <code>script</code>. They only put the other functions together, so integration testing runs them, as the player does. They are listed in <code>ENTRY_POINTS</code>, in <code>run_tests.py</code>, and the summary lists any other function that unit testing doesn't call. Each type alone covers part of the lines: unit testing doesn't go through the errors, which error handling tests, nor the checks of security testing.</p>
 <h2 id="findings">Findings<a class="headerlink" href="#findings" title="Permanent link">&para;</a></h2>
 <p>A <strong>finding</strong> is a problem of the program that a test has found and that isn't fixed yet. The test is written as it should be, and marked as expected to fail, with the reason:</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">xfail</span><span class="p">(</span><span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">reason</span><span class="o">=</span><span class="s2">"Finding: ..."</span><span class="p">)</span>
@@ -1825,13 +1826,15 @@
 <li><strong>A copy of the program:</strong> <code>conftest.py</code> copies <code>app/</code>, without the tests, to a temporary folder, deleted at the end, so your runs are never touched.</li>
 <li><strong>No internet:</strong> a small made-up image takes the place of every download. A test can change what an address gives, or make it fail.</li>
 <li><strong>No questions:</strong> a test gives the answers the player would type. A question it didn't expect is an error.</li>
+<li><strong>A pretend computer,</strong> for the code that starts other programs: Python, uv, pip, PowerShell and MkDocs answer as the real ones do, from what the computer has (<code>.venv</code> or not, a uv of another version, no internet, a PowerShell blocked by a company...), and change it as they would. Each test says first what the computer has.</li>
+<li><strong>Real cases only:</strong> a test sets up something that can happen, and checks what the program does then. It never changes the program to reach a line. A line that no real case reaches is a sign of dead code.</li>
 <li><strong>A guard,</strong> for the security tests: while the program runs, Python tells it about every file written, renamed or deleted and every program started (PEP 578). The tests check that they're all in the folders the program may change.</li>
 </ul>
 <h2 id="what-they-dont-check">What they don't check<a class="headerlink" href="#what-they-dont-check" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The real downloads:</strong> if a website changes or stops working, the tests still pass.</li>
 <li><strong>If the images look good:</strong> look at them after changing the design.</li>
-<li><strong>The launchers,</strong> and the commands with real installations: those are tried by hand.</li>
+<li><strong>The launchers,</strong> and the real installations: those are tried by hand. The tests use the pretend computer.</li>
 </ul>
 <h2 id="add-a-test">Add a test<a class="headerlink" href="#add-a-test" title="Permanent link">&para;</a></h2>
 <p>Write a function called <code>test_...</code> in the file of its type, or a new <code>test_&lt;name&gt;.py</code>. Every file name must be different from the ones in the other folders. When you fix a bug, add a test that fails without the fix.</p>

@@ -106,3 +106,116 @@ def test_places_outside_the_map_are_named(game, tmp_path, monkeypatch):
     render_map(["Route 101", "My House"], str(tmp_path / "map.png"))
     assert "Not on the map: My House" in str(notes)
 
+
+
+# ---------- background removal with the AI model (the optional package rembg) ----------
+REMBG = imaging.remove_background_ai        # the real one: the tests leave the model out
+
+
+@pytest.fixture
+def rembg(monkeypatch):
+    """A pretend rembg, installed: it removes everything white, as its model would around a sprite."""
+    import sys
+    import types
+    fake = types.ModuleType("rembg")
+    fake.sessions = []
+
+    def new_session(name):
+        fake.sessions.append(name)
+        return name
+
+    def remove(im, session):
+        if fake.fails:
+            raise RuntimeError("couldn't download the model")
+        out = im.convert("RGBA")
+        px = out.load()
+        for x in range(out.width):
+            for y in range(out.height):
+                if px[x, y][:3] == (255, 255, 255):
+                    px[x, y] = (255, 255, 255, 0)
+        return out
+
+    fake.new_session, fake.remove, fake.fails = new_session, remove, False
+    monkeypatch.setitem(sys.modules, "rembg", fake)
+    monkeypatch.setattr(imaging, "remove_background_ai", REMBG)
+    monkeypatch.setattr(imaging, "_rembg_session", None)
+    return fake
+
+
+def white_card():
+    im = Image.new("RGB", (40, 40), "white")
+    ImageDraw.Draw(im).ellipse((8, 8, 32, 32), fill=(200, 40, 40))
+    return im
+
+
+def test_the_ai_model_removes_the_background_when_it_is_installed(rembg, capsys):
+    for _ in range(2):
+        result = imaging.remove_background(white_card())
+        assert result.getpixel((0, 0))[3] == 0 and result.getpixel((20, 20))[3] == 255
+    assert len(rembg.sessions) == 1                                 # the model is loaded once
+    assert capsys.readouterr().out.count("rembg is removing backgrounds") == 1
+
+
+def test_if_the_ai_model_fails_the_simple_method_is_used(rembg, capsys):
+    rembg.fails = True
+    result = imaging.remove_background(white_card())
+    assert result.getpixel((0, 0))[3] == 0 and result.getpixel((20, 20))[3] == 255
+    assert "rembg failed, using the simple method" in capsys.readouterr().out
+
+
+def test_without_the_ai_model_nothing_is_used(monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, "rembg", None)                 # not installed: import fails
+    assert REMBG(white_card()) is None
+
+
+def test_the_edge_of_an_image_on_white_has_no_halo():
+    """A sprite drawn smooth on white (a screenshot or a JPEG) has pale pixels around it: they become see-through,
+    and lose the white, instead of making a white line."""
+    big = white_card().resize((400, 400), Image.NEAREST)
+    im = big.resize((40, 40), Image.LANCZOS)                       # smooth edge, between red and white
+    result = imaging.remove_background(im)
+    alphas = {result.getpixel((x, 20))[3] for x in range(40)}
+    assert 0 in alphas and 255 in alphas and any(0 < a < 255 for a in alphas)
+    for x in range(40):
+        r, g, b, a = result.getpixel((x, 20))
+        if 0 < a < 255:
+            before = im.getpixel((x, 20))
+            assert g < before[1]                                    # less white than it was
+            on_white = [round(c * a / 255 + 255 * (1 - a / 255)) for c in (r, g, b)]
+            assert all(abs(c - o) <= 2 for c, o in zip(on_white, before))     # on white it looks the same
+
+
+def test_a_small_pixel_art_image_is_enlarged_by_whole_steps():
+    medal = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    ImageDraw.Draw(medal).rectangle((2, 2, 13, 13), fill=(220, 180, 40, 255))
+    fitted = imaging.fit_sprite(medal, 100, 100)
+    assert fitted.size == (96, 96)                                  # 12 pixels, 8 times
+    colours = {fitted.getpixel((x, y)) for x in range(fitted.width) for y in range(fitted.height)}
+    assert colours == {(220, 180, 40, 255)}                         # sharp: no mixed colours
+
+
+# ---------- the map ----------
+def test_a_long_note_below_the_map_is_split_after_commas():
+    from app.rendering.text import cached_font
+    font = cached_font(style.LEGEND_SIZE, False)
+    text = "Not on the map: " + ", ".join(f"Secret Place {n}" for n in range(30))
+    lines = region_map._wrap(text, font, 800)
+    assert len(lines) > 1 and ", ".join(line.rstrip(",") for line in lines) == text
+    assert all(font.getlength(line) <= 800 for line in lines)
+
+
+def test_a_game_without_a_map_only_makes_the_list(game, monkeypatch, tmp_path, capsys):
+    """A game just added to games.json, before its map: encounters mode still makes the list."""
+    from app.core import settings
+    game("emerald")
+    monkeypatch.setitem(settings.GAMES, "emerald", {k: v for k, v in settings.GAMES["emerald"].items() if k != "maps"})
+    render_map(["Route 101"], str(tmp_path / "map.png"))
+    assert not (tmp_path / "map.png").exists() and "There's no map for Emerald" in capsys.readouterr().out
+
+
+def test_a_big_image_is_made_smaller_smoothly():
+    medal = Image.new("RGBA", (300, 200), (0, 0, 0, 0))
+    ImageDraw.Draw(medal).ellipse((0, 0, 299, 199), fill=(220, 180, 40, 255))
+    fitted = imaging.fit_sprite(medal, 90, 90)
+    assert fitted.size == (90, 60)

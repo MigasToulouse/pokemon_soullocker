@@ -1,7 +1,10 @@
 """The map of encounters mode: the game's regions slightly darkened, with the places that still have an encounter lit
 up and numbered, and what each number is below."""
+from __future__ import annotations
+
 import math
 import os
+from typing import Any
 
 from PIL import Image, ImageDraw, ImageEnhance
 
@@ -9,6 +12,7 @@ from ..core.files import retry_if_locked
 from ..core.naming import game_key
 from ..core.settings import GAMES
 from ..core.static import map_image, region_maps
+from ..imaging import Point
 from ..run import run_config
 from .background import grass_background
 from .style import (
@@ -27,17 +31,17 @@ from .style import (
     TEXT_MARGIN,
     TITLE_H,
 )
-from .text import cached_font, draw_fitted_text
+from .text import Font, cached_font, draw_fitted_text
 from .title import draw_title
 
 
-def find_places(game, locations):
+def find_places(game: str, locations: list[str]) -> tuple[list[tuple[str, str, list[str]]], list[str]]:
     """([(map key, place, [locations])], [locations that aren't on any map]), in the order of the locations.
     Several locations can be in one place: a cave is where its entrance is."""
     maps = {key: region_maps()[key] for key in GAMES[game]["maps"]}
     changes = GAMES[game].get("map_places", {})
 
-    def place_of(location):
+    def place_of(location: str) -> tuple[str, str] | None:
         wanted = game_key(location)
         for key, region in maps.items():
             names = {game_key(name): name for name in region["areas"]}
@@ -56,7 +60,7 @@ def find_places(game, locations):
     return [(key, place, names) for (key, place), names in found.items()], missing
 
 
-def _corners(area):
+def _corners(area: list[float]) -> list[Point]:
     """The corners of an area: a rectangle has only two, [left, top, right, bottom]."""
     if len(area) == 4:
         left, top, right, bottom = area
@@ -64,7 +68,7 @@ def _corners(area):
     return list(zip(area[::2], area[1::2]))
 
 
-def _mask(size, shapes):
+def _mask(size: tuple[int, int], shapes: list[list[Point]]) -> Image.Image:
     """The inside of the areas, each one a list of corners."""
     mask = Image.new("L", size, 0)
     d = ImageDraw.Draw(mask)
@@ -73,7 +77,8 @@ def _mask(size, shapes):
     return mask
 
 
-def _draw_map(region, places, scale, greyed):
+def _draw_map(region: dict[str, Any], places: list[tuple[int, str]], scale: int,
+              greyed: list[str] | None) -> Image.Image | None:
     """The map of a region at that scale. places = [(number, place)] to light up. greyed = places that this game
     doesn't have, or None if it doesn't have the whole region."""
     path = map_image(region["image"])
@@ -85,7 +90,7 @@ def _draw_map(region, places, scale, greyed):
     bright = image.crop(region["crop"]).resize(size, Image.LANCZOS if region.get("smooth") else Image.NEAREST)
     dark = ImageEnhance.Brightness(bright).enhance(1 - MAP_SHADE)
 
-    def scaled(place):
+    def scaled(place: str) -> list[list[Point]]:
         return [[((x - left) * scale, (y - top) * scale) for x, y in _corners(area)] for area in region["areas"][place]]
 
     grey = ImageEnhance.Brightness(ImageEnhance.Color(bright).enhance(0)).enhance(1 - MAP_GREY_SHADE)
@@ -106,12 +111,12 @@ def _draw_map(region, places, scale, greyed):
     return dark
 
 
-def _length(corners):
+def _length(corners: list[Point]) -> float:
     xs, ys = [x for x, _ in corners], [y for _, y in corners]
     return max(max(xs) - min(xs), max(ys) - min(ys))
 
 
-def _centre(corners):
+def _centre(corners: list[Point]) -> Point:
     """The centre of gravity of an area: the average of its corners would lean to the side that has more."""
     cx = cy = total = 0
     for (x1, y1), (x2, y2) in zip(corners, corners[1:] + corners[:1]):
@@ -120,7 +125,7 @@ def _centre(corners):
     return cx / (3 * total), cy / (3 * total)
 
 
-def _free_spot(areas, taken, size):
+def _free_spot(areas: list[list[Point]], taken: list[Point], size: tuple[int, int]) -> Point:
     """Where the number of a place goes: its centre or, if another number is there, the freest spot towards its
     sides."""
     r = MAP_MARKER / 2
@@ -136,7 +141,7 @@ def _free_spot(areas, taken, size):
     return next((spot for spot, free in zip(spots, space) if free >= MAP_MARKER), spots[space.index(max(space))])
 
 
-def _wrap(text, font, width):
+def _wrap(text: str, font: Font, width: float) -> list[str]:
     """The text in lines that fit the width, broken only after a comma."""
     lines = [""]
     for part in text.split(", "):
@@ -149,14 +154,14 @@ def _wrap(text, font, width):
     return lines
 
 
-def draw_number(d, cx, cy, number):
+def draw_number(d: ImageDraw.ImageDraw, cx: float, cy: float, number: int) -> None:
     """The number of a place, in its circle. On the map and in the list below it."""
     r = MAP_MARKER / 2
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=DARK_GREEN, outline="white", width=3)
     d.text((cx, cy), str(number), font=cached_font(int(MAP_MARKER * 0.55), True), fill="white", anchor="mm")
 
 
-def render_map(locations, output):
+def render_map(locations: list[str], output: str) -> None:
     """Saves the map with these locations lit up as output, unless the game has no map or its image is missing."""
     run = run_config.load()
     if not GAMES[run["game"]].get("maps"):

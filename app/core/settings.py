@@ -1,16 +1,19 @@
 """Project setup, loaded from app/config.json (paths, file names, download sources, generations,
 render style) and app/static/data/games.json (the games). Only the standard library is used here,
 so it can be imported before the dependencies are checked."""
+from __future__ import annotations
+
 import json
 import os
 import sys
+from typing import Any
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # app/ (this file is in app/core)
 ROOT = os.path.dirname(APP)                          # project folder: every path in config.json starts here
 CONFIG_FILE = os.path.join(APP, "config.json")
 
 
-def _load(path):
+def _load(path: str) -> Any:
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
@@ -20,14 +23,14 @@ def _load(path):
         sys.exit(f"{path} is not valid JSON: {e}")
 
 
-CONFIG = _load(CONFIG_FILE)
+CONFIG: dict[str, Any] = _load(CONFIG_FILE)
 
 
-def _path(key):
+def _path(key: str) -> str:
     return os.path.join(ROOT, *CONFIG["paths"][key].split("/"))
 
 
-def _public(section):
+def _public(section: dict[str, Any]) -> dict[str, Any]:
     """A config section without its "_comment" keys."""
     return {k: v for k, v in section.items() if not k.startswith("_")}
 
@@ -66,15 +69,16 @@ POKEMON_LIST_HEADERS = CONFIG["lists"]["pokemon_list_headers"]
 GYM_LIST_HEADERS = CONFIG["lists"]["gym_list_headers"]
 
 # ---------- limits ----------
-GYM_SIZE = CONFIG["limits"]["gym_size"]                         # maximum pairs in a team
+GYM_SIZE: int = CONFIG["limits"]["gym_size"]                         # maximum pairs in a team
 LEVEL_MIN, LEVEL_MAX = CONFIG["limits"]["level_range"]          # accepted level caps
-LOG_SIZE = CONFIG["limits"]["log_size"]                         # bytes
+LOG_SIZE: int = CONFIG["limits"]["log_size"]                         # bytes
+NAME_LENGTH: int = CONFIG["limits"]["name_length"]                   # characters of a name that becomes a folder
 
 # ---------- dependencies (package -> module; the versions are in pyproject.toml) ----------
-UV_VERSION = CONFIG["dependencies"]["uv_version"]
-REQUIRED_DEPENDENCIES = CONFIG["dependencies"]["required"]
-OPTIONAL_DEPENDENCIES = CONFIG["dependencies"]["optional"]
-DOCS_DEPENDENCIES = CONFIG["dependencies"]["docs"]             # to make the website of the documentation
+UV_VERSION: str = CONFIG["dependencies"]["uv_version"]
+REQUIRED_DEPENDENCIES: dict[str, str] = CONFIG["dependencies"]["required"]
+OPTIONAL_DEPENDENCIES: dict[str, str] = CONFIG["dependencies"]["optional"]
+DOCS_DEPENDENCIES: dict[str, str] = CONFIG["dependencies"]["docs"]     # to build the website of the documentation
 
 # ---------- static images (paths.static_images) ----------
 STATIC_IMAGES = _public(CONFIG["static_images"])
@@ -90,7 +94,7 @@ _urls = CONFIG["urls"]
 UA = {"User-Agent": _urls["user_agent"]}
 POKEAPI_POKEMON_URL = _urls["pokeapi_pokemon"]
 POKEAPI_SPECIES_LIST_URL = _urls["pokeapi_species_list"]
-POKEMON_SPRITE_URLS = _urls["pokemon_sprites"]       # {shiny} = "" or "shiny/", {id} = Pokédex / form id
+POKEMON_SPRITE_URLS: list[str] = _urls["pokemon_sprites"]       # {shiny} = "" or "shiny/", {id} = Pokédex / form id
 TRAINER_RENDER_URL = _urls["trainer_renders"]
 TRAINER_RENDER_NAMES = _urls["render_names"]
 SHOWDOWN_TRAINER_INDEX = _urls["showdown_trainer_index"]
@@ -99,13 +103,13 @@ MEDAL_URL = _urls["medals"]                          # {} = the medal of a gym
 ROUTES_URL = _urls["routes"]                         # these two only to rebuild the files in app/static/data
 LEAGUES_URL = _urls["leagues"]
 LOCATION_FIXES = _public(CONFIG["location_fixes"])    # {misspelled name in those files: right name}
-POKEMON_THREADS = CONFIG["downloads"]["pokemon_threads"]
+POKEMON_THREADS: int = CONFIG["downloads"]["pokemon_threads"]
 
 # ---------- generations and games ----------
-GENERATIONS = {int(g): total for g, total in _public(CONFIG["generations"]).items()}
+GENERATIONS: dict[int, int] = {int(g): total for g, total in _public(CONFIG["generations"]).items()}
 
 
-def _games():
+def _games() -> dict[str, dict[str, Any]]:
     """Every game in games.json. The ones with same_as are completed with the other game's data."""
     games = _public(_load(GAMES_FILE))
     for key, game in games.items():
@@ -116,5 +120,5 @@ def _games():
             for key, game in games.items()}
 
 
-GAMES = _games()
-STYLE = CONFIG["style"]
+GAMES: dict[str, dict[str, Any]] = _games()
+STYLE: dict[str, Any] = CONFIG["style"]

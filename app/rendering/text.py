@@ -1,8 +1,16 @@
 """Fonts and text drawing."""
-from PIL import ImageFont
+from __future__ import annotations
+
+from typing import Union
+
+from PIL import ImageDraw, ImageFont
+
+from ..imaging import Color
+
+Font = Union[ImageFont.FreeTypeFont, ImageFont.ImageFont]
 
 
-def load_font(size, bold=True):
+def load_font(size: int, bold: bool = True) -> Font:
     """The first of the usual fonts of Windows, Linux and macOS that there is."""
     candidates = (["DejaVuSans-Bold.ttf", "arialbd.ttf", "Arial Bold.ttf",
                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -20,16 +28,17 @@ def load_font(size, bold=True):
     return ImageFont.load_default()
 
 
-_fonts = {}
+_fonts: dict[tuple[int, bool], Font] = {}
 
 
-def cached_font(size, bold):
+def cached_font(size: int, bold: bool) -> Font:
     if (size, bold) not in _fonts:
         _fonts[(size, bold)] = load_font(size, bold)
     return _fonts[(size, bold)]
 
 
-def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True, anchor="mm", separator=" "):
+def draw_fitted_text(d: ImageDraw.ImageDraw, cx: float, cy: float, txt: str, max_size: int, max_w: float, max_h: float,
+                     color: str | Color, bold: bool = True, anchor: str = "mm", separator: str = " ") -> None:
     """Draws txt centred on (cx, cy), or starting at cx with anchor "lm", without exceeding max_w x max_h.
     Uses the largest possible size (<= max_size); splits into 2 lines, at a separator, if that allows a bigger size."""
     words = [word for word in txt.split(separator) if word]
@@ -57,6 +66,7 @@ def draw_fitted_text(d, cx, cy, txt, max_size, max_w, max_h, color, bold=True, a
         y += line_h
 
 
-def draw_baseline_text(d, cx, baseline_y, txt, f, color):
+def draw_baseline_text(d: ImageDraw.ImageDraw, cx: float, baseline_y: float, txt: str, f: Font,
+                       color: str | Color) -> None:
     """Text centred horizontally and sitting on baseline_y."""
     d.text((cx, baseline_y), txt, font=f, fill=color, anchor="ms")

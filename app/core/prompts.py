@@ -1,10 +1,12 @@
 """Helpers for the questions asked in the terminal, shared by the modes."""
+from __future__ import annotations
+
 import shutil
 
 YES_NO = {"yes": True, "y": True, "no": False, "n": False}
 
 
-def ask_yes_no(question, default=None):
+def ask_yes_no(question: str, default: bool | None = None) -> bool:
     """Asks until the answer is yes, no, y or n. Enter means default, if there is one."""
     while True:
         typed = input(question).strip().lower()
@@ -15,7 +17,7 @@ def ask_yes_no(question, default=None):
         print("\n  Please type 'yes' or 'no' (or just 'y' or 'n').\n")
 
 
-def in_columns(items, rows=10, fit=False):
+def in_columns(items: list[str], rows: int = 10, fit: bool = False) -> str:
     """Lays the texts out top to bottom in columns of `rows` each.
     fit = make the columns longer when there are too many to fit across the terminal."""
     width = max(len(i) for i in items) + 4

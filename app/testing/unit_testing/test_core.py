@@ -113,3 +113,41 @@ def test_a_removed_run_is_not_active():
     paths.activate(paths.new_run("Gold"))
     os.rmdir(paths.new_run("Gold"))
     assert paths.active_run() is None
+
+
+# ---------- packages, log and downloads ----------
+def test_a_package_counts_only_if_it_is_whole():
+    from app.core import dependencies
+    assert dependencies._installed("pytest", "pytest")
+    assert not dependencies._installed("a-package-that-is-not-there", "nothing")
+    assert not dependencies._installed("pytest", "a_module_that_is_not_there")    # an interrupted installation
+    assert dependencies.ready()             # the tests run with the required packages
+
+
+def test_the_log_is_started_once(monkeypatch, tmp_path):
+    import logging
+
+    from app.core import log
+    monkeypatch.setattr(log, "LOG_FILE", str(tmp_path / "soullocker.log"))
+    try:
+        log.start_log("box")
+        log.start_log("box again")          # e.g. a mode that starts another one in the same program
+        assert sum(isinstance(h, logging.handlers.RotatingFileHandler) for h in log.log.handlers) == 1
+    finally:
+        for handler in list(log.log.handlers):
+            if not isinstance(handler, logging.NullHandler):
+                handler.close()
+                log.log.removeHandler(handler)
+    assert (tmp_path / "soullocker.log").read_text(encoding="utf-8").count("----------") == 1
+
+
+def test_a_download_waits_at_most_30_seconds(monkeypatch):
+    import urllib.request
+    opened = []
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: opened.append((request, timeout)))
+    OPEN("https://pokeapi.co/api/v2/pokemon/onix")
+    (request, timeout), = opened
+    assert timeout == 30 and request.get_header("User-agent") == settings.UA["User-Agent"]
+
+
+OPEN = web._open        # the real one: the tests replace it with a pretend internet

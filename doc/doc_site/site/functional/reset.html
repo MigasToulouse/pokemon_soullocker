@@ -1672,7 +1672,7 @@
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Summary.</strong> Shows the base game, the romhack, the players, the number of pairs and the number of images. If you've put something of yours in the folder of the run, it lists it too.</li>
-<li><strong>History.</strong> Asks if you want to keep the lists and images (Enter = yes) and with what name (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).</li>
+<li><strong>History.</strong> Asks if you want to keep the lists and images (Enter = yes) and with what name, of up to 50 characters (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).</li>
 <li><strong>Downloaded Pokémon.</strong> If there's a <code>shared_sprites</code> folder, asks if you want to delete it too (Enter = no). Every run uses those images: if you keep them, the next run is ready sooner, and if you delete them, they're downloaded again when they're needed.</li>
 <li><strong>Confirmation.</strong> Type <code>reset</code>. Anything else cancels, and nothing has changed until then.</li>
 </ol>
@@ -1690,7 +1690,7 @@
 <li>It also works on a run whose <code>init_run</code> was interrupted, or one whose <code>run_config.json</code> can't be read.</li>
 <li>If the run was the one chosen with <code>init_run</code> or <code>switch_run</code>, <code>.active_run</code> is deleted too, as it would name a run that isn't there. If it names another run, it's left as it is.</li>
 <li>If a file is open in another program, it asks you to close it and tries again.</li>
-<li>If the paths in <code>config.json</code> have been edited so that reset would delete the program or something outside the project, it refuses.</li>
+<li>If the paths in <code>config.json</code> have been edited so that reset would delete the program, its Python (<code>.venv</code>), the history, <code>.git</code>, <code>.claude</code> or something outside the project, it refuses.</li>
 </ul>
 
 

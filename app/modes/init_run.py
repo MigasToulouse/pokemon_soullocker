@@ -9,21 +9,23 @@ First it asks everything, without creating or downloading anything:
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
-5. folders + pokemon_list.xlsx / gym_list.xlsx (existing lists are kept, with a warning)
+5. folders + pokemon_list.xlsx / gym_list.xlsx (always new: the folder of the run is new)
 6. gym leaders and their medals, Elite Four + champion, the game's locations in pokemon_list.xlsx and the leaders in
-   gym_list.xlsx (only in the lists that are new)
+   gym_list.xlsx
 7. every Pokémon sprite up to the chosen generation that isn't in shared_sprites from another run, and the
    drop-down lists with their names in pokemon_list.xlsx
 8. player trainer sprites (always downloaded again)
 9. run_config.json with everything chosen and generated (always written last)"""
+from __future__ import annotations
+
 import os
 from datetime import datetime
 
 from ..core import paths, static
 from ..core.files import rel
-from ..core.naming import game_key, ordinal, pokemon_name, safe_filename
+from ..core.naming import folder_name, game_key, ordinal, pokemon_name, safe_filename
 from ..core.prompts import ask_yes_no, in_columns
-from ..core.settings import GAMES, GENERATIONS, SHARED_FOLDERS, TRAINER_SPRITE
+from ..core.settings import GAMES, GENERATIONS, NAME_LENGTH, SHARED_FOLDERS, TRAINER_SPRITE
 from ..downloads import static_data
 from ..downloads.leaders import download_leaders
 from ..downloads.medals import download_medals
@@ -32,13 +34,13 @@ from ..downloads.trainers import download_trainers
 from ..run import lists, run_config
 
 
-def section(number, title):
+def section(number: int, title: str) -> None:
     """Title of a step, with space around it."""
     print(f"\n\n== {number}. {title} ==\n")
 
 
 # ---------- 1. base game and romhack ----------
-def ask_game():
+def ask_game() -> str:
     """Key of the base game in games.json."""
     names = in_columns([f"- {g['name']}" for g in GAMES.values()])
     print(f"Supported games:\n\n{names}\n")
@@ -50,29 +52,30 @@ def ask_game():
         print(f"\n  '{typed}' isn't one of the supported games. Choose one from the list above.\n")
 
 
-def ask_romhack():
+def ask_romhack() -> str | None:
     """The name of the romhack, or None if the base game is played as it is."""
     while True:
         typed = input("Romhack name (Enter = it's not a romhack): ").strip()
         if typed.lower() in ("", "no", "none"):
             return None
-        if safe_filename(typed):
+        if folder_name(typed):
             return typed
-        print("\n  Please type a name with letters or numbers.\n")
+        print(f"\n  Please type a name with letters or numbers, of up to {NAME_LENGTH} characters.\n")
 
 
-def ask_run_name(title):
+def ask_run_name(title: str) -> str:
     """The name for the folder of the run: the romhack or the base game, unless there's already a run with it."""
     name = safe_filename(title)
     while not name or os.path.exists(paths.new_run(name)):
         if name:
             print(f"\nThere's already a run called {name}. To start it again, cancel with Ctrl+C and use reset first.")
-        name = safe_filename(input("Another name for this run (e.g. " + safe_filename(title) + "_2): "))
+        name = folder_name(input(f"Another name for this run, up to {NAME_LENGTH} characters "
+                                 f"(e.g. {safe_filename(title)[:NAME_LENGTH - 2]}_2): "))
     return name
 
 
 # ---------- 2. generations ----------
-def ask_generations(default):
+def ask_generations(default: int) -> int:
     """Up to which generation the run includes. Enter keeps the default: the
     generation of the Pokémon that can be caught in the game (remakes: the original game's)."""
     print("Which generations does the run include?\n")
@@ -80,7 +83,7 @@ def ask_generations(default):
         print(f"    {gen} - {ordinal(gen)} gen ({total})")
     print()
     while True:
-        typed = input(f"Select a number from {min(GENERATIONS)} to {max(GENERATIONS)} "
+        typed = input(f"Select a number from {min(GENERATIONS)} to {max(GENERATIONS)} "  # noqa: S608 (not SQL)
                       f"(Enter = {default}, the Pokémon in this game): ").strip()
         if not typed:
             return default
@@ -90,7 +93,7 @@ def ask_generations(default):
 
 
 # ---------- 3. rules ----------
-def ask_winners_banned():
+def ask_winners_banned() -> bool:
     print("Optional rule: ban the winners. A pair used against a gym leader can't be used against another one,\n"
           "and box draws it in gold.\n")
     return ask_yes_no("Do you want to play with this rule? (yes / no, Enter = no): ", default=False)
@@ -99,7 +102,7 @@ def ask_winners_banned():
 CAPS = {"max": True, "+": True, "min": False, "-": False}
 
 
-def ask_upper_cap():
+def ask_upper_cap() -> bool:
     """True = the level cap is the highest level among the next leader's Pokémon, False = the lowest."""
     print("The level cap comes from the next leader's Pokémon: their lowest level (min) or their highest (max).\n")
     while True:
@@ -115,7 +118,7 @@ def ask_upper_cap():
 GENDERS = {"boy": "boy", "b": "boy", "girl": "girl", "g": "girl"}
 
 
-def ask_player(n):
+def ask_player(n: int) -> tuple[str, str]:
     while True:
         gender = GENDERS.get(input(f"Player {n} gender (boy / girl, or b / g): ").strip().lower())
         if gender:
@@ -129,28 +132,18 @@ def ask_player(n):
 
 
 # ---------- 5. structure ----------
-def create_structure():
-    """Creates the missing folders and lists. Returns the lists created now."""
+def create_structure() -> None:
+    """Creates the folders (the shared ones may be there from another run) and both lists."""
     for folder in paths.FOLDERS + SHARED_FOLDERS:
         if not os.path.isdir(folder):
             os.makedirs(folder)
             print("Created folder", rel(folder))
     print()
-    return lists.create_lists()
-
-
-# ---------- 6. locations ----------
-def fill_locations(names, new_lists):
-    """Adds the game's locations to pokemon_list.xlsx if it was created in this init_run (an existing list
-    is left alone). The Location column of gym_list.xlsx always starts empty."""
-    if paths.POKEMON_LIST in new_lists:
-        lists.add_locations(paths.POKEMON_LIST, names)
-    else:
-        print(f"{rel(paths.POKEMON_LIST)} isn't new, so no locations were added.")
+    lists.create_lists()
 
 
 # ---------- init_run ----------
-def run():
+def run() -> None:
     section(1, "Base game")
     game = ask_game()
     print()
@@ -183,20 +176,19 @@ def run():
 
     paths.use(run_name)         # from here on, every path is the new run's
     section(5, "Folders and lists")
-    new_lists = create_structure()
+    create_structure()
     paths.activate(paths.RUN)
 
     section(6, "Gym leaders and locations")
     leaders = download_leaders(game)
     download_medals(game)
     print()
-    fill_locations(locations, new_lists)
-    if paths.GYM_LIST in new_lists:
-        lists.add_leaders([leader["name"] for leader in leaders])
+    lists.add_locations(paths.POKEMON_LIST, locations)      # the Location column of gym_list.xlsx starts empty
+    lists.add_leaders([leader["name"] for leader in leaders])
 
     section(7, "Pokémon sprites")
     species = download_all_pokemon(GENERATIONS[generations])
-    if species and paths.POKEMON_LIST in new_lists:
+    if species:
         print()
         lists.add_pokemon_choices([pokemon_name(s) for s in sorted(species)])
 

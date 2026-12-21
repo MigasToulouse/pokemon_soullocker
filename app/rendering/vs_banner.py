@@ -1,4 +1,6 @@
 """The VS banner with the gym leader, drawn under the table in gym mode."""
+from __future__ import annotations
+
 import math
 
 from PIL import Image, ImageDraw
@@ -11,7 +13,7 @@ from .text import load_font
 EMBLEM = MEDAL_SIZE + 70       # diameter of the medal's emblem
 
 
-def medal_emblem(medal):
+def medal_emblem(medal: Image.Image) -> Image.Image:
     """The medal on a dark disc with the same white and yellow outline as the cut."""
     k = 4                       # drawn bigger and scaled down, so the edges are smooth
     size = EMBLEM * k
@@ -29,7 +31,8 @@ def medal_emblem(medal):
     return disc
 
 
-def draw_vs_banner(img, x0, y0, w, h, leader_img, leader_name, number, medal=None):
+def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_img: Image.Image | None, leader_name: str,
+                   number: int | None, medal: Image.Image | None = None) -> None:
     """number = None for the Elite Four. medal = image drawn as an emblem on the cut between both sides, or None."""
     m = 8
     x1, y1 = x0 + w - m, y0 + h - m

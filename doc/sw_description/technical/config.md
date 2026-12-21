@@ -21,5 +21,5 @@ It's split into sections:
 | `downloads` | Download settings, e.g. how many sprites are downloaded in parallel. |
 | `generations` | The total number of Pokémon when a run includes generations 1..N, e.g. `"3": 386`. |
 | `style` | Sizes and colours of the generated images. |
-| `limits` | The maximum team size (6) and the range of the level cap (1 to 100) and the size of the log. |
+| `limits` | The maximum team size (6), the range of the level cap (1 to 100), the size of the log and the length of a name that becomes a folder (50 characters: the romhack, the run and the history). |
 | `location_fixes` | Corrections for misspelled places in the Nuzlocke Tracker data, used when `location_encounters.json` is made again. |

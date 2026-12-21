@@ -12,7 +12,7 @@ If `init_run` says `There's already a run called ...`, type another name for the
 
 | Problem | What happens |
 |---|---|
-| An image can't be downloaded | It's listed, with the reason and where to save one of your own. |
+| An image can't be downloaded | It's listed, with the reason and where to save one of your own. What a site sends that isn't an image (an error page) or is too big to be a real one isn't kept either. |
 | A Pokémon has no image | An empty slot with its name is drawn. |
 | The Pokédex isn't available during `init_run` | There are no drop-down lists, and Pokémon are downloaded when they're first drawn. |
 | An image that comes with the program is missing | The table is drawn without it. If it's a map, only the list of encounters is made. |
@@ -27,8 +27,9 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | `This run wasn't finished` | `init_run` was interrupted: use `reset`, then `init_run`. |
 | `there are several runs` | None is active: choose one with `switch_run`. |
 | `isn't one of them, or it could be several` | `switch_run` doesn't know which run you mean: type its whole name, or use it without a name to see the list. |
-| `run_config.json is not valid` | It's damaged or from an earlier version: `reset`, then `init_run`. |
+| `run_config.json is not valid` | It's damaged, from an earlier version or edited by hand (a game the program doesn't know, an image that isn't a file of the run): `reset`, then `init_run`. |
 | `Can't find ...pokemon_list.xlsx` or `...gym_list.xlsx` | Put the file back, or start again with `reset` and `init_run`. |
+| `can't be read: it isn't an Excel file any more` | The list is damaged, or was saved in another format: restore it from a copy, or save it again from Excel as an Excel workbook (.xlsx). |
 | `has no Pokémon rows` | Write at least one nickname in `pokemon_list.xlsx`. |
 | `doesn't have the 6 rows init_run adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
 | `No pair can be chosen` | Every pair is dead, incomplete or, only with the optional rule that bans the winners, already used. |

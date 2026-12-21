@@ -240,9 +240,198 @@ def fill(pairs=PAIRS):
     wb.save(paths.POKEMON_LIST)
 
 
+def nuzlocke_files():
+    """The files of the Nuzlocke Tracker that downloads/static_data.py reads, made in their format from the data that
+    comes with the program: ({league file: text}, {route file: text}). Games that share a file share its text."""
+    from app.run.run_config import elite_four_name
+    with open(settings.LEADERS_LEVELS, encoding="utf-8") as f:
+        levels = json.load(f)
+    with open(settings.LOCATION_ENCOUNTERS, encoding="utf-8") as f:
+        locations = json.load(f)
+    leagues, routes = {}, {}
+
+    def battle(lines, battle_id, trainer, level):
+        lines += [f"--{battle_id}|{trainer}|", f"onix|{level['min']}|1|Rock Throw", f"geodude|{level['max']}|0|"]
+
+    for key, game in settings.GAMES.items():
+        lines = leagues.setdefault(game["league_file"], ["# battles of the gyms and the league"])
+        for number, gym in enumerate(game["gyms"], 1):
+            battle(lines, number, gym["name"], levels[key][gym["name"]])
+        elite = levels[key][elite_four_name(key)]
+        for number, member in enumerate(game["elite_four"], 1):
+            battle(lines, f"e{number}", member, elite)
+        battle(lines, "c", game["champion"], elite)
+        routes.setdefault(game["route_file"], ["# where Pokémon are found", "--1|Youngster Joey|"]).extend(
+            f"{name}|onix,geodude" for name in locations[key])
+    return ({name: "\n".join(lines) for name, lines in leagues.items()},
+            {name: "\n".join(lines) for name, lines in routes.items()})
+
+
 def files_in(folder):
     return {os.path.relpath(os.path.join(path, name), folder).replace(os.sep, "/")
             for path, _, names in os.walk(folder) for name in names}
+
+
+# ---------- a pretend computer, for the code that starts other programs ----------
+class Process:
+    """A program started with Popen: the program in .venv, running a mode or command."""
+    def __init__(self, code, interrupted):
+        self.code, self.interrupted = code, interrupted
+
+    def wait(self):
+        if self.interrupted:            # the player presses Ctrl+C once while it runs
+            self.interrupted = False
+            raise KeyboardInterrupt
+        return self.code
+
+
+class Computer:
+    """Python, uv, pip, PowerShell and MkDocs answer as the real ones do, from what this computer has, and change it
+    as they would. A test says first what the computer has. started = every command, in order."""
+    SCOPES = ("MachinePolicy", "UserPolicy", "CurrentUser", "LocalMachine")
+
+    def __init__(self, folder):
+        from app.core import environment
+        self.env, self.folder = environment, folder
+        self.uv = "accepted"            # the system's uv: "accepted", "other version" (required-version) or None
+        self.uv_path = os.path.join(folder, "uv.exe")
+        self.own_uv = None              # version of the copy of uv in .venv
+        self.makes_venvs = True         # False: a Python without venv, as Ubuntu without python3-venv
+        self.online = True              # uv and pip can download
+        self.pip = False                # .venv has pip (uv makes it without)
+        self.packages = set()           # installed in .venv
+        self.unusable = set()           # installed, but they can't be imported (an interrupted installation)
+        self.powershells = {}           # name: {scope: policy, "profile": path}
+        self.locked = set()             # PowerShells where Windows doesn't let the user change the policy
+        self.mkdocs_works = True
+        self.program = 0                # exit code of the program started in .venv
+        self.interrupted = False        # Ctrl+C while it runs
+        self.started = []
+
+    # what the computer has
+    def make_venv(self, packages=()):
+        os.makedirs(os.path.dirname(self.env.PYTHON), exist_ok=True)
+        open(self.env.PYTHON, "w").close()
+        self.packages |= set(packages)
+
+    def add_powershell(self, name, policy="Undefined", forced="Undefined"):
+        """policy = the user's own (CurrentUser). forced = set by a company (MachinePolicy)."""
+        self.powershells[name] = {"MachinePolicy": forced, "UserPolicy": "Undefined", "CurrentUser": policy,
+                                  "LocalMachine": "Undefined",
+                                  "profile": os.path.join(self.folder, name, "profile.ps1")}
+
+    def installed(self, package, module):
+        return package in self.packages - self.unusable
+
+    def which(self, name, *args, **kwargs):
+        if name == "uv":
+            return self.uv_path if self.uv else None
+        return name if name in self.powershells else None
+
+    # the programs
+    def run(self, command, **options):
+        command = [str(part) for part in command]
+        self.started.append(command)
+        program, args = command[0], command[1:]
+        if program == self.env.PYTHON:
+            return self._python(args)
+        if program in (self.uv_path, self.env.OWN_UV):
+            return self._uv(program, args, options)
+        if program == sys.executable and args[:2] == ["-m", "venv"]:
+            return self._new_venv()
+        if program == sys.executable and args[:2] == ["-m", "mkdocs"]:
+            return self._mkdocs(options)
+        if program in self.powershells:
+            return self._powershell(program, args[-1])
+        raise FileNotFoundError(2, "The system cannot find the file specified", program)
+
+    def popen(self, command, **options):
+        self.started.append([str(part) for part in command])
+        if not os.path.exists(command[0]):
+            raise FileNotFoundError(2, "The system cannot find the file specified", command[0])
+        return Process(self.program, self.interrupted)
+
+    @staticmethod
+    def _done(command, code=0, out=""):
+        return subprocess.CompletedProcess(command, code, out, "")
+
+    def _python(self, args):
+        if not os.path.exists(self.env.PYTHON):           # .venv isn't there, or its Python was removed
+            raise FileNotFoundError(2, "The system cannot find the file specified", self.env.PYTHON)
+        if args == ["-c", ""]:
+            return self._done(args)
+        if args[0] == "-c":                                 # whether the required packages are there
+            return self._done(args, 0 if all(self.installed(p, m) for p, m in settings.REQUIRED_DEPENDENCIES.items())
+                              else 1)
+        if args[:3] == ["-m", "pip", "--version"]:
+            return self._done(args, 0 if self.pip else 1)
+        if args == ["-m", "ensurepip"]:
+            self.pip = True
+            return self._done(args)
+        if args[:3] == ["-m", "pip", "install"] and self.pip and self.online:
+            open(self.env.OWN_UV, "w").close()
+            self.own_uv = args[-1].split("==")[1]
+            return self._done(args)
+        return self._done(args, 1)
+
+    def _uv(self, program, args, options):
+        if program == self.env.OWN_UV and not os.path.exists(program):
+            raise FileNotFoundError(2, "The system cannot find the file specified", program)
+        if args == ["--version"]:
+            return self._done(args, out=f"uv {self.own_uv} (0f1e2d3 2026-01-01)\n")
+        if args == ["cache", "dir"]:                       # fails if required-version doesn't accept it
+            return self._done(args, 0 if program == self.env.OWN_UV or self.uv == "accepted" else 2)
+        if args[0] == "venv":
+            return self._new_venv()
+        if args[0] == "sync":
+            assert options["env"]["UV_PROJECT_ENVIRONMENT"] == self.env.VENV, "uv would install outside .venv"
+            if not self.online:
+                return self._done(args, 1)
+            groups = {"optional": settings.OPTIONAL_DEPENDENCIES, "docs": settings.DOCS_DEPENDENCIES}
+            self.packages |= set(settings.REQUIRED_DEPENDENCIES)
+            self.packages |= {p for i, a in enumerate(args) if a == "--group" for p in groups[args[i + 1]]}
+            return self._done(args)
+        return self._done(args, 2)
+
+    def _new_venv(self):
+        if not self.makes_venvs:
+            os.makedirs(self.env.VENV, exist_ok=True)       # it's left half made
+            return self._done([], 1)
+        self.make_venv()
+        return self._done([])
+
+    def _mkdocs(self, options):
+        if "mkdocs" not in self.packages or not self.mkdocs_works:
+            return self._done([], 1)
+        assert options["env"].get("NO_MKDOCS_2_WARNING") == "1"
+        os.makedirs(os.path.join(options["cwd"], "site"), exist_ok=True)
+        open(os.path.join(options["cwd"], "site", "index.html"), "w").close()
+        return self._done([])
+
+    def _powershell(self, name, command):
+        shell = self.powershells[name]
+        if "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser" in command:
+            if name not in self.locked:
+                shell["CurrentUser"] = "RemoteSigned"
+            return self._done([])
+        if "Get-ExecutionPolicy" in command:
+            effective = next((shell[s] for s in self.SCOPES if shell[s] != "Undefined"), "Restricted")
+            return self._done([], out="\n".join([effective] + [shell[s] for s in self.SCOPES]) + "\n")
+        if "$PROFILE.CurrentUserAllHosts" in command:
+            return self._done([], out=shell["profile"] + "\n")
+        return self._done([], 1)
+
+
+@pytest.fixture
+def computer(monkeypatch, tmp_path):
+    """A pretend computer (Computer) for the code that starts other programs. Without .venv to begin with."""
+    from app.core import dependencies
+    pretend = Computer(str(tmp_path))
+    monkeypatch.setattr(subprocess, "run", pretend.run)
+    monkeypatch.setattr(subprocess, "Popen", pretend.popen)
+    monkeypatch.setattr(shutil, "which", pretend.which)
+    monkeypatch.setattr(dependencies, "_installed", pretend.installed)
+    return pretend
 
 
 # ---------- reports ----------

@@ -1,0 +1,144 @@
+"""What is downloaded, function by function: Pokémon, trainers, leaders, medals and the data files of the games.
+The internet is the pretend one of the internet fixture."""
+import json
+import os
+
+import pytest
+from conftest import nuzlocke_files
+from PIL import Image
+
+from app.core import paths, settings
+from app.downloads import leaders, medals, pokemon, static_data, trainers
+
+
+@pytest.fixture
+def run_folders():
+    paths.use("Test")
+    for folder in paths.FOLDERS:
+        os.makedirs(folder)
+
+
+def committed(path):
+    with open(path, encoding="utf-8") as f:
+        return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+
+
+# ---------- Pokémon ----------
+def test_download_all_pokemon_saves_their_sprites_and_numbers(internet, capsys):
+    assert pokemon.download_all_pokemon(3) == ["pokemon-1", "pokemon-2", "pokemon-3"]
+    assert sorted(os.listdir(settings.POKEMON_SPRITES)) == ["pokedex.json", "pokemon-1.png", "pokemon-2.png",
+                                                             "pokemon-3.png"]
+    with open(settings.POKEDEX, encoding="utf-8") as f:
+        assert json.load(f) == {"pokemon-1": 1, "pokemon-2": 2, "pokemon-3": 3}
+    assert "Pokémon sprites: 3/3 downloaded" in capsys.readouterr().out
+
+
+def test_download_all_pokemon_keeps_the_ones_already_there(internet):
+    pokemon.download_all_pokemon(2)
+    before = len(internet)
+    pokemon.download_all_pokemon(3)
+    assert len(internet) - before == 2          # the Pokédex and the one new sprite
+
+
+# ---------- trainers ----------
+def test_download_trainers_saves_each_image_once(internet, run_folders, capsys):
+    players = [{"name": "Ana", "gender": "girl", "image": "trainer_emerald_girl.png"},
+               {"name": "Bea", "gender": "girl", "image": "trainer_emerald_girl.png"}]
+    trainers.download_trainers("emerald", players, paths.TRAINER_SPRITES)
+    assert os.listdir(paths.TRAINER_SPRITES) == ["trainer_emerald_girl.png"]
+    assert "Trainer sprites: 1/1 downloaded" in capsys.readouterr().out
+    assert [url for url in internet if url.endswith(".png")] == [settings.SHOWDOWN_TRAINER_URL.format("may-gen3")]
+
+
+def test_report_sprites_names_each_trainer_once(capsys):
+    trainers.report_sprites(["Tate", "Liza", "Tate"])
+    assert capsys.readouterr().out == "No 3D render found, so a sprite is used for: Tate, Liza\n"
+    trainers.report_sprites([])
+    assert not capsys.readouterr().out
+
+
+# ---------- leaders and medals ----------
+def test_gym_entries_have_the_sprites_of_each_gym():
+    entries = leaders.gym_entries("black")
+    assert entries[0] == (1, "Cilan, Chili & Cress", ["Cilan", "Chili", "Cress"])
+    assert entries[1][2] == [entries[1][1]]                     # one leader: its own name
+    assert [number for number, _, _ in entries] == list(range(1, 9))
+
+
+def test_elite_four_path_is_in_the_leaders_folder(run_folders):
+    assert leaders.elite_four_path() == os.path.join(paths.LEADER_SPRITES, settings.ELITE_FOUR_SPRITE)
+
+
+def test_download_group_gives_each_image_and_leaves_no_temporary_file(internet, run_folders):
+    from app.core.progress import Progress
+    progress, sprites = Progress("Gym leaders", 2), []
+    dest = leaders.leader_path(7, "Tate & Liza")
+    images = leaders._download_group("emerald", ["Tate", "Liza"], dest, "gym 7", progress, sprites)
+    assert list(images) == ["Tate", "Liza"] and all(isinstance(im, Image.Image) for im in images.values())
+    assert progress.ok == 2 and not sprites and not os.listdir(paths.LEADER_SPRITES)
+
+
+def test_download_leaders_gives_them_in_the_order_they_are_fought(internet, run_folders):
+    fought = leaders.download_leaders("crystal")
+    names = [leader["name"] for leader in fought]
+    johto = [gym["name"] for gym in settings.GAMES["crystal"]["gyms"]]
+    assert names == johto[:8] + ["Elite Four"] + johto[8:]          # the Elite Four comes before Kanto
+    elite = fought[8]
+    assert elite["number"] is None and elite["members"] == settings.GAMES["crystal"]["elite_four"]
+    assert all(os.path.exists(os.path.join(paths.LEADER_SPRITES, leader["image"])) for leader in fought)
+
+
+def test_download_medals_saves_one_per_gym(internet, run_folders, capsys):
+    medals.download_medals("emerald")
+    assert len(os.listdir(paths.MEDAL_SPRITES)) == 8
+    assert "Medals: 8/8 downloaded" in capsys.readouterr().out
+
+
+# ---------- the data files of the games ----------
+@pytest.mark.parametrize("name, trainer, same", [
+    ("Hala", "Island Kahuna Hala", True), ("Erika", "Erica", True), ("Cilan", "Chili, Cress or Cilan", True),
+    ("Tate & Liza", "Tate and Liza", True), ("Brock", "Misty", False), ("", "Brock", False)])
+def test_same_trainer_accepts_the_ways_the_files_write_names(name, trainer, same):
+    assert static_data._same_trainer(name, trainer) is same
+
+
+def test_game_levels_are_the_lowest_and_highest_of_each_leader():
+    leagues, _ = nuzlocke_files()
+    levels = static_data.game_levels("emerald", leagues[settings.GAMES["emerald"]["league_file"]])
+    assert levels == committed(settings.LEADERS_LEVELS)["emerald"]
+
+
+def test_dump_keeps_the_letters():
+    assert static_data._dump("Pokémon") == '"Pokémon"'
+
+
+def test_write_makes_the_whole_file_at_once(tmp_path, capsys):
+    path = tmp_path / "data" / "levels.json"
+    static_data._write(str(path), "What this is", ['  "red": {}'])
+    assert json.loads(path.read_text(encoding="utf-8")) == {"_comment": "What this is", "red": {}}
+    assert not (tmp_path / "data" / "levels.json.tmp").exists() and "Created" in capsys.readouterr().out
+
+
+def test_fetch_downloads_a_shared_file_once(internet):
+    leagues, _ = nuzlocke_files()
+    for name, text in leagues.items():
+        internet.answers[settings.LEAGUES_URL.format(name)] = text.encode()
+    texts = static_data._fetch(settings.LEAGUES_URL, "league_file")
+    assert set(texts) == set(settings.GAMES)
+    assert texts["red"] == texts["blue"] and len(internet) == len(leagues)
+
+
+@pytest.mark.parametrize("create, url, files, path", [
+    (static_data.create_levels, settings.LEAGUES_URL, 0, "LEADERS_LEVELS"),
+    (static_data.create_locations, settings.ROUTES_URL, 1, "LOCATION_ENCOUNTERS")], ids=["levels", "locations"])
+def test_create_makes_the_file_of_every_game(internet, monkeypatch, tmp_path, create, url, files, path):
+    for name, text in nuzlocke_files()[files].items():
+        internet.answers[url.format(name)] = text.encode()
+    monkeypatch.setattr(static_data, path, str(tmp_path / "made.json"))
+    create()
+    assert committed(str(tmp_path / "made.json")) == committed(getattr(settings, path))
+
+
+def test_restore_missing_leaves_the_files_that_are_there(internet):
+    static_data.restore_missing()
+    assert not internet

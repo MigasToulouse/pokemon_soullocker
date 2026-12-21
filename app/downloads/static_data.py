@@ -1,11 +1,14 @@
 """Rebuilds the data files in app/static/data when they're missing: leaders_levels.json and
 location_encounters.json, for every game, from the Nuzlocke Tracker data. They come with the program, so
 this is only a fallback for init_run. Changes here must keep giving the same files as the ones in the repository."""
+from __future__ import annotations
+
 import json
 import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from typing import Any
 
 from ..core.files import rel
 from ..core.settings import (
@@ -35,7 +38,7 @@ ELITE_ID = re.compile(r"e\d[abn]?|c\d?|ca|cn|ec")       # members, then the cham
 
 
 # ---------- locations ----------
-def parse_locations(text):
+def parse_locations(text: str) -> list[str]:
     """Each line is "Location|encounter1,encounter2,..." (wild, gift and trade Pokémon). "--" lines are
     battles and "#" lines are comments. Locations without any Pokémon are skipped, and
     known misspellings corrected."""
@@ -51,7 +54,7 @@ def parse_locations(text):
 
 
 # ---------- levels ----------
-def parse_battles(text):
+def parse_battles(text: str) -> list[tuple[str, str, list[int]]]:
     """[(id, trainer, levels)]. A battle is a line "--id|Trainer|..." and then one "pokemon|level|..." per Pokémon."""
     battles = []
     for line in text.splitlines():
@@ -63,14 +66,14 @@ def parse_battles(text):
     return battles
 
 
-def _same_trainer(name, trainer):
+def _same_trainer(name: str, trainer: str) -> bool:
     """The files write some names differently:
     'Island Kahuna Hala', 'Champion Leon', 'Erica', 'Chili, Cress or Cilan'."""
     words = [set(re.findall(r"\w+", n.lower().replace("erica", "erika"))) - {"or"} for n in (name, trainer)]
     return bool(words[0]) and words[0] <= words[1]
 
 
-def game_levels(game, text):
+def game_levels(game: str, text: str) -> dict[str, dict[str, int]]:
     """{leader: {"min", "max"}} of a game, in the order of its gyms and then the Elite Four."""
     data = GAMES[game]
     battles = parse_battles(text)
@@ -94,11 +97,11 @@ def game_levels(game, text):
 
 
 # ---------- files ----------
-def _dump(value):
+def _dump(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def _write(path, comment, entries):
+def _write(path: str, comment: str, entries: list[str]) -> None:
     """Writes the file in one go, so it's never left half made."""
     body = ",\n".join([f'  "_comment": {_dump(comment)}'] + entries)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -108,7 +111,7 @@ def _write(path, comment, entries):
     print("Created", rel(path))
 
 
-def _fetch(url, key):
+def _fetch(url: str, key: str) -> dict[str, str]:
     """{game: text of its file}. Games that share a file download it once."""
     files = sorted({data[key] for data in GAMES.values()})
     with ThreadPoolExecutor(POKEMON_THREADS) as pool:
@@ -116,7 +119,7 @@ def _fetch(url, key):
     return {game: texts[data[key]] for game, data in GAMES.items()}
 
 
-def create_levels():
+def create_levels() -> None:
     """Makes leaders_levels.json again, for every game."""
     entries = []
     for game, text in _fetch(LEAGUES_URL, "league_file").items():
@@ -125,7 +128,7 @@ def create_levels():
     _write(LEADERS_LEVELS, LEVELS_COMMENT, entries)
 
 
-def create_locations():
+def create_locations() -> None:
     """Makes location_encounters.json again, for every game."""
     entries = []
     for game, text in _fetch(ROUTES_URL, "route_file").items():
@@ -136,7 +139,7 @@ def create_locations():
     _write(LOCATION_ENCOUNTERS, LOCATIONS_COMMENT, entries)
 
 
-def restore_missing():
+def restore_missing() -> None:
     """Creates the data files that are missing. Existing ones are never changed. Stops if one can't be made."""
     for path, create in ((LEADERS_LEVELS, create_levels), (LOCATION_ENCOUNTERS, create_locations)):
         if os.path.exists(path):

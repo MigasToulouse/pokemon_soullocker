@@ -1,5 +1,7 @@
 """build_docsite: builds the website of the documentation with MkDocs, in doc/doc_site/site.
 Its settings are in doc/doc_site/mkdocs.yml, and documentation.html opens it."""
+from __future__ import annotations
+
 import os
 import subprocess
 import sys
@@ -8,7 +10,7 @@ from ..core.files import rel
 from ..core.settings import DOC_SITE
 
 
-def run():
+def run() -> None:
     if not os.path.isfile(os.path.join(DOC_SITE, "mkdocs.yml")):
         sys.exit(f"Can't find {rel(DOC_SITE)}. It comes with the program: restore it from the repository.")
     print("Building the website of the documentation...", flush=True)

@@ -1747,10 +1747,9 @@
 
 <h1 id="todo-list">ToDo List<a class="headerlink" href="#todo-list" title="Permanent link">&para;</a></h1>
 <ul>
-<li>Fix the findings of the tests and raise their coverage to 100%: see the summary, <code>app/testing/reports/index.html</code></li>
 <li>Elite four team full description by reading images</li>
 <li>Run statistics</li>
-<li>Testing tools, from the <a href="#plan">plan</a>: Ruff's security rules, GitHub Actions and Pyright. Check for dead code with Vulture</li>
+<li>Pyright and GitHub Actions, from the <a href="#plan">plan</a></li>
 <li>Improve efficiency</li>
 <li>Start front-end</li>
 <li>Best moments, based on videos.</li>
@@ -1767,13 +1766,14 @@
 <h3 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h3>
 <p>Only the tools that find problems the others can't. Each step is useful by itself:</p>
 <ol>
-<li><strong>Ruff</strong>, already in use: add its security rules (<code>S</code>), which make Bandit unnecessary.</li>
+<li><strong>Ruff:</strong> done, with its security rules (<code>S</code>), which make Bandit unnecessary.</li>
 <li><strong>pytest:</strong> done. Four types of test, with reports and coverage, in <code>app/testing</code> (see <code>setup/tests.md</code>).</li>
 <li><strong>GitHub Actions:</strong> run everything on each push, also on Linux and macOS, where the program hasn't been tested.</li>
-<li><strong>Pyright:</strong> start with its <code>basic</code> level, and add type hints one folder at a time, starting with <code>core/</code>.</li>
+<li><strong>Pyright:</strong> start with its <code>basic</code> level. The type hints are already in every function, checked by Ruff (<code>ANN</code>, <code>FA</code>).</li>
 </ol>
 <ul>
-<li><strong>Now and then:</strong> Vulture before a big change, and pip-audit.</li>
+<li><strong>Vulture:</strong> done, it finds dead code.</li>
+<li><strong>Now and then:</strong> pip-audit.</li>
 <li><strong>Not needed:</strong> a formatter, which would rewrite almost every file, and pre-commit, as GitHub Actions does its job.</li>
 </ul>
 <h3 id="tools-to-choose-from">Tools to choose from<a class="headerlink" href="#tools-to-choose-from" title="Permanent link">&para;</a></h3>
@@ -1822,14 +1822,14 @@
 <td>Finds risky code, or packages with known problems</td>
 <td>Bandit (Ruff has many of its rules), pip-audit</td>
 <td>Semgrep, CodeQL</td>
-<td>No</td>
+<td>Ruff's <code>S</code> rules</td>
 </tr>
 <tr>
 <td>Dead code</td>
 <td>Finds functions nobody uses</td>
 <td>Vulture</td>
 <td></td>
-<td>No</td>
+<td>Vulture</td>
 </tr>
 <tr>
 <td>Automation</td>
@@ -1863,7 +1863,7 @@
 <tr>
 <td>PEP 484</td>
 <td>Type hints</td>
-<td>No</td>
+<td>Yes, in every function</td>
 </tr>
 <tr>
 <td>PEP 621</td>

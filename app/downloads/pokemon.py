@@ -3,15 +3,19 @@ cached in pokedex.json, and the greyscale sprites of dead Pokémon (shared_sprit
 Every run uses the same ones, and reset keeps them.
 Single downloads raise an exception saying why they failed; the batch functions report their
 progress on one line and list the failures at the end, without stopping."""
+from __future__ import annotations
+
 import json
 import os
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from typing import Callable, Iterable, Tuple
 
 from PIL import Image
 
 from ..core.files import save_whole
+from ..core.log import log
 from ..core.naming import slug
 from ..core.progress import Progress
 from ..core.settings import (
@@ -28,27 +32,29 @@ from ..core.settings import (
     WINNER_SPRITES,
 )
 from ..core.web import download_url, get_json
-from ..imaging import gold_scale, greyscale
+from ..imaging import check_image, gold_scale, greyscale
+
+Job = Tuple[str, Callable[[], object]]      # (name shown, what downloads it)
 
 _pokedex_lock = threading.Lock()
 
 
-def _load_pokedex():
+def _load_pokedex() -> dict[str, int]:
     if os.path.exists(POKEDEX):
         with open(POKEDEX, encoding="utf-8") as f:
             return json.load(f)
     return {}
 
 
-def _save_pokedex(pokedex):
-    def save(path):
+def _save_pokedex(pokedex: dict[str, int]) -> None:
+    def save(path: str) -> None:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(pokedex, f, indent=1)
 
     save_whole(POKEDEX, save)
 
 
-def pokemon_id(base):
+def pokemon_id(base: str) -> int:
     """Pokédex (or form) id of a Pokémon name, from pokedex.json or else PokeAPI (then cached)."""
     key = slug(base)
     with _pokedex_lock:
@@ -65,29 +71,33 @@ def pokemon_id(base):
     return pid
 
 
-def sprite_path(base, shiny=False):
+def sprite_path(base: str, shiny: bool = False) -> str:
     """Where the sprite of a Pokémon is saved."""
     if shiny:
         return os.path.join(SHINY_SPRITES, f"{slug(base)}_shiny.png")
     return os.path.join(POKEMON_SPRITES, f"{slug(base)}.png")
 
 
-def download_pokemon_sprite(pid, dest, shiny=False):
-    """Tries each source in POKEMON_SPRITE_URLS (HOME render first)."""
+def download_pokemon_sprite(pid: int, dest: str, shiny: bool = False) -> None:
+    """Tries each source in POKEMON_SPRITE_URLS (HOME render first). What isn't an image (an error page, or one made
+    to fill the memory when opened) is removed, and the next source is tried."""
     for url in POKEMON_SPRITE_URLS:
         try:
             download_url(url.format(id=pid, shiny="shiny/" if shiny else ""), dest)
+            check_image(dest)
             return
-        except Exception:
-            continue
+        except Exception as e:
+            log.debug("Trying the next source of #%s: %s", pid, e)
+            if os.path.exists(dest):
+                os.remove(dest)
     raise RuntimeError(f"no {'shiny ' if shiny else ''}sprite found for #{pid}")
 
 
-def _download_sprites(items, label, already=0):
+def _download_sprites(items: list[Job], label: str, already: int = 0) -> None:
     """items = [(shown name, job)] where job() downloads one sprite or raises. Runs them in parallel."""
     progress = Progress(label, already + len(items), done=already)
 
-    def run(item):
+    def run(item: Job) -> None:
         name, job = item
         try:
             job()
@@ -100,7 +110,7 @@ def _download_sprites(items, label, already=0):
     progress.finish()
 
 
-def download_all_pokemon(total):
+def download_all_pokemon(total: int) -> list[str]:
     """Downloads the sprites of Pokédex #1..total (the ones already there are kept) and
     writes their names and numbers to pokedex.json. Returns the names ([] if the Pokédex wasn't available)."""
     os.makedirs(POKEMON_SPRITES, exist_ok=True)
@@ -123,7 +133,7 @@ def download_all_pokemon(total):
     return [s["name"] for s in species]
 
 
-def prefetch_sprites(names):
+def prefetch_sprites(names: Iterable[str]) -> None:
     """Downloads the missing sprites of these list names ("*" at the end = shiny). Silent if none is missing."""
     missing = {}
     for name in names:
@@ -140,14 +150,14 @@ def prefetch_sprites(names):
     _download_sprites(jobs, "Pokémon sprites")
 
 
-def get_sprite(name):
+def get_sprite(name: str) -> Image.Image | None:
     """Sprite of a Pokémon name from the list ("*" at the end = shiny), or None if it isn't there
     (download it first with prefetch_sprites)."""
     path = sprite_path(name.rstrip("*"), name.endswith("*"))
     return Image.open(path).convert("RGBA") if os.path.exists(path) else None
 
 
-def _recoloured_sprite(name, path, effect):
+def _recoloured_sprite(name: str, path: str, effect: Callable[[Image.Image], Image.Image]) -> Image.Image | None:
     """get_sprite(name) with effect applied. It's made the first time and kept in path."""
     if not os.path.exists(path):
         sprite = get_sprite(name)
@@ -158,16 +168,16 @@ def _recoloured_sprite(name, path, effect):
     return Image.open(path).convert("RGBA")
 
 
-def _file_name(name):
+def _file_name(name: str) -> str:
     return os.path.basename(sprite_path(name.rstrip("*"), name.endswith("*")))
 
 
-def get_dead_sprite(name):
+def get_dead_sprite(name: str) -> Image.Image | None:
     """Greyscale version of get_sprite(name), kept in shared_sprites/cemetery."""
     return _recoloured_sprite(name, os.path.join(CEMETERY_SPRITES, _file_name(name)), greyscale)
 
 
-def get_winner_sprite(name):
+def get_winner_sprite(name: str) -> Image.Image | None:
     """Golden version of get_sprite(name), kept in shared_sprites/winners."""
     file_name = WINNER_SPRITE.format(name=os.path.splitext(_file_name(name))[0])
     tones = [tuple(tone) for tone in STYLE["colors"]["gold_scale"]]

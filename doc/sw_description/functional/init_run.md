@@ -35,7 +35,7 @@ flowchart TD
 | # | Question | Answers | Enter |
 |---|---|---|---|
 | 1 | Which is the base game? | The name in any usual form: `Emerald`, `pokemon emerald`, `omega ruby` | Asks again |
-| 1 | What's the romhack's name? | Any name with letters or numbers | It's not a romhack: the base game is played as it is |
+| 1 | What's the romhack's name? | Any name with letters or numbers, of up to 50 characters | It's not a romhack: the base game is played as it is |
 | 2 | Up to which generation? | 1 to 9 | The generation of the Pokémon that can be caught in the game. Remakes use the original's: FireRed is 1. |
 | 3 | Do you want the optional rule that bans the winners? | `yes` / `no`, `y` / `n` | No |
 | 3 | Is the level cap each leader's lowest or highest level? | `min` / `max`, `-` / `+` | `max` |

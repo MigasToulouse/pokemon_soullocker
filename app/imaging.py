@@ -1,15 +1,31 @@
 """Generic image operations: background removal, cropping and scaling."""
+from __future__ import annotations
+
 from collections import deque
 from math import cos, radians, sin
+from typing import Tuple
 
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 from .core.log import log
 
+Color = Tuple[int, ...]                             # RGB or RGBA
+Point = Tuple[float, float]
+Placed = Tuple[Tuple[int, int], Tuple[int, int]]    # (size, top left corner)
+
 _rembg_session = None
 
 
-def remove_background_ai(im):
+def check_image(path: str) -> None:
+    """Raises if the downloaded file isn't an image (an error page, for example) or is too big to be a real one: an
+    image made to fill the memory when it's opened (a decompression bomb)."""
+    with Image.open(path) as im:            # Pillow itself refuses one more than twice the size
+        if im.width * im.height > Image.MAX_IMAGE_PIXELS:
+            raise ValueError(f"{im.width}x{im.height} pixels is too big for an image of the program")
+        im.verify()
+
+
+def remove_background_ai(im: Image.Image) -> Image.Image | None:
     """Background removal with the rembg AI model, if it's installed (install_dependencies offers it).
     Returns None if rembg isn't available."""
     global _rembg_session
@@ -28,7 +44,7 @@ def remove_background_ai(im):
         return None
 
 
-def remove_background(im, tolerance=10):
+def remove_background(im: Image.Image, tolerance: int = 10) -> Image.Image:
     """Makes the background transparent.
 
     Images whose border is already transparent are returned as they are. Otherwise the rembg
@@ -59,7 +75,7 @@ def remove_background(im, tolerance=10):
     picks = [px[p] for p in border if (px[p][0] // 16, px[p][1] // 16, px[p][2] // 16) == q]
     bg = tuple(sum(c[i] for c in picks) // len(picks) for i in range(3))
 
-    def diff(c):
+    def diff(c: Color) -> int:
         return max(abs(c[0] - bg[0]), abs(c[1] - bg[1]), abs(c[2] - bg[2]))
 
     removed = bytearray(w * h)
@@ -101,18 +117,18 @@ def remove_background(im, tolerance=10):
     return im
 
 
-def trim(im):
+def trim(im: Image.Image) -> Image.Image:
     """Without the transparent margins."""
     bbox = im.getchannel("A").getbbox()
     return im.crop(bbox) if bbox else im
 
 
-def greyscale(im):
+def greyscale(im: Image.Image) -> Image.Image:
     """Greyscale version that keeps the transparency."""
     return im.convert("RGBA").convert("LA").convert("RGBA")
 
 
-def gold_scale(im, dark, middle, light):
+def gold_scale(im: Image.Image, dark: Color, middle: Color, light: Color) -> Image.Image:
     """Version in shades of gold that keeps the transparency. The tones are RGB colours."""
     im = im.convert("RGBA")
     gold = ImageOps.colorize(im.convert("L"), dark, light, mid=middle).convert("RGBA")
@@ -120,14 +136,14 @@ def gold_scale(im, dark, middle, light):
     return gold
 
 
-def fit(im, max_w, max_h):
+def fit(im: Image.Image, max_w: int, max_h: int) -> Image.Image:
     """As big as it fits in that space, without its transparent margins or changing its proportions."""
     im = trim(im)
     scale = min(max_w / im.width, max_h / im.height)
     return im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
 
 
-def fit_sprite(im, max_w, max_h):
+def fit_sprite(im: Image.Image, max_w: int, max_h: int) -> Image.Image:
     """Like fit(), but small pixel-art images are scaled by whole steps so they stay sharp."""
     im = trim(im)
     if im.width * 2 <= max_w and im.height * 2 <= max_h:
@@ -136,7 +152,7 @@ def fit_sprite(im, max_w, max_h):
     return fit(im, max_w, max_h)
 
 
-def compose_row(images, height, gap=20):
+def compose_row(images: list[Image.Image], height: int, gap: int = 20) -> Image.Image:
     """Puts the images side by side on a transparent canvas, all scaled to the same height."""
     parts = []
     for im in images:
@@ -151,7 +167,7 @@ def compose_row(images, height, gap=20):
     return canvas
 
 
-def vertical_gradient(w, h, top, bottom):
+def vertical_gradient(w: int, h: int, top: Color, bottom: Color) -> Image.Image:
     g = Image.new("RGBA", (1, h))
     for y in range(h):
         t = y / max(1, h - 1)
@@ -160,14 +176,14 @@ def vertical_gradient(w, h, top, bottom):
 
 
 # ---------- inside a circle (VS banner) ----------
-def _largest_inside(im, area, spots, max_h):
+def _largest_inside(im: Image.Image, area: Image.Image, spots: list[Point], max_h: float) -> Placed | None:
     """(size, top left corner) of im as big as possible (up to max_h high) with every visible pixel inside
     area (a mask) and its middle at one of spots, the first ones preferred. Worked out by trying."""
     alpha = im.getchannel("A").point(lambda a: 255 if a > 60 else 0)
     outside = ImageChops.invert(area)
     x0, y0, x1, y1 = area.getbbox()
 
-    def place(scale):
+    def place(scale: float) -> Placed | None:
         size = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
         shape = alpha.resize(size, Image.BILINEAR).point(lambda a: 255 if a > 60 else 0)
         for cx, cy in spots:
@@ -189,7 +205,7 @@ def _largest_inside(im, area, spots, max_h):
     return best
 
 
-def fit_in_circle(im, diameter, whole=False):
+def fit_in_circle(im: Image.Image, diameter: int, whole: bool = False) -> Image.Image:
     """Transparent square of that diameter with im as big as possible and no visible pixel outside the circle.
     It's moved a little off the centre if that lets it be bigger. whole = im is already drawn for the circle
     (the Elite Four's wheel): it's only resized, unless it crosses it."""
@@ -227,7 +243,7 @@ WHEEL_LINE = 3.6            # their width
 WHEEL_OUTLINE = 0.8         # width of their black outline
 
 
-def _zigzag(middle, angle, start, end):
+def _zigzag(middle: float, angle: float, start: float, end: float) -> list[Point]:
     """Points of a zigzag line from radius start to end, like the cut of the VS banner."""
     along, across = (cos(radians(angle)), sin(radians(angle))), (-sin(radians(angle)), cos(radians(angle)))
     points = []
@@ -239,7 +255,8 @@ def _zigzag(middle, angle, start, end):
     return points
 
 
-def compose_wheel(images, centre, size, line, edge, fill):
+def compose_wheel(images: list[Image.Image], centre: Image.Image | None, size: int, line: Color, edge: Color,
+                  fill: list[Color]) -> Image.Image:
     """Square image of a wheel: centre in the inner circle and the images around it, each in an equal sector,
     clockwise from the top, with zigzag lines between them. line and edge = colours of the lines and of
     their outline. fill = colours at the top and bottom of the inner circle. The outer circle isn't drawn:
@@ -249,10 +266,10 @@ def compose_wheel(images, centre, size, line, edge, fill):
     count = max(1, len(images))
     gap = 5                                 # space between the sprites and the centre circle
 
-    def point(angle, radius):
+    def point(angle: float, radius: float) -> Point:
         return r + radius * cos(radians(angle)), r + radius * sin(radians(angle))
 
-    def disc(draw, radius, fill):
+    def disc(draw: ImageDraw.ImageDraw, radius: float, fill: int) -> None:
         draw.ellipse((r - radius, r - radius, r + radius, r + radius), fill=fill)
 
     cuts = [-90 + (n + 0.5) * 360 / count for n in range(count)] if count > 1 else []

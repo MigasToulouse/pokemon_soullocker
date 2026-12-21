@@ -1,9 +1,8 @@
 # ToDo List
 
-- Fix the findings of the tests and raise their coverage to 100%: see the summary, `app/testing/reports/index.html`
 - Elite four team full description by reading images
 - Run statistics
-- Testing tools, from the [plan](#plan): Ruff's security rules, GitHub Actions and Pyright. Check for dead code with Vulture
+- Pyright and GitHub Actions, from the [plan](#plan)
 - Improve efficiency
 - Start front-end
 - Best moments, based on videos.
@@ -23,12 +22,13 @@
 
 Only the tools that find problems the others can't. Each step is useful by itself:
 
-1. **Ruff**, already in use: add its security rules (`S`), which make Bandit unnecessary.
+1. **Ruff:** done, with its security rules (`S`), which make Bandit unnecessary.
 2. **pytest:** done. Four types of test, with reports and coverage, in `app/testing` (see `setup/tests.md`).
 3. **GitHub Actions:** run everything on each push, also on Linux and macOS, where the program hasn't been tested.
-4. **Pyright:** start with its `basic` level, and add type hints one folder at a time, starting with `core/`.
+4. **Pyright:** start with its `basic` level. The type hints are already in every function, checked by Ruff (`ANN`, `FA`).
 
-- **Now and then:** Vulture before a big change, and pip-audit.
+- **Vulture:** done, it finds dead code.
+- **Now and then:** pip-audit.
 - **Not needed:** a formatter, which would rewrite almost every file, and pre-commit, as GitHub Actions does its job.
 
 ### Tools to choose from
@@ -41,8 +41,8 @@ The ones most used in professional Python projects:
 | Formatter | Rewrites the code in one fixed format | Ruff format, Black | isort (only imports) | No |
 | Type checker | Checks that values are of the right type | Pyright | mypy, ty, Pyrefly | Not yet: Pyright is the one chosen |
 | Tests | Run the tests and measure how much of the code they go through | pytest, pytest-cov | unittest, coverage.py | pytest, pytest-cov, pytest-html |
-| Security | Finds risky code, or packages with known problems | Bandit (Ruff has many of its rules), pip-audit | Semgrep, CodeQL | No |
-| Dead code | Finds functions nobody uses | Vulture | | No |
+| Security | Finds risky code, or packages with known problems | Bandit (Ruff has many of its rules), pip-audit | Semgrep, CodeQL | Ruff's `S` rules |
+| Dead code | Finds functions nobody uses | Vulture | | Vulture |
 | Automation | Runs all of these by itself | pre-commit, GitHub Actions | | No |
 
 ### Standards
@@ -51,6 +51,6 @@ The ones most used in professional Python projects:
 |---|---|---|
 | PEP 8 | Code style | Yes, with lines of up to 120 characters |
 | PEP 257 | How to write docstrings, usually with the Google or NumPy style | Not checked |
-| PEP 484 | Type hints | No |
+| PEP 484 | Type hints | Yes, in every function |
 | PEP 621 | The project's details in `pyproject.toml` | Yes |
 | Google Python Style Guide | A complete guide that many companies follow or adapt | No |

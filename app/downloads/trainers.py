@@ -2,10 +2,11 @@
 (renders in games.json) use 3D renders, and the others the sprites from Pokémon Showdown.
 Single downloads raise an exception saying why they failed; the batch functions report their
 progress on one line and list the failures at the end, without stopping."""
+from __future__ import annotations
+
 import os
 import re
-
-from PIL import Image
+from typing import Any
 
 from ..core.files import rel
 from ..core.log import log
@@ -19,11 +20,12 @@ from ..core.settings import (
     TRAINER_RENDER_URL,
 )
 from ..core.web import download_url, get_text
+from ..imaging import check_image
 
-_showdown_index = None
+_showdown_index: set[str] | None = None
 
 
-def showdown_index():
+def showdown_index() -> set[str]:
     """Names of every trainer sprite on Pokémon Showdown (empty set if the index can't be read)."""
     global _showdown_index
     if _showdown_index is None:
@@ -35,7 +37,7 @@ def showdown_index():
     return _showdown_index
 
 
-def showdown_candidates(name, tags):
+def showdown_candidates(name: str, tags: list[str]) -> list[str]:
     """Sprite names to try for a trainer, best first: the game's version tags, the plain name,
     then any other version of that trainer listed on Showdown."""
     slugs = leader_slugs(name)
@@ -47,11 +49,11 @@ def showdown_candidates(name, tags):
     return list(dict.fromkeys(candidates))
 
 
-def _download_image(url, dest):
+def _download_image(url: str, dest: str) -> bool:
     """Downloads an image to dest. False if it isn't there or isn't an image."""
     try:
         download_url(url, dest)
-        Image.open(dest).verify()
+        check_image(dest)
         return True
     except Exception as e:
         if os.path.exists(dest):
@@ -60,7 +62,7 @@ def _download_image(url, dest):
         return False
 
 
-def download_trainer(game, name, dest):
+def download_trainer(game: str, name: str, dest: str) -> bool:
     """Downloads the image of a trainer to dest: the 3D render if the game uses them and there is one, else
     the best Showdown sprite. Returns whether a sprite had to be used instead of a render."""
     renders = GAMES[game].get("renders", False)
@@ -74,13 +76,13 @@ def download_trainer(game, name, dest):
     raise RuntimeError("no image found")
 
 
-def report_sprites(names):
+def report_sprites(names: list[str]) -> None:
     """Says which trainers have a sprite because there's no 3D render of them."""
     if names:
         print("No 3D render found, so a sprite is used for:", ", ".join(dict.fromkeys(names)))
 
 
-def download_trainers(game, players, folder):
+def download_trainers(game: str, players: list[dict[str, Any]], folder: str) -> None:
     """Downloads each player's trainer image into folder (each image once), replacing any previous one."""
     g = GAMES[game]
     images = {p["image"]: p["gender"] for p in players}

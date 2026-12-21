@@ -1,0 +1,164 @@
+"""The questions and steps of the modes, function by function, with the answers a player would type. Their run(),
+which puts them together, is tested by integration_testing."""
+import json
+import os
+from datetime import date
+
+import pytest
+
+from app.core import paths, settings
+from app.modes import box, gym, init_run, reset, switch_run
+
+ORDER = [(1, "Roxanne"), (2, "Brawly"), (None, "Elite Four")]
+
+
+# ---------- box ----------
+@pytest.mark.parametrize("typed, cap", [("", 15), ("42", 42), (" 7 ", 7)])
+def test_ask_level_cap(answers, typed, cap):
+    answers(typed)
+    assert box.ask_level_cap(15, "Roxanne's highest lvl") == cap
+
+
+# ---------- gym ----------
+@pytest.mark.parametrize("typed, leader", [("", (2, "Brawly")), ("1", (1, "Roxanne")), ("e4", (None, "Elite Four"))])
+def test_ask_leader(answers, capsys, typed, leader):
+    answers(typed)
+    assert gym.ask_leader(ORDER, {}, (2, "Brawly")) == leader
+    out = capsys.readouterr().out
+    assert "1 - Roxanne" in out and "E - Elite Four" in out
+
+
+def test_ask_leader_shows_which_teams_are_saved_and_what_is_replaced(answers, capsys):
+    teams = {"roxanne": [("Onix", "Onyx+", "Zubat", "Route 1", "Roxanne")]}
+    answers("Roxanne")
+    gym.ask_leader(ORDER, teams, (2, "Brawly"))
+    out = capsys.readouterr().out
+    assert "1 - Roxanne (team saved)" in out and "2 - Brawly (team saved)" not in out
+    assert "Its saved team will be replaced: Onyx" in out
+
+
+# ---------- init_run ----------
+def test_section_is_a_title_with_space_around(capsys):
+    init_run.section(3, "Rules")
+    assert capsys.readouterr().out == "\n\n== 3. Rules ==\n\n"
+
+
+@pytest.mark.parametrize("typed, key", [("Emerald", "emerald"), ("pokémon ultra sun", "ultrasun"),
+                                       ("FIRERED", "firered")])
+def test_ask_game(answers, capsys, typed, key):
+    answers(typed)
+    assert init_run.ask_game() == key
+    assert "- Emerald" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("typed, romhack", [("", None), ("no", None), ("Radical Red", "Radical Red")])
+def test_ask_romhack(answers, typed, romhack):
+    answers(typed)
+    assert init_run.ask_romhack() == romhack
+
+
+def test_ask_run_name_uses_the_title_when_it_is_free():
+    assert init_run.ask_run_name("Radical Red") == "Radical_Red"
+
+
+@pytest.mark.parametrize("typed, generation", [("", 3), ("1", 1), ("9", 9)])
+def test_ask_generations(answers, typed, generation):
+    answers(typed)
+    assert init_run.ask_generations(3) == generation
+
+
+@pytest.mark.parametrize("typed, banned", [("", False), ("yes", True)])
+def test_ask_winners_banned(answers, typed, banned):
+    answers(typed)
+    assert init_run.ask_winners_banned() is banned
+
+
+@pytest.mark.parametrize("typed, upper", [("", True), ("max", True), ("-", False), ("MIN", False)])
+def test_ask_upper_cap(answers, typed, upper):
+    answers(typed)
+    assert init_run.ask_upper_cap() is upper
+
+
+def test_ask_player(answers):
+    answers("g", "  Ana  ")
+    assert init_run.ask_player(1) == ("girl", "Ana")
+
+
+def test_create_structure_makes_every_folder_and_both_lists():
+    paths.use("Emerald")
+    init_run.create_structure()
+    assert os.path.exists(paths.POKEMON_LIST) and os.path.exists(paths.GYM_LIST)
+    assert all(os.path.isdir(folder) for folder in paths.FOLDERS + settings.SHARED_FOLDERS)
+
+
+# ---------- reset ----------
+def test_contains_is_the_folder_or_inside_it():
+    run = paths.new_run("Red")
+    assert reset._contains(run, run) and reset._contains(run, os.path.join(run, "images", "box.png"))
+    assert not reset._contains(run, paths.new_run("Gold")) and not reset._contains(run, run + "_old")
+
+
+def test_check_folder_lets_the_run_through():
+    reset.check_folder(paths.new_run("Red"))
+    reset.check_folder(settings.SHARED_SPRITES)
+
+
+def test_to_keep_is_run_data_images_and_what_the_player_added():
+    paths.use("Red")
+    for folder in (paths.RUN_DATA, paths.SPRITES, paths.IMAGES):
+        os.makedirs(folder)
+    open(os.path.join(paths.RUN, "notes.txt"), "w").close()
+    assert reset.to_keep() == [paths.RUN_DATA, paths.IMAGES, os.path.join(paths.RUN, "notes.txt")]
+
+
+def test_show_summary_says_what_will_be_removed(new_run, capsys):
+    new_run()
+    capsys.readouterr()
+    os.makedirs(paths.GYMS, exist_ok=True)
+    open(os.path.join(paths.GYMS, "gym1_Roxanne.png"), "w").close()
+    reset.show_summary()
+    out = capsys.readouterr().out
+    assert "Base game: Emerald" in out and "Romhack: it's not a romhack" in out and "Players: Ana / Beto" in out
+    assert "Pairs in pokemon_list.xlsx: 0" in out and "Images made: 1" in out
+
+
+def test_history_folder_has_the_date_and_the_name():
+    folder = reset.history_folder("Emerald")
+    assert os.path.dirname(folder) == settings.HISTORY
+    assert os.path.basename(folder) == f"{date.today():%Y%m%d}_Emerald_history"
+
+
+def test_ask_history_offers_the_name_of_the_run(answers):
+    paths.use("Emerald")
+    answers("", "")
+    assert reset.ask_history() == reset.history_folder("Emerald")
+
+
+def test_ask_shared_without_downloaded_pokemon_asks_nothing(answers):
+    left = answers()
+    assert reset.ask_shared() is False and not left
+
+
+def test_delete_removes_the_folder(tmp_path, capsys):
+    folder = paths.new_run("Red")
+    os.makedirs(os.path.join(folder, "images"))
+    reset.delete(folder)
+    assert not os.path.exists(folder) and "Deleted Red_run_generated" in capsys.readouterr().out
+
+
+# ---------- switch_run ----------
+def test_describe_a_run(tmp_path):
+    folder = paths.new_run("Radical_Red")
+    path = paths.run_config_of(folder)
+    os.makedirs(os.path.dirname(path))
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"romhack_name": "Radical Red", "game_name": "FireRed",
+                   "players": [{"name": "Ana"}, {"name": "Beto"}]}, f)
+    assert switch_run.describe(folder) == "Radical Red: FireRed, Ana / Beto"
+
+
+def test_show_marks_the_active_run(capsys):
+    runs = [paths.new_run("Red"), paths.new_run("Gold")]
+    switch_run.show(runs, runs[1])
+    out = capsys.readouterr().out
+    assert "1 - Red: not finished\n" in out and "2 - Gold: not finished   <- active" in out

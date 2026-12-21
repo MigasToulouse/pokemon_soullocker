@@ -90,16 +90,14 @@ def test_a_damaged_run_config_is_noticed(new_run, text):
         run_config.load()
 
 
-@pytest.mark.xfail(strict=True, reason="Finding: a game that doesn't exist in run_config.json isn't checked, and the "
-                                       "program fails with KeyError")
-def test_an_unknown_game_in_run_config_is_noticed(new_run, answers):
+def test_an_unknown_game_in_run_config_is_noticed(new_run):
     new_run()
     fill()
-    config = run_config.load()
+    with open(paths.RUN_CONFIG, encoding="utf-8") as f:
+        config = json.load(f)
     config["game"] = "digimon"
     run_config.save(config)
-    answers("")
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit, match="'digimon' isn't one of the supported games"):
         box.run()
 
 
@@ -127,14 +125,17 @@ def test_a_deleted_list_is_noticed(new_run, answers, name):
         gym.run()
 
 
-@pytest.mark.xfail(strict=True, reason="Finding: a list that isn't an Excel file any more (damaged, or another file "
-                                       "saved with its name) makes the program fail with an error it doesn't explain")
-def test_a_damaged_list_is_noticed(new_run):
+@pytest.mark.parametrize("name", ["pokemon_list", "gym_list"])
+def test_a_damaged_list_is_noticed(new_run, answers, name):
+    """Damaged, or another file saved with its name: the program says which one and what to do."""
     new_run()
-    with open(paths.POKEMON_LIST, "wb") as f:
+    fill()
+    path = paths.POKEMON_LIST if name == "pokemon_list" else paths.GYM_LIST
+    with open(path, "wb") as f:
         f.write(b"this isn't Excel")
-    with pytest.raises(SystemExit):
-        box.run()
+    answers("")
+    with pytest.raises(SystemExit, match=f"{name}.xlsx can't be read: it isn't an Excel file any more"):
+        gym.run()
 
 
 def test_gym_stops_if_rows_of_a_leader_were_deleted(new_run):
@@ -152,13 +153,6 @@ def test_odd_values_in_the_list_are_read_as_text(new_run, answers):
     fill([(25, "Pika", 3.5), ("Onix", 7, "Zubat")])
     rows = lists.load_rows(quiet=True)
     assert rows[:2] == [("25", "Pika", "3.5", "Starter"), ("Onix", "7", "Zubat", "Littleroot Town")]
-
-
-def test_an_existing_list_is_never_overwritten(new_run, answers):
-    new_run()
-    fill()
-    assert lists.create_lists() == []
-    assert len(lists.load_rows(quiet=True)) == 5
 
 
 # ---------- the files that come with the program ----------
@@ -217,3 +211,78 @@ def test_a_damaged_pokedex_only_loses_the_new_sprites(new_run, answers, text, ca
     answers("")
     box.run()
     assert os.path.exists(paths.BOX_IMAGE)
+
+
+# ---------- files edited by hand ----------
+def test_a_data_file_edited_wrong_stops(monkeypatch, tmp_path):
+    path = tmp_path / "leaders_levels.json"
+    path.write_text('{"emerald": {"Roxanne": {"min": 12, "max": 15},}}', encoding="utf-8")    # a comma too many
+    monkeypatch.setattr(static, "LEADERS_LEVELS", str(path))
+    with pytest.raises(SystemExit, match="is not valid JSON"):
+        static.leader_levels("emerald")
+
+
+def test_a_data_file_without_the_game_stops(monkeypatch, tmp_path):
+    path = tmp_path / "location_encounters.json"
+    path.write_text('{"red": ["Route 1"]}', encoding="utf-8")       # e.g. a new game added only to games.json
+    monkeypatch.setattr(static, "LOCATION_ENCOUNTERS", str(path))
+    with pytest.raises(SystemExit, match="has no entry for 'emerald'"):
+        static.locations("emerald")
+
+
+@pytest.mark.parametrize("same_as", ["nowhere", "blue"], ids=["a game that isn't there", "a game that is a copy"])
+def test_a_game_copied_from_a_wrong_one_stops(monkeypatch, tmp_path, same_as):
+    with open(settings.GAMES_FILE, encoding="utf-8") as f:
+        games = json.load(f)
+    games["newgame"] = {"same_as": same_as, "name": "New Game"}
+    path = tmp_path / "games.json"
+    path.write_text(json.dumps(games), encoding="utf-8")
+    monkeypatch.setattr(settings, "GAMES_FILE", str(path))
+    with pytest.raises(SystemExit, match="same_as of 'newgame' must be a game with its own data"):
+        settings._games()
+
+
+def test_empty_rows_in_the_middle_of_the_list_are_skipped(new_run):
+    new_run()
+    fill([("Onix", "Onyx", "Zubat"), ("", "", ""), ("Abra", "Bird", "Pidgey")])
+    wb = openpyxl.load_workbook(paths.POKEMON_LIST)
+    wb.worksheets[0].cell(row=3, column=4).value = None     # the player cleared the whole row, location too
+    wb.save(paths.POKEMON_LIST)
+    rows = lists.load_rows(quiet=True, need_nickname=False)   # encounters mode: rows with only a location count
+    assert all(any(row) for row in rows) and [row[1] for row in rows if row[1]] == ["Onyx", "Bird"]
+    assert [row[1] for row in lists.load_rows(quiet=True)] == ["Onyx", "Bird"]
+
+
+# ---------- runs left half made ----------
+def test_reset_of_an_interrupted_init_run(new_run, answers, capsys):
+    new_run()
+    os.remove(paths.RUN_CONFIG)                     # as if init_run had stopped before writing it
+    answers("no", "no", "reset")
+    from app.modes import reset
+    reset.run()
+    assert "no valid run config" in capsys.readouterr().out and not paths.runs()
+
+
+def test_reset_of_a_run_with_a_damaged_list(new_run, answers, capsys):
+    new_run()
+    with open(paths.POKEMON_LIST, "wb") as f:
+        f.write(b"not an Excel file")
+    answers("no", "no", "reset")
+    from app.modes import reset
+    reset.run()
+    assert "couldn't be read" in capsys.readouterr().out and not paths.runs()
+
+
+def test_switch_run_shows_an_unfinished_run(new_run, answers, capsys):
+    new_run("Red")
+    new_run("Emerald")
+    os.remove(paths.RUN_CONFIG)
+    from app.modes import switch_run
+    switch_run.run("red")
+    assert "Emerald: not finished" in capsys.readouterr().out
+
+
+def test_switch_run_without_runs(capsys):
+    from app.modes import switch_run
+    with pytest.raises(SystemExit, match="There's no run yet"):
+        switch_run.run()

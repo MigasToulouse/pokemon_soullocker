@@ -13,7 +13,7 @@ dependencies = ["pillow", "openpyxl"]
 [dependency-groups]
 optional = ["rembg[cpu]"]                               # better background removal
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.6,<10"]   # the website of the documentation
-lint = ["ruff>=0.17,<0.18"]                             # checks the style of the code. Only to develop the program
+lint = ["ruff>=0.17,<0.18", "vulture>=2.14,<3"]   # style, security and dead code. Only to develop the program
 test = ["pytest>=8,<9", "pytest-cov>=5,<8", "pytest-html>=4,<5"]   # the tests in app/testing. Only to develop
 
 # "uv run <name>": soullocker opens the menu, and the rest are the modes and commands of app/cli.py
@@ -50,7 +50,25 @@ target-version = "py38"
 include = ["app/**/*.py"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "N", "B"]     # PEP 8 (E, W), unused code, order of imports, names, possible bugs
+select = ["E", "W", "F", "I", "N", "B", "S", "ANN", "FA"]
+# PEP 8 (E, W), unused code, order of imports, names, possible bugs, security (S, the rules of Bandit), type hints in
+# every function (ANN) and from __future__ import annotations wherever they need it, so they work in Python 3.8 (FA)
+ignore = ["ANN401"]         # Any is allowed: the JSON files can hold anything
+
+# S603, a program started with subprocess: always a list, never with a shell, from fixed paths (the tests in
+# security_testing/test_code.py check it). S101, assert: how pytest checks
+[tool.ruff.lint.per-file-ignores]
+"app/core/environment.py" = ["S603"]
+"app/core/terminal.py" = ["S603"]
+"app/testing/run_tests.py" = ["S603"]
+"app/testing/**/*.py" = ["S101", "ANN"]
+
+# dead code: "uv run --group lint vulture". The tests are left out (pytest finds them by their name), and so are the
+# attributes the libraries read by themselves (log, openpyxl)
+[tool.vulture]
+paths = ["app"]
+exclude = ["app/testing/"]
+ignore_names = ["raiseExceptions", "alignment", "freeze_panes", "sheet_state", "data_type"]
 
 # the tests, in app/testing: "uv run --group test python app/testing/run_tests.py" runs them and makes the reports
 [tool.pytest.ini_options]

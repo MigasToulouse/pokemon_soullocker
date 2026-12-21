@@ -1703,7 +1703,7 @@
 <tbody>
 <tr>
 <td>An image can't be downloaded</td>
-<td>It's listed, with the reason and where to save one of your own.</td>
+<td>It's listed, with the reason and where to save one of your own. What a site sends that isn't an image (an error page) or is too big to be a real one isn't kept either.</td>
 </tr>
 <tr>
 <td>A Pokémon has no image</td>
@@ -1754,11 +1754,15 @@
 </tr>
 <tr>
 <td><code>run_config.json is not valid</code></td>
-<td>It's damaged or from an earlier version: <code>reset</code>, then <code>init_run</code>.</td>
+<td>It's damaged, from an earlier version or edited by hand (a game the program doesn't know, an image that isn't a file of the run): <code>reset</code>, then <code>init_run</code>.</td>
 </tr>
 <tr>
 <td><code>Can't find ...pokemon_list.xlsx</code> or <code>...gym_list.xlsx</code></td>
 <td>Put the file back, or start again with <code>reset</code> and <code>init_run</code>.</td>
+</tr>
+<tr>
+<td><code>can't be read: it isn't an Excel file any more</code></td>
+<td>The list is damaged, or was saved in another format: restore it from a copy, or save it again from Excel as an Excel workbook (.xlsx).</td>
 </tr>
 <tr>
 <td><code>has no Pokémon rows</code></td>

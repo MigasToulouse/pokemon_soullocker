@@ -1,15 +1,18 @@
 """Box mode: asks for the level cap -> every pair in pokemon_list.xlsx in images/box.png, with the game and the cap
 on top. The cap is kept in run_config.json, where gym mode reads it. Its default is the highest level among the
 next leader's Pokémon, or the lowest if upper_cap is false."""
+from __future__ import annotations
+
 import os
 
 from ..core import paths
 from ..core.settings import LEVEL_MAX, LEVEL_MIN
 from ..rendering import render
 from ..run import lists, run_config
+from ..run.run_config import Config
 
 
-def default_level_cap(config):
+def default_level_cap(config: Config) -> tuple[int | None, str]:
     """(level, why): the next leader's highest or lowest level or, if it isn't known, the saved cap.
     (None, "") without one. In a romhack it says that the level is the base game's."""
     cap, name = ("max", "highest") if config["rules"].get("upper_cap", True) else ("min", "lowest")
@@ -25,7 +28,7 @@ def default_level_cap(config):
     return saved, "the last one used" if saved else ""
 
 
-def ask_level_cap(default, why):
+def ask_level_cap(default: int | None, why: str) -> int:
     """Asks for the level cap. Enter = default, if there is one."""
     enter = f", Enter = {default}, {why}" if default else ""
     print()
@@ -38,7 +41,7 @@ def ask_level_cap(default, why):
         print(f"\n  Please type a whole number from {LEVEL_MIN} to {LEVEL_MAX}.\n")
 
 
-def run():
+def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
     rows = lists.load_rows()
     level_cap = ask_level_cap(*default_level_cap(config))

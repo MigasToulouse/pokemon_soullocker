@@ -1,6 +1,8 @@
 """The Python packages listed in config.json: every mode and command checks the ones it needs,
 and only the commands init and install_dependencies install them, in .venv (environment.sync).
 Standard library only: it runs before anything that needs those packages is imported."""
+from __future__ import annotations
+
 import importlib
 import importlib.metadata
 import importlib.util
@@ -13,7 +15,7 @@ from .settings import DOCS_DEPENDENCIES, OPTIONAL_DEPENDENCIES, REQUIRED_DEPENDE
 INSTALL = "Use the command install_dependencies"
 
 
-def _installed(package, module):
+def _installed(package: str, module: str) -> bool:
     """Whether it's all there. An interrupted installation can leave the module's folder without the package's
     record, so both are needed."""
     try:
@@ -23,17 +25,17 @@ def _installed(package, module):
     return importlib.util.find_spec(module) is not None
 
 
-def _missing(packages):
+def _missing(packages: dict[str, str]) -> list[str]:
     return [package for package, module in packages.items() if not _installed(package, module)]
 
 
-def ready():
+def ready() -> bool:
     """Whether the required packages are there."""
     return not _missing(REQUIRED_DEPENDENCIES)
 
 
 # ---------- checking ----------
-def check(packages):
+def check(packages: dict[str, str]) -> None:
     """Stops with a warning if any of the packages is missing. It never installs anything."""
     missing = _missing(packages)
     if missing:
@@ -41,7 +43,7 @@ def check(packages):
                  f"{INSTALL} first, then try again. Nothing was changed.")
 
 
-def mention_optional():
+def mention_optional() -> None:
     """Says which optional packages are missing. The program works without them."""
     missing = _missing(OPTIONAL_DEPENDENCIES)
     if missing:
@@ -50,7 +52,7 @@ def mention_optional():
 
 
 # ---------- installing ----------
-def _install(packages, *group):
+def _install(packages: dict[str, str], *group: str) -> None:
     """Installs the missing packages, all required or all of a group. Stops if any still can't be imported."""
     missing = _missing(packages)
     print(f"\nInstalling {', '.join(missing)}...\nIt can take several minutes, even if nothing seems to happen. "
@@ -62,7 +64,7 @@ def _install(packages, *group):
                  "Check the messages above and your internet connection, then try again.")
 
 
-def install():
+def install() -> None:
     """Installs the missing required packages, and the other ones only if they're wanted."""
     if _missing(REQUIRED_DEPENDENCIES):
         _install(REQUIRED_DEPENDENCIES)

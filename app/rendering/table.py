@@ -1,11 +1,14 @@
 """The Soullocke table: Pokémon 1 | Nickname | Pokémon 2 | Location (box, gym and encounters modes)."""
+from __future__ import annotations
+
 import os
+from typing import Iterable
 
 from PIL import Image, ImageDraw
 
 from ..core import paths
 from ..core.files import retry_if_locked
-from ..core.pairs import MISSED, clean_nick, is_dead, is_unknown
+from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_unknown
 from ..core.settings import CENTER_IMG, MISSED_IMG, POKEBALL_IMG, TOMBSTONE_IMG, UNOWN_IMG, WINNER_IMG
 from ..core.static import static_image
 from ..downloads.leaders import get_leader_image
@@ -13,6 +16,7 @@ from ..downloads.medals import get_medal
 from ..downloads.pokemon import get_dead_sprite, get_sprite, get_winner_sprite, prefetch_sprites
 from ..imaging import fit, fit_sprite, greyscale
 from ..run import run_config
+from ..run.run_config import Leader
 from .background import grass_background
 from .sparkles import add_sparkles
 from .style import (
@@ -41,25 +45,19 @@ from .title import draw_title, title_height
 from .vs_banner import draw_vs_banner
 
 
-def load_icon(filename):
-    """An image that comes with the program, enlarged if it's a small sprite. None if it's missing."""
+def load_icon(filename: str) -> Image.Image | None:
+    """An image that comes with the program. None if it's missing."""
     path = static_image(filename)
-    if path is None:
-        return None
-    im = Image.open(path).convert("RGBA")
-    if im.width < 64:   # small pixel-art sprite: scale up without blurring
-        k = max(1, 96 // im.width)
-        im = im.resize((im.width * k, im.height * k), Image.NEAREST)
-    return im
+    return None if path is None else Image.open(path).convert("RGBA")
 
 
-def load_static(filename):
+def load_static(filename: str) -> Image.Image | None:
     """An image that comes with the program, as it is. None if it's missing."""
     path = static_image(filename)
     return Image.open(path).convert("RGBA") if path else None
 
 
-def cell_image(name, nick, winner=False):
+def cell_image(name: str, nick: str, winner: bool = False) -> Image.Image | None:
     """Image of a Pokémon cell, fitted to SPRITE_BOX (None if there isn't one). Shinies get stars around them."""
     if nick == MISSED:
         im = load_static(MISSED_IMG)
@@ -77,7 +75,7 @@ def cell_image(name, nick, winner=False):
     return im
 
 
-def draw_placeholder(d, cx, cy, name):
+def draw_placeholder(d: ImageDraw.ImageDraw, cx: float, cy: float, name: str) -> None:
     """An empty slot with the name, for a Pokémon without an image."""
     s = SPRITE_BOX - 40
     d.rounded_rectangle((cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2), 24,
@@ -86,7 +84,8 @@ def draw_placeholder(d, cx, cy, name):
            font=cached_font(24, True), fill=(120, 150, 130), anchor="mm")
 
 
-def render(rows, output_name, leader=None, draw_unknown=True, level_cap=None, winners=()):
+def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw_unknown: bool = True,
+           level_cap: int | None = None, winners: Iterable[str] = ()) -> None:
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).

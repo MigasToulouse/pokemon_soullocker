@@ -3,6 +3,8 @@ romhack or, without one, the base game. There can be several runs: these are the
 there is or the one chosen with switch_run. init_run sets them for a new run, which becomes the active one.
 The Pokémon sprites are shared by every run, so they're in settings.
 Use them as paths.X, always through the module: they change when init_run calls use()."""
+from __future__ import annotations
+
 import os
 
 from .settings import ACTIVE_RUN, CONFIG, ROOT
@@ -10,25 +12,45 @@ from .settings import ACTIVE_RUN, CONFIG, ROOT
 _folders, _files, _outputs = CONFIG["run_paths"], CONFIG["files"], CONFIG["outputs"]
 _BEFORE, _AFTER = _folders["run"].split("{name}")
 
+# the paths of the active run, set by use()
+RUN: str
+RESOURCES: str
+RUN_DATA: str
+SPRITES: str
+LEADER_SPRITES: str
+TRAINER_SPRITES: str
+MEDAL_SPRITES: str
+IMAGES: str
+GYMS: str
+FOLDERS: list[str]
+RUN_CONFIG: str
+POKEMON_LIST: str
+GYM_LIST: str
+BOX_IMAGE: str
+ENCOUNTERS_IMAGE: str
+ENCOUNTERS_MAP: str
+GYM_IMAGE: str
+ELITE_FOUR_IMAGE: str
 
-def runs():
+
+def runs() -> list[str]:
     """The folders of the runs there are in the project, finished or not. """
     return [os.path.join(ROOT, f) for f in sorted(os.listdir(ROOT))
             if f.startswith(_BEFORE) and f.endswith(_AFTER) and len(f) > len(_BEFORE + _AFTER)
             and os.path.isdir(os.path.join(ROOT, f))]
 
 
-def run_name(folder=None):
+def run_name(folder: str | None = None) -> str:
     """The name in the folder of a run (by default, the active one)."""
     return os.path.basename(folder or RUN)[len(_BEFORE):-len(_AFTER)]
 
 
-def run_config_of(folder):
+def run_config_of(folder: str) -> str:
     """The run_config.json of any run."""
     return os.path.join(folder, *_folders["run_data"].split("/"), _files["run_config"])
 
 
-def active_run():
+def active_run() -> str | None:
     """The folder of the active run. None if there are no runs, or several and none was chosen."""
     found = runs()
     if len(found) == 1:
@@ -41,14 +63,14 @@ def active_run():
     return chosen if chosen in found else None
 
 
-def activate(folder):
+def activate(folder: str) -> None:
     """Makes a run the active one, from now on."""
     with open(ACTIVE_RUN, "w", encoding="utf-8") as f:
         f.write(os.path.basename(folder) + "\n")
     use(run_name(folder))
 
 
-def forget(folder):
+def forget(folder: str) -> None:
     """Deletes .active_run if it names this run, once it's removed: it would point to a run that isn't there."""
     try:
         with open(ACTIVE_RUN, encoding="utf-8") as f:
@@ -59,19 +81,19 @@ def forget(folder):
         os.remove(ACTIVE_RUN)
 
 
-def new_run(name):
+def new_run(name: str) -> str:
     """The folder a new run with this name would have."""
     return os.path.join(ROOT, _folders["run"].format(name=name))
 
 
-def use(name):
+def use(name: str) -> None:
     """Makes every path here belong to the run with this name, which has to be valid in a file name."""
     global RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES, GYMS, FOLDERS
     global RUN_CONFIG, POKEMON_LIST, GYM_LIST, BOX_IMAGE, ENCOUNTERS_IMAGE, ENCOUNTERS_MAP, GYM_IMAGE, ELITE_FOUR_IMAGE
 
     RUN = new_run(name)
 
-    def folder(key):
+    def folder(key: str) -> str:
         return os.path.join(RUN, *_folders[key].split("/"))
 
     RESOURCES = folder("resources")

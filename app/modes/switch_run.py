@@ -1,5 +1,7 @@
 """switch_run mode: shows the runs there are and changes the active one, which is the run every other mode works on.
 The run can also be given after the name of the mode: "switch_run radical red"."""
+from __future__ import annotations
+
 import json
 import sys
 
@@ -7,7 +9,7 @@ from ..core import paths
 from ..core.naming import slug
 
 
-def describe(folder):
+def describe(folder: str) -> str:
     """'Radical Red: FireRed, Ana / Beto', or what is known of it if init_run wasn't finished."""
     name = paths.run_name(folder)
     try:
@@ -19,11 +21,11 @@ def describe(folder):
         return f"{name}: not finished"
 
 
-def _key(text):
+def _key(text: str) -> str:
     return slug(text.replace("_", " ")).replace("-", "")
 
 
-def find(typed, runs):
+def find(typed: str, runs: list[str]) -> str | None:
     """The run with that number, name or part of its name. None if there isn't one, or it could be several."""
     names = {folder: _key(paths.run_name(folder)) for folder in runs}
     wanted = _key(typed)
@@ -36,14 +38,14 @@ def find(typed, runs):
     return similar[0] if len(similar) == 1 else None
 
 
-def show(runs, active):
+def show(runs: list[str], active: str | None) -> None:
     print("Runs in this project:\n")
     for number, folder in enumerate(runs, 1):
         print(f"    {number} - {describe(folder)}{'   <- active' if folder == active else ''}")
     print()
 
 
-def run(*words):
+def run(*words: str) -> None:
     active = paths.active_run()
     # the active one first
     runs = sorted(paths.runs(), key=lambda folder: folder != active)

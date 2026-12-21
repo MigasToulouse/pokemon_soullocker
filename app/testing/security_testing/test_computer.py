@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 import pytest
 from conftest import fill, png
 
-from app.core import settings, terminal
+from app.core import settings, terminal, web
 from app.modes import box
 
 HOSTS = {urlparse(url.split("{")[0]).netloc for url in [
@@ -31,11 +31,14 @@ def test_every_source_is_https():
         settings.SHOWDOWN_TRAINER_URL, settings.MEDAL_URL, settings.ROUTES_URL, settings.LEAGUES_URL])
 
 
-@pytest.mark.xfail(strict=True, reason="Finding: a downloaded image made to be huge when opened (a decompression bomb) "
-                                       "makes the program fail instead of being left out")
-def test_a_decompression_bomb_is_left_out(draw, internet):
-    internet.answers["/sprites/pokemon/"] = png((14000, 14000), mode="1")
+@pytest.mark.filterwarnings("ignore::PIL.Image.DecompressionBombWarning")     # what Pillow only warns about
+@pytest.mark.parametrize("size", [(14000, 14000), (10000, 10000)], ids=["refused by Pillow", "only warned by Pillow"])
+def test_a_decompression_bomb_is_left_out(draw, internet, capsys, size):
+    """An image made to fill the memory when it's opened: it's removed, like any download that fails."""
+    internet.answers["/sprites/pokemon/"] = png(size, mode="1")
     draw([("Onix", "Onyx", "Zubat", "Route 1")])
+    assert "no sprite found for #" in capsys.readouterr().out
+    assert not [name for name in os.listdir(settings.POKEMON_SPRITES) if name.endswith(".png")]
 
 
 # ---------- the settings of the terminal ----------
@@ -83,3 +86,136 @@ def test_scripts_are_only_allowed_with_a_yes(monkeypatch, answers):
 def test_the_lines_added_only_work_inside_the_project():
     lines = terminal._powershell_lines() if os.name == "nt" else terminal._sh_lines()
     assert os.path.join(settings.ROOT, "") in lines.replace("''", "'") and "activate" in lines
+
+
+# ---------- PowerShell, with the pretend one of the computer fixture ----------
+windows = pytest.mark.skipif(os.name != "nt", reason="PowerShell's settings are only changed on Windows")
+
+
+def policies(computer, name):
+    return {scope: computer.powershells[name][scope] for scope in computer.SCOPES}
+
+
+@windows
+def test_scripts_are_allowed_only_for_the_user_and_only_with_a_yes(computer, answers, watch):
+    computer.add_powershell("powershell")               # as Windows comes: Restricted
+    left = answers("yes", "yes")                        # allow scripts, add the lines
+    with watch() as seen:
+        terminal.offer()
+    assert not left
+    assert policies(computer, "powershell") == {"MachinePolicy": "Undefined", "UserPolicy": "Undefined",
+                                                "CurrentUser": "RemoteSigned", "LocalMachine": "Undefined"}
+    profile = computer.powershells["powershell"]["profile"]
+    with open(profile, "rb") as f:
+        content = f.read()
+    assert content.startswith(b"\xef\xbb\xbf") and terminal.NOTE.encode() in content     # so both read any letter
+    assert {path for kind, path in seen if kind == "write"} <= {profile, os.path.dirname(profile)}
+
+
+@windows
+@pytest.mark.parametrize("policy, forced", [("Restricted", "Undefined"), ("Undefined", "AllSigned")],
+                         ids=["by the user", "by a company"])
+def test_a_policy_set_on_purpose_is_never_changed_or_asked(computer, answers, policy, forced, watch):
+    computer.add_powershell("powershell", policy=policy, forced=forced)
+    before = policies(computer, "powershell")
+    left = answers()
+    with watch() as seen:
+        terminal.offer()
+    assert not left and not seen and policies(computer, "powershell") == before
+
+
+@windows
+def test_if_windows_does_not_allow_it_nothing_else_is_done(computer, answers, capsys):
+    computer.add_powershell("powershell")
+    computer.locked.add("powershell")
+    answers("yes")
+    terminal.offer()
+    assert "Windows didn't allow the change" in capsys.readouterr().out
+    assert not os.path.exists(computer.powershells["powershell"]["profile"])
+
+
+@windows
+def test_both_powershells_get_the_lines_in_their_own_encoding(computer, answers):
+    computer.add_powershell("pwsh", policy="RemoteSigned")
+    computer.add_powershell("powershell", policy="RemoteSigned")
+    old = computer.powershells["powershell"]["profile"]
+    os.makedirs(os.path.dirname(old))
+    with open(old, "wb") as f:                           # a profile saved by Windows PowerShell's own editor
+        f.write("# mine\n".encode("utf-16"))
+    answers("yes")
+    terminal.offer()
+    with open(old, "rb") as f:
+        assert f.read().decode("utf-16").startswith("# mine\n")
+    with open(computer.powershells["pwsh"]["profile"], "rb") as f:
+        assert terminal.NOTE.encode() in f.read()
+    terminal.offer()                                    # already there: not asked again
+
+
+@windows
+def test_a_profile_saved_with_a_bom_keeps_it(computer, answers):
+    computer.add_powershell("powershell", policy="RemoteSigned")
+    profile = computer.powershells["powershell"]["profile"]
+    os.makedirs(os.path.dirname(profile))
+    with open(profile, "wb") as f:
+        f.write("\ufeff# café\n".encode("utf-8"))
+    answers("yes")
+    terminal.offer()
+    with open(profile, encoding="utf-8-sig") as f:
+        assert f.read().startswith("# café\n")
+
+
+@windows
+def test_a_profile_that_cannot_be_changed_is_left_as_it_is(computer, answers, capsys):
+    import stat
+    computer.add_powershell("powershell", policy="RemoteSigned")
+    profile = computer.powershells["powershell"]["profile"]
+    os.makedirs(os.path.dirname(profile))
+    with open(profile, "wb") as f:
+        f.write(b"# mine\n")
+    os.chmod(profile, stat.S_IREAD)                     # read-only, e.g. managed by someone else
+    try:
+        answers("yes")
+        terminal.offer()
+        assert "Couldn't change" in capsys.readouterr().out
+        with open(profile, "rb") as f:
+            assert f.read() == b"# mine\n"
+    finally:
+        os.chmod(profile, stat.S_IWRITE | stat.S_IREAD)
+
+
+# ---------- Linux and macOS ----------
+@pytest.mark.parametrize("shell, platform, name", [("/bin/bash", "linux", ".bashrc"), ("/bin/zsh", "darwin", ".zshrc"),
+                                                    ("/bin/bash", "darwin", ".bash_profile")])
+def test_linux_and_macos_get_the_lines_in_their_shell(monkeypatch, tmp_path, answers, watch, shell, platform, name):
+    monkeypatch.setattr(terminal.os, "name", "posix")
+    monkeypatch.setattr(terminal.sys, "platform", platform)
+    monkeypatch.setenv("SHELL", shell)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    answers("yes")
+    with watch() as seen:
+        terminal.offer()
+    settings_file = tmp_path / name
+    text = settings_file.read_text(encoding="utf-8")
+    assert "case \"$PWD/\" in" in text and terminal.NOTE in text and not text.startswith("\ufeff")
+    assert {path for kind, path in seen if kind == "write"} <= {str(settings_file), str(tmp_path)}
+
+
+def test_another_shell_is_left_alone(monkeypatch, answers, watch):
+    monkeypatch.setattr(terminal.os, "name", "posix")
+    monkeypatch.setenv("SHELL", "/usr/bin/fish")
+    left = answers()
+    with watch() as seen:
+        terminal.offer()
+    assert not left and not seen
+
+
+# ---------- addresses ----------
+@pytest.mark.parametrize("address", ["file:///C:/Windows/win.ini", "http://pokeapi.co/api/v2/pokemon/onix",
+                                     "ftp://example.com/sprite.png"])
+def test_only_https_addresses_are_opened(address):
+    with pytest.raises(ValueError, match="Only https"):
+        OPEN(address)
+
+
+OPEN = web._open        # the real one: the tests replace it with a pretend internet

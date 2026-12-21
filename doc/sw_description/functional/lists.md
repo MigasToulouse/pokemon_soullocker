@@ -14,6 +14,8 @@ You fill in this one. It has a row for each pair:
 
 In the rows with a location, both Pokémon cells have a **drop-down list** with every Pokémon of the run in alphabetical order. You can also type something that isn't in it, such as `Onix*` or `Rotom-Wash`. The names are in a hidden, read-only sheet called `Pokemon`: the list must stay the first sheet.
 
+**Everything is plain text.** The program writes every cell as text, and reads each one as it's written: a formula (anything starting with `=`) isn't calculated, so a nickname such as `=1+1` is drawn as `=1+1`.
+
 ### Marks
 
 | You write | Where | Meaning |

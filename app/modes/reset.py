@@ -10,6 +10,8 @@
 The history is a record of old runs to look back at, not something to play again: the sprites aren't in it.
 Nothing changes before step 5, and nothing outside those two folders is touched. With several runs, it's
 the active one."""
+from __future__ import annotations
+
 import json
 import os
 import shutil
@@ -18,15 +20,17 @@ from datetime import date
 
 from ..core import paths
 from ..core.files import rel, retry_if_locked
-from ..core.naming import safe_filename
+from ..core.naming import folder_name
 from ..core.prompts import ask_yes_no
-from ..core.settings import APP, HISTORY, HISTORY_NAME, ROOT, SHARED_SPRITES
+from ..core.settings import APP, HISTORY, HISTORY_NAME, NAME_LENGTH, ROOT, SHARED_SPRITES, VENV
 from ..run.lists import load_rows
 
 CONFIRM_WORD = "reset"
+# never removed, nor anything inside them: the program, the old runs, its Python, git and Claude Code
+PROTECTED = (APP, HISTORY, VENV, os.path.join(ROOT, ".git"), os.path.join(ROOT, ".claude"))
 
 
-def _contains(folder, path):
+def _contains(folder: str, path: str) -> bool:
     """True if path is folder itself or is inside it."""
     folder, path = (os.path.normcase(os.path.realpath(p)) for p in (folder, path))
     try:
@@ -35,21 +39,21 @@ def _contains(folder, path):
         return False
 
 
-def check_folder(folder):
+def check_folder(folder: str) -> None:
     """Stops if a path edited in config.json would make reset remove something else (e.g. the program)."""
-    if (not _contains(ROOT, folder) or _contains(APP, folder)
-            or any(_contains(folder, p) for p in (ROOT, APP, HISTORY))):
+    if (not _contains(ROOT, folder) or _contains(folder, ROOT)
+            or any(_contains(p, folder) or _contains(folder, p) for p in PROTECTED)):
         sys.exit(f"Reset cancelled: {folder} isn't a safe folder to remove. Check the paths in config.json.")
 
 
-def to_keep():
+def to_keep() -> list[str]:
     """What goes to the history: run_data, the images made and anything the user has put in the folder of the run."""
     own = [os.path.join(paths.RUN, f) for f in sorted(os.listdir(paths.RUN))]
     return [f for f in [paths.RUN_DATA] + [f for f in own if f != paths.RESOURCES] if os.path.exists(f)]
 
 
 # ---------- 1. summary ----------
-def show_summary():
+def show_summary() -> None:
     print("\nThis run will be removed:\n")
     try:
         with open(paths.RUN_CONFIG, encoding="utf-8") as f:
@@ -62,8 +66,8 @@ def show_summary():
     if os.path.exists(paths.POKEMON_LIST):
         try:
             print(f"  Pairs in {os.path.basename(paths.POKEMON_LIST)}: {len(load_rows(quiet=True))}")
-        except Exception as e:
-            print(f"  {os.path.basename(paths.POKEMON_LIST)} couldn't be read ({e})")
+        except (Exception, SystemExit) as e:      # reset is how to start again from a damaged list: it goes on
+            print(f"  {os.path.basename(paths.POKEMON_LIST)} couldn't be read: {e}")
     images = sum(f.lower().endswith(".png") for _, _, files in os.walk(paths.IMAGES) for f in files)
     print(f"  Images made: {images}")
     print(f"  Folder: {rel(paths.RUN)}")
@@ -74,11 +78,11 @@ def show_summary():
 
 
 # ---------- 2. history ----------
-def history_folder(name):
+def history_folder(name: str) -> str:
     return os.path.join(HISTORY, HISTORY_NAME.format(date=date.today().strftime("%Y%m%d"), name=name))
 
 
-def ask_history():
+def ask_history() -> str | None:
     """Folder of the history for this run, or None if it isn't kept. Its default name is the run's (the romhack or
     the base game), unless a run of today already has it."""
     print("Its lists and images can be kept in the history, to look back at them. You can't go on playing from there.")
@@ -89,9 +93,9 @@ def ask_history():
         default = ""
     while True:
         typed = input(f"Name in the history ({f'Enter = {default}' if default else 'e.g. Emerald'}): ").strip()
-        name = safe_filename(typed or default)
+        name = folder_name(typed or default)
         if not name:
-            print("\n  Please type a name with letters or numbers.\n")
+            print(f"\n  Please type a name with letters or numbers, of up to {NAME_LENGTH} characters.\n")
             continue
         folder = history_folder(name)
         if not os.path.exists(folder):
@@ -100,7 +104,7 @@ def ask_history():
 
 
 # ---------- 3. shared Pokémon ----------
-def ask_shared():
+def ask_shared() -> bool:
     """Whether to remove the downloaded Pokémon too. False if there aren't any."""
     if not os.path.isdir(SHARED_SPRITES):
         return False
@@ -111,13 +115,13 @@ def ask_shared():
     return ask_yes_no("Do you want to delete them as well? (yes / no, Enter = no): ", default=False)
 
 
-def delete(folder):
+def delete(folder: str) -> None:
     retry_if_locked(lambda: shutil.rmtree(folder), folder)
     print("Deleted", rel(folder))
 
 
 # ---------- reset ----------
-def run():
+def run() -> None:
     if not paths.runs():
         print("There's no run to reset.")
         if ask_shared():

@@ -1,6 +1,9 @@
 """The stars around a shiny Pokémon, like the sparkle of the games when one appears."""
+from __future__ import annotations
+
 from functools import lru_cache
 from math import cos, pi, radians, sin, sqrt
+from typing import Sequence
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -12,12 +15,12 @@ LIGHT = (-0.42, -0.62, 0.66)        # towards the light: from the top left and t
 HIGHLIGHT = (255, 244, 150)
 
 
-def _mix(a, b, t):
+def _mix(a: Sequence[float], b: Sequence[float], t: float) -> tuple[float, ...]:
     return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
 
 
 @lru_cache(maxsize=None)
-def star(radius):
+def star(radius: int) -> Image.Image:
     """Five-pointed star in the style of the Pokémon HOME sprites: a rounded, inflated shape with
     soft shading, a gentle shine and no drawn outline."""
     r = radius * SCALE
@@ -57,7 +60,7 @@ def star(radius):
     return im.resize((round(size / SCALE),) * 2, Image.LANCZOS)
 
 
-def add_sparkles(sprite, max_w, max_h):
+def add_sparkles(sprite: Image.Image, max_w: int, max_h: int) -> Image.Image:
     """The sprite centred on a max_w x max_h canvas, with the STARS around it. Each star goes
     outwards in its direction until it's STAR_GAP away from the sprite (or as far as the canvas allows)."""
     canvas = Image.new("RGBA", (max_w, max_h), (0, 0, 0, 0))

@@ -1,12 +1,14 @@
 """Tiled grass background."""
+from __future__ import annotations
+
 import random
 
 from PIL import Image
 
 
-def grass_tile(scale=5):
+def grass_tile(scale: int = 5) -> Image.Image:
     """Pixel grass tile (original pattern, 16x16 pixels scaled up)."""
-    rnd = random.Random(7)
+    rnd = random.Random(7)     # noqa: S311 (the same pattern every time, not for security)
     base, dark, mid, light = (88, 168, 72), (56, 128, 56), (72, 150, 64), (128, 200, 96)
     t = Image.new("RGB", (16, 16), base)
     px = t.load()
@@ -18,7 +20,7 @@ def grass_tile(scale=5):
     return t.resize((16 * scale, 16 * scale), Image.NEAREST)
 
 
-def grass_background(w, h):
+def grass_background(w: int, h: int) -> Image.Image:
     """Image of that size, filled with the grass tile."""
     t = grass_tile()
     bg = Image.new("RGBA", (w, h))

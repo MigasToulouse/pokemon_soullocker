@@ -1166,6 +1166,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#type-hints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type hints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dead code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-it-doesnt-check" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1635,6 +1657,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#type-hints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type hints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dead code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-it-doesnt-check" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1679,6 +1723,10 @@
 <td><code>uv run --group lint ruff check</code></td>
 </tr>
 <tr>
+<td>Look for dead code</td>
+<td><code>uv run --group lint vulture</code></td>
+</tr>
+<tr>
 <td>Fix what Ruff can fix by itself</td>
 <td><code>uv run --group lint ruff check --fix</code></td>
 </tr>
@@ -1718,16 +1766,87 @@
 <td><code>B</code></td>
 <td>Code that works but often hides a bug</td>
 </tr>
+<tr>
+<td><code>S</code></td>
+<td>Code that could be a security risk, such as running a program or opening an address: the rules of Bandit</td>
+</tr>
+<tr>
+<td><code>ANN</code></td>
+<td>Functions without <a href="#type-hints">type hints</a></td>
+</tr>
+<tr>
+<td><code>FA</code></td>
+<td>Type hints that would fail in Python 3.8</td>
+</tr>
 </tbody>
 </table>
 <p>They're in <code>pyproject.toml</code>, under <code>[tool.ruff]</code>. It's also told that the code has to work with Python 3.8.</p>
+<p><strong>Exceptions:</strong> some security rules warn about code that's safe here. Each exception says why:</p>
+<ul>
+<li>In a line, with <code># noqa: &lt;rule&gt; (reason)</code>, such as the random numbers of the grass, which only have to give the same pattern every time.</li>
+<li>For a whole file, in <code>[tool.ruff.lint.per-file-ignores]</code>: starting programs in the three files that do it (always a list, never with a shell, which the <a href="tests.html">security tests</a> check too), and <code>assert</code> in the tests, as it's how pytest checks.</li>
+</ul>
+<h2 id="type-hints">Type hints<a class="headerlink" href="#type-hints" title="Permanent link">&para;</a></h2>
+<p>Each function says what it takes and what it gives back (PEP 484), so tools can find values of the wrong type:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run_name</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</code></pre></div>
+<ul>
+<li><strong>Python 3.8:</strong> every file with hints starts with <code>from __future__ import annotations</code>. Python then keeps the hints as text, so the newer forms such as <code>list[str]</code> and <code>str | None</code> work in 3.8 too. Ruff's <code>FA</code> rules check it.</li>
+<li><strong><code>Any</code></strong> is used for what comes from the JSON files, which can hold anything.</li>
+<li><strong>Every function</strong> has them, except in the tests. Ruff's <code>ANN</code> rules check it.</li>
+<li><strong><code>__main__.py</code></strong> doesn't have the <code>__future__</code> line: it checks the version of Python first, and an older Python would fail on that line before it could say so. Its hints are simple enough not to need it.</li>
+</ul>
+<p>The types used in several places have a name:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Row</code></td>
+<td>A row of a list: Pokémon 1, Nickname, Pokémon 2, Location (and Leader in <code>gym_list.xlsx</code>)</td>
+<td><code>core/pairs.py</code></td>
+</tr>
+<tr>
+<td><code>Config</code></td>
+<td>The content of <code>run_config.json</code></td>
+<td><code>run/run_config.py</code></td>
+</tr>
+<tr>
+<td><code>Leader</code></td>
+<td>(gym number, name). The Elite Four has no number</td>
+<td><code>run/run_config.py</code></td>
+</tr>
+<tr>
+<td><code>Color</code>, <code>Point</code></td>
+<td>A colour as numbers, and a point of an image</td>
+<td><code>imaging.py</code></td>
+</tr>
+<tr>
+<td><code>Font</code></td>
+<td>A font of Pillow</td>
+<td><code>rendering/text.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="dead-code">Dead code<a class="headerlink" href="#dead-code" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/jendrikseipp/vulture">Vulture</a> finds functions, variables and imports that nothing uses. If there's none, it says nothing. Its settings are in <code>pyproject.toml</code>, under <code>[tool.vulture]</code>:</p>
+<ul>
+<li>It leaves out the tests, as pytest finds them by their name.</li>
+<li><code>ignore_names</code> holds the names that seem unused but aren't, such as <code>freeze_panes</code>, which the program sets and openpyxl reads. Add one there only after checking it.</li>
+</ul>
+<p>A function that only the tests use counts as dead code: the program doesn't need it.</p>
 <h2 id="what-it-doesnt-check">What it doesn't check<a class="headerlink" href="#what-it-doesnt-check" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Docstrings:</strong> a function has one when its name doesn't explain enough.</li>
 <li><strong>Format:</strong> Ruff can also rewrite the files with its own format (<code>ruff format</code>), but it isn't used here: it would change almost every file.</li>
 <li><strong>That the program works:</strong> the <a href="tests.html">tests</a> do that.</li>
 </ul>
-<p>Ruff is in the group <code>lint</code> of the <a href="packages.html">packages</a>. The program never installs it or offers it.</p>
+<p>Ruff and Vulture are in the group <code>lint</code> of the <a href="packages.html">packages</a>. The program never installs it or offers it.</p>
 
 
 

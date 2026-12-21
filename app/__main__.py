@@ -16,7 +16,7 @@ from .core.log import log, log_started  # noqa: E402
 from .core.settings import LOG_FILE  # noqa: E402
 
 
-def run():
+def run() -> int:
     """Runs the program and returns its exit code."""
     try:
         return main()
@@ -39,7 +39,7 @@ def run():
     return 1
 
 
-def script():
+def script() -> int:
     """For "uv run <name>", or just the name of a mode with .venv active (project.scripts in pyproject.toml): the
     name of the script is the mode or command, and soullocker asks for one. It's always typed in a terminal, so it
     doesn't wait before closing."""

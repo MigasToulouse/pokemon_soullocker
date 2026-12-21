@@ -1,6 +1,8 @@
 """The log: soullocker.log, in the project folder, with the technical details of what goes wrong. It's one file for
 every run. The messages for the player are still printed: this is only for finding the cause of an error.
 Only the program in .venv writes it, as on Windows two processes can't share it."""
+from __future__ import annotations
+
 import logging
 import platform
 from logging.handlers import RotatingFileHandler
@@ -12,7 +14,7 @@ log.addHandler(logging.NullHandler())       # without the file, nothing goes to 
 logging.raiseExceptions = False             # nor if the file can't be written
 
 
-def start_log(title, debug=False):
+def start_log(title: str, debug: bool = False) -> None:
     """Opens the file and writes the first line of this use of the program. Without permission to write it, the
     program works without a log. debug = write every step too."""
     if log_started():
@@ -27,5 +29,5 @@ def start_log(title, debug=False):
     log.info("---------- %s (Python %s, %s)", title, platform.python_version(), platform.platform())
 
 
-def log_started():
+def log_started() -> bool:
     return any(isinstance(handler, RotatingFileHandler) for handler in log.handlers)

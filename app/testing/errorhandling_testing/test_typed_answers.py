@@ -150,3 +150,11 @@ def test_a_history_name_that_is_taken_is_asked_again(new_run, answers, monkeypat
     left = answers("", "", "Emerald", "!!", "Other")
     assert reset.ask_history() == "x_Other"
     assert not left
+
+
+def test_a_repeated_name_in_a_full_team_is_left_out(answers, capsys):
+    rows = [("Onix", f"N{n}", "Zubat", "") for n in range(settings.GYM_SIZE)]
+    names = [row[1] for row in rows]
+    left = answers(", ".join(names + names[:1]))            # the full team, and one of them again
+    assert gym.ask_team(rows, {}) == rows
+    assert not left and "is already chosen" in capsys.readouterr().out

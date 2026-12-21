@@ -1,6 +1,8 @@
 """Activates .venv by itself in the terminals opened in the project folder, so the modes work with just their name.
 It adds a few lines to the end of the settings file of the user's shell: PowerShell on Windows, and bash or zsh on
 Linux and macOS. It's outside the project, so init asks first. Standard library only."""
+from __future__ import annotations
+
 import codecs
 import os
 import shlex
@@ -14,19 +16,19 @@ from .settings import ROOT, VENV
 NOTE = "# Pokemon Soullocker: activates .venv in the terminals opened in its folder. Delete these lines to stop it."
 
 
-def _powershell_lines():
+def _powershell_lines() -> str:
     folder, script = (path.replace("'", "''") for path in (os.path.join(ROOT, ""),
                                                            os.path.join(VENV, "Scripts", "activate.ps1")))
     return (f"if (\"$PWD\\\".StartsWith('{folder}', 'OrdinalIgnoreCase') -and (Test-Path -LiteralPath '{script}')) "
             f"{{ . '{script}' }}")
 
 
-def _sh_lines():
+def _sh_lines() -> str:
     folder, script = shlex.quote(os.path.join(ROOT, "")), shlex.quote(os.path.join(VENV, "bin", "activate"))
     return f'case "$PWD/" in {folder}*) if [ -f {script} ]; then . {script}; fi ;; esac'
 
 
-def _powershell(name, command):
+def _powershell(name: str, command: str) -> list[str]:
     """The lines a command writes in that PowerShell."""
     # these two would give the settings of the terminal that started the program, not the user's
     env = {k: v for k, v in os.environ.items() if k.upper() not in ("PSMODULEPATH", "PSEXECUTIONPOLICYPREFERENCE")}
@@ -36,7 +38,7 @@ def _powershell(name, command):
     return [line.strip() for line in result.stdout.splitlines()]
 
 
-def _policy(name):
+def _policy(name: str) -> str:
     """Whether that PowerShell allows scripts: "allowed", "default" if it doesn't because nobody has changed the
     setting Windows comes with, or "blocked" if somebody did it on purpose (the user or a company)."""
     policy, *forced = (_powershell(name, "(Get-ExecutionPolicy).ToString(); foreach ($s in 'MachinePolicy', "
@@ -47,13 +49,13 @@ def _policy(name):
     return "default" if policy == "Restricted" and forced == ["Undefined"] * 4 else "blocked"
 
 
-def _allow_scripts(name):
+def _allow_scripts(name: str) -> bool:
     """Allows scripts in that PowerShell, only for this user. Returns whether it worked."""
     _powershell(name, "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force")
     return _policy(name) == "allowed"
 
 
-def _ask_allow_scripts(names):
+def _ask_allow_scripts(names: list[str]) -> list[str]:
     """Asks whether to allow scripts in these PowerShells. Returns the ones where they're allowed now."""
     print("\nOptional: start the modes with just their name, such as box, in the terminals opened in this folder.\n"
           "Windows doesn't let PowerShell run scripts by default, and this needs one. They can be allowed for your\n"
@@ -67,7 +69,7 @@ def _ask_allow_scripts(names):
     return allowed
 
 
-def _powershells():
+def _powershells() -> list[tuple[str, str]]:
     """The settings file of each PowerShell there is (Windows comes with one, and version 7 is another program).
     Only of those that allow scripts: in the others the file would give an error in every terminal."""
     encodings = {"pwsh": "utf-8", "powershell": "mbcs"}
@@ -80,7 +82,7 @@ def _powershells():
     return [(path, encoding) for path, encoding in found if path]
 
 
-def _files():
+def _files() -> list[tuple[str, str]]:
     """The settings files to change, as (path, encoding if the file doesn't say it)."""
     if os.name == "nt":
         return _powershells()
@@ -89,7 +91,7 @@ def _files():
     return [(os.path.join(os.path.expanduser("~"), names[shell]), "utf-8")] if shell in names else []
 
 
-def _read(path):
+def _read(path: str) -> bytes:
     try:
         with open(path, "rb") as f:
             return f.read()
@@ -97,7 +99,7 @@ def _read(path):
         return b""
 
 
-def _encoded(text, content, encoding):
+def _encoded(text: str, content: bytes, encoding: str) -> bytes:
     """The text in the encoding of the file, whose content is given."""
     if content.startswith(codecs.BOM_UTF16_LE):
         encoding = "utf-16-le"
@@ -106,7 +108,7 @@ def _encoded(text, content, encoding):
     return text.encode(encoding)
 
 
-def offer():
+def offer() -> None:
     """Asks whether to do it, unless it's already done or can't be."""
     lines = _powershell_lines() if os.name == "nt" else _sh_lines()
     files = _files()

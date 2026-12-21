@@ -8,7 +8,7 @@ from conftest import COPY, fill, inside, written_outside
 from app.core import paths, settings
 from app.core.naming import safe_filename, slug
 from app.downloads import pokemon
-from app.modes import box, gym, reset
+from app.modes import box, gym, init_run, reset
 from app.run import lists, run_config
 
 ESCAPES = ["../../evil", "..\\..\\evil", "/etc/passwd", "C:\\Windows\\System32", "~/evil", "%APPDATA%\\evil",
@@ -29,13 +29,8 @@ def test_names_of_files_have_no_path(name):
         assert not any(c in clean for c in "/\\:\x00~%$") and ".." not in clean
 
 
-TOO_LONG = pytest.mark.xfail(strict=True, reason="Finding: a very long romhack name makes init_run fail, as Windows "
-                                                "limits the length of the name of a folder")
-
-
-@pytest.mark.parametrize("romhack", [pytest.param(name, marks=TOO_LONG) if len(name) > 200 else name
-                                     for name in ESCAPES if name not in ("..", ".")],     # those are asked again
-                         ids=short)
+@pytest.mark.parametrize("romhack", [name for name in ESCAPES if name not in ("..", ".") and len(name) < 50],
+                         ids=short)                                     # the others are asked again
 def test_a_romhack_name_cannot_choose_the_folder(new_run, watch, romhack):
     with watch() as seen:
         new_run(romhack=romhack)
@@ -43,11 +38,20 @@ def test_a_romhack_name_cannot_choose_the_folder(new_run, watch, romhack):
     assert not written_outside(seen, COPY) and not inside(paths.RUN, settings.APP)
 
 
-@pytest.mark.parametrize("name", ESCAPES[:8])
+@pytest.mark.parametrize("typed", ["..", "a" * 51, "a" * 300], ids=short)
+def test_a_romhack_name_that_cannot_be_a_folder_is_asked_again(answers, capsys, typed):
+    """Windows limits the length of paths: a very long name would make init_run fail."""
+    left = answers(typed, "Radical Red")
+    assert init_run.ask_romhack() == "Radical Red"
+    assert not left and "of up to 50 characters" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ESCAPES[:8] + ["a" * 300], ids=short)
 def test_a_history_name_cannot_choose_the_folder(new_run, answers, watch, name):
     new_run()
     with watch() as seen:
-        answers("", name, "", "reset")
+        again = [""] if len(name) > 50 else []          # too long: asked again, and Enter keeps the run's name
+        answers("", name, *again, "", "reset")
         reset.run()
     (kept,) = os.listdir(settings.HISTORY)
     assert os.path.isdir(os.path.join(settings.HISTORY, kept))
@@ -75,18 +79,27 @@ def test_nicknames_and_locations_are_only_text(new_run, answers, watch, name):
     assert not written_outside(seen, paths.RUN, settings.SHARED_SPRITES)
 
 
-@pytest.mark.xfail(strict=True, reason="Finding: a nickname that starts with = is saved in gym_list.xlsx as a formula, "
-                                       "which Excel runs when the file is opened")
-def test_a_nickname_is_saved_as_text_and_not_as_a_formula(new_run):
+FORMULAS = ['=HYPERLINK("http://example.com","x")', "+1+1", "-2+3", "@SUM(1)", "=cmd|' /C calc'!A0"]
+
+
+@pytest.mark.parametrize("nickname", FORMULAS)
+def test_a_nickname_is_saved_as_text_and_not_as_a_formula(new_run, nickname):
+    """Excel runs a formula when the file is opened: whatever is typed is saved as plain text."""
     new_run()
-    lists.save_team("Roxanne", [("Onix", '=HYPERLINK("http://example.com","x")', "Zubat", "")])
+    lists.save_team("Roxanne", [("Onix", nickname, "Zubat", "")])
     import openpyxl
     cell = openpyxl.load_workbook(paths.GYM_LIST).worksheets[0]["B2"]
-    assert cell.data_type == "s"
+    assert cell.data_type == "s" and cell.value == nickname
+    assert lists.load_teams()["roxanne"][0][1] == nickname
 
 
-@pytest.mark.xfail(strict=True, reason="Finding: an image name edited in run_config.json, such as ../../secret.png, is "
-                                       "read from outside the folder of the run")
+def test_a_formula_written_in_the_list_is_read_as_its_text(new_run, answers):
+    """A formula the player put in pokemon_list.xlsx is read as written, never as what Excel calculated."""
+    new_run()
+    fill([("Onix", "=1+1", "Zubat")])
+    assert lists.load_rows(quiet=True)[0][1] == "=1+1"
+
+
 @pytest.mark.parametrize("part", ["players", "leaders"])
 def test_images_named_in_run_config_stay_in_the_run(new_run, answers, monkeypatch, part):
     new_run()
@@ -104,9 +117,9 @@ def test_images_named_in_run_config_stay_in_the_run(new_run, answers, monkeypatc
     opened = []
     real = Image.open
     monkeypatch.setattr(Image, "open", lambda path, *a, **k: opened.append(str(path)) or real(path, *a, **k))
-    answers("1", "Onyx")
     try:
-        gym.run()
+        with pytest.raises(SystemExit, match="isn't the name of an image of the run"):
+            gym.run()
     finally:
         os.remove(secret)
     assert not [path for path in opened if os.path.realpath(path) == os.path.realpath(secret)]

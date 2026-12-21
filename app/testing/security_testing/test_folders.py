@@ -61,17 +61,14 @@ def test_reset_only_deletes_the_active_run(new_run, answers, watch):
     assert os.path.isdir(paths.new_run("Red"))
 
 
-UNPROTECTED = pytest.mark.xfail(strict=True, reason="Finding: reset would delete .venv, .git or .claude if config.json "
-                                                   "were edited to make them the folder of the run")
-
-
 @pytest.mark.parametrize("folder", [
     pytest.param(settings.ROOT, id="project"), pytest.param(settings.APP, id="app"),
     pytest.param(os.path.join(settings.APP, "core"), id="inside app"),
     pytest.param(os.path.dirname(settings.ROOT), id="outside"), pytest.param(settings.HISTORY, id="history"),
     pytest.param(os.path.expanduser("~"), id="home"), pytest.param(os.path.abspath(os.sep), id="whole disk"),
-    *[pytest.param(os.path.join(settings.ROOT, name), id=name, marks=UNPROTECTED)
-      for name in (".venv", ".git", ".claude")]])
+    *[pytest.param(os.path.join(settings.ROOT, name), id=name)
+      for name in (".venv", ".git", ".claude")],
+    pytest.param(os.path.join(settings.ROOT, ".git", "objects"), id="inside .git")])
 def test_reset_never_removes_the_program_or_anything_outside(folder):
     with pytest.raises(SystemExit, match="isn't a safe folder"):
         reset.check_folder(folder)
