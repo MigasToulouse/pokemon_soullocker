@@ -10,8 +10,8 @@ Chooses the **active run**: the one that `box`, `gym_start`, `gym_finish`, `enco
 ```
 Runs in this project:
 
-    1 - Emerald: Emerald, Ana / Beto   <- active
-    2 - Radical Red: FireRed, Ana / Carla
+    1. Emerald: Emerald, Ana / Beto   <- active
+    2. Radical Red: FireRed, Ana / Carla
 
 Which one do you want to use? Number or name (Enter = Emerald):
 ```

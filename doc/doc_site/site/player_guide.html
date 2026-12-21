@@ -2075,7 +2075,7 @@
 </tr>
 <tr>
 <td><code>end_run</code></td>
-<td>Ends a run: makes its summary image and removes it, keeping its lists and images if you want</td>
+<td>Ends a run: makes its summary image and removes it, keeping its lists, images and videos if you want</td>
 </tr>
 <tr>
 <td><code>soullocker</code></td>
@@ -2185,8 +2185,8 @@
 </tr>
 <tr>
 <td><code>gym_finish</code></td>
-<td>The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose</td>
-<td>Nothing: it adds <code>+</code> and <code>#</code> to the nicknames in <code>pokemon_list.xlsx</code></td>
+<td>The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose: nicknames or numbers</td>
+<td>In <code>images/gyms</code>, how the gym ended, with the tributes below: each player's, and the random one. It also adds <code>+</code> and <code>#</code> to the nicknames in <code>pokemon_list.xlsx</code></td>
 </tr>
 <tr>
 <td><code>encounters</code></td>
@@ -2215,7 +2215,7 @@
 </tr>
 <tr>
 <td>1</td>
-<td>one chosen by both of you, and one drawn</td>
+<td>one chosen by the player whose Pokémon survived, and one drawn</td>
 </tr>
 <tr>
 <td>2</td>
@@ -2244,16 +2244,17 @@ Radical_Red_run_generated/
     resources/run_data/pokemon_list.xlsx        your pairs in Radical Red
     images/                                     your images of Radical Red
 </code></pre></div>
+<p>Each run also has an empty <code>videos</code> folder: put the recordings of your gyms there, so they stay with the run and go to the history with it.</p>
 <h2 id="end-a-run">End a run<a class="headerlink" href="#end-a-run" title="Permanent link">&para;</a></h2>
 <p>Type <code>end_run</code> when a run is over, or to start it again from zero:</p>
 <ol>
 <li><strong>It shows the run</strong> that will be removed. If it isn't the one you want, press Ctrl+C and use <code>switch_run</code> first.</li>
 <li><strong>It makes the summary image,</strong> <code>images/summary.png</code>: all your gym images together, in the order you fought them, with your names and the start and end dates of the run.</li>
-<li><strong>It offers to keep your lists and images</strong> in the <code>history</code> folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.</li>
+<li><strong>It offers to keep your lists, images and videos</strong> in the <code>history</code> folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.</li>
 <li><strong>It asks if you want to delete the downloaded Pokémon too.</strong> Press Enter to keep them: your next run will be ready sooner.</li>
 <li><strong>Type <code>end_run</code> to confirm.</strong> Anything else cancels, and only the summary image has been made.</li>
 </ol>
-<p>If you don't keep the history, the summary image is deleted with the run: copy it before you confirm.</p>
+<p>If you don't keep the history, the summary image and your videos are deleted with the run: copy them before you confirm.</p>
 <h2 id="extras">Extras<a class="headerlink" href="#extras" title="Permanent link">&para;</a></h2>
 <p>You only need these if the program asks for them or you want something more. They never touch your runs:</p>
 <table>

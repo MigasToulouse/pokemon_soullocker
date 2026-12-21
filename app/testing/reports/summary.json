@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21 18:23",
+  "date": "2026-12-21 22:16",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -7,23 +7,23 @@
       "name": "unit_testing",
       "about": "Every function works in normal conditions",
       "passed": true,
-      "tests": 468,
+      "tests": 479,
       "failed": 0,
       "findings": 0,
       "seconds": 16,
-      "functions": "264/277",
-      "coverage": 84.51268357810414
+      "functions": "276/289",
+      "coverage": 84.55388551327151
     },
     {
       "name": "integration_testing",
       "about": "The player's workflow, from init_run to end_run",
       "passed": true,
-      "tests": 68,
+      "tests": 74,
       "failed": 0,
       "findings": 0,
-      "seconds": 54,
-      "functions": "263/277",
-      "coverage": 88.15086782376503
+      "seconds": 61,
+      "functions": "275/289",
+      "coverage": 88.32747041893188
     },
     {
       "name": "errorhandling_testing",
@@ -32,9 +32,9 @@
       "tests": 148,
       "failed": 0,
       "findings": 0,
-      "seconds": 39,
-      "functions": "231/277",
-      "coverage": 81.54205607476635
+      "seconds": 32,
+      "functions": "237/289",
+      "coverage": 80.07675087943716
     },
     {
       "name": "security_testing",
@@ -43,9 +43,9 @@
       "tests": 327,
       "failed": 0,
       "findings": 0,
-      "seconds": 53,
-      "functions": "223/277",
-      "coverage": 78.13751668891855
+      "seconds": 47,
+      "functions": "231/289",
+      "coverage": 77.23057243364246
     }
   ],
   "coverage": 100.0,

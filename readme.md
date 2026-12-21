@@ -81,7 +81,7 @@ Everything else is done by typing one word in a terminal, the window where you w
 | `encounters` | Makes the list of the encounters you have left, and the map with them highlighted |
 | `init_run` | Starts a new run |
 | `switch_run` | Changes to another run, if you have several |
-| `end_run` | Ends a run: makes its summary image and removes it, keeping its lists and images if you want |
+| `end_run` | Ends a run: makes its summary image and removes it, keeping its lists, images and videos if you want |
 | `soullocker` | Shows a menu with all of these, if you don't remember the names |
 
 To stop at any moment, press Ctrl+C.
@@ -119,7 +119,7 @@ In the terminal, type:
 |---|---|---|
 | `box` | The level cap. It suggests the next leader's or, if you typed another one, yours until the next gym. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
 | `gym_start` | The leader, and up to 6 pairs separated by commas: their nicknames, or their numbers in the list it shows | In `images/gyms` |
-| `gym_finish` | The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose | Nothing: it adds `+` and `#` to the nicknames in `pokemon_list.xlsx` |
+| `gym_finish` | The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose: nicknames or numbers | In `images/gyms`, how the gym ended, with the tributes below: each player's, and the random one. It also adds `+` and `#` to the nicknames in `pokemon_list.xlsx` |
 | `encounters` | Nothing | `images/encounters_left.png`, and `images/encounters_map.png` with the places on the map |
 
 A typical round is `box` to see the level cap, `gym_start` before each leader, `gym_finish` after the fight, and `box` again: the level cap moves on to the next leader, even if you had typed your own. You can't start another gym until you finish the one you started, and until then `box`, `encounters` and the menu remind you to use `gym_finish`.
@@ -133,7 +133,7 @@ They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks ab
   | Deaths | Tributes |
   |---|---|
   | 0 | one chosen by each player, and one drawn |
-  | 1 | one chosen by both of you, and one drawn |
+  | 1 | one chosen by the player whose Pokémon survived, and one drawn |
   | 2 | only the drawn one |
   | 3 or more | none |
 
@@ -160,17 +160,19 @@ Radical_Red_run_generated/
     images/                                     your images of Radical Red
 ```
 
+Each run also has an empty `videos` folder: put the recordings of your gyms there, so they stay with the run and go to the history with it.
+
 ## End a run
 
 Type `end_run` when a run is over, or to start it again from zero:
 
 1. **It shows the run** that will be removed. If it isn't the one you want, press Ctrl+C and use `switch_run` first.
 2. **It makes the summary image,** `images/summary.png`: all your gym images together, in the order you fought them, with your names and the start and end dates of the run.
-3. **It offers to keep your lists and images** in the `history` folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.
+3. **It offers to keep your lists, images and videos** in the `history` folder, with the date and the name of the run. They're only to look back at: you can't go on playing from there.
 4. **It asks if you want to delete the downloaded Pokémon too.** Press Enter to keep them: your next run will be ready sooner.
 5. **Type `end_run` to confirm.** Anything else cancels, and only the summary image has been made.
 
-If you don't keep the history, the summary image is deleted with the run: copy it before you confirm.
+If you don't keep the history, the summary image and your videos are deleted with the run: copy them before you confirm.
 
 ## Extras
 

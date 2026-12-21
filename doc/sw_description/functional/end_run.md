@@ -1,12 +1,12 @@
 # end_run mode
 
-Ends a run: makes its summary image, keeps its lists and images in the history if you want, and removes it. It deletes its folder, `<name>_run_generated`, and nothing else unless you ask for it. With several runs, it ends the active one: use [switch_run](switch_run.md) before to choose another.
+Ends a run: makes its summary image, keeps its lists, images and videos in the history if you want, and removes it. It deletes its folder, `<name>_run_generated`, and nothing else unless you ask for it. With several runs, it ends the active one: use [switch_run](switch_run.md) before to choose another.
 
 ## Steps
 
-1. **The run.** Shows the base game, the romhack, the players, the number of pairs and the number of images. If you've put something of yours in the folder of the run, it lists it too.
-2. **Summary.** Makes `images/summary.png`: every gym image of the run, in the order the leaders were fought, under the name of the game, the players, the start date (the day of `init_run`) and the end date (the day of `end_run`). Without gym images, it isn't made.
-3. **History.** Asks if you want to keep the lists and images (Enter = yes) and with what name, of up to 50 characters (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).
+1. **The run.** Shows the base game, the romhack, the players, the number of pairs and the number of images, and of videos if there are any in `videos`. If you've put something else of yours in the folder of the run, it lists it too.
+2. **Summary.** Makes `images/summary.png`: every gym image of the run, in the order the leaders were fought (for each gym, how it ended, made by gym_finish, or its team, made by gym_start, if it wasn't finished), under the name of the game, the players, the start date (the day of `init_run`) and the end date (the day of `end_run`). Without gym images, it isn't made.
+3. **History.** Asks if you want to keep the lists, images and videos (Enter = yes) and with what name, of up to 50 characters (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).
 4. **Downloaded Pokémon.** If there's a `shared_sprites` folder, asks if you want to delete it too (Enter = no). Every run uses those images: if you keep them, the next run is ready sooner, and if you delete them, they're downloaded again when they're needed.
 5. **Confirmation.** Type `end_run`. Anything else cancels, and nothing but `summary.png` has changed until then.
 
@@ -16,9 +16,10 @@ Each run you keep is a folder such as `history/20261217_Emerald_history` (date, 
 
 - `run_data`: both lists and the run config
 - `images`: every image made, `summary.png` included
+- `videos`: the recordings you put there
 - Anything else you've put in the folder of the run, outside `resources`
 
-**It's only to look back at:** you can't go on playing from it. The downloaded sprites aren't in it, and the program never reads it. If you don't keep the run, **everything is deleted for good**, `summary.png` too: before the confirmation, end_run says where it is, so you can copy it.
+**It's only to look back at:** you can't go on playing from it. The downloaded sprites aren't in it, and the program never reads it. If you don't keep the run, **everything is deleted for good**, `summary.png` and the videos too: before the confirmation, end_run names them, so you can copy them.
 
 ## The summary image
 

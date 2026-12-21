@@ -98,6 +98,16 @@ def test_columns_go_from_top_to_bottom():
     assert [line.split() for line in lines] == [["a", "c", "e"], ["b", "d"]]
 
 
+def test_numbered_options_can_be_typed_by_name_or_number():
+    options = ["Onyx", "7", "Bird"]
+    assert prompts.numbered(options).split() == ["1.", "Onyx", "2.", "7", "3.", "Bird"]
+    assert prompts.numbered([f"N{n}" for n in range(1, 11)]).startswith("     1. N1")       # aligned to 10
+    assert [prompts.pick(typed, options) for typed in ("bird", " 3 ", "7", "4", "0", "Mud", "")] == \
+        ["Bird", "Bird", "7", None, None, None, None]       # 7 is a name, not the 7th
+    assert prompts.pick("Bird+", options, key=lambda name: name.rstrip("+").lower()) == "Bird"
+    assert prompts.from_number("2", [("a", 1), ("b", 2)]) == ("b", 2) and prompts.from_number("b", ["b"]) is None
+
+
 # ---------- files ----------
 
 

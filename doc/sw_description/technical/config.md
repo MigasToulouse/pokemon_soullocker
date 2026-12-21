@@ -12,7 +12,7 @@ It's split into sections:
 |---|---|
 | `paths` | The folders that don't depend on the run, including `.venv` and the shared Pokémon images (see [Folders](folders.md)). |
 | `run_paths` | The folder of a run, `{name}_run_generated`, and the ones inside it. `app/core/paths.py` works out the complete paths. |
-| `files` | File names and name patterns, e.g. `gym{number}_{name}.png`, `{game}_trainer_{gender}.png`, `run_config.json`, both list names. |
+| `files` | File names and name patterns, e.g. `gym{number}_{name}.png` (a leader's sprite), `{game}_trainer_{gender}.png`, `run_config.json`, both list names. |
 | `lists` | The column headers of `pokemon_list.xlsx` and `gym_list.xlsx`. |
 | `outputs` | Names of the output images. |
 | `dependencies` | Python packages, as `required`, `optional` and `docs` (the website of the documentation) lists. Each entry maps the package to the module it provides, to check if it's there. Their versions are in `pyproject.toml` (see [Packages](../setup/packages.md)). |

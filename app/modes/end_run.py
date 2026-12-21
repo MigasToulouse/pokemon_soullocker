@@ -35,12 +35,18 @@ def check_folder(folder: str) -> None:
 
 
 def to_keep() -> list[str]:
-    """What goes to the history: run_data, the images made and anything the user has put in the folder of the run."""
+    """What goes to the history: run_data, the images made, the videos and anything the user has put in the folder of
+    the run."""
     own = [os.path.join(paths.RUN, f) for f in sorted(os.listdir(paths.RUN))]
     return [f for f in [paths.RUN_DATA] + [f for f in own if f != paths.RESOURCES] if os.path.exists(f)]
 
 
 # ---------- 1. what is there ----------
+def videos() -> int:
+    """How many files the players have put in the videos folder of the run (0 without the folder)."""
+    return sum(len(files) for _, _, files in os.walk(paths.VIDEOS))
+
+
 def show_run() -> None:
     print("\nThis run will be removed:\n")
     try:
@@ -59,7 +65,9 @@ def show_run() -> None:
     images = sum(f.lower().endswith(".png") for _, _, files in os.walk(paths.IMAGES) for f in files)
     print(f"  Images made: {images}")
     print(f"  Folder: {rel(paths.RUN)}")
-    extra = [os.path.basename(f) for f in to_keep() if f not in (paths.RUN_DATA, paths.IMAGES)]
+    if videos():
+        print(f"  Videos: {videos()}, in {rel(paths.VIDEOS)}")
+    extra = [os.path.basename(f) for f in to_keep() if f not in (paths.RUN_DATA, paths.IMAGES, paths.VIDEOS)]
     if extra:
         print(f"  Also inside it, not made by the program: {', '.join(extra)}")
     print()
@@ -136,8 +144,11 @@ def run() -> None:
     if history:
         print(f"\n{', '.join(rel(f) for f in keep)} will be moved to {rel(history)}. The rest is deleted.")
     else:
+        count = videos()
+        lost = [f"the {count} video{'s' * (count != 1)} in {rel(paths.VIDEOS)}"] if count else []
+        lost += [rel(paths.SUMMARY_IMAGE)] if summary else []
         print("\nWARNING: if you don't keep the run, everything in the folder of the run is deleted for good"
-              + (f", {rel(paths.SUMMARY_IMAGE)} too: copy it first if you want it." if summary else "."))
+              + (f", {' and '.join(lost)} too: copy them first if you want them." if lost else "."))
     if shared:
         print(f"{rel(SHARED_SPRITES)} is deleted too.")
     print()

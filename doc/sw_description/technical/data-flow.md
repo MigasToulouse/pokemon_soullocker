@@ -39,8 +39,8 @@ flowchart LR
     config <-->|"level cap, started"| gym
     config <-->|"started, level cap"| finish
     config -->|"players"| encounters
-    sprites --> box & gym & encounters
-    box & gym & encounters --> images
+    sprites --> box & gym & finish & encounters
+    box & gym & finish & encounters --> images
 ```
 
 `switch_run` isn't shown: it only writes `.active_run`, which says which run the others use. `end_run` isn't either: it makes `summary.png` from the gym images, then removes the folder of the run, and `shared_sprites` if you ask, after moving `run_data` and `images` to `history` if you want to keep them.
@@ -50,7 +50,8 @@ flowchart LR
 | `pokemon_list.xlsx` | Creates | Reads | Reads | Reads, marks the dead (`+`) and tributed (`#`) | Reads |
 | `gym_list.xlsx` | Creates | Reads | Reads, writes the team | Reads | – |
 | `run_config.json` | Creates | Reads, writes `level_cap` | Reads, writes `started` | Reads, clears `started`, writes `level_cap` | Reads |
-| `resources/sprites`, `shared_sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | – | Reads, adds what's missing |
+| `resources/sprites`, `shared_sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing |
+| `images` | – | `box.png` | `gyms/gym<n>_<leader>_start.png` | `gyms/gym<n>_<leader>_end.png` | `encounters_left.png`, `encounters_map.png` |
 
 `pokemon_list.xlsx` is the only file with the signals of a pair: `+` dead, `#` tributed. Box draws them from there.
 

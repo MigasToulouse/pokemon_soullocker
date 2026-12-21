@@ -9,6 +9,7 @@ from PIL import Image
 from app import cli
 from app.core import environment, pairs, paths, settings, static
 from app.modes import box, encounters, end_run, gym_finish, gym_start, switch_run
+from app.rendering import render, style
 from app.run import lists, run_config
 
 MORE = [*PAIRS, ("Mudkip", "Mud", "Treecko"), ("Torchic", "Chic", "Seedot"), ("Poochyena", "Pooch", "Lotad")]
@@ -33,6 +34,14 @@ def finish(answers, monkeypatch, *typed, drawn=None):
     return pools
 
 
+def end_images(monkeypatch):
+    """[(rows, file name, notes)] of each image gym_finish makes, which are made as always."""
+    made = []
+    monkeypatch.setattr(gym_finish, "render", lambda rows, output, *args, **kwargs: made.append(
+        (rows, os.path.basename(output), kwargs["notes"])) or render(rows, output, *args, **kwargs))
+    return made
+
+
 def marks(leader):
     """{nickname: its marks in pokemon_list.xlsx} of the leader's team: "+" dead, "#" tributed, "" neither."""
     team = [row[1] for row in lists.load_teams()[leader.lower()]]
@@ -54,6 +63,7 @@ def test_init_run(new_run):
         assert leader["levels"] == static.leader_levels("emerald")[leader["name"]]
         assert os.path.exists(os.path.join(paths.LEADER_SPRITES, leader["image"]))
     assert len(os.listdir(paths.MEDAL_SPRITES)) == 8
+    assert os.listdir(paths.VIDEOS) == [] and os.path.dirname(paths.VIDEOS) == paths.RUN       # for the recordings
     assert len(os.listdir(settings.POKEMON_SPRITES)) == settings.GENERATIONS[1] + 1      # and the Pokédex
     assert not [name for name in files_in(settings.ROOT) if name.endswith((".part", ".download", ".tmp"))]
 
@@ -142,7 +152,7 @@ def test_gym_start_saves_the_team_without_finishing_the_gym(new_run, answers):
     new_run()
     fill()
     fight(answers, "", "Onyx, Bird")
-    assert os.listdir(paths.GYMS) == ["gym1_Roxanne.png"]
+    assert os.listdir(paths.GYMS) == ["gym1_Roxanne_start.png"]
     teams = lists.load_teams()
     assert [row[1] for row in teams["roxanne"]] == ["Onyx", "Bird"]
     assert marks("Roxanne") == {"Onyx": "", "Bird": ""}
@@ -204,7 +214,7 @@ def test_gym_elite_four(new_run, answers):
     new_run("Sword")
     fill()
     fight(answers, "c", "Onyx")
-    assert os.listdir(paths.GYMS) == ["champion_cup.png"]
+    assert os.listdir(paths.GYMS) == ["champion_cup_start.png"]
 
 
 # ---------- gym_finish ----------
@@ -236,13 +246,42 @@ def test_deaths_are_marked_in_pokemon_list(new_run, answers, monkeypatch, capsys
     assert "'Bird' is dead." in capsys.readouterr().out
 
 
+def test_gym_finish_makes_the_image_of_how_the_gym_ended(new_run, answers, monkeypatch):
+    new_run()
+    fill()
+    fight(answers, "1", "Onyx, Bird")
+    made = end_images(monkeypatch)
+    finish(answers, monkeypatch, "2")                       # Bird, by its number
+    assert made == [([("Onix", "Onyx", "Zubat", "Starter"), ("Pidgey*", "Bird+", "Abra", "Littleroot Town")],
+                      "gym1_Roxanne_end.png", [])]          # without the tributes clause, no notes
+    assert set(os.listdir(paths.GYMS)) == {"gym1_Roxanne_start.png", "gym1_Roxanne_end.png"}
+    with Image.open(paths.gym_image(1, "Roxanne", paths.START)) as start, \
+            Image.open(paths.gym_image(1, "Roxanne", paths.END)) as end:
+        assert end.size == start.size
+
+
+def test_the_image_of_how_the_gym_ended_says_who_tributed_each_pair(new_run, answers, monkeypatch):
+    new_run(tributes="yes")
+    fill(MORE)
+    fight(answers, "1", "Onyx, Bird, Mud, Chic")
+    made = end_images(monkeypatch)
+    finish(answers, monkeypatch, "", "2", "Mud", drawn="Chic")           # Ana: Bird by its number
+    ((rows, _, notes),) = made
+    assert [row[1] for row in rows] == ["Onyx", "Bird#", "Mud#", "Chic#"]
+    assert notes == ["Tributes", "Ana: Bird", "Beto: Mud", "Random: Chic"]
+    with Image.open(paths.gym_image(1, "Roxanne", paths.START)) as start, \
+            Image.open(paths.gym_image(1, "Roxanne", paths.END)) as end:
+        assert end.width == start.width
+        assert end.height == start.height + style.BLOCK_GAP + 4 * style.NOTE_H + style.NOTE_H // 3   # the 4 lines
+
+
 def test_a_death_must_be_one_of_the_team(new_run, answers, monkeypatch, capsys):
     new_run()
     fill(MORE)
     fight(answers, "1", "Onyx, Bird")
     finish(answers, monkeypatch, "Mud, Bird", "Bird, bird", "Bird")
     shown = capsys.readouterr().out
-    assert "'Mud' isn't one of the team that's still alive: Onyx, Bird." in shown
+    assert "'Mud' isn't one of the team that's still alive (Onyx, Bird) or one of their numbers (1 to 2)." in shown
     assert "'Bird' is already there." in shown
     assert marks("Roxanne") == {"Onyx": "", "Bird": "+"}
 
@@ -272,7 +311,8 @@ def test_two_tributes_are_chosen_and_one_is_drawn(new_run, answers, monkeypatch,
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     pools = finish(answers, monkeypatch, "", "Bird", "mud", drawn="Chic")
-    assert finish.asked[1:] == ["Tribute chosen by Ana: ", "Tribute chosen by Beto: "]
+    assert finish.asked[1:] == ["Tribute chosen by Ana (nickname or number): ",
+                                "Tribute chosen by Beto (nickname or number): "]
     assert pools == [["Onyx", "Chic"]]
     assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#", "Chic": "#"}
     fight(answers, "2", "Bird, Onyx", "")
@@ -284,19 +324,45 @@ def test_a_tribute_must_be_one_of_the_team_alive(new_run, answers, monkeypatch, 
     new_run(tributes="yes")
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
-    finish(answers, monkeypatch, "Mud", "Mud", "Vee", "Bird", drawn="Onyx")
-    assert capsys.readouterr().out.count("Please type one of: Onyx, Bird.") == 2
+    finish(answers, monkeypatch, "Mud", "both", "Mud", "Vee", "Bird", drawn="Onyx")
+    assert capsys.readouterr().out.count("Please type one of: Onyx, Bird, or its number (1 to 2).") == 2
     assert marks("Roxanne") == {"Onyx": "#", "Bird": "#", "Mud": "+"}
 
 
-def test_one_death_leaves_one_tribute_chosen_by_both_players(new_run, answers, monkeypatch):
+def test_one_death_leaves_one_tribute_chosen_by_the_other_player(new_run, answers, monkeypatch):
     new_run(tributes="yes")
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
-    pools = finish(answers, monkeypatch, "Chic", "Bird", drawn="Mud")
-    assert finish.asked[1:] == ["Tribute chosen by both players: "]
+    made = end_images(monkeypatch)
+    pools = finish(answers, monkeypatch, "Chic", "Beto", "Bird", drawn="Mud")
+    assert finish.asked[1:] == ["Whose Pokémon died? Name or number: ",
+                                "Tribute chosen by Ana (nickname or number): "]          # Beto's died
+    assert made[0][2] == ["Tributes", "Ana: Bird", "Random: Mud"]
     assert pools == [["Onyx", "Mud"]]
     assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#", "Chic": "+"}
+
+
+@pytest.mark.parametrize("deaths, typed, asked, notes", [
+    ("", ("Bird", "Mud"), ["Tribute chosen by Ana (nickname or number): ",
+                           "Tribute chosen by Beto (nickname or number): "],
+     ["Tributes", "Ana: Bird", "Beto: Mud", "Random: Chic"]),
+    ("Pooch", ("1", "Bird"), ["Whose Pokémon died? Name or number: ",            # Ana's: Beto chooses
+                              "Tribute chosen by Beto (nickname or number): "],
+     ["Tributes", "Beto: Bird", "Random: Chic"]),
+    ("Pooch, Mud", (), [], ["Tributes", "Random: Chic"]),
+    ("Pooch, Mud, Bird", (), [], ["No tributes!"])])
+def test_every_number_of_deaths(new_run, answers, monkeypatch, capsys, deaths, typed, asked, notes):
+    """0: one tribute chosen by each player, then the draw. 1: whose Pokémon died, the other player chooses, then the
+    draw. 2: only the draw. 3 or more: no tributes."""
+    new_run(tributes="yes")
+    fill(MORE)
+    fight(answers, "1", "Onyx, Bird, Mud, Chic, Pooch")
+    made = end_images(monkeypatch)
+    pools = finish(answers, monkeypatch, deaths, *typed, drawn="Chic")
+    assert finish.asked[1:] == asked
+    assert made[0][2] == notes
+    drew = "Random: Chic" in notes
+    assert len(pools) == drew and ("*** Chic is the random tribute! ***" in capsys.readouterr().out) is drew
 
 
 def test_two_deaths_leave_only_the_drawn_tribute(new_run, answers, monkeypatch):
@@ -312,8 +378,9 @@ def test_three_deaths_leave_no_tributes(new_run, answers, monkeypatch):
     new_run(tributes="yes")
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
+    made = end_images(monkeypatch)
     pools = finish(answers, monkeypatch, "Chic, Mud, Bird")
-    assert pools == []
+    assert pools == [] and made[0][2] == ["No tributes!"]
     assert marks("Roxanne") == {"Onyx": "", "Bird": "+", "Mud": "+", "Chic": "+"}
 
 
@@ -354,6 +421,8 @@ def test_a_tributed_pair_that_dies_later_is_drawn_dead(new_run, answers, monkeyp
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "", "Bird", "Mud", drawn="Onyx")
     fill([*MORE[:1], ("Pidgey*", "Bird#+", "Abra"), *MORE[2:5], ("Mudkip", "Mud#", "Treecko")])   # by hand
+    for name in os.listdir(settings.WINNER_SPRITES):        # made by the image of gym_finish: only box's count here
+        os.remove(os.path.join(settings.WINNER_SPRITES, name))
     answers("")
     box.run()
     assert settings.WINNER_SPRITE.format(name="pidgey_shiny") not in os.listdir(settings.WINNER_SPRITES)
@@ -382,7 +451,8 @@ def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answer
     fight(answers, "1", "Onyx, Bird, Mud")
     pools = finish(answers, monkeypatch, "", "Onyx", "Bird", "Mud", drawn="Onyx")
     shown = capsys.readouterr().out
-    assert "Onyx is the starter (childhood friend clause)" in shown and "Please type one of: Bird, Mud." in shown
+    assert "Onyx is the starter (childhood friend clause)" in shown
+    assert "Please type one of: Bird, Mud, or its number" in shown
     assert "Lucky! The draw fell on Onyx, your childhood friend. No random tribute!" in shown
     assert pools == [["Onyx"]]
     assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#"}
@@ -397,7 +467,7 @@ def test_a_dead_starter_is_no_joker(new_run, answers, monkeypatch):
     new_run(tributes="yes", friend="yes")
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
-    pools = finish(answers, monkeypatch, "Onyx", "Bird", drawn="Mud")
+    pools = finish(answers, monkeypatch, "Onyx", "2", "Bird", drawn="Mud")       # Beto's Onyx died: Ana chooses
     assert pools == [["Mud"]]
     assert marks("Roxanne") == {"Onyx": "+", "Bird": "#", "Mud": "#"}
 
@@ -434,6 +504,8 @@ def test_end_run_keeps_the_history(new_run, answers):
     encounters.run()
     with open(os.path.join(paths.RUN, "notes.txt"), "w") as f:
         f.write("mine")
+    with open(os.path.join(paths.VIDEOS, "gym1.mp4"), "wb") as f:
+        f.write(b"a recording")
     answers("", "", "", "end_run")
     end_run.run()
     assert not paths.runs() and os.path.isdir(settings.SHARED_SPRITES)
@@ -441,13 +513,15 @@ def test_end_run_keeps_the_history(new_run, answers):
     assert name.endswith("_Emerald_history")
     assert files_in(os.path.join(settings.HISTORY, name)) == {
         "notes.txt", "run_data/run_config.json", "run_data/pokemon_list.xlsx", "run_data/gym_list.xlsx",
-        "images/encounters_left.png", "images/encounters_map.png"}
+        "images/encounters_left.png", "images/encounters_map.png", "videos/gym1.mp4"}
 
 
-def test_end_run_deletes_everything_if_asked(new_run, answers):
+def test_end_run_deletes_everything_if_asked(new_run, answers, capsys):
     new_run()
+    open(os.path.join(paths.VIDEOS, "gym1.mp4"), "wb").close()
     answers("no", "yes", "end_run")
     end_run.run()
+    assert "the 1 video in" in capsys.readouterr().out                  # named in the warning
     assert not paths.runs()
     assert not os.path.exists(settings.SHARED_SPRITES) and not os.path.exists(settings.HISTORY)
     assert not os.path.exists(settings.ACTIVE_RUN)          # it named the run that was removed

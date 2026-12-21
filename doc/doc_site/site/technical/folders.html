@@ -1642,7 +1642,8 @@ app/                                the program
         box.png
         encounters_left.png
         encounters_map.png
-        gyms/                       gym&lt;n&gt;_&lt;leader&gt;.png, elite_four.png or champion_cup.png
+        gyms/                       gym&lt;n&gt;_&lt;leader&gt;_start.png (gym_start) and _end.png (gym_finish); elite_four_ or champion_cup_ for the last fight
+    videos/                         empty: the players put the recordings of their gyms here; kept in the history
 
 shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by end_run only if you ask, and by clean_project
     pokemon/                        &lt;pokemon&gt;.png + pokedex.json (name -&gt; number)
@@ -1657,7 +1658,7 @@ soullocker.log                      the technical details of the errors, to find
 .venv/                              the project's own Python environment, with its packages; created by init
 
 history/                            created by end_run, if the run is kept; only to look back at; deleted by clean_project
-    &lt;yyyymmdd&gt;_&lt;name&gt;_history/      run_data/ and images/ of an old run
+    &lt;yyyymmdd&gt;_&lt;name&gt;_history/      run_data/, images/ and videos/ of an old run
 </code></pre></div>
 <p><code>&lt;name&gt;_run_generated</code>, <code>shared_sprites</code>, <code>.active_run</code>, <code>soullocker.log</code>, <code>.venv</code> and <code>history</code> aren't in the repository. <code>init_run</code> creates every folder in the first two. <code>shiny</code>, <code>cemetery</code> and <code>winners</code> start empty and fill up the first time each image is drawn.</p>
 <p><a href="modules.html">Modules</a> explains how the code is split, and <a href="data-flow.html">Data flow</a> which mode uses each file. The names and locations are set in <a href="config.html">config.json</a>.</p>

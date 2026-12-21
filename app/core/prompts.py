@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import shutil
+from typing import Callable, TypeVar
+
+T = TypeVar("T")
 
 YES_NO = {"yes": True, "y": True, "no": False, "n": False}
 
@@ -28,3 +31,24 @@ def in_columns(items: list[str], rows: int = 10, fit: bool = False) -> str:
     for r in range(min(rows, len(items))):
         lines.append("    " + "".join(i.ljust(width) for i in items[r::rows]).rstrip())
     return "\n".join(lines)
+
+
+# ---------- numbered lists of options ----------
+def numbered(items: list[str]) -> str:
+    """The options numbered from 1, in columns that fit the terminal, so they can be typed by number."""
+    digits = len(str(len(items)))
+    return in_columns([f"{n:>{digits}}. {item}" for n, item in enumerate(items, 1)], fit=True)
+
+
+def from_number(typed: str, items: list[T]) -> T | None:
+    """The item with the number typed in numbered(items), or None if it isn't one of the numbers."""
+    typed = typed.strip()
+    return items[int(typed) - 1] if typed.isdecimal() and 1 <= int(typed) <= len(items) else None
+
+
+def pick(typed: str, items: list[str], key: Callable[[str], str] = str.lower) -> str | None:
+    """The option typed as its name (compared by key) or else as its number in numbered(items); None if neither.
+    A name made only of digits wins over the number."""
+    by_key = {key(item): item for item in items}
+    found = by_key.get(key(typed.strip()))
+    return found if found is not None else from_number(typed, items)

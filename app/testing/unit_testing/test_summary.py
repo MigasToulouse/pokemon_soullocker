@@ -14,18 +14,20 @@ CONFIG = {"game": "emerald", "romhack_name": None, "created": "2026-11-02T18:30:
           + [{"number": None, "name": "Elite Four"}]}
 
 
-def gym(number, name, colour):
+def gym(number, name, colour, stage=paths.END):
     os.makedirs(paths.GYMS, exist_ok=True)
-    Image.new("RGB", (1280, 1700), colour).save(paths.gym_image(number, name))
+    Image.new("RGB", (1280, 1700), colour).save(paths.gym_image(number, name, stage))
 
 
 def test_gym_images_are_the_ones_made_in_the_order_they_are_fought():
     paths.use("Emerald")
     gym(None, "Elite Four", "red")
-    gym(2, "Brawly", "blue")
+    gym(2, "Brawly", "blue", paths.START)                   # started, not finished
+    gym(1, "Roxanne", "green", paths.START)
     gym(1, "Roxanne", "green")
-    assert summary.gym_images(CONFIG) == [paths.gym_image(1, "Roxanne"), paths.gym_image(2, "Brawly"),
-                                          paths.gym_image(None, "Elite Four")]          # Wattson has none
+    assert summary.gym_images(CONFIG) == [paths.gym_image(1, "Roxanne", paths.END),       # how it ended, only
+                                          paths.gym_image(2, "Brawly", paths.START),
+                                          paths.gym_image(None, "Elite Four", paths.END)]  # Wattson has none
 
 
 def test_run_line_has_the_players_and_the_dates():
@@ -67,8 +69,8 @@ def test_a_smaller_team_stays_smaller(tmp_path):
     """Gym images of 3 pairs are shorter than those of 6: all are scaled by the same factor."""
     paths.use("Emerald")
     os.makedirs(paths.GYMS)
-    Image.new("RGB", (1280, 1000), "green").save(paths.gym_image(1, "Roxanne"))     # 3 pairs
-    Image.new("RGB", (1280, 1700), "blue").save(paths.gym_image(2, "Brawly"))       # 6 pairs
+    Image.new("RGB", (1280, 1000), "green").save(paths.gym_image(1, "Roxanne", paths.END))     # 3 pairs
+    Image.new("RGB", (1280, 1700), "blue").save(paths.gym_image(2, "Brawly", paths.END))       # 6 pairs
     output = str(tmp_path / "summary.png")
     summary.render_summary(CONFIG, output)
     scale = style.SUMMARY_H / 1700

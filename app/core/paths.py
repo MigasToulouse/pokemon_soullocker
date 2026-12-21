@@ -90,7 +90,8 @@ def new_run(name: str) -> str:
 
 def use(name: str) -> None:
     """Makes every path here belong to the run with this name, which has to be valid in a file name."""
-    global RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES, GYMS, FOLDERS
+    global RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES, GYMS, VIDEOS
+    global FOLDERS
     global RUN_CONFIG, POKEMON_LIST, GYM_LIST, BOX_IMAGE, ENCOUNTERS_IMAGE, ENCOUNTERS_MAP, GYM_IMAGE, ELITE_FOUR_IMAGE
     global SUMMARY_IMAGE
 
@@ -107,8 +108,9 @@ def use(name: str) -> None:
     MEDAL_SPRITES = folder("medal_sprites")
     IMAGES = folder("images")                           # the images made by box, gym_start and encounters
     GYMS = folder("gyms")
+    VIDEOS = folder("videos")                           # where the players put the recordings of their gyms
     FOLDERS = [RUN, RESOURCES, RUN_DATA, SPRITES, LEADER_SPRITES, TRAINER_SPRITES, MEDAL_SPRITES, IMAGES,
-               GYMS]                                    # created by init_run
+               GYMS, VIDEOS]                            # created by init_run
 
     RUN_CONFIG = os.path.join(RUN_DATA, _files["run_config"])
     POKEMON_LIST = os.path.join(RUN_DATA, _files["pokemon_list"])
@@ -122,11 +124,15 @@ def use(name: str) -> None:
     SUMMARY_IMAGE = os.path.join(IMAGES, _outputs["summary"])
 
 
-def gym_image(number: int | None, name: str) -> str:
-    """The image gym_start makes against a leader: gym<number>_<name>.png, or the Elite Four's (number None)."""
+START, END = "start", "end"         # the stages of a gym image: made by gym_start and by gym_finish
+
+
+def gym_image(number: int | None, name: str, stage: str) -> str:
+    """The image of a gym: gym<number>_<name>_<stage>.png, or the Elite Four's (number None), <name>_<stage>.png.
+    stage = START (gym_start: the team) or END (gym_finish: how it ended)."""
     if number is None:
-        return ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower())
-    return GYM_IMAGE.format(number=number, name=safe_filename(name))
+        return ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower(), stage=stage)
+    return GYM_IMAGE.format(number=number, name=safe_filename(name), stage=stage)
 
 
 # without an active run, a folder that doesn't exist: its files are just not found

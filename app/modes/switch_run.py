@@ -7,6 +7,7 @@ import sys
 
 from ..core import paths
 from ..core.naming import slug
+from ..core.prompts import from_number, numbered
 
 
 def describe(folder: str) -> str:
@@ -32,16 +33,15 @@ def find(typed: str, runs: list[str]) -> str | None:
     exact = [f for f in runs if wanted and names[f] == wanted]
     if exact:
         return exact[0]
-    if typed.isdecimal() and 1 <= int(typed) <= len(runs):
-        return runs[int(typed) - 1]
+    if from_number(typed, runs):
+        return from_number(typed, runs)
     similar = [f for f in runs if wanted and wanted in names[f]]
     return similar[0] if len(similar) == 1 else None
 
 
 def show(runs: list[str], active: str | None) -> None:
     print("Runs in this project:\n")
-    for number, folder in enumerate(runs, 1):
-        print(f"    {number} - {describe(folder)}{'   <- active' if folder == active else ''}")
+    print(numbered([describe(folder) + ("   <- active" if folder == active else "") for folder in runs]))
     print()
 
 

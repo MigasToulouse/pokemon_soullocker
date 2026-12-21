@@ -6,7 +6,7 @@ Every mode draws the same table, in PNG (encounters mode also makes [a map](enco
 
 - Ten pairs make a block. The next ten go in a new block on the right, and after five blocks a new row of blocks starts below.
 - The name of the game goes across the top: the romhack's or, without one, the base game's. A long name is drawn smaller, to fit. Below it, in box and gym_start, goes the level cap.
-- gym_start adds a banner below with the leader in a circle and their medal. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.
+- gym_start adds a banner below with the leader in a circle and their medal, and **Get Ready!** under the VS. In gym_finish's image the leader is in greyscale with **Victory!** across it. The Elite Four has no medal: it's a wheel with the champion in the centre and the members around them, clockwise from the top.
 
 ## How a pair is drawn
 

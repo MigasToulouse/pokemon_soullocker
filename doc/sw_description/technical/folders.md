@@ -30,7 +30,8 @@ app/                                the program
         box.png
         encounters_left.png
         encounters_map.png
-        gyms/                       gym<n>_<leader>.png, elite_four.png or champion_cup.png
+        gyms/                       gym<n>_<leader>_start.png (gym_start) and _end.png (gym_finish); elite_four_ or champion_cup_ for the last fight
+    videos/                         empty: the players put the recordings of their gyms here; kept in the history
 
 shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by end_run only if you ask, and by clean_project
     pokemon/                        <pokemon>.png + pokedex.json (name -> number)
@@ -45,7 +46,7 @@ soullocker.log                      the technical details of the errors, to find
 .venv/                              the project's own Python environment, with its packages; created by init
 
 history/                            created by end_run, if the run is kept; only to look back at; deleted by clean_project
-    <yyyymmdd>_<name>_history/      run_data/ and images/ of an old run
+    <yyyymmdd>_<name>_history/      run_data/, images/ and videos/ of an old run
 ```
 
 `<name>_run_generated`, `shared_sprites`, `.active_run`, `soullocker.log`, `.venv` and `history` aren't in the repository. `init_run` creates every folder in the first two. `shiny`, `cemetery` and `winners` start empty and fill up the first time each image is drawn.

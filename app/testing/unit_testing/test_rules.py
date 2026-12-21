@@ -39,7 +39,9 @@ def test_every_death_takes_the_place_of_a_tribute(deaths, counts):
 
 def test_each_player_chooses_a_tribute_or_both_choose_one():
     assert gym_finish.choosers(2, ["Ana", "Beto"]) == ["Ana", "Beto"]
-    assert gym_finish.choosers(1, ["Ana", "Beto"]) == ["both players"]
+    assert gym_finish.choosers(1, ["Ana", "Beto"]) == ["both players"]                # both Pokémon died
+    assert gym_finish.choosers(1, ["Ana", "Beto"], "Ana") == ["Beto"]                # Ana's died: Beto chooses
+    assert gym_finish.choosers(1, ["Ana", "Beto"], "Beto") == ["Ana"]
     assert gym_finish.choosers(0, ["Ana", "Beto"]) == []
 
 

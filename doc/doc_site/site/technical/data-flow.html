@@ -1717,8 +1717,8 @@
     config &lt;--&gt;|"level cap, started"| gym
     config &lt;--&gt;|"started, level cap"| finish
     config --&gt;|"players"| encounters
-    sprites --&gt; box &amp; gym &amp; encounters
-    box &amp; gym &amp; encounters --&gt; images</code></pre>
+    sprites --&gt; box &amp; gym &amp; finish &amp; encounters
+    box &amp; gym &amp; finish &amp; encounters --&gt; images</code></pre>
 <p><code>switch_run</code> isn't shown: it only writes <code>.active_run</code>, which says which run the others use. <code>end_run</code> isn't either: it makes <code>summary.png</code> from the gym images, then removes the folder of the run, and <code>shared_sprites</code> if you ask, after moving <code>run_data</code> and <code>images</code> to <code>history</code> if you want to keep them.</p>
 <table>
 <thead>
@@ -1761,8 +1761,16 @@
 <td>Fills</td>
 <td>Reads, adds what's missing</td>
 <td>Reads, adds what's missing</td>
-<td>–</td>
 <td>Reads, adds what's missing</td>
+<td>Reads, adds what's missing</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>–</td>
+<td><code>box.png</code></td>
+<td><code>gyms/gym&lt;n&gt;_&lt;leader&gt;_start.png</code></td>
+<td><code>gyms/gym&lt;n&gt;_&lt;leader&gt;_end.png</code></td>
+<td><code>encounters_left.png</code>, <code>encounters_map.png</code></td>
 </tr>
 </tbody>
 </table>

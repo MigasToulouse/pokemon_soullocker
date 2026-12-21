@@ -1702,22 +1702,26 @@
 
 
 <h1 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h1>
-<p>Box, gym_start and encounters all call <code>rendering.render()</code> for their table. Only what they give it changes.</p>
+<p>Box, gym_start, gym_finish and encounters all call <code>rendering.render()</code> for their table. Only what they give it changes.</p>
 <pre class="mermaid"><code>flowchart TD
     box["box&lt;br/&gt;rows (# = tributed, in gold),&lt;br/&gt;level cap"]
     gym["gym_start&lt;br/&gt;team, level cap, leader"]
+    finish["gym_finish&lt;br/&gt;team with + and #, level cap,&lt;br/&gt;leader, notes (tributes)"]
     enc["encounters&lt;br/&gt;rows left, unknown ones blank"]
 
-    box &amp; gym &amp; enc --&gt; render["rendering/table.py&lt;br/&gt;render()"]
+    box &amp; gym &amp; finish &amp; enc --&gt; render["rendering/table.py&lt;br/&gt;render()"]
     render --&gt; layout["Split into blocks of 10&lt;br/&gt;and work out the size"]
     layout --&gt; bg["Grass background&lt;br/&gt;background.py"]
     bg --&gt; cards["Strip with the game and the level cap,&lt;br/&gt;headers and row cards"]
     cards --&gt; fetch["Download any&lt;br/&gt;missing Pokémon"]
     fetch --&gt; cells["Draw each row:&lt;br/&gt;Pokémon, nickname, location"]
     cells --&gt; isgym{"Is there&lt;br/&gt;a leader?"}
-    isgym --&gt;|yes| banner["VS banner with the leader&lt;br/&gt;and the medal, vs_banner.py"]
-    isgym --&gt;|no| save
-    banner --&gt; save[("PNG in images")]</code></pre>
+    isgym --&gt;|yes| banner["VS banner with the leader and the medal, vs_banner.py:&lt;br/&gt;Get Ready! (gym_start), or the leader in grey&lt;br/&gt;with Victory! (gym_finish, won=True)"]
+    isgym --&gt;|no| notes
+    banner --&gt; notes{"Are there&lt;br/&gt;notes?"}
+    notes --&gt;|yes| band["A band below with one line each&lt;br/&gt;(note_h, note_size)"]
+    notes --&gt;|no| save
+    band --&gt; save[("PNG in images")]</code></pre>
 <p><a href="../functional/images.html">Images</a> explains how each Pokémon is drawn. If it has no image, an empty slot with its name takes its place.</p>
 <h2 id="the-map">The map<a class="headerlink" href="#the-map" title="Permanent link">&para;</a></h2>
 <p>Encounters mode then calls <code>rendering.render_map()</code> (<code>region_map.py</code>) with the locations left:</p>
@@ -1730,7 +1734,7 @@
 <h2 id="the-summary">The summary<a class="headerlink" href="#the-summary" title="Permanent link">&para;</a></h2>
 <p><code>end_run</code> calls <code>rendering.render_summary()</code> (<code>summary.py</code>) before it asks anything, and saves <code>images/summary.png</code>:</p>
 <ol>
-<li>It takes the gym images there are, in the order the leaders are fought (<code>run_config.leader_order</code>, with the names of <code>paths.gym_image</code>). A leader without one is left out, and without any it makes nothing.</li>
+<li>It takes the gym images there are, in the order the leaders are fought (<code>run_config.leader_order</code>, with the names of <code>paths.gym_image</code>): the <code>_end</code> image of each leader, or its <code>_start</code> one if the gym wasn't finished. A leader without either is left out, and without any it makes nothing.</li>
 <li>It scales them all by the same factor, so that the tallest is <code>summary_h</code> pixels high, and places them in rows of <code>summary_columns</code>, with <code>summary_gap</code> between them, centring the last row.</li>
 <li>It draws the name of the game on top (<code>title.draw_title</code>), and below it the players, the start date (<code>created</code> in <code>run_config.json</code>; a run of an earlier version may not have it) and the end date, today.</li>
 </ol>

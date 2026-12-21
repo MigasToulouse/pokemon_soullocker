@@ -28,6 +28,8 @@ from .style import (
     LOC_SIZE,
     MISSED_GREY,
     NICK_SIZE,
+    NOTE_H,
+    NOTE_SIZE,
     ROW_H,
     ROWS_PER_BLOCK,
     SPRITE_BOX,
@@ -84,13 +86,15 @@ def draw_placeholder(d: ImageDraw.ImageDraw, cx: float, cy: float, name: str) ->
 
 
 def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw_unknown: bool = True,
-           level_cap: int | None = None) -> None:
+           level_cap: int | None = None, notes: list[str] | None = None, won: bool = False) -> None:
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
     draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
     A nickname with the tribute mark (#) is drawn in gold, unless it's dead too.
-    A strip across the top, above every block, has the name of the game and, if there's one, the level_cap."""
+    A strip across the top, above every block, has the name of the game and, if there's one, the level_cap.
+    notes = lines in a band at the bottom, one each, the first one an underlined heading (gym_finish: the tributes).
+    won = the gym was won (gym_finish): the banner says "Victory!" instead of "Get Ready!"."""
     run = run_config.load()
     blocks = [rows[k:k + ROWS_PER_BLOCK] for k in range(0, len(rows), ROWS_PER_BLOCK)] or [[]]
     across = min(len(blocks), BLOCKS_PER_ROW)
@@ -102,7 +106,9 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     rows_h = top + last_row * block_row_h + HEADER_H + ROW_H * len(blocks[last_row * BLOCKS_PER_ROW])
     origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), top + b // BLOCKS_PER_ROW * block_row_h)
                for b in range(len(blocks))]
-    total_h = rows_h + (VS_H if leader else 0) + 30
+    notes = notes or []
+    notes_y = rows_h + (VS_H if leader else 0) + (BLOCK_GAP if notes else 0)
+    total_h = notes_y + NOTE_H * len(notes) + (NOTE_H // 3 if notes else 0) + 30
     img = grass_background(total_w, total_h)
 
     # ---- translucent layers (header and cards of each block) ----
@@ -199,7 +205,22 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     if leader:
         number, name = leader
         draw_vs_banner(img, 0, rows_h, W, VS_H, get_leader_image(number, name, run), name, number,
-                       get_medal(run["game"], number, name))
+                       get_medal(run["game"], number, name), won=won)
+    if notes:
+        band = Image.new("RGBA", (total_w, total_h), (0, 0, 0, 0))
+        ImageDraw.Draw(band).rectangle((0, notes_y, total_w, notes_y + NOTE_H * len(notes) + NOTE_H // 3),
+                                       fill=(20, 90, 55, 205))
+        img.alpha_composite(band)
+        d = ImageDraw.Draw(img)
+        heading_y = notes_y + NOTE_H // 6 + NOTE_H / 2
+        font = cached_font(NOTE_SIZE, True)
+        d.text((total_w / 2, heading_y), notes[0], font=font, fill="white", anchor="mm")
+        half = d.textlength(notes[0], font=font) / 2
+        line_y = heading_y + NOTE_SIZE * 0.6
+        d.line((total_w / 2 - half, line_y, total_w / 2 + half, line_y), fill="white", width=max(2, NOTE_SIZE // 14))
+        for k, note in enumerate(notes[1:], 1):
+            draw_fitted_text(d, total_w / 2, heading_y + NOTE_H * k, note, NOTE_SIZE, total_w - 2 * TEXT_MARGIN,
+                             NOTE_H - 10, "white", bold=False)
 
     output = output_name
     os.makedirs(os.path.dirname(output), exist_ok=True)

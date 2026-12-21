@@ -1,11 +1,11 @@
 """The parts of the images, function by function: groups of leaders, the Elite Four's wheel, the stars of a shiny
-Pokémon and the empty slot of a Pokémon without an image."""
+Pokémon, the empty slot of a Pokémon without an image and the words of the VS banner."""
 from math import hypot
 
 from PIL import Image, ImageDraw
 
 from app import imaging
-from app.rendering import sparkles, style, table
+from app.rendering import sparkles, style, table, vs_banner
 
 
 def sprite(size=(40, 60), colour=(200, 40, 40, 255)):
@@ -99,3 +99,38 @@ def test_a_screenshot_saved_as_a_players_image_loses_its_border(draw, monkeypatc
     draw([("Onix", "Onyx", "Zubat", "Route 1")])
     players = [im for im in fitted if im.size == (112, 152)]
     assert len(players) == 2 and all(im.getpixel((0, 0)) == (40, 90, 200, 255) for im in players)
+
+
+# ---------- VS banner ----------
+def test_power_text_is_slanted_letters_with_an_outline():
+    solid = vs_banner.power_text("Victory!", 80, (255, 205, 40), (255, 205, 40))
+    colours = {colour for _, colour in solid.getcolors(100000)}
+    assert (255, 205, 40, 255) in colours and (25, 15, 40, 255) in colours                 # the fill and the outline
+    assert vs_banner.power_text("VS", 230, *vs_banner.VS_GRADIENT, box=(600, 360)).size == (600, 360)
+
+
+def test_fitted_power_text_fits_the_width():
+    letters = vs_banner.fitted_power_text("Get Ready!", 96, 300, *vs_banner.VS_GRADIENT)
+    left, _, right, _ = letters.getbbox()
+    assert right - left <= 300
+    tiny = vs_banner.fitted_power_text("Get Ready!", 96, 5, *vs_banner.VS_GRADIENT)       # the smallest there is
+    assert tiny.getbbox()[2] - tiny.getbbox()[0] > 5
+
+
+def banner(won):
+    img = Image.new("RGBA", (1280, 520), (0, 0, 0, 255))
+    vs_banner.draw_vs_banner(img, 0, 0, 1280, 520, sprite((200, 200), (200, 40, 40, 255)), "Falkner", 1, won=won)
+    return img
+
+
+def test_before_the_gym_the_banner_says_get_ready():
+    before, after = banner(False), banner(True)
+    bottom_left = (0, 380, 480, 500)
+    assert before.crop(bottom_left).tobytes() != after.crop(bottom_left).tobytes()          # Get Ready! is there
+    assert (200, 40, 40, 255) in {colour for _, colour in before.getcolors(1000000)}       # the leader in colour
+
+
+def test_after_the_gym_the_leader_is_grey_with_victory_across_it():
+    colours = {colour for _, colour in banner(True).getcolors(1000000)}
+    assert (200, 40, 40, 255) not in colours                                               # in greyscale
+    assert vs_banner.VICTORY_FILL + (255,) in colours

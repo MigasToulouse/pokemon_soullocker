@@ -1,5 +1,6 @@
 """gym_start mode: asks for the leader and the team (1 to 6 pairs), saves the team in gym_list.xlsx and
-renders it with the leader -> images/gyms/gym<n>_<leader>.png (<name>.png for the Elite Four, e.g. elite_four.png).
+renders it with the leader -> images/gyms/gym<n>_<leader>_start.png (<name>_start.png for the Elite Four, e.g.
+elite_four_start.png).
 No tributes here: gym_finish decides them after the fight. The gym is started (progress.started in run_config.json)
 until gym_finish, and only one is started at a time."""
 from __future__ import annotations
@@ -10,13 +11,18 @@ from ..core import paths
 from ..core.files import rel
 from ..core.naming import leader_slugs
 from ..core.pairs import MISSED, TRIBUTE_MARK, Row, clean_nick, is_dead, is_tribute, is_unknown
-from ..core.prompts import in_columns
+from ..core.prompts import from_number, in_columns, numbered
 from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Leader
 
 ELITE_FOUR_KEYS = ("e", "e4", "elite", "elite4")      # besides its name and its first letter
+
+
+def nick_key(nick: str) -> str:
+    """How nicknames are compared when typed: without the marks, and without capitals."""
+    return clean_nick(nick).lower()
 
 
 # ---------- leader ----------
@@ -86,15 +92,14 @@ def ask_team(rows: list[Row]) -> list[Row]:
     The valid ones are kept when another one is wrong, so only that one has to be typed again."""
     by_nick = {}
     for row in rows:
-        key = clean_nick(row[1]).lower()
+        key = nick_key(row[1])
         if row[1] != MISSED and (key not in by_nick or why_not(by_nick[key])):      # a reused nickname: the usable one
             by_nick[key] = row
     available = [row for row in by_nick.values() if not why_not(row)]
     if not available:
         sys.exit("\nNo pair can be chosen: they're all dead, missing a Pokémon or tributed.")
-    digits = len(str(len(available)))
     print("\nAvailable nicknames:\n")
-    print(in_columns([f"{n:>{digits}}. {clean_nick(row[1])}" for n, row in enumerate(available, 1)], fit=True))
+    print(numbered([clean_nick(row[1]) for row in available]))
     print()
     chosen = []
     while True:
@@ -108,9 +113,9 @@ def ask_team(rows: list[Row]) -> list[Row]:
             return chosen
         problems, valid = [], []
         for nick in typed:
-            row = by_nick.get(clean_nick(nick).lower())
+            row = by_nick.get(nick_key(nick))
             if row is None and nick.isdecimal():
-                row = available[int(nick) - 1] if 1 <= int(nick) <= len(available) else None
+                row = from_number(nick, available)
                 if row is None:
                     problems.append(f"{nick} isn't one of the numbers: 1 to {len(available)}.")
                     continue
@@ -171,6 +176,6 @@ def run() -> None:
     level_cap = run_config.level_cap(config)                # box's, even the user's own
     if level_cap is None:
         print("No level cap saved yet, so the image won't show it. Box mode asks for it.")
-    render(team, paths.gym_image(number, name), (number, name), level_cap=level_cap)
+    render(team, paths.gym_image(number, name, paths.START), (number, name), level_cap=level_cap)
     tributes = " and the tributes" if config["rules"].get("tributes") else ""
     print(f"\nAfter the fight, run gym_finish: it asks for the deaths{tributes}.")

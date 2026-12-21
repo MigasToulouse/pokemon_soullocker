@@ -84,13 +84,13 @@ If that would make more than 6, none of the new ones are added. If a dead or tri
 ### 3. The result
 
 1. The team is saved in the leader's rows of `gym_list.xlsx`, and the gym is started (`progress.started` in `run_config.json`).
-2. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.
+2. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal, with **Get Ready!** under the VS. If box mode hasn't been used yet, there's no level cap.
 
-| Leader | Image |
-|---|---|
-| A gym leader | `images/gyms/gym<number>_<name>.png` |
-| The Elite Four | `images/gyms/elite_four.png` |
-| The Champion Cup (Sword/Shield) | `images/gyms/champion_cup.png` |
+| Leader | Image of gym_start | Image of gym_finish |
+|---|---|---|
+| A gym leader | `images/gyms/gym<number>_<name>_start.png` | `images/gyms/gym<number>_<name>_end.png` |
+| The Elite Four | `images/gyms/elite_four_start.png` | `images/gyms/elite_four_end.png` |
+| The Champion Cup (Sword/Shield) | `images/gyms/champion_cup_start.png` | `images/gyms/champion_cup_end.png` |
 
 The Elite Four and the champion are one fight with one team. They come last, except in the [Johto games](games.md).
 
@@ -105,14 +105,21 @@ flowchart TD
     started -->|yes| deaths["1. Which pairs died?<br/>(Enter = none)"]
     deaths --> clause{"Tributes<br/>clause?"}
     clause -->|yes| tributes["2. The tributed pairs: chosen<br/>and drawn, deaths first"]
-    clause -->|no| save
-    tributes --> save["3. Mark them in pokemon_list.xlsx:<br/>+ dead, # tributed"]
+    clause -->|no| image
+    tributes --> image["3. The image of how it ended:<br/>the _end image in images/gyms"]
+    image --> save["4. Mark them in pokemon_list.xlsx:<br/>+ dead, # tributed"]
     save --> cap["Gym finished<br/>Level cap: the next leader's"]
 ```
 
 ### 1. The deaths
 
-Shows the leader and its team, and asks which pairs died in the fight, separated by commas. Enter means none. Only nicknames of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again.
+Shows the leader and its team, numbered, and asks which pairs died in the fight, separated by commas: their nicknames or their numbers, as in gym_start. Enter means none. Only pairs of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again.
+
+```
+    1. Luna     2. Ruby     3. Rocky
+
+Deaths: nicknames or numbers separated by ', ' (Enter = no deaths): 3
+```
 
 A pair of the team already marked dead in `pokemon_list.xlsx` (by hand, before gym_finish) counts as a death without being asked.
 
@@ -123,21 +130,61 @@ Only with the tributes clause. Three pairs of the team are tributed: they can't 
 | Deaths | Chosen by the players | Drawn at random |
 |---|---|---|
 | 0 | 2: one by each player | 1, from the rest of the team |
-| 1 | 1, chosen by both | 1 |
+| 1 | 1, chosen by the player whose Pokémon didn't die | 1 |
 | 2 | none | 1 |
 | 3 or more | none | none |
 
-The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.
+In order, by deaths:
+
+- **0:** each player chooses a tribute, then the draw.
+- **1:** gym_finish asks whose Pokémon died, then the other player chooses a tribute, then the draw. If both Pokémon of the pair fainted, answer `both`: you choose it together.
+- **2:** nothing is asked: only the draw.
+- **3 or more:** no tributes.
+
+```
+    1. Xenir     2. Leah     3. both
+
+Whose Pokémon died? Name or number: 2
+```
+
+Before each choice, the pairs that can be chosen are shown numbered again, so each player types a nickname or a number. The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.
+
+The draw takes a moment: in the terminal, the names of the pool go round, slower and slower, until it stops on one.
+
+```
+================== THE DRAW ==================
+In the draw: Luna, Ruby, Rocky
+
+    >>>  Rocky  <<<
+
+  *** Rocky is the random tribute! ***
+==============================================
+```
 
 With the **childhood friend clause**, the starter pair (at the location `Starter`) can't be chosen, and it takes part in the draw as a **joker**: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. When that happens, gym_finish celebrates it:
 
 ```
-Lucky! The draw fell on Onyx, your childhood friend. No random tribute!
+  *** Lucky! The draw fell on Onyx, your childhood friend. No random tribute! ***
 ```
 
 It's never tributed, but it can die like any other pair: its death counts as one, and a dead starter is no joker.
 
-### 3. The marks
+### 3. The image of how the gym ended
+
+The same image as gym_start's, but the leader is in greyscale with **Victory!** across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, and the rest as they were. With the tributes clause, a band at the bottom has the heading **Tributes**, underlined, and below it who tributed each pair and the random one:
+
+```
+Tributes
+Ana: Luna
+Beto: Ruby
+Random: Rocky
+```
+
+With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the draw falls on the childhood friend, its line is `Random: Onyx, the childhood friend. No tribute!`. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
+
+It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.
+
+### 4. The marks
 
 1. The marks are written at the end of the nicknames in `pokemon_list.xlsx`, the only file with them:
 

@@ -42,7 +42,7 @@ def run() -> None:
     print("This takes the project back to how it was before any init_run. These are deleted for good:\n")
     for path in folders + files:
         print(f"    {rel(path)}{os.sep if path in folders else ''}")
-    print("\nWARNING: every run and its history are lost.\n")
+    print("\nWARNING: every run, with its videos, and the history are lost.\n")
     if input(f"Type '{CONFIRM_WORD}' to continue, or anything else to cancel: ").strip().lower() != CONFIRM_WORD:
         print("\nCancelled. Nothing was changed.")
         return

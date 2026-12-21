@@ -54,7 +54,7 @@ Section 3 is called **Clauses**, with a subsection for each question: *Level cap
 
 **They aren't standard Nuzlocke or Soul Link rules:** they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.
 
-**The tributes clause:** after every gym, 3 pairs of its team are tributed (`#` after the nickname in `pokemon_list.xlsx`) and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by both players and the random one, 2 only the random one, 3 none.
+**The tributes clause:** after every gym, 3 pairs of its team are tributed (`#` after the nickname in `pokemon_list.xlsx`) and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by the player whose Pokémon didn't die (both, if both did) and the random one, 2 only the random one, 3 none.
 
 - **Without it,** the same pairs can fight every leader, and no pair is tributed.
 - **With it,** [gym_finish](gym.md#gym_finish) asks for the tributes after each fight, [gym_start](gym.md#gym_start) doesn't let you choose them again, and [box](box.md) draws them in gold, with a medal.
@@ -66,7 +66,7 @@ Section 3 is called **Clauses**, with a subsection for each question: *Level cap
 
 ## What it does next
 
-1. **Folders and lists.** Creates them, with headers and hints.
+1. **Folders and lists.** Creates them, with headers and hints. One folder, `videos`, stays empty: it's for the players' recordings of their gyms.
 2. **Leaders.** Downloads the image of each leader and of the Elite Four with the champion, and each leader's medal.
 3. **Locations and leaders in the lists.** Fills in the Location column of `pokemon_list.xlsx` and the Leader column of `gym_list.xlsx`.
 4. **Pokémon.** Downloads every Pokémon up to the chosen generation and adds the drop-down lists. The ones from earlier runs are in `shared_sprites` and aren't downloaded again, so this is only slow the first time.

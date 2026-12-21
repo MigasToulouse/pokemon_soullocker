@@ -42,18 +42,28 @@ def test_ask_leader_shows_which_gyms_are_started_or_finished_and_what_is_replace
 def test_ask_deaths(answers, capsys):
     answers("")
     assert gym_finish.ask_deaths(["Onyx", "Bird"], []) == []
-    answers("bird, ONYX")
+    answers("bird, 1")                                      # by nickname or by number
     assert gym_finish.ask_deaths(["Onyx", "Bird"], []) == ["Bird", "Onyx"]
+    assert "1. Onyx" in capsys.readouterr().out
     left = answers("Onyx", "Bird")
     assert gym_finish.ask_deaths(["Onyx", "Bird"], ["Onyx"]) == ["Bird"]        # Onyx is already dead
-    assert not left and "'Onyx' isn't one of the team that's still alive: Bird." in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    assert not left and "'Onyx' isn't one of the team that's still alive (Bird) or one of their numbers (1 to 1)." \
+        in shown and "1. Bird" in shown
 
 
-def test_ask_tributes(answers):
-    left = answers("bird", "Bird", "Mud")
+def test_ask_tributes(answers, capsys):
+    left = answers("bird", "Bird", "2")                     # Bird is chosen: Mud is number 2 for Beto
     assert gym_finish.ask_tributes(["Onyx", "Bird", "Mud"], ["Ana", "Beto"]) == ["Bird", "Mud"]
     assert not left
-    assert left.asked == ["Tribute chosen by Ana: ", "Tribute chosen by Beto: ", "Tribute chosen by Beto: "]
+    assert left.asked == ["Tribute chosen by Ana (nickname or number): "] + \
+        ["Tribute chosen by Beto (nickname or number): "] * 2
+    shown = capsys.readouterr().out
+    assert "3. Mud" in shown and "2. Mud" in shown and "or its number (1 to 2)" in shown
+
+
+def test_nicknames_are_compared_without_marks_or_capitals():
+    assert gym_start.nick_key("Bird#+") == gym_start.nick_key("BIRD") == "bird"
 
 
 def test_the_draw_is_one_of_the_pool():
@@ -66,9 +76,57 @@ def test_decide_tributes(answers, monkeypatch, capsys):
     team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne"), ("Pidgey", "Bird", "Abra", "Route 1", "Roxanne"),
             ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne")]
     monkeypatch.setattr(gym_finish, "draw", lambda pool: pool[-1])
-    answers("Mud")
-    assert gym_finish.decide_tributes(config, team, ["Bird"]) == ["Mud"]                # Onyx drawn: the joker
+    left = answers("1", "Mud")                              # Ana's Pokémon died: Beto chooses
+    tributes = gym_finish.decide_tributes(config, team, ["Bird"])
+    assert not left and left.asked[0] == "Whose Pokémon died? Name or number: "
+    assert tributes == ([("Beto", "Mud")], "Onyx", True)
+    assert tributes.names() == ["Mud"]                                                  # Onyx drawn: the joker
     assert "1 death, so 1 chosen and one drawn at random" in capsys.readouterr().out
+
+
+def test_ask_whose(answers, capsys):
+    left = answers("4", "beto", "1", "BOTH", "3")
+    assert [gym_finish.ask_whose(["Ana", "Beto"]) for _ in range(4)] == ["Beto", "Ana", None, None]
+    shown = capsys.readouterr().out
+    assert not left and "Please type Ana, Beto, their number or both." in shown
+    assert "1. Ana" in shown and "2. Beto" in shown and "3. both" in shown
+
+
+def test_the_draw_is_a_roulette_in_a_terminal(monkeypatch, capsys):
+    waits = []
+    monkeypatch.setattr(gym_finish, "sleep", waits.append)
+    monkeypatch.setattr(gym_finish.sys.stdout, "isatty", lambda: True)
+    gym_finish.reveal(["Onyx", "Bird", "Mud"], "Mud")
+    shown = capsys.readouterr().out
+    assert "THE DRAW" in shown and "In the draw: Onyx, Bird, Mud" in shown
+    spins = [part.strip() for part in shown.split("\r")[1:]]
+    assert len(spins) == gym_finish.DRAW_STEPS + 1 and spins[-1] == ">>>  Mud  <<<"     # it stops on the drawn one
+    assert waits == sorted(waits) and len(waits) == gym_finish.DRAW_STEPS + 2         # slower and slower
+
+
+def test_the_draw_is_plain_text_when_piped(monkeypatch, capsys):
+    monkeypatch.setattr(gym_finish, "sleep", lambda seconds: pytest.fail("no waiting when piped"))
+    gym_finish.reveal(["Onyx", "Bird"], "Bird")
+    assert "\r" not in capsys.readouterr().out
+
+
+def test_tribute_notes_say_who_tributed_each_pair():
+    assert gym_finish.tribute_notes(gym_finish.Tributes([("Ana", "Bird"), ("Beto", "Mud")], "Rocky", False)) == [
+        "Tributes", "Ana: Bird", "Beto: Mud", "Random: Rocky"]
+    joker = gym_finish.Tributes([("both players", "Mud")], "Onyx", True)
+    assert joker.names() == ["Mud"]
+    assert gym_finish.tribute_notes(joker) == ["Tributes", "Both players: Mud",
+                                               "Random: Onyx, the childhood friend. No tribute!"]
+    assert gym_finish.tribute_notes(gym_finish.Tributes([], None, False)) == ["No tributes!"]
+    assert gym_finish.tribute_notes(gym_finish.Tributes([], "Onyx", True)) == ["No tributes!"]     # only the joker
+
+
+def test_final_rows_mark_how_the_gym_ended():
+    team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne"), ("Pidgey", "Bird", "Abra", "Route 1", "Roxanne"),
+            ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne")]
+    assert gym_finish.final_rows(team, ["Bird"], ["Mud"]) == [
+        ("Onix", "Onyx", "Zubat", "Starter"), ("Pidgey", "Bird+", "Abra", "Route 1"),
+        ("Mudkip", "Mud#", "Lotad", "Route 2")]
 
 
 # ---------- init_run ----------
@@ -150,21 +208,26 @@ def test_check_folder_lets_the_run_through_but_never_the_history():
 
 def test_to_keep_is_run_data_images_and_what_the_player_added():
     paths.use("Red")
-    for folder in (paths.RUN_DATA, paths.SPRITES, paths.IMAGES):
+    for folder in (paths.RUN_DATA, paths.SPRITES, paths.IMAGES, paths.VIDEOS):
         os.makedirs(folder)
     open(os.path.join(paths.RUN, "notes.txt"), "w").close()
-    assert end_run.to_keep() == [paths.RUN_DATA, paths.IMAGES, os.path.join(paths.RUN, "notes.txt")]
+    assert end_run.to_keep() == [paths.RUN_DATA, paths.IMAGES, os.path.join(paths.RUN, "notes.txt"), paths.VIDEOS]
 
 
 def test_show_run_says_what_will_be_removed(new_run, capsys):
     new_run()
     capsys.readouterr()
     os.makedirs(paths.GYMS, exist_ok=True)
-    open(os.path.join(paths.GYMS, "gym1_Roxanne.png"), "w").close()
+    open(os.path.join(paths.GYMS, "gym1_Roxanne_start.png"), "w").close()
     end_run.show_run()
     out = capsys.readouterr().out
     assert "Base game: Emerald" in out and "Romhack: it's not a romhack" in out and "Players: Ana / Beto" in out
     assert "Pairs in pokemon_list.xlsx: 0" in out and "Images made: 1" in out
+    assert "Videos" not in out and "Also inside it" not in out                  # the empty videos folder is the run's
+    open(os.path.join(paths.VIDEOS, "gym1.mp4"), "w").close()
+    end_run.show_run()
+    assert "Videos: 1, in" in capsys.readouterr().out
+    assert end_run.videos() == 1
 
 
 def test_history_folder_has_the_date_and_the_name():
@@ -195,7 +258,7 @@ def test_make_summary_puts_the_gym_images_together(new_run, capsys):
     from PIL import Image
     new_run()
     for number, name in ((1, "Roxanne"), (2, "Brawly")):
-        Image.new("RGB", (1280, 1700), "white").save(paths.gym_image(number, name))
+        Image.new("RGB", (1280, 1700), "white").save(paths.gym_image(number, name, paths.END))
     assert end_run.make_summary()
     with Image.open(paths.SUMMARY_IMAGE) as summary:
         assert summary.height > 850
@@ -228,4 +291,4 @@ def test_show_marks_the_active_run(capsys):
     runs = [paths.new_run("Red"), paths.new_run("Gold")]
     switch_run.show(runs, runs[1])
     out = capsys.readouterr().out
-    assert "1 - Red: not finished\n" in out and "2 - Gold: not finished   <- active" in out
+    assert "1. Red: not finished" in out and "2. Gold: not finished   <- active" in out

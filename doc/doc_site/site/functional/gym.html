@@ -831,10 +831,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-the-marks" class="md-nav__link">
+  <a href="#3-the-image-of-how-the-gym-ended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. The marks
+        3. The image of how the gym ended
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-the-marks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The marks
       
     </span>
   </a>
@@ -1830,10 +1841,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-the-marks" class="md-nav__link">
+  <a href="#3-the-image-of-how-the-gym-ended" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. The marks
+        3. The image of how the gym ended
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-the-marks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The marks
       
     </span>
   </a>
@@ -1929,27 +1951,31 @@ Up to 5 more (Enter = continue with these):
 <h3 id="3-the-result">3. The result<a class="headerlink" href="#3-the-result" title="Permanent link">&para;</a></h3>
 <ol>
 <li>The team is saved in the leader's rows of <code>gym_list.xlsx</code>, and the gym is started (<code>progress.started</code> in <code>run_config.json</code>).</li>
-<li>The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.</li>
+<li>The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal, with <strong>Get Ready!</strong> under the VS. If box mode hasn't been used yet, there's no level cap.</li>
 </ol>
 <table>
 <thead>
 <tr>
 <th>Leader</th>
-<th>Image</th>
+<th>Image of gym_start</th>
+<th>Image of gym_finish</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A gym leader</td>
-<td><code>images/gyms/gym&lt;number&gt;_&lt;name&gt;.png</code></td>
+<td><code>images/gyms/gym&lt;number&gt;_&lt;name&gt;_start.png</code></td>
+<td><code>images/gyms/gym&lt;number&gt;_&lt;name&gt;_end.png</code></td>
 </tr>
 <tr>
 <td>The Elite Four</td>
-<td><code>images/gyms/elite_four.png</code></td>
+<td><code>images/gyms/elite_four_start.png</code></td>
+<td><code>images/gyms/elite_four_end.png</code></td>
 </tr>
 <tr>
 <td>The Champion Cup (Sword/Shield)</td>
-<td><code>images/gyms/champion_cup.png</code></td>
+<td><code>images/gyms/champion_cup_start.png</code></td>
+<td><code>images/gyms/champion_cup_end.png</code></td>
 </tr>
 </tbody>
 </table>
@@ -1962,11 +1988,16 @@ Up to 5 more (Enter = continue with these):
     started --&gt;|yes| deaths["1. Which pairs died?&lt;br/&gt;(Enter = none)"]
     deaths --&gt; clause{"Tributes&lt;br/&gt;clause?"}
     clause --&gt;|yes| tributes["2. The tributed pairs: chosen&lt;br/&gt;and drawn, deaths first"]
-    clause --&gt;|no| save
-    tributes --&gt; save["3. Mark them in pokemon_list.xlsx:&lt;br/&gt;+ dead, # tributed"]
+    clause --&gt;|no| image
+    tributes --&gt; image["3. The image of how it ended:&lt;br/&gt;the _end image in images/gyms"]
+    image --&gt; save["4. Mark them in pokemon_list.xlsx:&lt;br/&gt;+ dead, # tributed"]
     save --&gt; cap["Gym finished&lt;br/&gt;Level cap: the next leader's"]</code></pre>
 <h3 id="1-the-deaths">1. The deaths<a class="headerlink" href="#1-the-deaths" title="Permanent link">&para;</a></h3>
-<p>Shows the leader and its team, and asks which pairs died in the fight, separated by commas. Enter means none. Only nicknames of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again.</p>
+<p>Shows the leader and its team, numbered, and asks which pairs died in the fight, separated by commas: their nicknames or their numbers, as in gym_start. Enter means none. Only pairs of the team that are still alive are accepted; with a wrong one, the program says why and asks for them all again.</p>
+<div class="highlight"><pre><span></span><code>    1. Luna     2. Ruby     3. Rocky
+
+Deaths: nicknames or numbers separated by ', ' (Enter = no deaths): 3
+</code></pre></div>
 <p>A pair of the team already marked dead in <code>pokemon_list.xlsx</code> (by hand, before gym_finish) counts as a death without being asked.</p>
 <h3 id="2-the-tributes">2. The tributes<a class="headerlink" href="#2-the-tributes" title="Permanent link">&para;</a></h3>
 <p>Only with the tributes clause. Three pairs of the team are tributed: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:</p>
@@ -1986,7 +2017,7 @@ Up to 5 more (Enter = continue with these):
 </tr>
 <tr>
 <td>1</td>
-<td>1, chosen by both</td>
+<td>1, chosen by the player whose Pokémon didn't die</td>
 <td>1</td>
 </tr>
 <tr>
@@ -2001,12 +2032,41 @@ Up to 5 more (Enter = continue with these):
 </tr>
 </tbody>
 </table>
-<p>The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.</p>
+<p>In order, by deaths:</p>
+<ul>
+<li><strong>0:</strong> each player chooses a tribute, then the draw.</li>
+<li><strong>1:</strong> gym_finish asks whose Pokémon died, then the other player chooses a tribute, then the draw. If both Pokémon of the pair fainted, answer <code>both</code>: you choose it together.</li>
+<li><strong>2:</strong> nothing is asked: only the draw.</li>
+<li><strong>3 or more:</strong> no tributes.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>    1. Xenir     2. Leah     3. both
+
+Whose Pokémon died? Name or number: 2
+</code></pre></div>
+<p>Before each choice, the pairs that can be chosen are shown numbered again, so each player types a nickname or a number. The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.</p>
+<p>The draw takes a moment: in the terminal, the names of the pool go round, slower and slower, until it stops on one.</p>
+<div class="highlight"><pre><span></span><code>================== THE DRAW ==================
+In the draw: Luna, Ruby, Rocky
+
+    &gt;&gt;&gt;  Rocky  &lt;&lt;&lt;
+
+  *** Rocky is the random tribute! ***
+==============================================
+</code></pre></div>
 <p>With the <strong>childhood friend clause</strong>, the starter pair (at the location <code>Starter</code>) can't be chosen, and it takes part in the draw as a <strong>joker</strong>: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. When that happens, gym_finish celebrates it:</p>
-<div class="highlight"><pre><span></span><code>Lucky! The draw fell on Onyx, your childhood friend. No random tribute!
+<div class="highlight"><pre><span></span><code>  *** Lucky! The draw fell on Onyx, your childhood friend. No random tribute! ***
 </code></pre></div>
 <p>It's never tributed, but it can die like any other pair: its death counts as one, and a dead starter is no joker.</p>
-<h3 id="3-the-marks">3. The marks<a class="headerlink" href="#3-the-marks" title="Permanent link">&para;</a></h3>
+<h3 id="3-the-image-of-how-the-gym-ended">3. The image of how the gym ended<a class="headerlink" href="#3-the-image-of-how-the-gym-ended" title="Permanent link">&para;</a></h3>
+<p>The same image as gym_start's, but the leader is in greyscale with <strong>Victory!</strong> across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, and the rest as they were. With the tributes clause, a band at the bottom has the heading <strong>Tributes</strong>, underlined, and below it who tributed each pair and the random one:</p>
+<div class="highlight"><pre><span></span><code>Tributes
+Ana: Luna
+Beto: Ruby
+Random: Rocky
+</code></pre></div>
+<p>With one death, there's only the line of the player who chose (<code>Xenir: Ruby</code>), or <code>Both players: Ruby</code> if both Pokémon died. If the draw falls on the childhood friend, its line is <code>Random: Onyx, the childhood friend. No tribute!</code>. If no pair was tributed, the band has only <strong>No tributes!</strong>, underlined. Without the clause there's no band.</p>
+<p>It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.</p>
+<h3 id="4-the-marks">4. The marks<a class="headerlink" href="#4-the-marks" title="Permanent link">&para;</a></h3>
 <ol>
 <li>The marks are written at the end of the nicknames in <code>pokemon_list.xlsx</code>, the only file with them:</li>
 </ol>

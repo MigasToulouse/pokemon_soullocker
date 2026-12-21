@@ -47,7 +47,7 @@ It needs the `mkdocs` packages, and internet the first time. If a document has a
 
 ## clean_project
 
-Takes the project back to how it was before any `init_run`, to test the program from scratch. It's for developers: **every run and its history are lost**.
+Takes the project back to how it was before any `init_run`, to test the program from scratch. It's for developers: **every run, with its videos, and the history are lost**.
 
 1. **Lists what it will delete:** everything the program makes, and nothing that comes with it:
 

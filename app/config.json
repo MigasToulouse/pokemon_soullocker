@@ -27,7 +27,8 @@
     "trainer_sprites": "resources/sprites/trainers",
     "medal_sprites": "resources/sprites/medals",
     "images": "images",
-    "gyms": "images/gyms"
+    "gyms": "images/gyms",
+    "videos": "videos"
   },
 
   "files": {
@@ -53,10 +54,10 @@
   },
 
   "outputs": {
-    "_comment": "box, encounters and summary (made by end_run) are saved in run_paths.images, and gym and elite_four in run_paths.gyms.",
+    "_comment": "box, encounters and summary (made by end_run) are saved in run_paths.images, and gym and elite_four in run_paths.gyms. {stage} = start (gym_start: the team) or end (gym_finish: how it ended).",
     "box": "box.png",
-    "gym": "gym{number}_{name}.png",
-    "elite_four": "{name}.png",
+    "gym": "gym{number}_{name}_{stage}.png",
+    "elite_four": "{name}_{stage}.png",
     "encounters": "encounters_left.png",
     "encounters_map": "encounters_map.png",
     "summary": "summary.png"
@@ -161,6 +162,9 @@
     "loc_size": 60,
     "text_margin": 16,
     "vs_h": 520,
+    "_notes": "the lines below the VS banner of the image of gym_finish (the tributes): note_h = height of each, note_size = maximum text size",
+    "note_h": 76,
+    "note_size": 46,
     "_summary": "summary.png of end_run: every gym image at the same scale, the tallest summary_h pixels high, summary_columns in each row, summary_gap between them",
     "summary_h": 850,
     "summary_columns": 5,
