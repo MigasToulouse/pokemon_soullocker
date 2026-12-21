@@ -145,3 +145,12 @@ def test_run_config_has_one_line_per_player_and_leader():
 
 def test_leader_order_is_number_and_name():
     assert run_config.leader_order(CONFIG) == [(1, "Roxanne"), (None, "Elite Four")]
+
+
+def test_winners_without_the_starter(lists_made):
+    """The childhood friend clause: the starter pair is never a winner."""
+    lists.add_leaders(["Roxanne"])
+    starter = ("Treecko", "Leaf", "Mudkip", "Starter", "Roxanne")
+    lists.save_team("Roxanne", [starter, ONYX])
+    assert lists.winners() == ["Leaf", "Onyx"]
+    assert lists.winners(starter_too=False) == ["Onyx"]

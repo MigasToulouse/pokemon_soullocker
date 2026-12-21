@@ -14,7 +14,7 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | **Dead pair** | A pair that fainted. It can't be used in a gym. |
 | **Missed encounter** | A location where the chance was lost. |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
-| **Winner** | A pair with a place in a leader's saved team. It only matters with the [optional rule](init_run.md#the-optional-winners-rule) that bans them from fighting again. |
+| **Winner** | A pair with a place in a leader's saved team. It only matters with the optional [winners clause](init_run.md#the-optional-clauses), which bans them from fighting again. The childhood friend clause leaves the starter pair out of them. |
 | **Level cap** | The highest level allowed for now. It depends on the next leader. |
 
 ## Modes

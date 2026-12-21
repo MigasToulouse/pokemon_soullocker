@@ -27,6 +27,6 @@ The Elite Four's levels include the champion's, except in Black/White, where Ald
 
 ## What is drawn
 
-- Only with the [optional rule](init_run.md#the-optional-winners-rule) that bans the winners: the pairs that have already fought a leader are golden, with a medal above the nickname. A dead winner is drawn as dead.
+- Only with the [winners clause](init_run.md#the-optional-clauses): the pairs that have already fought a leader are golden, with a medal above the nickname. A dead winner is drawn as dead. With the childhood friend clause too, the starter pair never is.
 - Dead, missed, shiny and unknown Pokémon: see [Images](images.md).
 - Rows without a nickname are left out, and the program says how many.

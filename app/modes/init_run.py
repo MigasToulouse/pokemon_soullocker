@@ -4,8 +4,8 @@ First it asks everything, without creating or downloading anything:
 1. base game (its locations and leader levels are looked up in app/static/data, after the questions) and the name
    of the romhack, if it's one. The folder of the run is named after the romhack or, without one, the base game
 2. generations
-3. rules: if the winners of a gym are banned from the other ones, and if the level cap is each
-   leader's lowest or highest level
+3. rules: the winners clause (the winners of a gym are banned from the other ones) and, only with it, the childhood
+   friend clause (the starter is never a winner), and if the level cap is each leader's lowest or highest level
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
@@ -95,9 +95,16 @@ def ask_generations(default: int) -> int:
 
 # ---------- 3. rules ----------
 def ask_winners_banned() -> bool:
-    print("Optional rule: ban the winners. A pair used against a gym leader can't be used against another one,\n"
+    print("Optional rule: the winners clause. A pair used against a gym leader can't be used against another one,\n"
           "and box draws it in gold.\n")
-    return ask_yes_no("Do you want to play with this rule? (yes / no, Enter = no): ", default=False)
+    return ask_yes_no("Do you want to play with this clause? (yes / no, Enter = no): ", default=False)
+
+
+def ask_childhood_friend() -> bool:
+    """Only asked with the winners clause, which it changes."""
+    print("Optional rule: the childhood friend clause. The starter pair is never a winner: it can fight every leader,\n"
+          "and box never draws it in gold.\n")
+    return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
 CAPS = {"max": True, "+": True, "min": False, "-": False}
@@ -157,6 +164,10 @@ def run() -> None:
 
     section(3, "Rules")
     winners_banned = ask_winners_banned()
+    childhood_friend = False
+    if winners_banned:
+        print()
+        childhood_friend = ask_childhood_friend()
     print()
     upper_cap = ask_upper_cap()
 
@@ -204,7 +215,7 @@ def run() -> None:
         "romhack_name": romhack,            # None = the base game as it is
         "generations": generations,
         "players": players,
-        "rules": {"winners_banned": winners_banned, "upper_cap": upper_cap},
+        "rules": {"winners_banned": winners_banned, "childhood_friend": childhood_friend, "upper_cap": upper_cap},
         "progress": {"level_cap": None,     # set by box mode
                      "winners": []},        # nicknames in gym_list.xlsx, kept up to date by gym mode
         "leaders": [{"number": leader["number"], "name": leader["name"], "levels": leader_levels[leader["name"]],

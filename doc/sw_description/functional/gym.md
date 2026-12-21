@@ -21,7 +21,7 @@ flowchart TD
     draw --> done(["Image in images/gyms"])
 ```
 
-- **The leader is asked first** because, with the optional rule that bans the winners, the pairs that can be chosen depend on it.
+- **The leader is asked first** because, with the winners clause, the pairs that can be chosen depend on it.
 - **The team is saved before drawing,** so it isn't lost if the image fails.
 
 ## 1. The leader
@@ -42,7 +42,7 @@ A pair can't be chosen if:
 
 - it's dead or `MISSED`
 - either Pokémon is missing
-- only with the [optional rule](init_run.md#the-optional-winners-rule) that bans the winners: it's in **another** leader's team. The chosen leader's own team doesn't count, as it's being replaced.
+- only with the [winners clause](init_run.md#the-optional-clauses): it's in **another** leader's team. The chosen leader's own team doesn't count, as it's being replaced. With the childhood friend clause too, the starter pair (at the location `Starter`) can always be chosen.
 
 If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:
 
@@ -61,7 +61,7 @@ If that would make more than 6, none of the new ones are added. If a dead pair a
 ## 3. The result
 
 1. The team is saved in the leader's rows of `gym_list.xlsx`.
-2. The list of winners is updated. It's always worked out from `gym_list.xlsx`, so emptying a team by hand also removes its winners the next time a team is saved.
+2. The list of winners is updated, without the starter pair with the childhood friend clause. It's always worked out from `gym_list.xlsx`, so emptying a team by hand also removes its winners the next time a team is saved.
 3. The image is made: the team, the level cap from box mode, and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.
 
 | Leader | Image |

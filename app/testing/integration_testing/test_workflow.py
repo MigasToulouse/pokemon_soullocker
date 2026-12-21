@@ -25,7 +25,7 @@ def test_init_run(new_run):
     config = run_config.load()
     assert config["game"] == "emerald" and config["romhack_name"] is None and config["generations"] == 1
     assert [player["name"] for player in config["players"]] == ["Ana", "Beto"]
-    assert config["rules"] == {"winners_banned": False, "upper_cap": True}
+    assert config["rules"] == {"winners_banned": False, "childhood_friend": False, "upper_cap": True}
     assert config["progress"] == {"level_cap": None, "winners": []}
     names = [leader["name"] for leader in config["leaders"]]
     assert names == [g["name"] for g in settings.GAMES["emerald"]["gyms"]] + ["Elite Four"]
@@ -54,7 +54,7 @@ def test_init_run_with_a_romhack(new_run):
     config = run_config.load()
     assert paths.run_name() == "Radical_Red_4"
     assert run_config.game_name(config) == "Radical Red: 4"
-    assert config["rules"] == {"winners_banned": True, "upper_cap": False}
+    assert config["rules"] == {"winners_banned": True, "childhood_friend": False, "upper_cap": False}
 
 
 # ---------- box ----------
@@ -106,6 +106,31 @@ def test_winners_are_banned_with_the_rule(new_run, answers, capsys):
     fight(answers, "2", "Onyx", "Bird")
     assert "already used against Roxanne" in capsys.readouterr().out
     assert [row[1] for row in lists.load_teams()["brawly"]] == ["Bird"]
+
+
+def test_the_childhood_friend_clause_lets_the_starter_fight_every_leader(new_run, answers, capsys):
+    """Onyx is the starter pair: the first row of the list, at the location Starter."""
+    new_run(banned="yes", friend="yes")
+    assert run_config.load()["rules"]["childhood_friend"] is True
+    fill()
+    fight(answers, "1", "Onyx, Bird")
+    fight(answers, "2", "Onyx, Bird", "")                # Bird is still banned: Enter = only Onyx
+    assert "'Bird' was already used against Roxanne" in capsys.readouterr().out
+    assert [row[1] for row in lists.load_teams()["brawly"]] == ["Onyx"]
+    assert run_config.load()["progress"]["winners"] == ["Bird"]
+    answers("")
+    box.run()
+    assert settings.WINNER_SPRITE.format(name="onix") not in os.listdir(settings.WINNER_SPRITES)
+    assert settings.WINNER_SPRITE.format(name="abra") in os.listdir(settings.WINNER_SPRITES)
+
+
+def test_the_starter_is_a_winner_without_the_childhood_friend_clause(new_run, answers, capsys):
+    new_run(banned="yes")
+    fill()
+    fight(answers, "1", "Onyx")
+    fight(answers, "2", "Onyx", "Bird")
+    assert "'Onyx' was already used against Roxanne, and the winners clause is on." in capsys.readouterr().out
+    assert run_config.load()["progress"]["winners"] == ["Onyx", "Bird"]
 
 
 def test_winners_are_not_banned_without_the_rule(new_run, answers):

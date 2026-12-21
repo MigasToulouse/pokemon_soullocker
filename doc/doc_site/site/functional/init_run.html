@@ -714,10 +714,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-optional-winners-rule" class="md-nav__link">
+  <a href="#the-optional-clauses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The optional winners rule
+        The optional clauses
       
     </span>
   </a>
@@ -1741,10 +1741,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-optional-winners-rule" class="md-nav__link">
+  <a href="#the-optional-clauses" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The optional winners rule
+        The optional clauses
       
     </span>
   </a>
@@ -1816,7 +1816,7 @@
     packages --&gt;|no| stop3(["Stops: use init or&lt;br/&gt;install_dependencies first"])
 
     subgraph questions["Questions: nothing created yet"]
-        game["1. Base game&lt;br/&gt;and romhack"] --&gt; gens["2. Generations"] --&gt; rules["3. Rules&lt;br/&gt;ban winners (optional), level cap"] --&gt; who["4. Players&lt;br/&gt;gender and name"]
+        game["1. Base game&lt;br/&gt;and romhack"] --&gt; gens["2. Generations"] --&gt; rules["3. Rules&lt;br/&gt;optional clauses, level cap"] --&gt; who["4. Players&lt;br/&gt;gender and name"]
     end
     packages --&gt;|yes| game
 
@@ -1861,7 +1861,13 @@
 </tr>
 <tr>
 <td>3</td>
-<td>Do you want the optional rule that bans the winners?</td>
+<td>Do you want the winners clause?</td>
+<td><code>yes</code> / <code>no</code>, <code>y</code> / <code>n</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Only with the winners clause: do you want the childhood friend clause too?</td>
 <td><code>yes</code> / <code>no</code>, <code>y</code> / <code>n</code></td>
 <td>No</td>
 </tr>
@@ -1882,12 +1888,17 @@
 <p>Both players may have the same gender. Nothing has been created for the run until the last answer, so cancelling before that changes nothing.</p>
 <p><strong>The romhack</strong> only gives its name to the run: the leaders, levels and locations are the base game's. If the romhack changes them, correct <code>levels</code> in <a href="../technical/run-config.html">run_config.json</a> and the locations in <code>pokemon_list.xlsx</code>.</p>
 <p><strong>The folder of the run</strong> is <code>&lt;name&gt;_run_generated</code>, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become <code>_</code>: <em>Radical Red 4.1</em> gives <code>Radical_Red_4_1_run_generated</code>. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.</p>
-<h3 id="the-optional-winners-rule">The optional winners rule<a class="headerlink" href="#the-optional-winners-rule" title="Permanent link">&para;</a></h3>
-<p>A pair that has fought a leader can't be used against another one. <strong>It isn't a standard Nuzlocke or Soul Link rule:</strong> it's an extra of this program, for those who want a harder run.</p>
+<h3 id="the-optional-clauses">The optional clauses<a class="headerlink" href="#the-optional-clauses" title="Permanent link">&para;</a></h3>
+<p><strong>They aren't standard Nuzlocke or Soul Link rules:</strong> they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.</p>
+<p><strong>The winners clause:</strong> a pair that has fought a leader can't be used against another one, for those who want a harder run.</p>
 <ul>
-<li><strong>It's off unless you say yes.</strong> Without it, the same pairs can fight every leader, and no pair is marked as a winner.</li>
+<li><strong>Without it,</strong> the same pairs can fight every leader, and no pair is marked as a winner.</li>
 <li><strong>With it,</strong> <a href="gym.html">gym</a> doesn't let you choose those pairs again, and <a href="box.html">box</a> draws them in gold, with a medal.</li>
-<li><strong>It's chosen here, once for the whole run.</strong></li>
+</ul>
+<p><strong>The childhood friend clause:</strong> the starter pair is never a winner. It's only asked with the winners clause, as it changes it.</p>
+<ul>
+<li><strong>The starter pair</strong> is the one at the location <code>Starter</code>, the first row of <code>pokemon_list.xlsx</code> in every game.</li>
+<li><strong>With it,</strong> gym lets you choose that pair against every leader, and box never draws it in gold.</li>
 </ul>
 <h2 id="what-it-does-next">What it does next<a class="headerlink" href="#what-it-does-next" title="Permanent link">&para;</a></h2>
 <ol>

@@ -1713,7 +1713,11 @@
 </tr>
 <tr>
 <td><code>rules.winners_banned</code></td>
-<td>Optional rule, <code>false</code> unless it was turned on. <code>true</code> if a pair used against a leader can't be used against another one.</td>
+<td>The winners clause, <code>false</code> unless it was turned on. <code>true</code> if a pair used against a leader can't be used against another one.</td>
+</tr>
+<tr>
+<td><code>rules.childhood_friend</code></td>
+<td>The childhood friend clause, <code>false</code> unless it was turned on (only possible with the winners clause). <code>true</code> if the starter pair is never a winner. Runs of earlier versions may not have it: they count as <code>false</code>.</td>
 </tr>
 <tr>
 <td><code>rules.upper_cap</code></td>
@@ -1729,7 +1733,7 @@
 </tr>
 <tr>
 <td><code>progress.winners</code></td>
-<td>The nicknames in <code>gym_list.xlsx</code>, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if <code>rules.winners_banned</code> is <code>true</code>.</td>
+<td>The nicknames in <code>gym_list.xlsx</code>, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if <code>rules.winners_banned</code> is <code>true</code>. Without the starter pair if <code>rules.childhood_friend</code> is <code>true</code>.</td>
 </tr>
 <tr>
 <td><code>leaders</code></td>
@@ -1752,6 +1756,7 @@
 <span class="w">  </span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"winners_banned"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"childhood_friend"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"upper_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"progress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>

@@ -49,6 +49,7 @@ def run() -> None:
     if level_cap != progress.get("level_cap"):
         progress["level_cap"] = level_cap
         run_config.save(config)
-    # winners are only marked with the optional rule that bans them, chosen in init_run
+    # winners are only marked with the winners clause, chosen in init_run (without the starter, with the childhood
+    # friend clause: gym leaves it out of them)
     winners = progress.get("winners", ()) if config["rules"].get("winners_banned") else ()
     render(rows, paths.BOX_IMAGE, level_cap=level_cap, winners=winners)

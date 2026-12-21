@@ -16,7 +16,7 @@ If several apply, the first one in the table wins.
 |---|---|---|
 | Missed | Team Rocket's balloon, twice | `MISSED` in grey |
 | Dead | Greyscale | Dark red, under a tombstone |
-| Winner (only in box mode, with the [optional rule](init_run.md#the-optional-winners-rule)) | Golden | Golden, under a medal |
+| Winner (only in box mode, with the [winners clause](init_run.md#the-optional-clauses)) | Golden | Golden, under a medal |
 | Any other | In colour | Green |
 
 And for each Pokémon:
@@ -39,7 +39,7 @@ flowchart TD
     mode -->|no| unown["Unown ?"]
     unknown -->|no| dead{"Dead pair?"}
     dead -->|yes| grey["Greyscale<br/>shared_sprites/cemetery"]
-    dead -->|no| winner{"Winner, in box mode<br/>with the optional rule?"}
+    dead -->|no| winner{"Winner, in box mode<br/>with the winners clause?"}
     winner -->|yes| gold["Golden<br/>shared_sprites/winners"]
     winner -->|no| normal["Normal<br/>shared_sprites/pokemon or shiny"]
     grey & gold & normal --> shiny{"Shiny?"}

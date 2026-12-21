@@ -18,7 +18,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from ..core import paths
 from ..core.files import rel, retry_if_locked
-from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, Row, clean_nick
+from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, Row, clean_nick, is_starter
 from ..core.settings import GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST_HEADERS
 from .run_config import Leader
 
@@ -195,12 +195,14 @@ def next_leader(order: list[Leader], teams: dict[str, list[Row]]) -> Leader | No
     return next((leader for leader in order if leader[1].lower() not in teams), None)
 
 
-def winners() -> list[str]:
-    """Every nickname in gym_list.xlsx, in order and without repeating any."""
+def winners(starter_too: bool = True) -> list[str]:
+    """Every nickname in gym_list.xlsx, in order and without repeating any. starter_too=False leaves out the starter
+    pair (the childhood friend clause)."""
     found = {}
     for team in load_teams().values():
         for row in team:
-            found.setdefault(clean_nick(row[1]).lower(), clean_nick(row[1]))
+            if starter_too or not is_starter(row):
+                found.setdefault(clean_nick(row[1]).lower(), clean_nick(row[1]))
     return list(found.values())
 
 

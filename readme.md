@@ -21,7 +21,7 @@ Each one is from a run of a different game:
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with an <a href="#optional-rule-ban-the-winners">optional rule</a>.</td>
+    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
     <td align="center" valign="top"><img src="doc/examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -56,7 +56,7 @@ The first time, it starts by itself. For the next ones, type `init_run` in the t
 1. **Answer its questions.** Press Enter to accept a suggested answer:
    - the base game, and the name of the romhack if you play one (up to 50 characters)
    - up to which generation there are Pokémon
-   - the rules: if you want the [optional one](#optional-rule-ban-the-winners), and if the level cap is each leader's lowest or highest level
+   - the rules: if you want the [optional clauses](#optional-rules-the-winners-clause-and-the-childhood-friend-clause), and if the level cap is each leader's lowest or highest level
    - the gender and name of each player
 2. **Wait until it says `Ready`.** It's downloading hundreds of images, but it won't ask anything more. Your next runs will be quicker.
 
@@ -120,9 +120,12 @@ In the terminal, type:
 
 A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the level cap moves on to the next leader.
 
-### Optional rule: ban the winners
+### Optional rules: the winners clause and the childhood friend clause
 
-It isn't one of the usual Nuzlocke rules, but an extra of this program to make a run harder: a pair that has fought a leader can't fight another one, and `box` draws it in gold. `init_run` asks if you want it when you start the run, and it's off unless you say yes. Without it, you can use the same pairs against every leader and nothing is drawn in gold.
+They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks about them when you start the run, and they're off unless you say yes.
+
+- **The winners clause** makes a run harder: a pair that has fought a leader can't fight another one, and `box` draws it in gold. Without it, you can use the same pairs against every leader and nothing is drawn in gold.
+- **The childhood friend clause** is only asked if you take the winners clause, as it changes it: your starter pair (the one at `Starter` in the list) is never a winner. It can fight every leader, and it's never drawn in gold.
 
 ## Have several runs
 
@@ -182,7 +185,7 @@ You only need these if the program asks for them or you want something more. The
 
 **A pair isn't in the image.** Check that it has a nickname and that you saved the Excel file.
 
-**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the optional rule that bans the winners.
+**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it has already fought and you turned on the winners clause.
 
 **I chose the wrong team.** Use `gym` again and choose the same leader: the new team replaces the old one. If every leader already has a team, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
 

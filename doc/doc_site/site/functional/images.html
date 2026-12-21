@@ -1756,7 +1756,7 @@
 <td>Dark red, under a tombstone</td>
 </tr>
 <tr>
-<td>Winner (only in box mode, with the <a href="init_run.html#the-optional-winners-rule">optional rule</a>)</td>
+<td>Winner (only in box mode, with the <a href="init_run.html#the-optional-clauses">winners clause</a>)</td>
 <td>Golden</td>
 <td>Golden, under a medal</td>
 </tr>
@@ -1800,7 +1800,7 @@
     mode --&gt;|no| unown["Unown ?"]
     unknown --&gt;|no| dead{"Dead pair?"}
     dead --&gt;|yes| grey["Greyscale&lt;br/&gt;shared_sprites/cemetery"]
-    dead --&gt;|no| winner{"Winner, in box mode&lt;br/&gt;with the optional rule?"}
+    dead --&gt;|no| winner{"Winner, in box mode&lt;br/&gt;with the winners clause?"}
     winner --&gt;|yes| gold["Golden&lt;br/&gt;shared_sprites/winners"]
     winner --&gt;|no| normal["Normal&lt;br/&gt;shared_sprites/pokemon or shiny"]
     grey &amp; gold &amp; normal --&gt; shiny{"Shiny?"}

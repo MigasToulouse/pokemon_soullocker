@@ -9,12 +9,18 @@ Row = Tuple[str, ...]
 DEAD_MARK = "+"        # a nickname ending in "+" means the pair is dead
 MISSED = "MISSED"      # nickname of a missed encounter (exact, in capitals)
 UNKNOWN = "?"          # Pokémon cell not known yet (same as leaving it empty)
+STARTER = "Starter"    # location of the starter: the first one of every game in location_encounters.json
 GENDERS = {"m": "male", "f": "female"}      # after the Pokémon's name: Pikachu-f = the female's image
 SPECIES_WITH_MARK = {"nidoran-f", "nidoran-m"}      # two species, not the genders of one
 
 
 def is_dead(nick: str) -> bool:
     return nick.rstrip().endswith(DEAD_MARK)
+
+
+def is_starter(row: Row) -> bool:
+    """Whether a row (Pokémon 1, Nickname, Pokémon 2, Location...) is the starter pair."""
+    return row[3].strip().lower() == STARTER.lower()
 
 
 def is_unknown(pokemon: str) -> bool:

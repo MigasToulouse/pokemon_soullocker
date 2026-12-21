@@ -73,6 +73,12 @@ def test_ask_winners_banned(answers, typed, banned):
     assert init_run.ask_winners_banned() is banned
 
 
+@pytest.mark.parametrize("typed, friend", [("", False), ("no", False), ("y", True)])
+def test_ask_childhood_friend(answers, typed, friend):
+    answers(typed)
+    assert init_run.ask_childhood_friend() is friend
+
+
 @pytest.mark.parametrize("typed, upper", [("", True), ("max", True), ("-", False), ("MIN", False)])
 def test_ask_upper_cap(answers, typed, upper):
     answers(typed)

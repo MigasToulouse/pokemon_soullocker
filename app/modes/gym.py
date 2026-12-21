@@ -1,6 +1,6 @@
 """Gym mode: asks for the leader and the team (1 to 6 pairs), saves the team in gym_list.xlsx and
 renders it with the leader -> images/gyms/gym<n>_<leader>.png (<name>.png for the Elite Four, e.g. elite_four.png).
-The leader is asked first: which pairs can be chosen depends on it when winners are banned."""
+The leader is asked first: which pairs can be chosen depends on it with the winners clause."""
 from __future__ import annotations
 
 import sys
@@ -8,7 +8,7 @@ import sys
 from ..core import paths
 from ..core.files import rel
 from ..core.naming import leader_slugs
-from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_unknown
+from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_starter, is_unknown
 from ..core.prompts import in_columns
 from ..core.settings import GYM_SIZE
 from ..rendering import render
@@ -67,7 +67,7 @@ def why_not(row: Row, used: dict[str, str]) -> str | None:
     if missing:
         return f"'{nick}' has no {' or '.join(missing)} yet. Fill it in pokemon_list.xlsx first."
     if nick.lower() in used:
-        return f"'{nick}' was already used against {used[nick.lower()]}, and winners are banned."
+        return f"'{nick}' was already used against {used[nick.lower()]}, and the winners clause is on."
     return None
 
 
@@ -141,15 +141,18 @@ def run() -> None:
                  f"To repeat one, empty its pairs in {rel(paths.GYM_LIST)} (keep the Leader column) and run gym again.")
     number, name = ask_leader(order, teams, following)
 
+    rules = config["rules"]
+    starter_too = not rules.get("childhood_friend")         # the childhood friend clause: the starter never wins
     used = {}
-    if config["rules"].get("winners_banned"):
+    if rules.get("winners_banned"):                         # the winners clause
         used = {clean_nick(row[1]).lower(): row[4] or "another leader"
-                for leader, team in teams.items() if leader != name.lower() for row in team}
+                for leader, team in teams.items() if leader != name.lower() for row in team
+                if starter_too or not is_starter(row)}
     team = ask_team(rows, used)
 
     print()
     lists.save_team(name, team)
-    winners = lists.winners()
+    winners = lists.winners(starter_too)
     if winners != config["progress"].get("winners"):
         config["progress"]["winners"] = winners
         run_config.save(config)

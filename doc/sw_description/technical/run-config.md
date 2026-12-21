@@ -10,11 +10,12 @@
 | `generations` | The generation chosen: the run includes every Pokémon up to it. |
 | `players` | For each player: `name`, `gender`, and `image` (the trainer image's file). |
 | `rules` | What was chosen in init_run. It doesn't change during the run. |
-| `rules.winners_banned` | Optional rule, `false` unless it was turned on. `true` if a pair used against a leader can't be used against another one. |
+| `rules.winners_banned` | The winners clause, `false` unless it was turned on. `true` if a pair used against a leader can't be used against another one. |
+| `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the winners clause). `true` if the starter pair is never a winner. Runs of earlier versions may not have it: they count as `false`. |
 | `rules.upper_cap` | `true` if the level cap is the highest level among each leader's Pokémon, `false` if it's the lowest. |
 | `progress` | What the other modes keep up to date. |
 | `progress.level_cap` | The last level cap entered in Box mode. `null` until Box is used. |
-| `progress.winners` | The nicknames in `gym_list.xlsx`, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if `rules.winners_banned` is `true`. |
+| `progress.winners` | The nicknames in `gym_list.xlsx`, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if `rules.winners_banned` is `true`. Without the starter pair if `rules.childhood_friend` is `true`. |
 | `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
 
 `levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. In a romhack they're the base game's, and box says so. Changing them here only affects this run.
@@ -36,6 +37,7 @@ A run made by an earlier version, with another structure, can't be used: the mod
   ],
   "rules": {
     "winners_banned": false,
+    "childhood_friend": false,
     "upper_cap": true
   },
   "progress": {
