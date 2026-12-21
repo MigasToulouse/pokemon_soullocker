@@ -1869,7 +1869,7 @@
 <li><strong><code>gym_finish</code></strong>, after the fight: asks which pairs died and, with the <a href="init_run.html#the-optional-clauses">tributes clause</a>, decides the tributed pairs. It marks them in <code>pokemon_list.xlsx</code>, <code>+</code> after the dead ones and <code>#</code> after the tributed ones, and finishes the gym.</li>
 </ul>
 <p><code>run_config.json</code> remembers which gym is started (<code>progress.started</code>): <code>gym_start</code> writes it and <code>gym_finish</code> clears it.</p>
-<p>Only one gym can be started at a time: <code>gym_start</code> won't start another leader's until <code>gym_finish</code> has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, <code>box</code>, <code>encounters</code> and the menu remind you:</p>
+<p>Only one gym can be started at a time (see the <a href="overview.html#state-machine">state machine</a> of a run): <code>gym_start</code> won't start another leader's until <code>gym_finish</code> has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, <code>box</code>, <code>encounters</code> and the menu remind you:</p>
 <div class="highlight"><pre><span></span><code>The gym against Roxanne was started: use gym_finish after the fight.
 </code></pre></div>
 <h2 id="gym_start">gym_start<a class="headerlink" href="#gym_start" title="Permanent link">&para;</a></h2>
@@ -1901,7 +1901,14 @@
 </ul>
 <p>If a gym is started and not finished, only that leader can be chosen: choosing it again <strong>replaces its team</strong> (a wrong team, for example). Choosing a finished leader replaces its team too, and it's started again; the pairs tributed after it stay tributed (remove their <code>#</code> by hand to free them). Once every leader has a saved team, gym_start says so and stops. To repeat a leader then, empty its pairs in <code>gym_list.xlsx</code>, keeping the Leader column.</p>
 <h3 id="2-the-team">2. The team<a class="headerlink" href="#2-the-team" title="Permanent link">&para;</a></h3>
-<p>Shows the nicknames that can be chosen and asks for 1 to 6, separated by commas, in the order they'll be drawn. Capitals don't matter.</p>
+<p>Shows the nicknames that can be chosen, numbered, and asks for 1 to 6, separated by commas, in the order they'll be drawn. Each one can be its nickname or its number, mixed as you like: <code>3, Luna, 1</code>. Capitals don't matter. A nickname made only of digits, such as <code>7</code>, is read as that nickname, not as a number.</p>
+<div class="highlight"><pre><span></span><code>Available nicknames:
+
+    1. Luna       3. Rocky
+    2. Ruby       4. Solo
+
+Team: 1 to 6 nicknames or numbers separated by ', ': 2, Luna
+</code></pre></div>
 <p>A pair can't be chosen if:</p>
 <ul>
 <li>it's dead or <code>MISSED</code></li>
@@ -1909,10 +1916,11 @@
 <li>it's tributed: its nickname ends with <code>#</code>, written by gym_finish with the <a href="init_run.html#the-optional-clauses">tributes clause</a></li>
 </ul>
 <p>If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:</p>
-<div class="highlight"><pre><span></span><code>Team: 1 to 6 nicknames separated by ', ': Luna, Fallen, Solo
+<div class="highlight"><pre><span></span><code>Team: 1 to 6 nicknames or numbers separated by ', ': Luna, Fallen, Solo, 9
 
   'Fallen' is dead.
   'Solo' has no Pokémon 2 yet. Fill it in pokemon_list.xlsx first.
+  9 isn't one of the numbers: 1 to 4.
 
 So far: Luna
 Up to 5 more (Enter = continue with these):

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21 18:14",
+  "date": "2026-12-21 18:23",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -10,9 +10,9 @@
       "tests": 468,
       "failed": 0,
       "findings": 0,
-      "seconds": 14,
+      "seconds": 16,
       "functions": "264/277",
-      "coverage": 84.61538461538461
+      "coverage": 84.51268357810414
     },
     {
       "name": "integration_testing",
@@ -21,20 +21,20 @@
       "tests": 68,
       "failed": 0,
       "findings": 0,
-      "seconds": 45,
+      "seconds": 54,
       "functions": "263/277",
-      "coverage": 88.26086956521739
+      "coverage": 88.15086782376503
     },
     {
       "name": "errorhandling_testing",
       "about": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
       "passed": true,
-      "tests": 145,
+      "tests": 148,
       "failed": 0,
       "findings": 0,
-      "seconds": 30,
+      "seconds": 39,
       "functions": "231/277",
-      "coverage": 81.50501672240803
+      "coverage": 81.54205607476635
     },
     {
       "name": "security_testing",
@@ -43,9 +43,9 @@
       "tests": 327,
       "failed": 0,
       "findings": 0,
-      "seconds": 44,
+      "seconds": 53,
       "functions": "223/277",
-      "coverage": 78.22742474916387
+      "coverage": 78.13751668891855
     }
   ],
   "coverage": 100.0,

@@ -7,7 +7,7 @@ A gym is played in two modes:
 
 `run_config.json` remembers which gym is started (`progress.started`): `gym_start` writes it and `gym_finish` clears it.
 
-Only one gym can be started at a time: `gym_start` won't start another leader's until `gym_finish` has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, `box`, `encounters` and the menu remind you:
+Only one gym can be started at a time (see the [state machine](overview.md#state-machine) of a run): `gym_start` won't start another leader's until `gym_finish` has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, `box`, `encounters` and the menu remind you:
 
 ```
 The gym against Roxanne was started: use gym_finish after the fight.
@@ -49,7 +49,16 @@ If a gym is started and not finished, only that leader can be chosen: choosing i
 
 ### 2. The team
 
-Shows the nicknames that can be chosen and asks for 1 to 6, separated by commas, in the order they'll be drawn. Capitals don't matter.
+Shows the nicknames that can be chosen, numbered, and asks for 1 to 6, separated by commas, in the order they'll be drawn. Each one can be its nickname or its number, mixed as you like: `3, Luna, 1`. Capitals don't matter. A nickname made only of digits, such as `7`, is read as that nickname, not as a number.
+
+```
+Available nicknames:
+
+    1. Luna       3. Rocky
+    2. Ruby       4. Solo
+
+Team: 1 to 6 nicknames or numbers separated by ', ': 2, Luna
+```
 
 A pair can't be chosen if:
 
@@ -60,10 +69,11 @@ A pair can't be chosen if:
 If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:
 
 ```
-Team: 1 to 6 nicknames separated by ', ': Luna, Fallen, Solo
+Team: 1 to 6 nicknames or numbers separated by ', ': Luna, Fallen, Solo, 9
 
   'Fallen' is dead.
   'Solo' has no Pokémon 2 yet. Fill it in pokemon_list.xlsx first.
+  9 isn't one of the numbers: 1 to 4.
 
 So far: Luna
 Up to 5 more (Enter = continue with these):

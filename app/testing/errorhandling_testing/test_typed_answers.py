@@ -87,6 +87,30 @@ def test_team_keeps_the_valid_ones_and_asks_for_the_rest(answers, capsys):
     assert "'ghost' isn't in the list" in capsys.readouterr().out
 
 
+def test_team_by_numbers_or_nicknames(answers, capsys):
+    bird = ("Abra", "Bird", "Ralts", "Route 4")
+    rows = [ONYX, ("Gastly", "Boo+", "Ditto", "Route 3"), BAT, bird]
+    left = answers("3, Bat, 0, 9", "1")                 # Boo is dead: Onyx is 1, Bat 2 and Bird 3
+    assert gym_start.ask_team(rows) == [bird, BAT, ONYX]
+    assert not left
+    shown = capsys.readouterr().out
+    assert "1. Onyx" in shown and "2. Bat" in shown and "3. Bird" in shown and "Boo" not in shown
+    assert "0 isn't one of the numbers: 1 to 3." in shown and "9 isn't one of the numbers: 1 to 3." in shown
+
+
+def test_a_number_already_chosen_by_its_nickname_is_repeated(answers, capsys):
+    left = answers("Onyx, 1", "")
+    assert gym_start.ask_team([ONYX, BAT]) == [ONYX]
+    assert not left and "'Onyx' is already chosen." in capsys.readouterr().out
+
+
+def test_a_nickname_made_of_digits_is_the_nickname(answers):
+    seven = ("Pikachu", "7", "Eevee", "Route 5")
+    left = answers("7, 1")                              # 7 is the nickname, 1 is Onyx
+    assert gym_start.ask_team([ONYX, seven]) == [seven, ONYX]
+    assert not left
+
+
 def test_team_cannot_have_more_than_the_maximum(answers):
     rows = [("Onix", f"N{n}", "Zubat", "") for n in range(settings.GYM_SIZE + 1)]
     names = [row[1] for row in rows]

@@ -38,28 +38,41 @@ There are also four [dev commands](dev-commands.md), which look after the projec
 
 You can have several runs at once: use `init_run` for each one, and [switch_run](switch_run.md) to go from one to another.
 
+### State machine
+
 ```mermaid
 stateDiagram-v2
-    direction LR
     state "No run" as Clean
     state "Unfinished run" as Unfinished
     state "Run ready" as Ready
+    state Ready {
+        state "Between gyms" as Between
+        state "Gym started" as Started
+
+        [*] --> Between
+        Between --> Between: box, encounters
+        Between --> Started: gym_start saves the team
+        Started --> Started: box and encounters remind it, gym_start with the same leader
+        Started --> Between: gym_finish marks + and #
+    }
 
     [*] --> Clean
     Clean --> Unfinished: init_run creates the folders
     Unfinished --> Ready: init_run saves run_config.json
-    Ready --> Ready: box, gym_start, gym_finish, encounters
     Ready --> Clean: end_run
     Unfinished --> Clean: end_run
 ```
 
-The program works out the state of each run from the files:
+The program works out the state of each run from its files:
 
 | State | How it's recognised | Modes that work |
 |---|---|---|
 | No run | There's no `<name>_run_generated` folder | None |
 | Unfinished run | The folder exists, but without `run_config.json` | `end_run` |
-| Run ready | There's a valid `run_config.json` | `box`, `gym_start`, `gym_finish`, `encounters`, `end_run` |
+| Run ready, between gyms | There's a valid `run_config.json`, and its `progress.started` is empty | `box`, `gym_start`, `encounters`, `end_run`. `gym_finish` says there's no gym to finish. |
+| Run ready, gym started | `progress.started` names the leader `gym_start` saved a team for | `gym_finish`, `gym_start` only with that leader, and `box`, `encounters` and the menu, which remind you to finish it. `end_run` too: a run can end in the middle of a gym. |
+
+Once every leader has a saved team, the run stays between gyms: `gym_start` says there are no leaders left.
 
 Every file of a run is in one folder of the project, `<name>_run_generated`, where the name is the romhack's or, without one, the base game's. The documents write paths such as `images/box.png` from inside it. With several runs, there's one folder for each.
 

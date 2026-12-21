@@ -81,19 +81,20 @@ def why_not(row: Row) -> str | None:
 
 
 def ask_team(rows: list[Row]) -> list[Row]:
-    """Shows the nicknames that can be chosen, asks for 1 to GYM_SIZE of them separated by commas and
-    returns their rows in that order.
+    """Shows the nicknames that can be chosen, numbered, asks for 1 to GYM_SIZE of them separated by commas, as
+    nicknames or numbers, and returns their rows in that order. A nickname made only of digits is the nickname.
     The valid ones are kept when another one is wrong, so only that one has to be typed again."""
     by_nick = {}
     for row in rows:
         key = clean_nick(row[1]).lower()
         if row[1] != MISSED and (key not in by_nick or why_not(by_nick[key])):      # a reused nickname: the usable one
             by_nick[key] = row
-    available = [clean_nick(row[1]) for row in by_nick.values() if not why_not(row)]
+    available = [row for row in by_nick.values() if not why_not(row)]
     if not available:
         sys.exit("\nNo pair can be chosen: they're all dead, missing a Pokémon or tributed.")
+    digits = len(str(len(available)))
     print("\nAvailable nicknames:\n")
-    print(in_columns([f"- {nick}" for nick in available], fit=True))
+    print(in_columns([f"{n:>{digits}}. {clean_nick(row[1])}" for n, row in enumerate(available, 1)], fit=True))
     print()
     chosen = []
     while True:
@@ -101,13 +102,18 @@ def ask_team(rows: list[Row]) -> list[Row]:
             print("So far:", ", ".join(clean_nick(r[1]) for r in chosen))
             prompt = f"Up to {GYM_SIZE - len(chosen)} more (Enter = continue with these): "
         else:
-            prompt = f"Team: 1 to {GYM_SIZE} nicknames separated by ', ': "
+            prompt = f"Team: 1 to {GYM_SIZE} nicknames or numbers separated by ', ': "
         typed = [n.strip() for n in input(prompt).split(",") if n.strip()]
         if not typed and chosen:
             return chosen
         problems, valid = [], []
         for nick in typed:
             row = by_nick.get(clean_nick(nick).lower())
+            if row is None and nick.isdecimal():
+                row = available[int(nick) - 1] if 1 <= int(nick) <= len(available) else None
+                if row is None:
+                    problems.append(f"{nick} isn't one of the numbers: 1 to {len(available)}.")
+                    continue
             if nick == MISSED:
                 problems.append(f"{MISSED} is a missed encounter, not a pair.")
             elif row is None:
@@ -121,7 +127,7 @@ def ask_team(rows: list[Row]) -> list[Row]:
                 else:
                     valid.append(row)
         if not typed:
-            problems.append("Type at least one nickname.")
+            problems.append("Type at least one nickname or number.")
         if len(chosen) + len(valid) > GYM_SIZE:
             problems.append(f"That makes {len(chosen) + len(valid)} pairs and the maximum is {GYM_SIZE}. "
                             "None of these were added.")

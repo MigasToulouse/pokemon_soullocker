@@ -118,7 +118,7 @@ In the terminal, type:
 | Type | What it asks | Your image |
 |---|---|---|
 | `box` | The level cap. It suggests the next leader's or, if you typed another one, yours until the next gym. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
-| `gym_start` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
+| `gym_start` | The leader, and up to 6 pairs separated by commas: their nicknames, or their numbers in the list it shows | In `images/gyms` |
 | `gym_finish` | The pairs that died in the fight (Enter = none) and, with the tributes clause, the tributes you choose | Nothing: it adds `+` and `#` to the nicknames in `pokemon_list.xlsx` |
 | `encounters` | Nothing | `images/encounters_left.png`, and `images/encounters_map.png` with the places on the map |
 

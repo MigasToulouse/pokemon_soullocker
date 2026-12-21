@@ -608,6 +608,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Life of a run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#state-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1718,6 +1735,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Life of a run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#state-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1851,19 +1885,28 @@
 <li><code>end_run</code>, when it's over: it makes the summary image and removes the run.</li>
 </ol>
 <p>You can have several runs at once: use <code>init_run</code> for each one, and <a href="switch_run.html">switch_run</a> to go from one to another.</p>
+<h3 id="state-machine">State machine<a class="headerlink" href="#state-machine" title="Permanent link">&para;</a></h3>
 <pre class="mermaid"><code>stateDiagram-v2
-    direction LR
     state "No run" as Clean
     state "Unfinished run" as Unfinished
     state "Run ready" as Ready
+    state Ready {
+        state "Between gyms" as Between
+        state "Gym started" as Started
+
+        [*] --&gt; Between
+        Between --&gt; Between: box, encounters
+        Between --&gt; Started: gym_start saves the team
+        Started --&gt; Started: box and encounters remind it, gym_start with the same leader
+        Started --&gt; Between: gym_finish marks + and #
+    }
 
     [*] --&gt; Clean
     Clean --&gt; Unfinished: init_run creates the folders
     Unfinished --&gt; Ready: init_run saves run_config.json
-    Ready --&gt; Ready: box, gym_start, gym_finish, encounters
     Ready --&gt; Clean: end_run
     Unfinished --&gt; Clean: end_run</code></pre>
-<p>The program works out the state of each run from the files:</p>
+<p>The program works out the state of each run from its files:</p>
 <table>
 <thead>
 <tr>
@@ -1884,12 +1927,18 @@
 <td><code>end_run</code></td>
 </tr>
 <tr>
-<td>Run ready</td>
-<td>There's a valid <code>run_config.json</code></td>
-<td><code>box</code>, <code>gym_start</code>, <code>gym_finish</code>, <code>encounters</code>, <code>end_run</code></td>
+<td>Run ready, between gyms</td>
+<td>There's a valid <code>run_config.json</code>, and its <code>progress.started</code> is empty</td>
+<td><code>box</code>, <code>gym_start</code>, <code>encounters</code>, <code>end_run</code>. <code>gym_finish</code> says there's no gym to finish.</td>
+</tr>
+<tr>
+<td>Run ready, gym started</td>
+<td><code>progress.started</code> names the leader <code>gym_start</code> saved a team for</td>
+<td><code>gym_finish</code>, <code>gym_start</code> only with that leader, and <code>box</code>, <code>encounters</code> and the menu, which remind you to finish it. <code>end_run</code> too: a run can end in the middle of a gym.</td>
 </tr>
 </tbody>
 </table>
+<p>Once every leader has a saved team, the run stays between gyms: <code>gym_start</code> says there are no leaders left.</p>
 <p>Every file of a run is in one folder of the project, <code>&lt;name&gt;_run_generated</code>, where the name is the romhack's or, without one, the base game's. The documents write paths such as <code>images/box.png</code> from inside it. With several runs, there's one folder for each.</p>
 <p><code>init_run</code> always works, as it sets up another run, and so does <code>switch_run</code> if there are several.</p>
 <p>Cancelling <code>init_run</code> during its questions creates nothing.</p>
