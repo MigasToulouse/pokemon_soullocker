@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21 22:16",
+  "date": "2026-12-21 22:25",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -7,12 +7,12 @@
       "name": "unit_testing",
       "about": "Every function works in normal conditions",
       "passed": true,
-      "tests": 479,
+      "tests": 481,
       "failed": 0,
       "findings": 0,
-      "seconds": 16,
-      "functions": "276/289",
-      "coverage": 84.55388551327151
+      "seconds": 18,
+      "functions": "278/291",
+      "coverage": 84.8081192515065
     },
     {
       "name": "integration_testing",
@@ -21,9 +21,9 @@
       "tests": 74,
       "failed": 0,
       "findings": 0,
-      "seconds": 61,
-      "functions": "275/289",
-      "coverage": 88.32747041893188
+      "seconds": 68,
+      "functions": "277/291",
+      "coverage": 88.42372343799556
     },
     {
       "name": "errorhandling_testing",
@@ -32,9 +32,9 @@
       "tests": 148,
       "failed": 0,
       "findings": 0,
-      "seconds": 32,
-      "functions": "237/289",
-      "coverage": 80.07675087943716
+      "seconds": 36,
+      "functions": "238/291",
+      "coverage": 79.89216619092927
     },
     {
       "name": "security_testing",
@@ -43,9 +43,9 @@
       "tests": 327,
       "failed": 0,
       "findings": 0,
-      "seconds": 47,
-      "functions": "231/289",
-      "coverage": 77.23057243364246
+      "seconds": 53,
+      "functions": "232/291",
+      "coverage": 77.06945765937202
     }
   ],
   "coverage": 100.0,

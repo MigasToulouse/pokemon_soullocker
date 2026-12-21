@@ -7,4 +7,4 @@ _______________ coverage: platform win32, python 3.12.9-final-0 _______________
 Coverage HTML written to dir [project]\app\testing\reports\integration_testing\coverage
 Coverage JSON written to file [project]\app\testing\reports\integration_testing\coverage.json
 - Generated html report: file:///[project]/app/testing/reports/integration_testing/report.html -
-74 passed in 59.87s
+74 passed in 67.05s (0:01:07)

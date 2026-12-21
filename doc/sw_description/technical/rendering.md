@@ -16,7 +16,7 @@ flowchart TD
     cards --> fetch["Download any<br/>missing Pokémon"]
     fetch --> cells["Draw each row:<br/>Pokémon, nickname, location"]
     cells --> isgym{"Is there<br/>a leader?"}
-    isgym -->|yes| banner["VS banner with the leader and the medal, vs_banner.py:<br/>Get Ready! (gym_start), or the leader in grey<br/>with Victory! (gym_finish, won=True)"]
+    isgym -->|yes| banner["VS banner with the leader and the medal, vs_banner.py:<br/>a Poké Ball over the medal and Get Ready! (gym_start),<br/>or the medal and the leader in grey with Victory! (gym_finish, won=True)"]
     isgym -->|no| notes
     banner --> notes{"Are there<br/>notes?"}
     notes -->|yes| band["A band below with one line each<br/>(note_h, note_size)"]

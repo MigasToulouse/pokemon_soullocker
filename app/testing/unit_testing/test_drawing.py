@@ -117,9 +117,10 @@ def test_fitted_power_text_fits_the_width():
     assert tiny.getbbox()[2] - tiny.getbbox()[0] > 5
 
 
-def banner(won):
+def banner(won, number=1, medal=None):
     img = Image.new("RGBA", (1280, 520), (0, 0, 0, 255))
-    vs_banner.draw_vs_banner(img, 0, 0, 1280, 520, sprite((200, 200), (200, 40, 40, 255)), "Falkner", 1, won=won)
+    vs_banner.draw_vs_banner(img, 0, 0, 1280, 520, sprite((200, 200), (200, 40, 40, 255)), "Falkner", number,
+                             medal=medal, won=won)
     return img
 
 
@@ -134,3 +135,21 @@ def test_after_the_gym_the_leader_is_grey_with_victory_across_it():
     colours = {colour for _, colour in banner(True).getcolors(1000000)}
     assert (200, 40, 40, 255) not in colours                                               # in greyscale
     assert vs_banner.VICTORY_FILL + (255,) in colours
+
+
+def test_the_pokeball_cover_is_red_above_and_white_below():
+    ball = vs_banner.pokeball_cover()
+    middle = ball.width // 2
+    assert ball.size == (vs_banner.EMBLEM, vs_banner.EMBLEM)
+    assert ball.getpixel((middle, middle // 2)) == (220, 30, 40, 255)                     # the red half
+    assert ball.getpixel((middle, middle * 3 // 2)) == (245, 245, 245, 255)               # the white half
+    assert ball.getpixel((0, 0))[3] == 0                                                  # round
+
+
+def test_the_medal_is_covered_by_a_pokeball_until_the_gym_is_won():
+    medal = sprite((60, 60), (40, 200, 40, 255))
+    centre = (8 + int(1264 * 0.48), 8 + 504 // 2)
+    assert banner(False, medal=medal).getpixel(centre) == (210, 210, 210, 255)            # the ball's button
+    assert banner(True, medal=medal).getpixel(centre) == (40, 200, 40, 255)               # the medal
+    covers = [banner(False, number).getpixel((centre[0], centre[1] - 50)) for number in (1, None)]
+    assert covers[0] == (220, 30, 40, 255) and covers[1] != covers[0]                    # none for the Elite Four

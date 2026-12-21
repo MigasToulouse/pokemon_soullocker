@@ -84,7 +84,7 @@ If that would make more than 6, none of the new ones are added. If a dead or tri
 ### 3. The result
 
 1. The team is saved in the leader's rows of `gym_list.xlsx`, and the gym is started (`progress.started` in `run_config.json`).
-2. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal, with **Get Ready!** under the VS. If box mode hasn't been used yet, there's no level cap.
+2. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and **Get Ready!** under the VS. Where the medal goes there's a Poké Ball covering it: the medal appears in gym_finish's image, once the gym is won. If box mode hasn't been used yet, there's no level cap.
 
 | Leader | Image of gym_start | Image of gym_finish |
 |---|---|---|

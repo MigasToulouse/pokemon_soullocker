@@ -1716,7 +1716,7 @@
     cards --&gt; fetch["Download any&lt;br/&gt;missing Pokémon"]
     fetch --&gt; cells["Draw each row:&lt;br/&gt;Pokémon, nickname, location"]
     cells --&gt; isgym{"Is there&lt;br/&gt;a leader?"}
-    isgym --&gt;|yes| banner["VS banner with the leader and the medal, vs_banner.py:&lt;br/&gt;Get Ready! (gym_start), or the leader in grey&lt;br/&gt;with Victory! (gym_finish, won=True)"]
+    isgym --&gt;|yes| banner["VS banner with the leader and the medal, vs_banner.py:&lt;br/&gt;a Poké Ball over the medal and Get Ready! (gym_start),&lt;br/&gt;or the medal and the leader in grey with Victory! (gym_finish, won=True)"]
     isgym --&gt;|no| notes
     banner --&gt; notes{"Are there&lt;br/&gt;notes?"}
     notes --&gt;|yes| band["A band below with one line each&lt;br/&gt;(note_h, note_size)"]

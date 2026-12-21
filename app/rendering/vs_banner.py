@@ -52,14 +52,46 @@ def fitted_power_text(text: str, max_size: int, max_w: float, top: Color, bottom
     return letters
 
 
-def medal_emblem(medal: Image.Image) -> Image.Image:
-    """The medal on a dark disc with the same white and yellow outline as the cut."""
-    k = 4                       # drawn bigger and scaled down, so the edges are smooth
+def _ring(k: int) -> Image.Image:
+    """The white and yellow outline of the emblem, like the cut's, drawn k times bigger."""
     size = EMBLEM * k
     disc = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(disc)
     for margin, colour in ((0, "white"), (4, CUT_YELLOW), (9, "white")):
         d.ellipse((margin * k, margin * k, size - 1 - margin * k, size - 1 - margin * k), fill=colour)
+    return disc
+
+
+def pokeball_cover() -> Image.Image:
+    """A plain Poké Ball in the emblem's ring, covering the medal before the gym (gym_start): once it's won
+    (gym_finish), the medal is there instead."""
+    k = 4                       # drawn bigger and scaled down, so the edges are smooth
+    disc = _ring(k)
+    size = disc.width
+    inner = size - 2 * 13 * k
+    ball = Image.new("RGBA", (inner, inner), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ball)
+    d.ellipse((0, 0, inner - 1, inner - 1), fill=(25, 25, 30))                      # the black edge
+    edge = 5 * k
+    d.pieslice((edge, edge, inner - 1 - edge, inner - 1 - edge), 180, 360, fill=(220, 30, 40))
+    d.pieslice((edge, edge, inner - 1 - edge, inner - 1 - edge), 0, 180, fill=(245, 245, 245))
+    band, c = 7 * k, inner / 2
+    d.rectangle((0, c - band, inner, c + band), fill=(25, 25, 30))                    # the band across
+    button = ((0.2, (25, 25, 30)), (0.14, (245, 245, 245)), (0.08, (210, 210, 210)))
+    for share, colour in button:
+        radius = inner * share
+        d.ellipse((c - radius, c - radius, c + radius, c + radius), fill=colour)        # the button
+    mask = Image.new("L", (inner, inner), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, inner - 1, inner - 1), fill=255)
+    disc.paste(ball, (13 * k, 13 * k), mask)
+    return disc.resize((EMBLEM, EMBLEM), Image.LANCZOS)
+
+
+def medal_emblem(medal: Image.Image) -> Image.Image:
+    """The medal on a dark disc with the same white and yellow outline as the cut."""
+    k = 4                       # drawn bigger and scaled down, so the edges are smooth
+    disc = _ring(k)
+    size = disc.width
     inner = size - 2 * 13 * k
     mask = Image.new("L", (inner, inner), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, inner - 1, inner - 1), fill=255)
@@ -124,8 +156,11 @@ def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_im
         img.alpha_composite(ready, (int(x0 + bottom_cut / 2 - (box[0] + box[2]) / 2),
                                     int(y1 - 30 - box[3])))
 
-    if medal is not None:
-        img.alpha_composite(medal_emblem(medal), (int(x0 + split - EMBLEM / 2), int(y0 + bh / 2 - EMBLEM / 2)))
+    # on the cut: the medal won, or before the gym a Poké Ball covering it (the Elite Four has no medal)
+    emblem = (medal_emblem(medal) if medal is not None else None) if won else \
+        (pokeball_cover() if number is not None else None)
+    if emblem is not None:
+        img.alpha_composite(emblem, (int(x0 + split - EMBLEM / 2), int(y0 + bh / 2 - EMBLEM / 2)))
 
     # --- leader image + texts on the right ---
     right_x0 = x0 + split + slant
