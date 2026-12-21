@@ -62,7 +62,8 @@ If that would make more than 6, none of the new ones are added. If a dead pair a
 
 1. The team is saved in the leader's rows of `gym_list.xlsx`.
 2. The list of winners is updated, without the starter pair with the childhood friend clause. It's always worked out from `gym_list.xlsx`, so emptying a team by hand also removes its winners the next time a team is saved.
-3. The image is made: the team, the level cap from box mode, and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.
+3. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and their medal. If box mode hasn't been used yet, there's no level cap.
+4. The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.
 
 | Leader | Image |
 |---|---|

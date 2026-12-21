@@ -9,12 +9,13 @@
 | `romhack_name` | The name of the romhack, as it was typed. `null` if the base game is played as it is. |
 | `generations` | The generation chosen: the run includes every Pokémon up to it. |
 | `players` | For each player: `name`, `gender`, and `image` (the trainer image's file). |
-| `rules` | What was chosen in init_run. It doesn't change during the run. |
+| `rules` | The clauses chosen in init_run. They don't change during the run. |
 | `rules.winners_banned` | The winners clause, `false` unless it was turned on. `true` if a pair used against a leader can't be used against another one. |
 | `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the winners clause). `true` if the starter pair is never a winner. Runs of earlier versions may not have it: they count as `false`. |
 | `rules.upper_cap` | `true` if the level cap is the highest level among each leader's Pokémon, `false` if it's the lowest. |
 | `progress` | What the other modes keep up to date. |
-| `progress.level_cap` | The last level cap entered in Box mode. `null` until Box is used. |
+| `progress.level_cap` | The level cap: the last one entered in Box mode, and the next leader's after each gym. `null` until Box or Gym is used. |
+| `progress.custom_cap` | `true` if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to `false`. Runs of earlier versions may not have it: they count as `false`. |
 | `progress.winners` | The nicknames in `gym_list.xlsx`, without repeating any. init_run writes it empty, and Gym mode updates it. Box only marks them if `rules.winners_banned` is `true`. Without the starter pair if `rules.childhood_friend` is `true`. |
 | `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
 
@@ -42,6 +43,7 @@ A run made by an earlier version, with another structure, can't be used: the mod
   },
   "progress": {
     "level_cap": 17,
+    "custom_cap": false,
     "winners": ["Champ", "Ruby"]
   },
   "leaders": [

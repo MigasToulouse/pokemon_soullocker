@@ -20,7 +20,8 @@ from ..core import paths
 from ..core.files import rel, retry_if_locked
 from ..core.pairs import DEAD_MARK, MISSED, UNKNOWN, Row, clean_nick, is_starter
 from ..core.settings import GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST_HEADERS
-from .run_config import Leader
+from . import run_config
+from .run_config import Config, Leader
 
 COLUMN_WIDTHS = {"Location": 18, "Leader": 18}
 CHOICES_SHEET = "Pokemon"         # hidden sheet of pokemon_list.xlsx with the names of the drop-down lists
@@ -112,8 +113,7 @@ def add_pokemon_choices(names: list[str]) -> None:
     sheet = wb.create_sheet(CHOICES_SHEET)
     for row, name in enumerate(names, 1):
         _text(sheet, row, 1, name)
-    sheet.sheet_state = "veryHidden"        # not even in Excel's Unhide menu
-    sheet.protection.sheet = True           # read-only, without a password
+    sheet.sheet_state = "hidden"            # only to keep the list tidy: Excel's Unhide shows it, and it can be changed
     wb.defined_names[CHOICES_NAME] = DefinedName(CHOICES_NAME, attr_text=f"{CHOICES_SHEET}!$A$1:$A${len(names)}")
     choices = DataValidation(type="list", formula1=f"={CHOICES_NAME}", allow_blank=True, showErrorMessage=False)
     location = POKEMON_LIST_HEADERS.index("Location") + 1
@@ -193,6 +193,21 @@ def load_teams() -> dict[str, list[Row]]:
 def next_leader(order: list[Leader], teams: dict[str, list[Row]]) -> Leader | None:
     """The (number, name) of the first leader without a saved team, or None if they all have one."""
     return next((leader for leader in order if leader[1].lower() not in teams), None)
+
+
+def leader_cap(config: Config) -> tuple[int | None, str]:
+    """(level, why): the next leader's highest level, or the lowest if upper_cap is false. (None, "") if there's no
+    leader left or its level isn't known. In a romhack it says that the level is the base game's."""
+    cap, name = ("max", "highest") if config["rules"].get("upper_cap", True) else ("min", "lowest")
+    if os.path.exists(paths.GYM_LIST):
+        following = next_leader(run_config.leader_order(config), load_teams())
+        level = next((leader.get("levels", {}).get(cap) for leader in config["leaders"]
+                      if following and leader["name"] == following[1]), None)
+        if run_config.valid_level(level):
+            if config.get("romhack_name"):
+                name += " base game"
+            return level, f"{following[1]}'s {name} lvl"
+    return None, ""
 
 
 def winners(starter_too: bool = True) -> list[str]:

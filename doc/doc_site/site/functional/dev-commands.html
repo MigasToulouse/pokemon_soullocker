@@ -1798,7 +1798,7 @@
 </tr>
 <tr>
 <td><code>clean_project</code></td>
-<td>Removes every run, the history and the downloads</td>
+<td>Removes every run, the history and the downloads, and offers to remove what <code>init</code> added to the terminal</td>
 <td>To test the program from scratch</td>
 </tr>
 </tbody>
@@ -1813,7 +1813,7 @@
 <li><strong>Offers to activate <code>.venv</code> by itself</strong> in the terminals opened in the project folder, to start the modes with just their name. It changes your terminal's settings, so it only does it if you say yes (Enter = no). If Windows doesn't let PowerShell run scripts, which this needs, it asks before if you want to allow them for your user. See <a href="../setup/uv.html#by-itself">Using uv</a>.</li>
 </ol>
 <p>The packages are managed with <a href="https://docs.astral.sh/uv/">uv</a>. If you have it, the program uses it. If not, or if its version is too old or too new, <code>init</code> puts a copy in <code>.venv</code>.</p>
-<p>It can be used again without any harm: what's already there is left as it is. If <code>.venv</code> no longer works, for example because the Python it was made with was removed, it's created again. To remove everything it installed, delete the <code>.venv</code> folder. The lines in your terminal's settings, if you accepted them, are removed by hand.</p>
+<p>It can be used again without any harm: what's already there is left as it is. If <code>.venv</code> no longer works, for example because the Python it was made with was removed, it's created again. To remove everything it installed, delete the <code>.venv</code> folder. The lines in your terminal's settings, if you accepted them, are removed by <code>clean_project</code>, after asking.</p>
 <h2 id="install_dependencies">install_dependencies<a class="headerlink" href="#install_dependencies" title="Permanent link">&para;</a></h2>
 <p>Installs in <code>.venv</code> the Python packages that are missing. It doesn't create <code>.venv</code>: without it, it asks you to use <code>init</code>.</p>
 <table>
@@ -1882,9 +1882,12 @@
 <li>
 <p><strong>Asks to type <code>clean_project</code>.</strong> Anything else cancels, and nothing changes.</p>
 </li>
-<li><strong>Deletes them,</strong> and reminds you to <strong>delete <code>.venv</code> by hand</strong> to finish: the program runs from it, so it can't delete it. The launcher, or <code>init</code>, makes it again.</li>
+<li><strong>Deletes them.</strong></li>
+<li><strong>Offers to remove the two lines <code>init</code> added to your terminal's settings,</strong> if you accepted them (see <a href="../setup/uv.html#by-itself">Using uv</a>). They're outside the project, so only with a yes (Enter = no). It only removes the ones of this project folder: those of another copy of the program stay.</li>
+<li><strong>Tells you how to undo the PowerShell setting</strong> that lets your user run scripts, if it's on: <code>init</code> may have turned it on, but other programs may need it now, so it never changes it back.</li>
+<li><strong>Reminds you to delete <code>.venv</code> by hand</strong> to finish: the program runs from it, so it can't delete it. The launcher, or <code>init</code>, makes it again.</li>
 </ol>
-<p>If there's nothing to delete, it says so and only gives that reminder. If the paths in <code>config.json</code> have been edited so that it would delete the program, <code>.venv</code>, <code>.git</code>, <code>.claude</code> or something outside the project, it refuses and deletes nothing.</p>
+<p>If there's nothing to delete, it says so and only does the last three steps. If the paths in <code>config.json</code> have been edited so that it would delete the program, <code>.venv</code>, <code>.git</code>, <code>.claude</code> or something outside the project, it refuses and deletes nothing.</p>
 <h2 id="what-the-other-modes-check">What the other modes check<a class="headerlink" href="#what-the-other-modes-check" title="Permanent link">&para;</a></h2>
 <p>Nothing else in the program creates <code>.venv</code> or installs packages. Every mode, and every dev command, checks what it needs before starting and stops without changing anything if it's missing:</p>
 <ul>

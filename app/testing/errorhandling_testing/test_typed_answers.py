@@ -22,7 +22,7 @@ def test_yes_no_asks_again_until_it_understands(answers, wrong):
 
 # ---------- init_run ----------
 def test_init_run_asks_again_for_what_is_wrong(internet, answers):
-    left = answers("Digimon", "Red", "no", "0", "", "perhaps", "n", "top", "-", "robot", "b", "", "Ana", "g", "Beto")
+    left = answers("Digimon", "Red", "no", "0", "", "top", "-", "perhaps", "n", "robot", "b", "", "Ana", "g", "Beto")
     init_run.run()
     assert not left
     config = run_config.load()
@@ -164,7 +164,7 @@ def test_a_repeated_name_in_a_full_team_is_left_out(answers, capsys):
 
 # ---------- clean_project ----------
 @pytest.mark.parametrize("typed", ["", "yes", "clean", "end_run"])
-def test_clean_project_cancelled_changes_nothing(new_run, answers, capsys, typed):
+def test_clean_project_cancelled_changes_nothing(new_run, answers, capsys, computer, typed):
     from app.dev_commands import clean_project
     new_run()
     answers(typed)
@@ -173,7 +173,7 @@ def test_clean_project_cancelled_changes_nothing(new_run, answers, capsys, typed
     assert len(paths.runs()) == 1 and os.path.isdir(settings.SHARED_SPRITES)
 
 
-def test_clean_project_with_nothing_to_clean_asks_nothing(answers, capsys):
+def test_clean_project_with_nothing_to_clean_asks_nothing(answers, capsys, computer):
     from app.dev_commands import clean_project
     left = answers()
     clean_project.run()

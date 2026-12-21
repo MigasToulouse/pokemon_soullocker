@@ -22,7 +22,7 @@ If `init_run` says `There's already a run called ...`, type another name for the
 
 | Message | What to do |
 |---|---|
-| `the program isn't ready to be used yet` | Use `init`, then try again. |
+| `the program isn't ready to be used yet` | Type `soullocker init`, then try again. |
 | `There's no run yet` | Use `init_run`. |
 | `This run wasn't finished` | `init_run` was interrupted: use `end_run`, then `init_run`. |
 | `there are several runs` | None is active: choose one with `switch_run`. |
@@ -34,7 +34,7 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | `doesn't have the 6 rows init_run adds for` a leader | Add the missing rows to `gym_list.xlsx`, with the name in the Leader column. |
 | `No pair can be chosen` | Every pair is dead, incomplete or, only with the winners clause, already used. |
 | `there are no leaders left` | Every leader has a team. Empty one to repeat it. |
-| `these Python packages are missing` | Use `install_dependencies`, then try again. |
+| `these Python packages are missing` | Type `soullocker install_dependencies`, then try again. |
 | `couldn't create the Python environment` | Check the messages above it. On Ubuntu and Debian, run `sudo apt install python3-venv`. |
 | `couldn't install` a package | Check the messages above it and your internet connection, then try again. |
 | `couldn't build the website` | Check the messages above it. The first time it needs internet. |

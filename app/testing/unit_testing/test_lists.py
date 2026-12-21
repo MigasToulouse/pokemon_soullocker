@@ -60,7 +60,7 @@ def test_add_pokemon_choices_puts_a_hidden_list_in_the_pokemon_cells(lists_made)
     wb = openpyxl.load_workbook(paths.POKEMON_LIST)
     assert wb.sheetnames == [wb.worksheets[0].title, lists.CHOICES_SHEET]      # the list itself stays first
     choices = wb[lists.CHOICES_SHEET]
-    assert choices.sheet_state == "veryHidden" and choices.protection.sheet
+    assert choices.sheet_state == "hidden" and not choices.protection.sheet     # nothing in the run is protected
     assert [row[0] for row in choices.iter_rows(values_only=True)] == ["Bulbasaur", "Ivysaur", "Venusaur"]
     (validation,) = wb.worksheets[0].data_validations.dataValidation
     assert validation.formula1 == f"={lists.CHOICES_NAME}" and not validation.showErrorMessage

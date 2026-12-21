@@ -7,7 +7,7 @@ Modes work on the run. Dev commands look after the project: they can be used at 
 | `init` | Creates the Python environment and installs the packages | The first time |
 | `install_dependencies` | Installs the packages that are missing | To add an optional one, or if a mode asks for it |
 | `build_docsite` | Builds the website of the documentation | After changing a document, or running the tests |
-| `clean_project` | Removes every run, the history and the downloads | To test the program from scratch |
+| `clean_project` | Removes every run, the history and the downloads, and offers to remove what `init` added to the terminal | To test the program from scratch |
 
 Only `clean_project` touches the runs. The others never do.
 
@@ -23,7 +23,7 @@ Gets the program ready to be used. The launchers start it by themselves the firs
 
 The packages are managed with [uv](https://docs.astral.sh/uv/). If you have it, the program uses it. If not, or if its version is too old or too new, `init` puts a copy in `.venv`.
 
-It can be used again without any harm: what's already there is left as it is. If `.venv` no longer works, for example because the Python it was made with was removed, it's created again. To remove everything it installed, delete the `.venv` folder. The lines in your terminal's settings, if you accepted them, are removed by hand.
+It can be used again without any harm: what's already there is left as it is. If `.venv` no longer works, for example because the Python it was made with was removed, it's created again. To remove everything it installed, delete the `.venv` folder. The lines in your terminal's settings, if you accepted them, are removed by `clean_project`, after asking.
 
 ## install_dependencies
 
@@ -59,9 +59,12 @@ Takes the project back to how it was before any `init_run`, to test the program 
     | `soullocker.log` and its old copy | every mode and dev command |
 
 2. **Asks to type `clean_project`.** Anything else cancels, and nothing changes.
-3. **Deletes them,** and reminds you to **delete `.venv` by hand** to finish: the program runs from it, so it can't delete it. The launcher, or `init`, makes it again.
+3. **Deletes them.**
+4. **Offers to remove the two lines `init` added to your terminal's settings,** if you accepted them (see [Using uv](../setup/uv.md#by-itself)). They're outside the project, so only with a yes (Enter = no). It only removes the ones of this project folder: those of another copy of the program stay.
+5. **Tells you how to undo the PowerShell setting** that lets your user run scripts, if it's on: `init` may have turned it on, but other programs may need it now, so it never changes it back.
+6. **Reminds you to delete `.venv` by hand** to finish: the program runs from it, so it can't delete it. The launcher, or `init`, makes it again.
 
-If there's nothing to delete, it says so and only gives that reminder. If the paths in `config.json` have been edited so that it would delete the program, `.venv`, `.git`, `.claude` or something outside the project, it refuses and deletes nothing.
+If there's nothing to delete, it says so and only does the last three steps. If the paths in `config.json` have been edited so that it would delete the program, `.venv`, `.git`, `.claude` or something outside the project, it refuses and deletes nothing.
 
 ## What the other modes check
 

@@ -44,7 +44,7 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 
 - **It's a personal setting, outside the project.** Each person chooses, and Enter means no. To add it later, use `init` again.
 - **It works when the terminal opens.** If you open it somewhere else and then move to the project with `cd`, activate it by hand.
-- **To stop it,** delete those lines from the file: the one that starts with `# Pokemon Soullocker` and the next one. Deleting the project doesn't remove them, but then they do nothing.
+- **To stop it,** delete those lines from the file: the one that starts with `# Pokemon Soullocker` and the next one. The dev command `clean_project` offers to do it. Deleting the project doesn't remove them, but then they do nothing.
 - **If you move the project,** use `init` again: the lines hold its path.
 - **It isn't offered** in cmd or other shells.
 

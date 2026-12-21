@@ -299,3 +299,25 @@ def test_end_run_of_a_run_with_a_damaged_run_config(new_run, answers, capsys):
     out = capsys.readouterr().out
     assert "No summary.png: " in out and "is not valid" in out
     assert not paths.runs()
+
+
+def test_terminal_settings_that_cannot_be_changed_are_explained(tmp_path, monkeypatch, answers, capsys):
+    """A settings file of the terminal made read-only since init added the lines."""
+    import stat
+
+    from app.core import terminal
+    profile = tmp_path / "profile.ps1"
+    profile.write_bytes(b"# the user's own settings\n")
+    monkeypatch.setattr(terminal, "_files", lambda to_add=True: [(str(profile), "utf-8")])
+    monkeypatch.setattr(terminal.shutil, "which", lambda name: None)       # no PowerShell to ask about the policy
+    answers("yes")
+    terminal.offer()
+    added = profile.read_bytes()
+    os.chmod(profile, stat.S_IREAD)
+    try:
+        answers("yes")
+        terminal.remove()
+    finally:
+        os.chmod(profile, stat.S_IREAD | stat.S_IWRITE)
+    assert "Delete by hand the two lines that start with '# Pokemon Soullocker'" in capsys.readouterr().out
+    assert profile.read_bytes() == added

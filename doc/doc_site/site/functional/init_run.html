@@ -1816,7 +1816,7 @@
     packages --&gt;|no| stop3(["Stops: use init or&lt;br/&gt;install_dependencies first"])
 
     subgraph questions["Questions: nothing created yet"]
-        game["1. Base game&lt;br/&gt;and romhack"] --&gt; gens["2. Generations"] --&gt; rules["3. Rules&lt;br/&gt;optional clauses, level cap"] --&gt; who["4. Players&lt;br/&gt;gender and name"]
+        game["1. Base game&lt;br/&gt;and romhack"] --&gt; gens["2. Generations"] --&gt; rules["3. Clauses&lt;br/&gt;level cap, optional ones"] --&gt; who["4. Players&lt;br/&gt;gender and name"]
     end
     packages --&gt;|yes| game
 
@@ -1861,6 +1861,12 @@
 </tr>
 <tr>
 <td>3</td>
+<td>Is the level cap each leader's lowest or highest level?</td>
+<td><code>min</code> / <code>max</code>, <code>-</code> / <code>+</code></td>
+<td><code>max</code></td>
+</tr>
+<tr>
+<td>3</td>
 <td>Do you want the winners clause?</td>
 <td><code>yes</code> / <code>no</code>, <code>y</code> / <code>n</code></td>
 <td>No</td>
@@ -1870,12 +1876,6 @@
 <td>Only with the winners clause: do you want the childhood friend clause too?</td>
 <td><code>yes</code> / <code>no</code>, <code>y</code> / <code>n</code></td>
 <td>No</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Is the level cap each leader's lowest or highest level?</td>
-<td><code>min</code> / <code>max</code>, <code>-</code> / <code>+</code></td>
-<td><code>max</code></td>
 </tr>
 <tr>
 <td>4</td>
@@ -1888,6 +1888,7 @@
 <p>Both players may have the same gender. Nothing has been created for the run until the last answer, so cancelling before that changes nothing.</p>
 <p><strong>The romhack</strong> only gives its name to the run: the leaders, levels and locations are the base game's. If the romhack changes them, correct <code>levels</code> in <a href="../technical/run-config.html">run_config.json</a> and the locations in <code>pokemon_list.xlsx</code>.</p>
 <p><strong>The folder of the run</strong> is <code>&lt;name&gt;_run_generated</code>, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become <code>_</code>: <em>Radical Red 4.1</em> gives <code>Radical_Red_4_1_run_generated</code>. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.</p>
+<p>Section 3 is called <strong>Clauses</strong>, with a subsection for each question: <em>Level cap</em>, <em>Winners clause</em> and <em>Childhood friend clause</em> (only with the winners clause).</p>
 <h3 id="the-optional-clauses">The optional clauses<a class="headerlink" href="#the-optional-clauses" title="Permanent link">&para;</a></h3>
 <p><strong>They aren't standard Nuzlocke or Soul Link rules:</strong> they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.</p>
 <p><strong>The winners clause:</strong> a pair that has fought a leader can't be used against another one, for those who want a harder run.</p>

@@ -1,6 +1,7 @@
 """Activates .venv by itself in the terminals opened in the project folder, so the modes work with just their name.
 It adds a few lines to the end of the settings file of the user's shell: PowerShell on Windows, and bash or zsh on
-Linux and macOS. It's outside the project, so init asks first. Standard library only."""
+Linux and macOS. It's outside the project, so init asks first, and clean_project asks before removing them.
+Standard library only."""
 from __future__ import annotations
 
 import codecs
@@ -14,6 +15,9 @@ from .prompts import ask_yes_no
 from .settings import ROOT, VENV
 
 NOTE = "# Pokemon Soullocker: activates .venv in the terminals opened in its folder. Delete these lines to stop it."
+ENCODINGS = {"pwsh": "utf-8", "powershell": "mbcs"}         # of a new settings file: Windows comes with powershell,
+                                                            # and pwsh (version 7) is another program
+ALLOWED = "RemoteSigned"        # the policy init sets, only for the user, when PowerShell doesn't allow scripts
 
 
 def _powershell_lines() -> str:
@@ -38,20 +42,26 @@ def _powershell(name: str, command: str) -> list[str]:
     return [line.strip() for line in result.stdout.splitlines()]
 
 
+def _policies(name: str) -> list[str]:
+    """The policy of that PowerShell, then the one of each scope: MachinePolicy, UserPolicy, CurrentUser and
+    LocalMachine."""
+    return (_powershell(name, "(Get-ExecutionPolicy).ToString(); foreach ($s in 'MachinePolicy', "
+                              "'UserPolicy', 'CurrentUser', 'LocalMachine') "
+                              "{ (Get-ExecutionPolicy -Scope $s).ToString() }") + [""] * 5)[:5]
+
+
 def _policy(name: str) -> str:
     """Whether that PowerShell allows scripts: "allowed", "default" if it doesn't because nobody has changed the
     setting Windows comes with, or "blocked" if somebody did it on purpose (the user or a company)."""
-    policy, *forced = (_powershell(name, "(Get-ExecutionPolicy).ToString(); foreach ($s in 'MachinePolicy', "
-                                         "'UserPolicy', 'CurrentUser', 'LocalMachine') "
-                                         "{ (Get-ExecutionPolicy -Scope $s).ToString() }") + [""])[:5]
-    if policy in ("RemoteSigned", "Unrestricted", "Bypass"):
+    policy, *forced = _policies(name)
+    if policy in (ALLOWED, "Unrestricted", "Bypass"):
         return "allowed"
     return "default" if policy == "Restricted" and forced == ["Undefined"] * 4 else "blocked"
 
 
 def _allow_scripts(name: str) -> bool:
     """Allows scripts in that PowerShell, only for this user. Returns whether it worked."""
-    _powershell(name, "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force")
+    _powershell(name, f"Set-ExecutionPolicy {ALLOWED} -Scope CurrentUser -Force")
     return _policy(name) == "allowed"
 
 
@@ -72,20 +82,25 @@ def _ask_allow_scripts(names: list[str]) -> list[str]:
 def _powershells() -> list[tuple[str, str]]:
     """The settings file of each PowerShell there is (Windows comes with one, and version 7 is another program).
     Only of those that allow scripts: in the others the file would give an error in every terminal."""
-    encodings = {"pwsh": "utf-8", "powershell": "mbcs"}
-    policies = {name: _policy(name) for name in encodings if shutil.which(name)}
+    policies = {name: _policy(name) for name in ENCODINGS if shutil.which(name)}
     names = [name for name, policy in policies.items() if policy == "allowed"]
     default = [name for name, policy in policies.items() if policy == "default"]
     if default:
         names += _ask_allow_scripts(default)
-    found = [(next(iter(_powershell(name, "$PROFILE.CurrentUserAllHosts")), ""), encodings[name]) for name in names]
+    return _profiles(names)
+
+
+def _profiles(names: list[str]) -> list[tuple[str, str]]:
+    """The settings file of each of these PowerShells, as (path, encoding if the file doesn't say it)."""
+    found = [(next(iter(_powershell(name, "$PROFILE.CurrentUserAllHosts")), ""), ENCODINGS[name]) for name in names]
     return [(path, encoding) for path, encoding in found if path]
 
 
-def _files() -> list[tuple[str, str]]:
-    """The settings files to change, as (path, encoding if the file doesn't say it)."""
+def _files(to_add: bool = True) -> list[tuple[str, str]]:
+    """The settings files to change, as (path, encoding if the file doesn't say it). to_add=False: every one there may
+    be lines in, without asking anything (to remove them)."""
     if os.name == "nt":
-        return _powershells()
+        return _powershells() if to_add else _profiles([name for name in ENCODINGS if shutil.which(name)])
     shell = os.path.basename(os.environ.get("SHELL", ""))
     names = {"zsh": ".zshrc", "bash": ".bash_profile" if sys.platform == "darwin" else ".bashrc"}
     return [(os.path.join(os.path.expanduser("~"), names[shell]), "utf-8")] if shell in names else []
@@ -108,9 +123,13 @@ def _encoded(text: str, content: bytes, encoding: str) -> bytes:
     return text.encode(encoding)
 
 
+def _lines() -> str:
+    return _powershell_lines() if os.name == "nt" else _sh_lines()
+
+
 def offer() -> None:
     """Asks whether to do it, unless it's already done or can't be."""
-    lines = _powershell_lines() if os.name == "nt" else _sh_lines()
+    lines = _lines()
     files = _files()
     if not files:
         return
@@ -140,3 +159,32 @@ def offer() -> None:
             print(f"\nCouldn't change {path} ({e}). Everything else works without it.")
             return
     print("\nAdded. It works in the terminals you open from now on.")
+
+
+def remove() -> None:
+    """Asks whether to remove the lines that offer() added for this project folder, and removes only them: those of
+    another copy of the program are left. The policy is never changed back, as other programs may need it now: it
+    only says how."""
+    added = f"\n{NOTE}\n{_lines()}\n"
+    found = []
+    for path, encoding in _files(to_add=False):
+        content = _read(path)
+        lines = _encoded(added, content, encoding)
+        if lines in content:
+            found.append((path, content.replace(lines, b"")))
+    if found:
+        print("\ninit added two lines to the settings of your terminal, outside the project, to activate .venv:")
+        for path, _ in found:
+            print(f"    {path}")
+        if ask_yes_no("Remove them? (yes / no, Enter = no): ", default=False):
+            for path, content in found:
+                try:
+                    with open(path, "wb") as f:      # in place: a link to the file stays a link
+                        f.write(content)
+                    print("Removed them from", path)
+                except OSError as e:
+                    print(f"Couldn't change {path} ({e}). Delete by hand the two lines that start with "
+                          f"'{NOTE.split(':')[0]}'.")
+    if os.name == "nt" and any(_policies(name)[3] == ALLOWED for name in ENCODINGS if shutil.which(name)):
+        print(f"\nPowerShell lets your user run scripts ({ALLOWED}): init may have allowed them. It's left as it is,\n"
+              "as other programs may need it now. To undo it: Set-ExecutionPolicy Undefined -Scope CurrentUser")

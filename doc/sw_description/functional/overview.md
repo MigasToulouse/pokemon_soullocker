@@ -15,13 +15,13 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | **Missed encounter** | A location where the chance was lost. |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
 | **Winner** | A pair with a place in a leader's saved team. It only matters with the optional [winners clause](init_run.md#the-optional-clauses), which bans them from fighting again. The childhood friend clause leaves the starter pair out of them. |
-| **Level cap** | The highest level allowed for now. It depends on the next leader. |
+| **Level cap** | The highest level allowed for now. It's the next leader's, unless you type your own in box mode, which lasts until the next gym. |
 
 ## Modes
 
 | Mode | What it does | Asks for | Result |
 |---|---|---|---|
-| [init_run](init_run.md) | Sets up a new run and downloads its images | Base game, romhack, generations, rules, players | The lists and everything the other modes need |
+| [init_run](init_run.md) | Sets up a new run and downloads its images | Base game, romhack, generations, clauses, players | The lists and everything the other modes need |
 | [box](box.md) | Draws every pair | Level cap | `images/box.png` |
 | [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `images/gyms/<leader>.png` and the team in `gym_list.xlsx` |
 | [encounters](encounters.md) | Draws the encounters left, as a list and on the map | Nothing | `images/encounters_left.png` and `images/encounters_map.png` |
@@ -71,7 +71,7 @@ Cancelling `init_run` during its questions creates nothing.
 
 ## Rules that apply to every mode
 
-- **The Excel lists are the source of truth.** Each mode reads them again, so a change counts from the next image on. Only the rules and the progress of the run are kept elsewhere ([run_config.json](../technical/run-config.md)).
+- **The Excel lists are the source of truth.** Each mode reads them again, so a change counts from the next image on. Only the clauses and the progress of the run are kept elsewhere ([run_config.json](../technical/run-config.md)).
 - **A new image replaces the previous one** with the same name.
 - **A wrong answer is never fatal.** The program says what's wrong and asks again.
 - **Ctrl+C cancels** at any question.

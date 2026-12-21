@@ -263,3 +263,15 @@ def test_stop_log_closes_the_file_so_it_can_be_deleted():
     stop_log()
     assert not log_started()
     os.remove(settings.LOG_FILE)
+
+
+def test_remove_takes_off_the_lines_offer_added(tmp_path, monkeypatch, answers):
+    profile = tmp_path / "profile.ps1"
+    profile.write_bytes(b"# the user's own settings\n")
+    monkeypatch.setattr(terminal, "_files", lambda to_add=True: [(str(profile), "utf-8")])
+    monkeypatch.setattr(terminal.shutil, "which", lambda name: None)       # no PowerShell to ask about the policy
+    answers("yes")
+    terminal.offer()
+    answers("yes")
+    terminal.remove()
+    assert profile.read_bytes() == b"# the user's own settings\n"

@@ -12,7 +12,7 @@ You fill in this one. It has a row for each pair:
 
 `init_run` writes the Location column, with every place of the game where Pokémon can be obtained (wild, gift or trade), in play order. You can add rows, for example for a second gift in the same place.
 
-In the rows with a location, both Pokémon cells have a **drop-down list** with every Pokémon of the run in alphabetical order. You can also type something that isn't in it, such as `Onix*` or `Rotom-Wash`. The names are in a hidden, read-only sheet called `Pokemon`: the list must stay the first sheet.
+In the rows with a location, both Pokémon cells have a **drop-down list** with every Pokémon of the run in alphabetical order. You can also type something that isn't in it, such as `Onix*` or `Rotom-Wash`. The names are in a hidden sheet called `Pokemon`, only to keep the list tidy: nothing is protected, so you can unhide it in Excel (right-click on the tab of the list, Unhide) and add or change names. The list must stay the first sheet.
 
 **Everything is plain text.** The program writes every cell as text, and reads each one as it's written: a formula (anything starting with `=`) isn't calculated, so a nickname such as `=1+1` is drawn as `=1+1`.
 

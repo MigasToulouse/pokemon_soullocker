@@ -14,7 +14,7 @@ flowchart TD
     packages -->|no| stop3(["Stops: use init or<br/>install_dependencies first"])
 
     subgraph questions["Questions: nothing created yet"]
-        game["1. Base game<br/>and romhack"] --> gens["2. Generations"] --> rules["3. Rules<br/>optional clauses, level cap"] --> who["4. Players<br/>gender and name"]
+        game["1. Base game<br/>and romhack"] --> gens["2. Generations"] --> rules["3. Clauses<br/>level cap, optional ones"] --> who["4. Players<br/>gender and name"]
     end
     packages -->|yes| game
 
@@ -37,9 +37,9 @@ flowchart TD
 | 1 | Which is the base game? | The name in any usual form: `Emerald`, `pokemon emerald`, `omega ruby` | Asks again |
 | 1 | What's the romhack's name? | Any name with letters or numbers, of up to 50 characters | It's not a romhack: the base game is played as it is |
 | 2 | Up to which generation? | 1 to 9 | The generation of the Pokémon that can be caught in the game. Remakes use the original's: FireRed is 1. |
+| 3 | Is the level cap each leader's lowest or highest level? | `min` / `max`, `-` / `+` | `max` |
 | 3 | Do you want the winners clause? | `yes` / `no`, `y` / `n` | No |
 | 3 | Only with the winners clause: do you want the childhood friend clause too? | `yes` / `no`, `y` / `n` | No |
-| 3 | Is the level cap each leader's lowest or highest level? | `min` / `max`, `-` / `+` | `max` |
 | 4 | Gender and name of each player | `boy` / `girl`, `b` / `g`, and any name | Asks again |
 
 Both players may have the same gender. Nothing has been created for the run until the last answer, so cancelling before that changes nothing.
@@ -47,6 +47,8 @@ Both players may have the same gender. Nothing has been created for the run unti
 **The romhack** only gives its name to the run: the leaders, levels and locations are the base game's. If the romhack changes them, correct `levels` in [run_config.json](../technical/run-config.md) and the locations in `pokemon_list.xlsx`.
 
 **The folder of the run** is `<name>_run_generated`, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become `_`: *Radical Red 4.1* gives `Radical_Red_4_1_run_generated`. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.
+
+Section 3 is called **Clauses**, with a subsection for each question: *Level cap*, *Winners clause* and *Childhood friend clause* (only with the winners clause).
 
 ### The optional clauses
 

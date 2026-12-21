@@ -195,7 +195,7 @@ def new_run(internet, answers):
     generation 1. friend (the childhood friend clause) is only asked with banned = yes (the winners clause)."""
     def make(game="Emerald", romhack="", banned="no", cap="max", friend="no"):
         rules = (banned, friend) if banned == "yes" else (banned,)
-        left = answers(game, romhack, "1", *rules, cap, "boy", "Ana", "girl", "Beto")
+        left = answers(game, romhack, "1", cap, *rules, "boy", "Ana", "girl", "Beto")
         init_run.run()
         assert not left
     return make

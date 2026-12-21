@@ -26,7 +26,7 @@ def test_init_run(new_run):
     assert config["game"] == "emerald" and config["romhack_name"] is None and config["generations"] == 1
     assert [player["name"] for player in config["players"]] == ["Ana", "Beto"]
     assert config["rules"] == {"winners_banned": False, "childhood_friend": False, "upper_cap": True}
-    assert config["progress"] == {"level_cap": None, "winners": []}
+    assert config["progress"] == {"level_cap": None, "custom_cap": False, "winners": []}
     names = [leader["name"] for leader in config["leaders"]]
     assert names == [g["name"] for g in settings.GAMES["emerald"]["gyms"]] + ["Elite Four"]
     for leader in config["leaders"]:
@@ -68,6 +68,40 @@ def test_box(new_run, answers):
         assert image.width == sum(settings.STYLE["col_w"])
     assert {"onix.png", "zubat.png"} <= set(os.listdir(settings.POKEMON_SPRITES))
     assert os.listdir(settings.SHINY_SPRITES) == ["pidgey_shiny.png"]
+
+
+def test_an_own_level_cap_lasts_until_the_next_gym(new_run, answers, monkeypatch, capsys):
+    """After the 1st gym the players type a cap of 12: every box shows it, so does the 2nd gym, and then it's the
+    next leader's again."""
+    levels = static.leader_levels("emerald")
+    drawn = []
+    monkeypatch.setattr(gym, "render", lambda *args, **kwargs: drawn.append(kwargs["level_cap"]))
+    new_run()
+    fill()
+    answers("")
+    box.run()                                               # Roxanne's
+    fight(answers, "1", "Onyx")
+    assert run_config.load()["progress"]["level_cap"] == levels["Brawly"]["max"]
+    answers("12")
+    box.run()
+    assert box.default_level_cap(run_config.load()) == (12, "your own, until the next gym")
+    answers("")
+    box.run()                                               # Enter keeps it
+    assert run_config.load()["progress"] == {"level_cap": 12, "custom_cap": True, "winners": ["Onyx"]}
+    fight(answers, "2", "Onyx")
+    assert drawn == [levels["Roxanne"]["max"], 12]          # the 2nd gym shows the players' own cap
+    config = run_config.load()
+    assert (config["progress"]["level_cap"], config["progress"]["custom_cap"]) == (levels["Wattson"]["max"], False)
+    assert box.default_level_cap(config) == (levels["Wattson"]["max"], "Wattson's highest lvl")
+    assert f"The level cap is now {levels['Wattson']['max']}, Wattson's highest lvl." in capsys.readouterr().out
+
+
+def test_typing_the_leader_s_own_cap_is_not_an_own_cap(new_run, answers):
+    new_run()
+    fill()
+    answers(str(static.leader_levels("emerald")["Roxanne"]["max"]))
+    box.run()
+    assert run_config.load()["progress"]["custom_cap"] is False
 
 
 def test_level_cap_of_the_rule_and_the_romhack(new_run):
@@ -265,7 +299,7 @@ def program_files():
     return found
 
 
-def test_clean_project_takes_the_project_back_to_the_start(new_run, answers, capsys):
+def test_clean_project_takes_the_project_back_to_the_start(new_run, answers, capsys, computer):
     """A developer plays two runs, keeps one in the history, then cleans the project to test it from scratch."""
     from app.core.log import start_log
     from app.dev_commands import clean_project
@@ -287,3 +321,26 @@ def test_clean_project_takes_the_project_back_to_the_start(new_run, answers, cap
     assert "Done: the project is as it was before any init_run." in capsys.readouterr().out
     new_run()                                               # and it works again from scratch
     assert len(paths.runs()) == 1 and os.listdir(settings.POKEMON_SPRITES)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="PowerShell's settings are only changed on Windows")
+def test_clean_project_removes_what_init_added_to_the_terminal(new_run, answers, capsys, computer):
+    """The developer said yes to everything init offered for the terminal, and cleans the project later."""
+    from app.core import terminal
+    from app.dev_commands import clean_project
+    computer.add_powershell("powershell")                   # as Windows comes: Restricted
+    profile = computer.powershells["powershell"]["profile"]
+    os.makedirs(os.path.dirname(profile))
+    with open(profile, "w", encoding="utf-8") as f:
+        f.write("Set-Alias ll Get-ChildItem\n")               # the developer's own
+    answers("yes", "yes")                                   # allow scripts, add the lines
+    terminal.offer()
+    new_run()
+    left = answers(clean_project.CONFIRM_WORD, "yes")       # and remove the lines
+    clean_project.run()
+    assert not left
+    with open(profile, encoding="utf-8-sig") as f:
+        assert f.read() == "Set-Alias ll Get-ChildItem\n"
+    out = capsys.readouterr().out
+    assert "Removed them from" in out and "Set-ExecutionPolicy Undefined -Scope CurrentUser" in out
+    assert computer.powershells["powershell"]["CurrentUser"] == "RemoteSigned"       # never changed back

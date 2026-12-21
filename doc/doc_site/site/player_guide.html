@@ -561,10 +561,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause" class="md-nav__link">
+  <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Optional rules: the winners clause and the childhood friend clause
+        Optional clauses: the winners clause and the childhood friend clause
       
     </span>
   </a>
@@ -1863,10 +1863,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause" class="md-nav__link">
+  <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Optional rules: the winners clause and the childhood friend clause
+        Optional clauses: the winners clause and the childhood friend clause
       
     </span>
   </a>
@@ -1990,7 +1990,7 @@
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
+    <td align="center" valign="top"><img src="examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
     <td align="center" valign="top"><img src="examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -2022,7 +2022,7 @@
 <li><strong>Answer its questions.</strong> Press Enter to accept a suggested answer:<ul>
 <li>the base game, and the name of the romhack if you play one (up to 50 characters)</li>
 <li>up to which generation there are Pokémon</li>
-<li>the rules: if you want the <a href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause">optional clauses</a>, and if the level cap is each leader's lowest or highest level</li>
+<li>the clauses: if the level cap is each leader's lowest or highest level, and if you want the <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause">optional ones</a></li>
 <li>the gender and name of each player</li>
 </ul>
 </li>
@@ -2163,7 +2163,7 @@
 <tbody>
 <tr>
 <td><code>box</code></td>
-<td>The level cap. It suggests the next leader's. In a romhack it's the <em>base game lvl</em>, so check it.</td>
+<td>The level cap. It suggests the next leader's or, if you typed another one, yours until the next gym. In a romhack it's the <em>base game lvl</em>, so check it.</td>
 <td><code>images/box.png</code></td>
 </tr>
 <tr>
@@ -2178,8 +2178,8 @@
 </tr>
 </tbody>
 </table>
-<p>A typical round is <code>box</code> to see the level cap, <code>gym</code> before each leader, and <code>box</code> again after it: the level cap moves on to the next leader.</p>
-<h3 id="optional-rules-the-winners-clause-and-the-childhood-friend-clause">Optional rules: the winners clause and the childhood friend clause<a class="headerlink" href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause" title="Permanent link">&para;</a></h3>
+<p>A typical round is <code>box</code> to see the level cap, <code>gym</code> before each leader, and <code>box</code> again after it: the level cap moves on to the next leader, even if you had typed your own.</p>
+<h3 id="optional-clauses-the-winners-clause-and-the-childhood-friend-clause">Optional clauses: the winners clause and the childhood friend clause<a class="headerlink" href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause" title="Permanent link">&para;</a></h3>
 <p>They aren't usual Nuzlocke rules, but extras of this program. <code>init_run</code> asks about them when you start the run, and they're off unless you say yes.</p>
 <ul>
 <li><strong>The winners clause</strong> makes a run harder: a pair that has fought a leader can't fight another one, and <code>box</code> draws it in gold. Without it, you can use the same pairs against every leader and nothing is drawn in gold.</li>

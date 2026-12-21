@@ -1709,7 +1709,7 @@
 </tr>
 <tr>
 <td><code>rules</code></td>
-<td>What was chosen in init_run. It doesn't change during the run.</td>
+<td>The clauses chosen in init_run. They don't change during the run.</td>
 </tr>
 <tr>
 <td><code>rules.winners_banned</code></td>
@@ -1729,7 +1729,11 @@
 </tr>
 <tr>
 <td><code>progress.level_cap</code></td>
-<td>The last level cap entered in Box mode. <code>null</code> until Box is used.</td>
+<td>The level cap: the last one entered in Box mode, and the next leader's after each gym. <code>null</code> until Box or Gym is used.</td>
+</tr>
+<tr>
+<td><code>progress.custom_cap</code></td>
+<td><code>true</code> if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to <code>false</code>. Runs of earlier versions may not have it: they count as <code>false</code>.</td>
 </tr>
 <tr>
 <td><code>progress.winners</code></td>
@@ -1761,6 +1765,7 @@
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"progress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"level_cap"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"custom_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"winners"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Champ"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Ruby"</span><span class="p">]</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"leaders"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>

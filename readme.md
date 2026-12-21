@@ -21,7 +21,7 @@ Each one is from a run of a different game:
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-rules-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
+    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the winners, only with the optional <a href="#optional-clauses-the-winners-clause-and-the-childhood-friend-clause">winners clause</a>.</td>
     <td align="center" valign="top"><img src="doc/examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -56,7 +56,7 @@ The first time, it starts by itself. For the next ones, type `init_run` in the t
 1. **Answer its questions.** Press Enter to accept a suggested answer:
    - the base game, and the name of the romhack if you play one (up to 50 characters)
    - up to which generation there are Pokémon
-   - the rules: if you want the [optional clauses](#optional-rules-the-winners-clause-and-the-childhood-friend-clause), and if the level cap is each leader's lowest or highest level
+   - the clauses: if the level cap is each leader's lowest or highest level, and if you want the [optional ones](#optional-clauses-the-winners-clause-and-the-childhood-friend-clause)
    - the gender and name of each player
 2. **Wait until it says `Ready`.** It's downloading hundreds of images, but it won't ask anything more. Your next runs will be quicker.
 
@@ -114,13 +114,13 @@ In the terminal, type:
 
 | Type | What it asks | Your image |
 |---|---|---|
-| `box` | The level cap. It suggests the next leader's. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
+| `box` | The level cap. It suggests the next leader's or, if you typed another one, yours until the next gym. In a romhack it's the *base game lvl*, so check it. | `images/box.png` |
 | `gym` | The leader, and up to 6 nicknames separated by commas | In `images/gyms` |
 | `encounters` | Nothing | `images/encounters_left.png`, and `images/encounters_map.png` with the places on the map |
 
-A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the level cap moves on to the next leader.
+A typical round is `box` to see the level cap, `gym` before each leader, and `box` again after it: the level cap moves on to the next leader, even if you had typed your own.
 
-### Optional rules: the winners clause and the childhood friend clause
+### Optional clauses: the winners clause and the childhood friend clause
 
 They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks about them when you start the run, and they're off unless you say yes.
 

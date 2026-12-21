@@ -4,8 +4,9 @@ First it asks everything, without creating or downloading anything:
 1. base game (its locations and leader levels are looked up in app/static/data, after the questions) and the name
    of the romhack, if it's one. The folder of the run is named after the romhack or, without one, the base game
 2. generations
-3. rules: the winners clause (the winners of a gym are banned from the other ones) and, only with it, the childhood
-   friend clause (the starter is never a winner), and if the level cap is each leader's lowest or highest level
+3. clauses, one subsection each: the level cap (each leader's lowest or highest level), the winners clause (the
+   winners of a gym are banned from the other ones) and, only with it, the childhood friend clause (the starter is
+   never a winner)
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
@@ -37,6 +38,10 @@ from ..run import lists, run_config
 def section(number: int, title: str) -> None:
     """Title of a step, with space around it."""
     print(f"\n\n== {number}. {title} ==\n")
+
+
+def subsection(title: str) -> None:
+    print(f"-- {title} --\n")
 
 
 # ---------- 1. base game and romhack ----------
@@ -93,25 +98,13 @@ def ask_generations(default: int) -> int:
         print("\n  That isn't one of the options.\n")
 
 
-# ---------- 3. rules ----------
-def ask_winners_banned() -> bool:
-    print("Optional rule: the winners clause. A pair used against a gym leader can't be used against another one,\n"
-          "and box draws it in gold.\n")
-    return ask_yes_no("Do you want to play with this clause? (yes / no, Enter = no): ", default=False)
-
-
-def ask_childhood_friend() -> bool:
-    """Only asked with the winners clause, which it changes."""
-    print("Optional rule: the childhood friend clause. The starter pair is never a winner: it can fight every leader,\n"
-          "and box never draws it in gold.\n")
-    return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
-
-
+# ---------- 3. clauses ----------
 CAPS = {"max": True, "+": True, "min": False, "-": False}
 
 
 def ask_upper_cap() -> bool:
     """True = the level cap is the highest level among the next leader's Pokémon, False = the lowest."""
+    subsection("Level cap")
     print("The level cap comes from the next leader's Pokémon: their lowest level (min) or their highest (max).\n")
     while True:
         typed = input("Level cap (min / max, or - / +, Enter = max): ").strip().lower()
@@ -120,6 +113,20 @@ def ask_upper_cap() -> bool:
         if typed in CAPS:
             return CAPS[typed]
         print("\n  Please type 'min' or 'max' (or just '-' or '+').\n")
+
+
+def ask_winners_banned() -> bool:
+    subsection("Winners clause")
+    print("Optional. A pair used against a gym leader can't be used against another one, and box draws it in gold.\n")
+    return ask_yes_no("Do you want to play with this clause? (yes / no, Enter = no): ", default=False)
+
+
+def ask_childhood_friend() -> bool:
+    """Only asked with the winners clause, which it changes."""
+    subsection("Childhood friend clause")
+    print("Optional, as it changes the winners clause. The starter pair is never a winner: it can fight every leader,\n"
+          "and box never draws it in gold.\n")
+    return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
 # ---------- 4. players ----------
@@ -162,14 +169,14 @@ def run() -> None:
     section(2, "Generations")
     generations = ask_generations(GAMES[game]["generation"])
 
-    section(3, "Rules")
+    section(3, "Clauses")
+    upper_cap = ask_upper_cap()
+    print()
     winners_banned = ask_winners_banned()
     childhood_friend = False
     if winners_banned:
         print()
         childhood_friend = ask_childhood_friend()
-    print()
-    upper_cap = ask_upper_cap()
 
     section(4, "Players")
     players = []
@@ -216,7 +223,8 @@ def run() -> None:
         "generations": generations,
         "players": players,
         "rules": {"winners_banned": winners_banned, "childhood_friend": childhood_friend, "upper_cap": upper_cap},
-        "progress": {"level_cap": None,     # set by box mode
+        "progress": {"level_cap": None,     # set by box mode, and by gym mode to the next leader's
+                     "custom_cap": False,   # the level cap was typed by the user in box mode, until the next gym
                      "winners": []},        # nicknames in gym_list.xlsx, kept up to date by gym mode
         "leaders": [{"number": leader["number"], "name": leader["name"], "levels": leader_levels[leader["name"]],
                      **leader} for leader in leaders],

@@ -13,7 +13,7 @@ from ..core.prompts import in_columns
 from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
-from ..run.run_config import Leader
+from ..run.run_config import Config, Leader
 
 ELITE_FOUR_KEYS = ("e", "e4", "elite", "elite4")      # besides its name and its first letter
 
@@ -128,6 +128,16 @@ def ask_team(rows: list[Row], used: dict[str, str]) -> list[Row]:
             return chosen
 
 
+def next_cap(config: Config) -> None:
+    """After a gym, the level cap is the next leader's again, also if the user had typed their own in box mode."""
+    level, why = lists.leader_cap(config)
+    progress = config["progress"]
+    if level and (level, False) != (progress.get("level_cap"), progress.get("custom_cap", False)):
+        progress["level_cap"], progress["custom_cap"] = level, False
+        run_config.save(config)
+        print(f"The level cap is now {level}, {why}.")
+
+
 # ---------- gym ----------
 def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
@@ -157,7 +167,8 @@ def run() -> None:
         config["progress"]["winners"] = winners
         run_config.save(config)
 
-    level_cap = run_config.level_cap(config)
+    level_cap = run_config.level_cap(config)                # box's, even the user's own
     if level_cap is None:
         print("No level cap saved yet, so the image won't show it. Box mode asks for it.")
     render(team, paths.gym_image(number, name), (number, name), level_cap=level_cap)
+    next_cap(config)

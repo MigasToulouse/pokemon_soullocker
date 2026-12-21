@@ -24,6 +24,7 @@ And for each Pokémon:
 | Pokémon | Drawn as |
 |---|---|
 | Shiny | Its shiny colours with stars around it (grey if dead, golden if it's drawn as a winner) |
+| Female or male (`-f`, `-m`) | The image of that gender, if it looks different: the female's own form (Meowstic) or the female image of the species (Pikachu). Otherwise the usual one. |
 | Not caught yet | Unown "?", or blank in encounters mode |
 | Without an image available | An empty slot with its name |
 

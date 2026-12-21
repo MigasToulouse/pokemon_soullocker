@@ -49,7 +49,8 @@ def profile(tmp_path, monkeypatch):
     """A pretend settings file of the terminal, with something of the user's in it."""
     path = tmp_path / "profile.ps1"
     path.write_bytes(b"# the user's own settings\n")
-    monkeypatch.setattr(terminal, "_files", lambda: [(str(path), "utf-8")])
+    monkeypatch.setattr(terminal, "_files", lambda to_add=True: [(str(path), "utf-8")])
+    monkeypatch.setattr(terminal.shutil, "which", lambda name: None)       # no PowerShell to ask about the policy
     return path
 
 
@@ -70,6 +71,41 @@ def test_the_terminal_settings_are_only_added_to(profile, answers, watch):
     assert text.startswith(b"# the user's own settings\n") and terminal.NOTE.encode() in text
     terminal.offer()            # already there: it isn't asked or added again
     assert profile.read_bytes() == text
+
+
+def lines_of(folder):
+    """The lines init adds, as another copy of the program in that folder would write them."""
+    lines = terminal._powershell_lines() if os.name == "nt" else terminal._sh_lines()
+    return f"\n{terminal.NOTE}\n{lines.replace(os.path.join(settings.ROOT, ''), os.path.join(folder, ''))}\n"
+
+
+def test_only_the_lines_of_this_project_are_removed(profile, answers, watch, tmp_path):
+    answers("yes")
+    terminal.offer()
+    other = lines_of(str(tmp_path / "another_copy")).encode()
+    profile.write_bytes(profile.read_bytes() + other + b"# more of the user's\n")
+    answers("yes")
+    with watch() as seen:
+        terminal.remove()
+    assert {path for kind, path in seen} == {str(profile)}
+    assert profile.read_bytes() == b"# the user's own settings\n" + other + b"# more of the user's\n"
+
+
+def test_the_terminal_lines_are_only_removed_with_a_yes(profile, answers, watch):
+    answers("yes")
+    terminal.offer()
+    added = profile.read_bytes()
+    left = answers("")
+    with watch() as seen:
+        terminal.remove()
+    assert not left and not seen and profile.read_bytes() == added
+
+
+def test_without_the_lines_nothing_is_asked(profile, answers, watch):
+    left = answers()
+    with watch() as seen:
+        terminal.remove()
+    assert not left and not seen
 
 
 def test_a_powershell_blocked_on_purpose_is_left_alone(monkeypatch):
@@ -221,3 +257,15 @@ def test_only_https_addresses_are_opened(address):
 
 
 OPEN = web._open        # the real one: the tests replace it with a pretend internet
+
+
+@windows
+@pytest.mark.parametrize("policy, said", [("RemoteSigned", True), ("Undefined", False), ("AllSigned", False)])
+def test_the_policy_is_never_changed_back_only_explained(computer, answers, capsys, watch, policy, said):
+    computer.add_powershell("powershell", policy=policy)
+    left = answers()
+    with watch() as seen:
+        terminal.remove()
+    assert not left and not seen
+    assert computer.powershells["powershell"]["CurrentUser"] == policy
+    assert ("Set-ExecutionPolicy Undefined -Scope CurrentUser" in capsys.readouterr().out) is said

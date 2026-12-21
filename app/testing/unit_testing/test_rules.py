@@ -71,6 +71,11 @@ def test_valid_level(value, valid):
     assert run_config.valid_level(value) is valid
 
 
+def test_default_level_cap_is_the_user_s_own_until_the_next_gym():
+    config = {"rules": {}, "progress": {"level_cap": 12, "custom_cap": True}, "leaders": []}
+    assert box.default_level_cap(config) == (12, "your own, until the next gym")
+
+
 def test_default_level_cap_is_the_saved_one_without_a_gym_list():
     config = {"rules": {}, "progress": {"level_cap": 30}, "leaders": []}
     assert box.default_level_cap(config) == (30, "the last one used")
@@ -104,3 +109,10 @@ def test_battles_of_the_source():
     text = "--1|Brock|Pewter\ngeodude|12|tackle\nonix|14|bind\n--e1|Lorelei|\n#x|99\ndewgong|54|surf"
     assert static_data.parse_battles(text) == [("1", "Brock", [12, 14]), ("e1", "Lorelei", [54])]
 
+
+
+def test_after_the_last_leader_the_level_cap_stays(capsys):
+    """No leader left after the Elite Four: the cap is the one there was."""
+    config = {"rules": {}, "progress": {"level_cap": 70, "custom_cap": True}, "leaders": []}
+    gym.next_cap(config)
+    assert config["progress"] == {"level_cap": 70, "custom_cap": True} and not capsys.readouterr().out

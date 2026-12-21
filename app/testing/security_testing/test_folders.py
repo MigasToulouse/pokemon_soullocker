@@ -119,7 +119,7 @@ def test_clean_project_refuses_if_the_paths_were_changed(new_run, answers, monke
     assert not seen and not left and len(paths.runs()) == 1
 
 
-def test_clean_project_only_removes_what_the_program_made(new_run, answers, watch):
+def test_clean_project_only_removes_what_the_program_made(new_run, answers, watch, computer):
     from app.dev_commands import clean_project
     new_run()
     mine = os.path.join(settings.ROOT, "my_notes.txt")       # something of the developer's, in the project folder
