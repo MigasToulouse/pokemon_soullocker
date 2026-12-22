@@ -1,4 +1,4 @@
-# Project setup
+# How the program gets ready
 
 What the project needs to run, and how it gets it. To only play, the [requirements](requirements.md) and the [player guide](../../../readme.md) are enough: the launchers do all of this by themselves.
 
@@ -6,7 +6,7 @@ What the project needs to run, and how it gets it. To only play, the [requiremen
 
 | Piece | What it is |
 |---|---|
-| Python | 3.8 or newer, installed in the system. It's the only thing you need to install yourself. |
+| Python | 3.8 or newer, installed in the system. It's the only thing you need to install yourself (see [Requirements](requirements.md)). |
 | [uv](https://docs.astral.sh/uv/) | The tool that installs the packages. If the system doesn't have it, or has a version that isn't accepted, the program puts a copy in `.venv`. |
 | `pyproject.toml` | The packages the project needs, the names for `uv run` and the rules of the [code style](code-style.md) and the settings of the [tests](tests.md). |
 | `uv.lock` | The exact version of each package, the same for everyone. |
@@ -35,15 +35,7 @@ flowchart TD
 
 ## Set it up by hand
 
-From the project folder, in one of these ways:
-
-| With | First time | Then |
-|---|---|---|
-| A launcher | Double-click it | Double-click it, or `.\soullocker_windows box` |
-| uv | `uv run init` | `uv run box` (see [Using uv](uv.md)) |
-| Only Python | `python -m app init` | `python -m app box` |
-
-All of them use the same `.venv`, so they can be mixed. Without a launcher, `init_run` has to be started by its name.
+Without a launcher, use `uv run init` or `python -m app init` once, from the project folder, then any of the [ways to start the program](start.md). They all use the same `.venv`, so they can be mixed. Without a launcher, `init_run` has to be started by its name.
 
 ## Start again
 

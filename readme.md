@@ -6,7 +6,9 @@ Makes the images of your two-player **Soul Link Nuzlocke** ("Soullocke"). You wr
 - **Gym:** the team you take to each gym leader or the Elite Four, under the level cap.
 - **Encounters:** the places where you still have to catch something, as a list and on the map of the region.
 
-It knows the leaders, levels and locations of [34 games](#games), from Red to Violet, and downloads every image it needs.
+It's also a tracker for your run: the list has every location of your game, a drop-down list with the Pokémon you can choose, and the program keeps the dead and tributed pairs out of your gym teams, tells you which encounters are left, and suggests the level cap of the next leader.
+
+It knows the leaders, levels and locations of [34 games](#games-compatible), from Red to Violet, and downloads every image it needs.
 
 New to Nuzlockes? [Rules and clauses](doc/sw_description/functional/rules.md) has the basic rules, and the optional ones of this program.
 
@@ -104,12 +106,14 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | To say that... | Write |
 |---|---|
 | a Pokémon is shiny | `*` after its name: `Gyarados*` |
-| it's a female or a male, if they look different | `-f` or `-m` after its name: `Pikachu-f`, or `Pikachu-f*` if it's shiny too |
+| it's a female or a male, only for Pokémon whose female and male look different | `-f` or `-m` after its name: `Pikachu-f`, or `Pikachu-f*` if it's shiny too |
 | it's a regional form | `-a` (Alola), `-g` (Galar), `-h` (Hisui) or `-p` (Paldea) after its name: `Meowth-g` for Galarian Meowth, `Meowth-g*` if it's shiny too, and `Meowth-g-f` with the gender after it. The drop-down list doesn't have them: type them in the cell |
 | a pair has died | `+` after its nickname: `Rocky+` |
 | a pair is tributed, with the tributes clause | `#` after its nickname: `Rocky#`, or `Rocky#+` if it dies later. `gym_finish` writes it for you |
 | a pair is in soul overdrive, with its clause | `^` after its nickname: `Rocky^`, or `Rocky^+` if it dies. The program writes it for you, and you can add it yourself too. Only you remove it |
 | you missed the encounter | `MISSED` as the nickname, in capitals |
+| it's a static encounter (a Pokémon you meet in a fixed place, like Snorlax), in a row you add | <code>&#124;</code> after its nickname: <code>Zzz&#124;</code>, or <code>Zzz&#124;^</code> in soul overdrive. It isn't an encounter left, and the box draws it after the others |
+| you found a shiny to replace any living pair later, in a row you add | `*~` after its nickname: `Gleam*~`, with one Pokémon or both. Its Pokémon are always drawn shiny, its nickname in rainbow letters, and it goes last in the box. It can't go to a gym, isn't an encounter left and doesn't go into soul overdrive. When you decide which pair it replaces, remove the `*~` |
 | you haven't caught it yet | nothing, or `?` |
 
 Every pair needs a nickname to appear in the box and to go to a gym. Write plain text: a formula (anything starting with `=`) isn't calculated, and its text is drawn as it is.
@@ -131,11 +135,11 @@ A typical round is `box` to see the level cap, `gym_start` before each leader, `
 
 They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks about them when you start the run, and they're off unless you say yes. [Rules and clauses](doc/sw_description/functional/rules.md) explains them in detail, next to the basic rules of a Nuzlocke and a Soul Link.
 
-<p align="center"><img src="doc/examples/rules.png" width="222" alt="Seven pairs: two in soul overdrive, an alive one, a shiny, a dead one, a tributed one and a missed encounter"><br>From the top: the starter in soul overdrive (childhood friend clause), an alive pair, Pichu and Pikachu in soul overdrive (same evolution line, one shiny), a shiny, a dead pair, a tributed pair and a missed encounter.</p>
-
-- **The tributes clause** makes a run harder: after every gym, three pairs of the team are tributed (`#`), chosen by you and drawn, and can't fight any later leader. Your deaths take their place.
+- **The tributes clause** makes a run harder: after every gym, three pairs of the team are tributed (`#`), two chosen by you and one drawn at random, and can't fight any later leader. Your deaths take their place.
 - **The soul overdrive clause**, only with the tributes clause: a pair of the same Pokémon or evolution line gets `^` and is never tributed.
 - **The childhood friend clause**, only with soul overdrive: your starter pair gets `^` too.
+
+<p align="center"><img src="doc/examples/rules.png" width="222" alt="Seven pairs: two in soul overdrive, an alive one, a shiny, a dead one, a tributed one and a missed encounter"><br>From the top: the starter in soul overdrive (childhood friend clause), an alive pair, Pichu and Pikachu in soul overdrive (same evolution line, one shiny), a shiny, a dead pair, a tributed pair and a missed encounter.</p>
 
 ## Have several runs
 
@@ -183,37 +187,9 @@ You only need these if the program asks for them or you want something more. The
 
 ## Questions and problems
 
-**The file doesn't open on macOS or Linux.** Open a terminal in the folder (see [Use the terminal](#use-the-terminal)) and type `sh soullocker_macos` or `sh soullocker_linux`. The first time, macOS may block it because it was downloaded: allow it in System Settings, Privacy & Security.
+If something doesn't work as expected, see [Q&A](doc/sw_description/functional/questions.md): the usual problems and how to solve them.
 
-**The terminal says it doesn't know `box` or the other words.** Check that you opened it in the folder of the program. If you did, double-click the file you used at the start, type `init`, and it offers again to start the modes with just their name. If you accept, open a new terminal afterwards. If it doesn't offer it, your computer doesn't allow it: use the menu of that file instead.
-
-**It says the program isn't ready to be used.** Double-click the file you used at the start: it gets ready by itself.
-
-**It says something is missing.** Type `soullocker install_dependencies`, then try again.
-
-**It says a file is locked.** It's open in Excel or an image viewer. Close it and press Enter.
-
-**It says a list can't be read.** It was damaged, or saved in another format. Restore it from a copy, or open it in Excel and save it as an Excel workbook (`.xlsx`).
-
-**A pair isn't in the image.** Check that it has a nickname and that you saved the Excel file.
-
-**I can't choose a pair for a gym.** The program says why: it's dead, a Pokémon is missing, or it's tributed (`#`). To free a tributed pair, remove its `#`.
-
-**I chose the wrong team.** Use `gym_start` again and choose the same leader: the new team replaces the old one, and the gym has to be finished again with `gym_finish`. If every leader is finished, first empty that leader's pairs in `resources/run_data/gym_list.xlsx`, in the folder of your run, keeping the Leader column.
-
-**It says to finish a gym first.** You started one with `gym_start` and haven't used `gym_finish` after the fight. Use it, or `gym_start` with the same leader to change its team.
-
-**An image is missing or I don't like it.** Save your own over it, a Pokémon in `shared_sprites/pokemon` and the rest in `resources/sprites`, in the folder of your run, with the same name. When something can't be downloaded, the program tells you the name to use.
-
-**The background of an image isn't removed well.** Type `soullocker install_dependencies` and say yes to `rembg`, then make the image again.
-
-**`init_run` was interrupted.** Use `end_run`, then `init_run` again.
-
-**It says something went wrong.** It's an error in the program. The details are in the file `soullocker.log`, in the folder of the program: send it to whoever helps you. It can have your computer's user name, in the names of the folders.
-
-More in [Errors and warnings](doc/sw_description/functional/errors.md).
-
-## Games
+## Games compatible
 
 - **Gen 1:** Red, Blue, Yellow
 - **Gen 2:** Gold, Silver, Crystal

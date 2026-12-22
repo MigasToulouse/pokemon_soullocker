@@ -11,7 +11,7 @@ import sys
 from ..core import paths
 from ..core.files import rel
 from ..core.naming import leader_slugs
-from ..core.pairs import MISSED, TRIBUTE_MARK, Row, clean_nick, is_dead, is_tribute, is_unknown
+from ..core.pairs import MISSED, SHINY_MARK, TRIBUTE_MARK, Row, clean_nick, is_dead, is_shiny, is_tribute, is_unknown
 from ..core.prompts import from_number, in_columns, numbered
 from ..core.settings import GYM_SIZE
 from ..rendering import render
@@ -80,6 +80,8 @@ def why_not(row: Row) -> str | None:
     nick = clean_nick(row[1])
     if is_dead(row[1]):
         return f"'{nick}' is dead."
+    if is_shiny(row[1]):
+        return f"'{nick}' is a shiny kept apart ({SHINY_MARK}): it fights once you remove it, to replace a pair."
     if is_tribute(row[1]):
         return f"'{nick}' is tributed ({TRIBUTE_MARK} in pokemon_list.xlsx): it can't fight any more leaders."
     missing = [f"Pokémon {n}" for n, pokemon in ((1, row[0]), (2, row[2])) if is_unknown(pokemon)]
@@ -95,7 +97,8 @@ def ask_team(rows: list[Row]) -> list[Row]:
     by_nick = {}
     for row in rows:
         key = nick_key(row[1])
-        if row[1] != MISSED and (key not in by_nick or why_not(by_nick[key])):      # a reused nickname: the usable one
+        usable = key not in by_nick or why_not(by_nick[key])        # a reused nickname: the usable one
+        if row[1] != MISSED and usable:
             by_nick[key] = row
     available = [row for row in by_nick.values() if not why_not(row)]
     if not available:

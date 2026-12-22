@@ -40,7 +40,7 @@ On Linux, if the desktop runs the file without a terminal, it opens one first.
 
 `cli.main()` always does the same, in this order:
 
-1. **Picks the mode or dev command:** the first argument that is one, otherwise it asks. With `--launcher`, it first runs `init` if `.venv` or a required package is missing (`prepare`), and without a name or a run it picks `init_run` instead of asking. See the diagram in [Project setup](../setup/overview.md#how-it-works).
+1. **Picks the mode or dev command:** the first argument that is one, otherwise it asks. With `--launcher`, it first runs `init` if `.venv` or a required package is missing (`prepare`), and without a name or a run it picks `init_run` instead of asking. See the diagram in [How the program gets ready](../setup/overview.md#how-it-works).
 2. **Moves to `.venv`** (`app/core/environment.py`), the project's own Python environment, unless it's already in it:
    - `init` creates it if it isn't there or no longer works. This needs no internet.
    - Anything else stops if it isn't there, and asks the user to use `init`.

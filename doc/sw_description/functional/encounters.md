@@ -23,7 +23,7 @@ It always makes both. For example, with eight encounters left in SoulSilver:
 ## The list
 
 - An encounter is **left** if Pokémon 1, Pokémon 2 or both are empty or `?`, with or without a nickname.
-- `MISSED` rows aren't left: that chance is already used.
+- `MISSED` rows aren't left: that chance is already used. Neither are static encounters (`|` after the nickname), nor shinies kept apart (`*~`).
 - The missing Pokémon are blank, not an Unown "?" as in box mode, because most of the image would be Unowns.
 - A dead pair with a Pokémon missing counts as left.
 - The name of the game is across the top, without a level cap.

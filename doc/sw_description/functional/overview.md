@@ -24,7 +24,8 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 |---|---|---|---|
 | [init_run](init_run.md) | Sets up a new run and downloads its images | Base game, romhack, generations, clauses, players | The lists and everything the other modes need |
 | [box](box.md) | Draws every pair | Level cap | `images/box.png` |
-| [gym](gym.md) | Saves and draws the team for a leader | Leader and team | `images/gyms/<leader>.png` and the team in `gym_list.xlsx` |
+| [gym_start](gym.md#gym_start) | Saves and draws the team for a leader, before the fight | Leader and team | The team in `gym_list.xlsx` and its image in `images/gyms` |
+| [gym_finish](gym.md#gym_finish) | Marks how the fight ended | Deaths and, with the tributes clause, the tributes | The image of how it ended in `images/gyms`, and the marks in `pokemon_list.xlsx` |
 | [encounters](encounters.md) | Draws the encounters left, as a list and on the map | Nothing | `images/encounters_left.png` and `images/encounters_map.png` |
 | [switch_run](switch_run.md) | Chooses the run to use, if there are several | The run | The other modes use that run |
 | [end_run](end_run.md) | Ends the run in use | History, shared Pokémon, confirmation | `summary.png`, in the history if kept; one run less |
@@ -41,28 +42,7 @@ You can have several runs at once: use `init_run` for each one, and [switch_run]
 
 ### State machine
 
-```mermaid
-stateDiagram-v2
-    state "No run" as Clean
-    state "Unfinished run" as Unfinished
-    state "Run ready" as Ready
-    state Ready {
-        state "Between gyms" as Between
-        state "Gym started" as Started
-
-        [*] --> Between
-        Between --> Between: box, encounters
-        Between --> Started: gym_start saves the team
-        Started --> Started: box and encounters remind it, gym_start with the same leader
-        Started --> Between: gym_finish marks + and #
-    }
-
-    [*] --> Clean
-    Clean --> Unfinished: init_run creates the folders
-    Unfinished --> Ready: init_run saves run_config.json
-    Ready --> Clean: end_run
-    Unfinished --> Clean: end_run
-```
+The diagram, and what decides each state in the code, are in [Run states](../technical/run-states.md).
 
 The program works out the state of each run from its files:
 

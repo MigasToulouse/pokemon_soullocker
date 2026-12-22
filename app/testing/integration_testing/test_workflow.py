@@ -451,13 +451,13 @@ def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answer
     assert run_config.load()["rules"]["childhood_friend"] is True
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
-    assert "Onyx is your childhood friend. Your lifelong friendship overflows the soul" in capsys.readouterr().out
+    assert "Onyx is your childhood friend. Together since the very first step!" in capsys.readouterr().out
     assert lists.load_rows(quiet=True)[0][1] == "Onyx^" and run_config.load()["progress"]["overdrive"] == ["Onyx"]
     pools = finish(answers, monkeypatch, "", "Onyx", "Bird", "Mud", drawn="Onyx")
     shown = capsys.readouterr().out
     assert "In soul overdrive (^): Onyx. They can't be chosen" in shown
     assert "Please type one of: Bird, Mud, or its number" in shown
-    assert "Lucky! The draw fell on Onyx, your childhood friend. Your lifelong friendship" in shown
+    assert "Lucky! The draw fell on Onyx, your childhood friend. Together since the very first step!" in shown
     assert pools == [["Onyx"]]
     assert marks("Roxanne") == {"Onyx": "^", "Bird": "#", "Mud": "#"}
     fight(answers, "2", "Onyx")                         # the joker can fight again
@@ -493,15 +493,30 @@ def test_pairs_of_the_same_line_go_into_soul_overdrive(new_run, internet, answer
     fill(SAME)
     fight(answers, "1", "Onyx, Bird, Mud, Coin")
     shown = capsys.readouterr().out
-    assert "Bird (Pidgey and Pidgey): The bond of this pair is bursting with energy" in shown
+    assert "Bird (Pidgey and Pidgey): Two souls, one blazing heart!" in shown
     assert "Mud (Mudkip and Marshtomp)" in shown and "Coin (" not in shown and "Onyx (" not in shown
     assert "Marked as soul overdrive (^) in" in shown
     assert run_config.load()["progress"]["overdrive"] == ["Bird", "Mud"]
     pools = finish(answers, monkeypatch, "", "Onyx", "Coin", drawn="Mud")
     shown = capsys.readouterr().out
-    assert "Soul overdrive! The draw fell on Mud. The bond of this pair is bursting with energy" in shown
+    assert "Soul overdrive! The draw fell on Mud. Two souls, one blazing heart!" in shown
     assert pools == [["Bird", "Mud"]]
     assert marks("Roxanne") == {"Onyx": "#", "Bird": "^", "Mud": "^", "Coin": "#"}
+
+
+def test_only_box_draws_a_shiny_pair_and_a_static_one_can_be_in_soul_overdrive(new_run, internet, answers, capsys):
+    new_run(tributes="yes", overdrive="yes")
+    evolution_chains(internet, {"pidgey": 1, "onix": 2, "zubat": 3})
+    fill([("Onix", "Onyx", "Zubat"), ("Pidgey", "Gold*~", "Pidgey"), ("Absol", "Blade*~", ""),
+          ("Pidgey", "Calm|", "Pidgey")])
+    capsys.readouterr()
+    answers("")
+    box.run()
+    assert run_config.load()["progress"]["overdrive"] == ["Calm"]        # a static pair can, a shiny one can't
+    assert [row[1] for row in lists.load_rows(quiet=True)[1:4]] == ["Gold*~", "Blade*~", "Calm|^"]
+    assert set(os.listdir(settings.SHINY_SPRITES)) == {"pidgey_shiny.png", "absol_shiny.png"}    # always shiny
+    encounters.run()
+    assert f"{len(static.locations('emerald')) - 4} encounters left" in capsys.readouterr().out
 
 
 def test_soul_overdrive_removed_by_hand_is_not_added_again(new_run, internet, answers, capsys):

@@ -68,11 +68,10 @@ validation:
 
 nav:
   - Home: README.md
-  - Requirements: setup/requirements.md
   - Player guide: player_guide.md
-  - How it works:
+  - Rules and clauses: functional/rules.md
+  - How this app works:
       - functional/overview.md
-      - functional/rules.md
       - functional/lists.md
       - Modes:
           - functional/init_run.md
@@ -81,27 +80,35 @@ nav:
           - functional/encounters.md
           - functional/switch_run.md
           - functional/end_run.md
-      - functional/dev-commands.md
+      - Dev commands:
+          - Overview: functional/dev-commands.md
+          - functional/init.md
+          - functional/install_dependencies.md
+          - functional/build_docsite.md
+          - functional/clean_project.md
       - functional/images.md
       - functional/games.md
       - functional/errors.md
   - Project setup:
+      - setup/requirements.md
       - setup/overview.md
       - setup/start.md
       - setup/uv.md
       - setup/packages.md
       - setup/code-style.md
       - setup/docsite.md
-  - Tests:
-      - setup/tests.md
-      - Test results: test_results.md
   - System design:
       - technical/system-context.md
       - technical/modules.md
       - technical/data-flow.md
+      - technical/run-states.md
       - technical/rendering.md
       - technical/launcher.md
       - technical/folders.md
       - technical/config.md
       - technical/game-data.md
       - technical/run-config.md
+  - Tests:
+      - setup/tests.md
+      - Test results: test_results.md
+  - Q&A: functional/questions.md

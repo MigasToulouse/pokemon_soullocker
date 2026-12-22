@@ -4,7 +4,7 @@ Sets up a new run. It first asks everything, then does the rest by itself, so it
 
 **Needs:** internet. If there are other runs, they stay as they are, and the new one becomes the active one (see [switch_run](switch_run.md)).
 
-**It doesn't install anything.** The dev command [init](dev-commands.md) has to be used once before it, which the launchers do by themselves. They also start `init_run` when there's no run. If a Python package is missing, it says which and asks you to use `install_dependencies`. If only the optional `rembg` is missing, it mentions it and goes on.
+**It doesn't install anything.** The dev command [init](init.md) has to be used once before it, which the launchers do by themselves. They also start `init_run` when there's no run. If a Python package is missing, it says which and asks you to use `install_dependencies`. If only the optional `rembg` is missing, it mentions it and goes on.
 
 ## Flow
 
@@ -49,11 +49,7 @@ Both players may have the same gender. Nothing has been created for the run unti
 
 **The folder of the run** is `<name>_run_generated`, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become `_`: *Radical Red 4.1* gives `Radical_Red_4_1_run_generated`. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.
 
-Section 3 is called **Clauses**, with a subsection for each question: *Level cap*, *Tributes clause*, *Soul overdrive clause* (only with the tributes clause) and *Childhood friend clause* (only with the soul overdrive clause). Each one explains its clause before the question.
-
-### The optional clauses
-
-**They aren't standard Nuzlocke or Soul Link rules:** they're extras of this program, off unless you say yes, and chosen here once for the whole run. Each one is only asked with the one before it: the **tributes clause** (3 pairs of each gym's team can't fight any later leader), the **soul overdrive clause** (pairs of the same Pokémon or evolution line are never tributed) and the **childhood friend clause** (the starter pair is in soul overdrive too). [Rules and clauses](rules.md#the-clauses) explains them, with an example.
+Section 3 is called **Clauses**, with a subsection for each question, which explains its clause before asking: *Level cap*, *Tributes clause*, *Soul overdrive clause* and *Childhood friend clause*. The last three are optional extras of this program, chosen here once for the whole run: see [Rules and clauses](rules.md#the-clauses).
 
 ## What it does next
 

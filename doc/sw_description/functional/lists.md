@@ -21,13 +21,15 @@ In the rows with a location, both Pokémon cells have a **drop-down list** with 
 | You write | Where | Meaning |
 |---|---|---|
 | `Onix*` | Pokémon | Shiny |
-| `Pikachu-f`, `Meowstic-m` | Pokémon | Female or male: its own image, if it looks different. With both marks, `Pikachu-f*`. `Nidoran-f` and `Nidoran-m` are the two Nidoran, as `Nidoran♀` and `Nidoran♂`. |
+| `Pikachu-f`, `Meowstic-m` | Pokémon | Female or male: its own image. Only for Pokémon whose female and male look different: with the others it changes nothing. With both marks, `Pikachu-f*`. `Nidoran-f` and `Nidoran-m` are the two Nidoran, as `Nidoran♀` and `Nidoran♂`. |
 | `Meowth-g`, `Diglett-a` | Pokémon | Regional form: `-a` Alola, `-g` Galar, `-h` Hisui, `-p` Paldea, in capitals or not. It goes before the other marks: `Meowth-g-f*`. The drop-down list only has the species, so type it. PokeAPI's own name (`Diglett-Alola`) works too. |
 | `?`, or nothing | Pokémon | Not caught yet |
 | `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
 | `Kaladink#` | Nickname | The pair is tributed ([tributes clause](rules.md#the-tributes-clause)): it can't fight any more leaders. gym_finish writes it. If it dies later, `Kaladink#+`. The `#` isn't shown. |
 | `Kaladink^` | Nickname | The pair is in soul overdrive ([soul overdrive clause](rules.md#the-soul-overdrive-clause)): never tributed, so `Kaladink^#` can fight. The program writes it, and you can too; only you remove it. If it dies, `Kaladink^+`. The `^` isn't shown. |
 | `MISSED` | Nickname, exactly like this, in capitals | Missed encounter |
+| <code>Zzz&#124;</code> | Nickname | A static encounter, in a row you add. It isn't an encounter left, and the box draws it after the other pairs, before the shinies kept apart. Like any other pair, it can fight and go into soul overdrive (<code>Zzz&#124;^</code>). The <code>&#124;</code> isn't shown. |
+| `Gleam*~` | Nickname | A shiny kept apart, in a row you add, that can replace any pair that isn't dead. One Pokémon cell is enough. It's always drawn shiny, even without `*`, with its nickname in rainbow letters, and only in the box, last. It can't fight and doesn't go into soul overdrive until the players remove the `*~` to replace a pair. The `*~` isn't shown. |
 | nothing | Nickname | The row only appears in encounters mode |
 
 The same rules are written as hints to the right of the list. `Unown` is an ordinary Pokémon, always drawn as the letter A.
@@ -43,6 +45,8 @@ The same rules are written as hints to the right of the list. `Unown` is an ordi
 | Dead, with both Pokémon | Drawn in grey | Can't be chosen | – |
 | Dead, with a Pokémon missing | Drawn in grey, with Unown "?" | Can't be chosen | Drawn, with a blank |
 | `MISSED` | Drawn with the balloon | Can't be chosen | – |
+| <code>&#124;</code> (static) | Drawn after the others, before `*~` | Like any other | – |
+| `*~` (shiny kept apart) | Drawn last, always shiny | Can't be chosen | – |
 
 Completely empty rows are ignored.
 

@@ -92,7 +92,7 @@ def test_a_soul_overdrive_pair_drawn_is_a_joker(answers, monkeypatch, capsys):
     monkeypatch.setattr(gym_finish, "draw", lambda pool: "Bird")
     tributes = gym_finish.decide_tributes(config, team, ["Onyx", "Mud"], ["Bird"])      # 2 deaths: only the draw
     assert tributes == ([], "Bird", gym_finish.OVERDRIVE) and tributes.names() == []
-    assert "Soul overdrive! The draw fell on Bird. The bond of this pair" in capsys.readouterr().out
+    assert "Soul overdrive! The draw fell on Bird. Two souls, one blazing heart!" in capsys.readouterr().out
 
 
 def test_ask_whose(answers, capsys):
@@ -184,7 +184,7 @@ def test_ask_soul_overdrive(answers, capsys, typed, overdrive):
     answers(typed)
     assert init_run.ask_soul_overdrive() is overdrive
     out = capsys.readouterr().out
-    assert "-- Soul overdrive clause --" in out and "The bond of this pair is bursting with energy" in out
+    assert "-- Soul overdrive clause --" in out and '"Two souls, one blazing heart!' in out
     assert "joker in the random draw" in out and "It can still die, like any other pair" in out
 
 
@@ -193,7 +193,7 @@ def test_ask_childhood_friend(answers, capsys, typed, friend):
     answers(typed)
     assert init_run.ask_childhood_friend() is friend
     out = capsys.readouterr().out
-    assert "The starter pair goes into soul overdrive" in out and "Your lifelong friendship overflows" in out
+    assert "The starter pair goes into soul overdrive" in out and '"Together since the very first step!' in out
 
 
 @pytest.mark.parametrize("typed, upper", [("", True), ("max", True), ("-", False), ("MIN", False)])

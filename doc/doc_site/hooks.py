@@ -91,7 +91,7 @@ def test_results(root):
 
 def on_page_markdown(markdown, **_):
     """GitHub starts a list right after a paragraph, and MkDocs needs an empty line before it."""
-    markdown = markdown.replace("](../../../readme.md)", "](../player_guide.md)")
+    markdown = markdown.replace("](../../../readme.md", "](../player_guide.md")        # with or without #section
     markdown = markdown.replace("](../../README.md)", "](../README.md)")
     markdown = markdown.replace('src="../../examples/', 'src="../examples/')
     lines, code = [], False

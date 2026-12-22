@@ -130,19 +130,20 @@ def ask_tributes() -> bool:
 def ask_soul_overdrive() -> bool:
     """Only asked with the tributes clause, which it changes."""
     subsection("Soul overdrive clause")
-    print("Optional, as it changes the tributes clause. A pair whose two Pokémon are the same or of the same\n"
+    print(f'  "{overdrive.OVERDRIVE}"\n\n'
+          "Optional, as it changes the tributes clause. A pair whose two Pokémon are the same or of the same\n"
           "evolution line (a regional form is another line) goes into soul overdrive: ^ after its nickname.\n"
-          f"{overdrive.OVERDRIVE[0].upper()}{overdrive.OVERDRIVE[1:]} It can't be chosen, and it's a joker in the "
-          "random draw:\nif the draw falls on it, there's no random tribute that time. It can still die, like any "
-          "other pair,\nand its death counts as one. The ^ can also be added by hand, and only a player removes it.\n")
+          "It's never tributed: it can't be chosen, and it's a joker in the random draw: if the draw falls on it,\n"
+          "there's no random tribute that time. It can still die, like any other pair, and its death counts as one.\n"
+          "The ^ can also be added by hand, and only a player removes it.\n")
     return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
 def ask_childhood_friend() -> bool:
     """Only asked with the soul overdrive clause."""
     subsection("Childhood friend clause")
-    print("Optional. The starter pair goes into soul overdrive, whatever its Pokémon are.\n"
-          f"{overdrive.FRIEND[0].upper()}{overdrive.FRIEND[1:]}\n")
+    print(f'  "{overdrive.FRIEND}"\n\n'
+          "Optional. The starter pair goes into soul overdrive, whatever its Pokémon are.\n")
     return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 

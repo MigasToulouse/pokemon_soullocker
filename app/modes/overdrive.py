@@ -6,13 +6,23 @@ The players can add ^ by hand too. The nicknames that have had it are kept in pr
 so the program never adds it again: once a pair has it, only the players remove it."""
 from __future__ import annotations
 
-from ..core.pairs import MISSED, OVERDRIVE_MARK, clean_nick, is_dead, is_overdrive, is_starter, is_tribute, is_unknown
+from ..core.pairs import (
+    MISSED,
+    OVERDRIVE_MARK,
+    clean_nick,
+    is_dead,
+    is_overdrive,
+    is_shiny,
+    is_starter,
+    is_tribute,
+    is_unknown,
+)
 from ..downloads.pokemon import same_line
 from ..run import lists, run_config
 from ..run.run_config import Config
 
-OVERDRIVE = "The bond of this pair is bursting with energy: their souls nullify tributes."
-FRIEND = "Your lifelong friendship overflows the soul: tributes have no effect."
+OVERDRIVE = "Two souls, one blazing heart! Their bond overflows with energy, and no tribute can break it."
+FRIEND = "Together since the very first step! A friendship forged in childhood shines beyond any tribute."
 
 
 def check(config: Config) -> None:
@@ -27,7 +37,9 @@ def check(config: Config) -> None:
     found = {}                                  # {nickname: why}
     for p1, nick, p2, location in lists.load_rows(quiet=True):
         name, key = clean_nick(nick), clean_nick(nick).lower()
-        if nick == MISSED or not name or key in known or is_dead(nick) or is_tribute(nick):
+        if nick == MISSED or not name or is_shiny(nick) or key in known:
+            continue
+        if is_dead(nick) or is_tribute(nick):
             continue
         if is_overdrive(nick):                  # added by hand: never again by the program either
             seen.append(name)

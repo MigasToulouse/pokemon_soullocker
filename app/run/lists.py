@@ -23,6 +23,8 @@ from ..core.pairs import (
     DEAD_MARK,
     MISSED,
     OVERDRIVE_MARK,
+    SHINY_MARK,
+    STATIC_MARK,
     TRIBUTE_MARK,
     UNKNOWN,
     Row,
@@ -40,7 +42,8 @@ CHOICES_NAME = "PokemonNames"     # defined name of its cells: Excel keeps it wh
 HINTS = [                    # written to the right of the columns of a new list, one per row
     "How to fill in this list:",
     "Onix* = shiny Pokémon (* after its name)",
-    "Pikachu-f / Pikachu-m = female / male (-f or -m after its name), Pikachu-f* if shiny too",
+    "Pikachu-f / Pikachu-m = female / male (-f or -m after its name), Pikachu-f* if shiny too. Only for Pokémon "
+    "whose female and male look different: with the others it changes nothing",
     "Meowth-g = regional form (-a Alola, -g Galar, -h Hisui, -p Paldea), Meowth-g* if shiny too",
     f"Kaladink{DEAD_MARK} = dead pair ({DEAD_MARK} after the nickname)",
     f"Kaladink{TRIBUTE_MARK} = tributed pair ({TRIBUTE_MARK} after the nickname, by gym_finish), "
@@ -48,6 +51,10 @@ HINTS = [                    # written to the right of the columns of a new list
     f"Kaladink{OVERDRIVE_MARK} = soul overdrive pair, never tributed ({OVERDRIVE_MARK} after the nickname, by the "
     f"program or by hand; only removed by hand), Kaladink{OVERDRIVE_MARK}{DEAD_MARK} if it dies",
     f"{MISSED} as the nickname, in capitals = missed encounter",
+    f"Kaladink{STATIC_MARK} = static encounter, in a row you add ({STATIC_MARK} after the nickname): not an encounter "
+    "left, drawn at the end of box",
+    f"Kaladink{SHINY_MARK} = a shiny kept apart ({SHINY_MARK} after the nickname; one Pokémon is enough): only drawn "
+    "in box, last and always shiny, until you remove it to replace a living pair",
     f"{UNKNOWN} or an empty Pokémon cell = Pokémon not known yet",
     "No nickname = the row is only drawn in encounters mode",
 ]

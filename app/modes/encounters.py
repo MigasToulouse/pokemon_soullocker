@@ -1,11 +1,12 @@
 """Encounters mode: the encounters still to be done in pokemon_list.xlsx -> images/encounters_left.png, and where they
 are on the map of the region -> images/encounters_map.png (in the games that have one).
-An encounter is left while Pokémon 1, Pokémon 2 or both are empty or "?". Missed encounters aren't left.
+An encounter is left while Pokémon 1, Pokémon 2 or both are empty or "?". Missed encounters, static ones (|)
+and shinies kept apart (*~) aren't left.
 The missing Pokémon are left blank, not drawn as Unown "?": most cells would be one."""
 from __future__ import annotations
 
 from ..core import paths
-from ..core.pairs import MISSED, Row, is_unknown
+from ..core.pairs import MISSED, Row, is_shiny, is_static, is_unknown
 from ..rendering import render, render_map
 from ..run import lists, run_config
 
@@ -13,7 +14,9 @@ from ..run import lists, run_config
 def is_left(row: Row) -> bool:
     """Whether the encounter is still to be done."""
     pokemon1, nick, pokemon2, _ = row
-    return nick != MISSED and (is_unknown(pokemon1) or is_unknown(pokemon2))
+    if nick == MISSED or is_shiny(nick) or is_static(nick):
+        return False
+    return is_unknown(pokemon1) or is_unknown(pokemon2)
 
 
 def run() -> None:

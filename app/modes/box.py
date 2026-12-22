@@ -6,6 +6,7 @@ Before that, the soul overdrive of the pairs is checked (overdrive.py)."""
 from __future__ import annotations
 
 from ..core import paths
+from ..core.pairs import box_order
 from ..core.settings import LEVEL_MAX, LEVEL_MIN
 from ..rendering import render
 from ..run import lists, run_config
@@ -42,7 +43,7 @@ def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
     lists.remind_started(config)
     overdrive.check(config)
-    rows = lists.load_rows()
+    rows = box_order(lists.load_rows())         # in the image only: the list stays as it is
     level_cap = ask_level_cap(*default_level_cap(config))
     progress = config["progress"]
     custom = level_cap != lists.leader_cap(config)[0]        # the user's own, until the next gym

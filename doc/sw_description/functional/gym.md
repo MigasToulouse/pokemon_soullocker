@@ -64,6 +64,7 @@ Team: 1 to 6 nicknames or numbers separated by ', ': 2, Luna
 A pair can't be chosen if:
 
 - it's dead or `MISSED`
+- it's a shiny kept apart (`*~` after the nickname), until you remove the `*~` to replace a pair
 - either Pokémon is missing
 - it's tributed: its nickname ends with `#`, written by gym_finish with the [tributes clause](rules.md#the-tributes-clause), and without `^`
 
@@ -85,7 +86,7 @@ If that would make more than 6, none of the new ones are added. If a dead or tri
 ### 3. The result
 
 1. The team is saved in the leader's rows of `gym_list.xlsx`, and the gym is started (`progress.started` in `run_config.json`).
-2. The image is made: the team, the level cap from box mode (also one you typed yourself), and a banner with the leader and **Get Ready!** under the VS. Where the medal goes there's a Poké Ball covering it: the medal appears in gym_finish's image, once the gym is won. If box mode hasn't been used yet, there's no level cap.
+2. The image is made: the team, the level cap from box mode (also one you typed yourself) and the leader's banner, as in [Images](images.md#layout). If box mode hasn't been used yet, there's no level cap.
 
 | Leader | Image of gym_start | Image of gym_finish |
 |---|---|---|
@@ -105,7 +106,7 @@ flowchart TD
     started -->|no| stop(["Stops: use gym_start"])
     started -->|yes| deaths["1. Which pairs died?<br/>(Enter = none)"]
     deaths --> clause{"Tributes<br/>clause?"}
-    clause -->|yes| tributes["2. The tributed pairs: chosen<br/>and drawn, deaths first"]
+    clause -->|yes| tributes["2. The tributed pairs: chosen<br/>and randomly drawn, deaths first"]
     clause -->|no| image
     tributes --> image["3. The image of how it ended:<br/>the _end image in images/gyms"]
     image --> save["4. Mark them in pokemon_list.xlsx:<br/>+ dead, # tributed"]
@@ -128,9 +129,9 @@ A pair of the team already marked dead in `pokemon_list.xlsx` (by hand, before g
 
 Only with the [tributes clause](rules.md#the-tributes-clause), which says how many are chosen and drawn. What gym_finish asks, by deaths:
 
-- **0:** each player chooses a tribute, then the draw.
-- **1:** gym_finish asks whose Pokémon died, then the other player chooses a tribute, then the draw. If both Pokémon of the pair fainted, answer `both`: you choose it together.
-- **2:** nothing is asked: only the draw.
+- **0:** each player chooses a tribute, then the random draw.
+- **1:** gym_finish asks whose Pokémon died, then the other player chooses a tribute, then the random draw. If both Pokémon of the pair fainted, answer `both`: you choose it together.
+- **2:** nothing is asked: only the random draw.
 - **3 or more:** no tributes.
 
 ```
@@ -141,7 +142,7 @@ Whose Pokémon died? Name or number: 2
 
 Before each choice, the pairs that can be chosen are shown numbered again, so each player types a nickname or a number. The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.
 
-The draw takes a moment: in the terminal, the names of the pool go round, slower and slower, until it stops on one.
+The random draw takes a moment: in the terminal, the names of the pool go round, slower and slower, until it stops on one.
 
 ```
 ================== THE DRAW ==================
@@ -156,13 +157,13 @@ In the draw: Luna, Ruby, Rocky
 With the [soul overdrive clause](rules.md#the-soul-overdrive-clause), the pairs in soul overdrive (`^`) can't be chosen and are jokers in the draw. Before the choices, gym_finish says which pairs of the team they are, and when the draw falls on one it celebrates it:
 
 ```
-  *** Soul overdrive! The draw fell on Mud. The bond of this pair is bursting with energy: their souls nullify tributes. No random tribute! ***
-  *** Lucky! The draw fell on Onyx, your childhood friend. Your lifelong friendship overflows the soul: tributes have no effect. No random tribute! ***
+  *** Soul overdrive! The draw fell on Mud. Two souls, one blazing heart! Their bond overflows with energy, and no tribute can break it. No random tribute! ***
+  *** Lucky! The draw fell on Onyx, your childhood friend. Together since the very first step! A friendship forged in childhood shines beyond any tribute. No random tribute! ***
 ```
 
 ### 3. The image of how the gym ended
 
-The same image as gym_start's, but the leader is in greyscale with **Victory!** across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, the ones in soul overdrive with their image and outline, and the rest as they were. With the tributes clause, a band at the bottom has the heading **Tributes**, underlined, and below it who tributed each pair and the random one:
+The same image as gym_start's, with the medal and **Victory!** (see [Images](images.md#layout)), and the team as it ended: dead, tributed or in soul overdrive, [drawn as always](images.md#how-a-pair-is-drawn). With the tributes clause, a band at the bottom has the heading **Tributes**, underlined, and below it who tributed each pair and the random one:
 
 ```
 Tributes
@@ -171,7 +172,7 @@ Beto: Ruby
 Random: Rocky
 ```
 
-With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the draw falls on a pair in soul overdrive, its line is `Random: Mud, soul overdrive. No tribute!`, or `Random: Onyx, the childhood friend. No tribute!` for the starter. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
+With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the random draw falls on a pair in soul overdrive, its line is `Random: Mud, soul overdrive. No tribute!`, or `Random: Onyx, the childhood friend. No tribute!` for the starter. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
 
 It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.
 

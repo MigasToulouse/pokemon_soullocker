@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22 12:41",
+  "date": "2026-12-22 18:01",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -7,34 +7,34 @@
       "name": "unit_testing",
       "about": "Every function works in normal conditions",
       "passed": true,
-      "tests": 496,
+      "tests": 505,
       "failed": 0,
       "findings": 0,
-      "seconds": 37,
-      "functions": "286/301",
-      "coverage": 84.33881779402803
+      "seconds": 35,
+      "functions": "290/307",
+      "coverage": 83.71744986530979
     },
     {
       "name": "integration_testing",
       "about": "The player's workflow, from init_run to end_run",
       "passed": true,
-      "tests": 78,
+      "tests": 79,
       "failed": 0,
       "findings": 0,
-      "seconds": 127,
-      "functions": "288/301",
-      "coverage": 89.00060938452164
+      "seconds": 122,
+      "functions": "294/307",
+      "coverage": 89.19485184076623
     },
     {
       "name": "errorhandling_testing",
       "about": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
       "passed": true,
-      "tests": 148,
+      "tests": 149,
       "failed": 0,
       "findings": 0,
-      "seconds": 61,
-      "functions": "242/301",
-      "coverage": 78.27544180377818
+      "seconds": 60,
+      "functions": "246/307",
+      "coverage": 77.70128703980843
     },
     {
       "name": "security_testing",
@@ -43,9 +43,9 @@
       "tests": 331,
       "failed": 0,
       "findings": 0,
-      "seconds": 92,
-      "functions": "237/301",
-      "coverage": 75.68555758683729
+      "seconds": 90,
+      "functions": "241/307",
+      "coverage": 75.21700089793475
     }
   ],
   "coverage": 100.0,

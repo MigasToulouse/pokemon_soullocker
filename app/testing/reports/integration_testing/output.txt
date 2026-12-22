@@ -1,5 +1,5 @@
-........................................................................ [ 92%]
-......                                                                   [100%]
+........................................................................ [ 91%]
+.......                                                                  [100%]
 - generated xml file: [project]\app\testing\reports\integration_testing\results.xml -
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.12.9-final-0 _______________
@@ -7,4 +7,4 @@ _______________ coverage: platform win32, python 3.12.9-final-0 _______________
 Coverage HTML written to dir [project]\app\testing\reports\integration_testing\coverage
 Coverage JSON written to file [project]\app\testing\reports\integration_testing\coverage.json
 - Generated html report: file:///[project]/app/testing/reports/integration_testing/report.html -
-78 passed in 124.24s (0:02:04)
+79 passed in 119.57s (0:01:59)

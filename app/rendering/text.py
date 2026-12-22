@@ -38,9 +38,28 @@ def cached_font(size: int, bold: bool) -> Font:
 
 
 def draw_fitted_text(d: ImageDraw.ImageDraw, cx: float, cy: float, txt: str, max_size: int, max_w: float, max_h: float,
-                     color: str | Color, bold: bool = True, anchor: str = "mm", separator: str = " ") -> None:
+                     color: str | Color | list[Color], bold: bool = True,
+                     anchor: str = "mm", separator: str = " ") -> None:
     """Draws txt centred on (cx, cy), or starting at cx with anchor "lm", without exceeding max_w x max_h.
-    Uses the largest possible size (<= max_size); splits into 2 lines, at a separator, if that allows a bigger size."""
+    Uses the largest possible size (<= max_size); splits into 2 lines, at a separator, if that allows a bigger size.
+    A list of colours paints the letters in turn (a rainbow), centred."""
+    _, lines, f, line_h = fit_text(d, txt, max_size, max_w, max_h, bold, separator)
+    y = cy - line_h * (len(lines) - 1) / 2
+    for line in lines:
+        if isinstance(color, list):
+            x = cx - d.textlength(line, font=f) / 2
+            for k, letter in enumerate(line):
+                d.text((x, y), letter, font=f, fill=color[k % len(color)], anchor="lm")
+                x += d.textlength(letter, font=f)
+        else:
+            d.text((cx, y), line, font=f, fill=color, anchor=anchor)
+        y += line_h
+
+
+def fit_text(d: ImageDraw.ImageDraw, txt: str, max_size: int, max_w: float, max_h: float, bold: bool = True,
+             separator: str = " ") -> tuple[int, list[str], Font, int]:
+    """The largest size (<= max_size) at which txt fits in max_w x max_h, in 1 line or 2 split at a separator:
+    (size, lines, font, line height)."""
     words = [word for word in txt.split(separator) if word]
     options = [[txt]]
     for k in range(1, len(words)):
@@ -57,13 +76,7 @@ def draw_fitted_text(d: ImageDraw.ImageDraw, cx: float, cy: float, txt: str, max
                 if best is None or size > best[0]:
                     best = (size, lines, f, line_h)
                 break
-    if best is None:
-        best = (10, [txt], cached_font(10, bold), 12)
-    size, lines, f, line_h = best
-    y = cy - line_h * (len(lines) - 1) / 2
-    for line in lines:
-        d.text((cx, y), line, font=f, fill=color, anchor=anchor)
-        y += line_h
+    return best or (10, [txt], cached_font(10, bold), 12)
 
 
 def draw_baseline_text(d: ImageDraw.ImageDraw, cx: float, baseline_y: float, txt: str, f: Font,
