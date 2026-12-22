@@ -3,7 +3,7 @@
 A gym is played in two modes:
 
 - **`gym_start`**, before the fight: chooses the team for a leader, saves it in `gym_list.xlsx` and draws it. No pair is tributed here.
-- **`gym_finish`**, after the fight: asks which pairs died and, with the [tributes clause](init_run.md#the-optional-clauses), decides the tributed pairs. It marks them in `pokemon_list.xlsx`, `+` after the dead ones and `#` after the tributed ones, and finishes the gym.
+- **`gym_finish`**, after the fight: asks which pairs died and, with the [tributes clause](rules.md#the-tributes-clause), decides the tributed pairs. It marks them in `pokemon_list.xlsx`, `+` after the dead ones and `#` after the tributed ones, and finishes the gym.
 
 `run_config.json` remembers which gym is started (`progress.started`): `gym_start` writes it and `gym_finish` clears it.
 
@@ -36,6 +36,7 @@ flowchart TD
 
 - **The leader is asked first** because, with the tributes clause, the pairs that can be chosen depend on it.
 - **The team is saved before drawing,** so it isn't lost if the image fails.
+- **With the [soul overdrive clause](rules.md#the-soul-overdrive-clause),** it first adds `^` to the pairs that have come into soul overdrive, so the image shows them. gym_finish and box do the same.
 
 ### 1. The leader
 
@@ -64,7 +65,7 @@ A pair can't be chosen if:
 
 - it's dead or `MISSED`
 - either Pokémon is missing
-- it's tributed: its nickname ends with `#`, written by gym_finish with the [tributes clause](init_run.md#the-optional-clauses)
+- it's tributed: its nickname ends with `#`, written by gym_finish with the [tributes clause](rules.md#the-tributes-clause), and without `^`
 
 If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:
 
@@ -125,16 +126,7 @@ A pair of the team already marked dead in `pokemon_list.xlsx` (by hand, before g
 
 ### 2. The tributes
 
-Only with the tributes clause. Three pairs of the team are tributed: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:
-
-| Deaths | Chosen by the players | Drawn at random |
-|---|---|---|
-| 0 | 2: one by each player | 1, from the rest of the team |
-| 1 | 1, chosen by the player whose Pokémon didn't die | 1 |
-| 2 | none | 1 |
-| 3 or more | none | none |
-
-In order, by deaths:
+Only with the [tributes clause](rules.md#the-tributes-clause), which says how many are chosen and drawn. What gym_finish asks, by deaths:
 
 - **0:** each player chooses a tribute, then the draw.
 - **1:** gym_finish asks whose Pokémon died, then the other player chooses a tribute, then the draw. If both Pokémon of the pair fainted, answer `both`: you choose it together.
@@ -161,17 +153,16 @@ In the draw: Luna, Ruby, Rocky
 ==============================================
 ```
 
-With the **childhood friend clause**, the starter pair (at the location `Starter`) can't be chosen, and it takes part in the draw as a **joker**: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. When that happens, gym_finish celebrates it:
+With the [soul overdrive clause](rules.md#the-soul-overdrive-clause), the pairs in soul overdrive (`^`) can't be chosen and are jokers in the draw. Before the choices, gym_finish says which pairs of the team they are, and when the draw falls on one it celebrates it:
 
 ```
-  *** Lucky! The draw fell on Onyx, your childhood friend. No random tribute! ***
+  *** Soul overdrive! The draw fell on Mud. The bond of this pair is bursting with energy: their souls nullify tributes. No random tribute! ***
+  *** Lucky! The draw fell on Onyx, your childhood friend. Your lifelong friendship overflows the soul: tributes have no effect. No random tribute! ***
 ```
-
-It's never tributed, but it can die like any other pair: its death counts as one, and a dead starter is no joker.
 
 ### 3. The image of how the gym ended
 
-The same image as gym_start's, but the leader is in greyscale with **Victory!** across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, and the rest as they were. With the tributes clause, a band at the bottom has the heading **Tributes**, underlined, and below it who tributed each pair and the random one:
+The same image as gym_start's, but the leader is in greyscale with **Victory!** across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, the ones in soul overdrive with their image and outline, and the rest as they were. With the tributes clause, a band at the bottom has the heading **Tributes**, underlined, and below it who tributed each pair and the random one:
 
 ```
 Tributes
@@ -180,20 +171,13 @@ Beto: Ruby
 Random: Rocky
 ```
 
-With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the draw falls on the childhood friend, its line is `Random: Onyx, the childhood friend. No tribute!`. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
+With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the draw falls on a pair in soul overdrive, its line is `Random: Mud, soul overdrive. No tribute!`, or `Random: Onyx, the childhood friend. No tribute!` for the starter. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
 
 It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.
 
 ### 4. The marks
 
-1. The marks are written at the end of the nicknames in `pokemon_list.xlsx`, the only file with them:
-
-   | Mark | Meaning |
-   |---|---|
-   | `+` | Died in the fight (`Rocky+`) |
-   | `#` | Tributed: chosen by the players or drawn (`Rocky#`) |
-
-   Each goes to the row of that nickname that can still fight. A tributed pair that dies later gets both: `Rocky#+`, drawn as dead. Nothing is written for the joker or the pairs that can fight again. To free a tributed pair, remove its `#`.
+1. `+` (died in the fight) and `#` (tributed) are written at the end of the nicknames in `pokemon_list.xlsx`, the only file with [the marks](lists.md#marks). Each goes to the row of that nickname that can still fight. Nothing is written for the joker or the pairs that can fight again.
 2. The gym is finished: `progress.started` is cleared in `run_config.json`.
 3. The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.
 

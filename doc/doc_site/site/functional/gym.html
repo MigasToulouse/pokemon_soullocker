@@ -546,6 +546,34 @@
   
   
     <li class="md-nav__item">
+      <a href="rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules and clauses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="lists.html" class="md-nav__link">
         
   
@@ -592,10 +620,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
             
   
   
@@ -613,8 +641,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1888,7 +1916,7 @@
 <p>A gym is played in two modes:</p>
 <ul>
 <li><strong><code>gym_start</code></strong>, before the fight: chooses the team for a leader, saves it in <code>gym_list.xlsx</code> and draws it. No pair is tributed here.</li>
-<li><strong><code>gym_finish</code></strong>, after the fight: asks which pairs died and, with the <a href="init_run.html#the-optional-clauses">tributes clause</a>, decides the tributed pairs. It marks them in <code>pokemon_list.xlsx</code>, <code>+</code> after the dead ones and <code>#</code> after the tributed ones, and finishes the gym.</li>
+<li><strong><code>gym_finish</code></strong>, after the fight: asks which pairs died and, with the <a href="rules.html#the-tributes-clause">tributes clause</a>, decides the tributed pairs. It marks them in <code>pokemon_list.xlsx</code>, <code>+</code> after the dead ones and <code>#</code> after the tributed ones, and finishes the gym.</li>
 </ul>
 <p><code>run_config.json</code> remembers which gym is started (<code>progress.started</code>): <code>gym_start</code> writes it and <code>gym_finish</code> clears it.</p>
 <p>Only one gym can be started at a time (see the <a href="overview.html#state-machine">state machine</a> of a run): <code>gym_start</code> won't start another leader's until <code>gym_finish</code> has finished the one there is. The other modes still work, so a run can end in the middle of a gym, but while one is started, <code>box</code>, <code>encounters</code> and the menu remind you:</p>
@@ -1913,6 +1941,7 @@
 <ul>
 <li><strong>The leader is asked first</strong> because, with the tributes clause, the pairs that can be chosen depend on it.</li>
 <li><strong>The team is saved before drawing,</strong> so it isn't lost if the image fails.</li>
+<li><strong>With the <a href="rules.html#the-soul-overdrive-clause">soul overdrive clause</a>,</strong> it first adds <code>^</code> to the pairs that have come into soul overdrive, so the image shows them. gym_finish and box do the same.</li>
 </ul>
 <h3 id="1-the-leader">1. The leader<a class="headerlink" href="#1-the-leader" title="Permanent link">&para;</a></h3>
 <p>Shows the leaders in the order they're fought, marking the one <em>started</em> and those <em>finished</em> (with a saved team). Answer with:</p>
@@ -1935,7 +1964,7 @@ Team: 1 to 6 nicknames or numbers separated by ', ': 2, Luna
 <ul>
 <li>it's dead or <code>MISSED</code></li>
 <li>either Pokémon is missing</li>
-<li>it's tributed: its nickname ends with <code>#</code>, written by gym_finish with the <a href="init_run.html#the-optional-clauses">tributes clause</a></li>
+<li>it's tributed: its nickname ends with <code>#</code>, written by gym_finish with the <a href="rules.html#the-tributes-clause">tributes clause</a>, and without <code>^</code></li>
 </ul>
 <p>If some nicknames aren't valid, the program says why, keeps the valid ones and asks for the rest:</p>
 <div class="highlight"><pre><span></span><code>Team: 1 to 6 nicknames or numbers separated by ', ': Luna, Fallen, Solo, 9
@@ -2000,39 +2029,7 @@ Deaths: nicknames or numbers separated by ', ' (Enter = no deaths): 3
 </code></pre></div>
 <p>A pair of the team already marked dead in <code>pokemon_list.xlsx</code> (by hand, before gym_finish) counts as a death without being asked.</p>
 <h3 id="2-the-tributes">2. The tributes<a class="headerlink" href="#2-the-tributes" title="Permanent link">&para;</a></h3>
-<p>Only with the tributes clause. Three pairs of the team are tributed: they can't fight any later leader, and box draws them in gold. Every death takes the place of one, the chosen ones first:</p>
-<table>
-<thead>
-<tr>
-<th>Deaths</th>
-<th>Chosen by the players</th>
-<th>Drawn at random</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>2: one by each player</td>
-<td>1, from the rest of the team</td>
-</tr>
-<tr>
-<td>1</td>
-<td>1, chosen by the player whose Pokémon didn't die</td>
-<td>1</td>
-</tr>
-<tr>
-<td>2</td>
-<td>none</td>
-<td>1</td>
-</tr>
-<tr>
-<td>3 or more</td>
-<td>none</td>
-<td>none</td>
-</tr>
-</tbody>
-</table>
-<p>In order, by deaths:</p>
+<p>Only with the <a href="rules.html#the-tributes-clause">tributes clause</a>, which says how many are chosen and drawn. What gym_finish asks, by deaths:</p>
 <ul>
 <li><strong>0:</strong> each player chooses a tribute, then the draw.</li>
 <li><strong>1:</strong> gym_finish asks whose Pokémon died, then the other player chooses a tribute, then the draw. If both Pokémon of the pair fainted, answer <code>both</code>: you choose it together.</li>
@@ -2053,44 +2050,25 @@ In the draw: Luna, Ruby, Rocky
   *** Rocky is the random tribute! ***
 ==============================================
 </code></pre></div>
-<p>With the <strong>childhood friend clause</strong>, the starter pair (at the location <code>Starter</code>) can't be chosen, and it takes part in the draw as a <strong>joker</strong>: if the draw falls on it, there's no random tribute that time, and the starter can fight the next leader. When that happens, gym_finish celebrates it:</p>
-<div class="highlight"><pre><span></span><code>  *** Lucky! The draw fell on Onyx, your childhood friend. No random tribute! ***
+<p>With the <a href="rules.html#the-soul-overdrive-clause">soul overdrive clause</a>, the pairs in soul overdrive (<code>^</code>) can't be chosen and are jokers in the draw. Before the choices, gym_finish says which pairs of the team they are, and when the draw falls on one it celebrates it:</p>
+<div class="highlight"><pre><span></span><code>  *** Soul overdrive! The draw fell on Mud. The bond of this pair is bursting with energy: their souls nullify tributes. No random tribute! ***
+  *** Lucky! The draw fell on Onyx, your childhood friend. Your lifelong friendship overflows the soul: tributes have no effect. No random tribute! ***
 </code></pre></div>
-<p>It's never tributed, but it can die like any other pair: its death counts as one, and a dead starter is no joker.</p>
 <h3 id="3-the-image-of-how-the-gym-ended">3. The image of how the gym ended<a class="headerlink" href="#3-the-image-of-how-the-gym-ended" title="Permanent link">&para;</a></h3>
-<p>The same image as gym_start's, but the leader is in greyscale with <strong>Victory!</strong> across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, and the rest as they were. With the tributes clause, a band at the bottom has the heading <strong>Tributes</strong>, underlined, and below it who tributed each pair and the random one:</p>
+<p>The same image as gym_start's, but the leader is in greyscale with <strong>Victory!</strong> across it, in solid gold so it reads well. The team is as it ended: the dead pairs in red under a tombstone, the tributed ones in gold under the trophy, the ones in soul overdrive with their image and outline, and the rest as they were. With the tributes clause, a band at the bottom has the heading <strong>Tributes</strong>, underlined, and below it who tributed each pair and the random one:</p>
 <div class="highlight"><pre><span></span><code>Tributes
 Ana: Luna
 Beto: Ruby
 Random: Rocky
 </code></pre></div>
-<p>With one death, there's only the line of the player who chose (<code>Xenir: Ruby</code>), or <code>Both players: Ruby</code> if both Pokémon died. If the draw falls on the childhood friend, its line is <code>Random: Onyx, the childhood friend. No tribute!</code>. If no pair was tributed, the band has only <strong>No tributes!</strong>, underlined. Without the clause there's no band.</p>
+<p>With one death, there's only the line of the player who chose (<code>Xenir: Ruby</code>), or <code>Both players: Ruby</code> if both Pokémon died. If the draw falls on a pair in soul overdrive, its line is <code>Random: Mud, soul overdrive. No tribute!</code>, or <code>Random: Onyx, the childhood friend. No tribute!</code> for the starter. If no pair was tributed, the band has only <strong>No tributes!</strong>, underlined. Without the clause there's no band.</p>
 <p>It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.</p>
 <h3 id="4-the-marks">4. The marks<a class="headerlink" href="#4-the-marks" title="Permanent link">&para;</a></h3>
 <ol>
-<li>The marks are written at the end of the nicknames in <code>pokemon_list.xlsx</code>, the only file with them:</li>
+<li><code>+</code> (died in the fight) and <code>#</code> (tributed) are written at the end of the nicknames in <code>pokemon_list.xlsx</code>, the only file with <a href="lists.html#marks">the marks</a>. Each goes to the row of that nickname that can still fight. Nothing is written for the joker or the pairs that can fight again.</li>
+<li>The gym is finished: <code>progress.started</code> is cleared in <code>run_config.json</code>.</li>
+<li>The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.</li>
 </ol>
-<table>
-<thead>
-<tr>
-<th>Mark</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>+</code></td>
-<td>Died in the fight (<code>Rocky+</code>)</td>
-</tr>
-<tr>
-<td><code>#</code></td>
-<td>Tributed: chosen by the players or drawn (<code>Rocky#</code>)</td>
-</tr>
-</tbody>
-</table>
-<p>Each goes to the row of that nickname that can still fight. A tributed pair that dies later gets both: <code>Rocky#+</code>, drawn as dead. Nothing is written for the joker or the pairs that can fight again. To free a tributed pair, remove its <code>#</code>.
-2. The gym is finished: <code>progress.started</code> is cleared in <code>run_config.json</code>.
-3. The level cap becomes the next leader's, which box suggests from then on: the gym has been fought. After the last leader, it stays as it was.</p>
 <p>If the started team was emptied in <code>gym_list.xlsx</code> by hand, gym_finish says so, clears the started gym and stops: start it again with gym_start.</p>
 
 

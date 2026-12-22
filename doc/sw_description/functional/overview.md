@@ -1,6 +1,6 @@
 # Overview
 
-A **Soullocke** (Soul Link Nuzlocke) is a Pokémon challenge for two players. Each one catches a Pokémon in the same location, and the two are linked as a pair: if one dies, so does the other.
+A **Soullocke** (Soul Link Nuzlocke) is a Pokémon challenge for two players. Each one catches a Pokémon in the same location, and the two are linked as a pair: if one dies, so does the other. [Rules and clauses](rules.md) has the rules, and the optional ones of this program.
 
 Pokémon Soullocker keeps no score by itself. The players write their pairs in an Excel list, and the program turns it into images to share: the whole box, the team for each gym and the encounters left.
 
@@ -14,7 +14,8 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | **Dead pair** | A pair that fainted. It can't be used in a gym. |
 | **Missed encounter** | A location where the chance was lost. |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
-| **Tributed pair** | A pair of a gym's team that can't fight any later leader, marked `#` after its nickname. Only with the optional [tributes clause](init_run.md#the-optional-clauses): 3 after each gym, chosen by the players and drawn, deaths taking their place. With the childhood friend clause, the starter can't be one. |
+| **Tributed pair** | A pair of a gym's team that can't fight any later leader, marked `#` after its nickname. Only with the optional [tributes clause](rules.md#the-tributes-clause). |
+| **Soul overdrive** | A pair that is never tributed, marked `^` after its nickname: the same Pokémon or evolution line, or the starter. Only with the optional [soul overdrive clause](rules.md#the-soul-overdrive-clause). |
 | **Level cap** | The highest level allowed for now. It's the next leader's, unless you type your own in box mode, which lasts until the next gym. |
 
 ## Modes

@@ -35,6 +35,7 @@ flowchart LR
     gyms <-->|"teams"| gym
     gyms -->|"team"| finish
     finish -->|"+ dead, # tributed"| pokemon
+    box & gym & finish -->|"^ soul overdrive"| pokemon
     config <-->|"level cap"| box
     config <-->|"level cap, started"| gym
     config <-->|"started, level cap"| finish
@@ -47,41 +48,19 @@ flowchart LR
 
 | File | init_run | box | gym_start | gym_finish | encounters |
 |---|---|---|---|---|---|
-| `pokemon_list.xlsx` | Creates | Reads | Reads | Reads, marks the dead (`+`) and tributed (`#`) | Reads |
+| `pokemon_list.xlsx` | Creates | Reads, marks soul overdrive (`^`) | Reads, marks soul overdrive (`^`) | Reads, marks soul overdrive (`^`), the dead (`+`) and tributed (`#`) | Reads |
 | `gym_list.xlsx` | Creates | Reads | Reads, writes the team | Reads | – |
-| `run_config.json` | Creates | Reads, writes `level_cap` | Reads, writes `started` | Reads, clears `started`, writes `level_cap` | Reads |
+| `run_config.json` | Creates | Reads, writes `level_cap` and `overdrive` | Reads, writes `started` and `overdrive` | Reads, clears `started`, writes `level_cap` and `overdrive` | Reads |
 | `resources/sprites`, `shared_sprites` | Fills | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing | Reads, adds what's missing |
 | `images` | – | `box.png` | `gyms/gym<n>_<leader>_start.png` | `gyms/gym<n>_<leader>_end.png` | `encounters_left.png`, `encounters_map.png` |
 
-`pokemon_list.xlsx` is the only file with the signals of a pair: `+` dead, `#` tributed. Box draws them from there.
+`pokemon_list.xlsx` is the only file with the signals of a pair: `+` dead, `#` tributed, `^` soul overdrive. Box draws them from there. The `^` is only written with the soul overdrive or childhood friend clause.
 
 The level cap is how box and the gym modes are connected: box suggests it from the started gym or else the first leader without a team in `gym_list.xlsx` and saves it, gym_start shows it, and gym_finish moves it on to the next leader.
 
 ## State machine of a run
 
-The modes behave as a state machine, worked out from the files of each run every time a mode starts: nothing else keeps the state. The [overview](../functional/overview.md#state-machine) shows it from the player's side; here it is with what decides each state.
-
-```mermaid
-stateDiagram-v2
-    state "No run" as Clean
-    state "Unfinished run" as Unfinished
-    state "Run ready" as Ready
-    state Ready {
-        state "Between gyms" as Between
-        state "Gym started" as Started
-
-        [*] --> Between
-        Between --> Started: gym_start writes progress.started
-        Started --> Started: gym_start with the same leader
-        Started --> Between: gym_finish clears progress.started
-    }
-
-    [*] --> Clean
-    Clean --> Unfinished: init_run makes the folder
-    Unfinished --> Ready: init_run writes run_config.json last
-    Ready --> Clean: end_run removes the folder
-    Unfinished --> Clean: end_run removes the folder
-```
+The modes behave as the state machine of the [overview](../functional/overview.md#state-machine), worked out from the files of each run every time a mode starts: nothing else keeps the state. Here is what decides each state in the code:
 
 | State | Decided by | Checked in |
 |---|---|---|

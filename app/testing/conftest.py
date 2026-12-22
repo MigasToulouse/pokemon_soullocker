@@ -199,10 +199,13 @@ def internet(monkeypatch):
 
 @pytest.fixture
 def new_run(internet, answers):
-    """new_run(game="Emerald", romhack="", tributes="no", cap="max", friend="no"): makes a run with init_run, up to
-    generation 1. friend (the childhood friend clause) is only asked with tributes = yes (the tributes clause)."""
-    def make(game="Emerald", romhack="", tributes="no", cap="max", friend="no"):
-        rules = (tributes, friend) if tributes == "yes" else (tributes,)
+    """new_run(game="Emerald", romhack="", tributes="no", cap="max", overdrive="no", friend="no"): makes a run with
+    init_run, up to generation 1. overdrive (the soul overdrive clause) is only asked with tributes = yes (the tributes
+    clause), and friend (the childhood friend clause) only with overdrive = yes."""
+    def make(game="Emerald", romhack="", tributes="no", cap="max", overdrive="no", friend="no"):
+        rules = (tributes,)
+        if tributes == "yes":
+            rules += (overdrive, friend) if overdrive == "yes" else (overdrive,)
         left = answers(game, romhack, "1", cap, *rules, "boy", "Ana", "girl", "Beto")
         init_run.run()
         assert not left

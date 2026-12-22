@@ -39,7 +39,8 @@ flowchart TD
 | 2 | Up to which generation? | 1 to 9 | The generation of the Pokémon that can be caught in the game. Remakes use the original's: FireRed is 1. |
 | 3 | Is the level cap each leader's lowest or highest level? | `min` / `max`, `-` / `+` | `max` |
 | 3 | Do you want the tributes clause? | `yes` / `no`, `y` / `n` | No |
-| 3 | Only with the tributes clause: do you want the childhood friend clause too? | `yes` / `no`, `y` / `n` | No |
+| 3 | Only with the tributes clause: do you want the soul overdrive clause too? | `yes` / `no`, `y` / `n` | No |
+| 3 | Only with the soul overdrive clause: do you want the childhood friend clause too? | `yes` / `no`, `y` / `n` | No |
 | 4 | Gender and name of each player | `boy` / `girl`, `b` / `g`, and any name | Asks again |
 
 Both players may have the same gender. Nothing has been created for the run until the last answer, so cancelling before that changes nothing.
@@ -48,21 +49,11 @@ Both players may have the same gender. Nothing has been created for the run unti
 
 **The folder of the run** is `<name>_run_generated`, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become `_`: *Radical Red 4.1* gives `Radical_Red_4_1_run_generated`. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.
 
-Section 3 is called **Clauses**, with a subsection for each question: *Level cap*, *Tributes clause* and *Childhood friend clause* (only with the tributes clause). Each one explains its clause before the question: the childhood friend clause, that the starter is a joker in the random draw.
+Section 3 is called **Clauses**, with a subsection for each question: *Level cap*, *Tributes clause*, *Soul overdrive clause* (only with the tributes clause) and *Childhood friend clause* (only with the soul overdrive clause). Each one explains its clause before the question.
 
 ### The optional clauses
 
-**They aren't standard Nuzlocke or Soul Link rules:** they're extras of this program. Both are off unless you say yes, and are chosen here, once for the whole run.
-
-**The tributes clause:** after every gym, 3 pairs of its team are tributed (`#` after the nickname in `pokemon_list.xlsx`) and can't fight any later leader, for those who want a harder run. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one: 1 death leaves one chosen by the player whose Pokémon didn't die (both, if both did) and the random one, 2 only the random one, 3 none.
-
-- **Without it,** the same pairs can fight every leader, and no pair is tributed.
-- **With it,** [gym_finish](gym.md#gym_finish) asks for the tributes after each fight, [gym_start](gym.md#gym_start) doesn't let you choose them again, and [box](box.md) draws them in gold, with a medal.
-
-**The childhood friend clause:** the starter pair is never tributed: it can't be chosen by the players, and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time. It can still die like any other pair, and its death counts as one. It's only asked with the tributes clause, as it changes it.
-
-- **The starter pair** is the one at the location `Starter`, the first row of `pokemon_list.xlsx` in every game.
-- **With it,** the starter can go on fighting unless it dies, and box never draws it in gold.
+**They aren't standard Nuzlocke or Soul Link rules:** they're extras of this program, off unless you say yes, and chosen here once for the whole run. Each one is only asked with the one before it: the **tributes clause** (3 pairs of each gym's team can't fight any later leader), the **soul overdrive clause** (pairs of the same Pokémon or evolution line are never tributed) and the **childhood friend clause** (the starter pair is in soul overdrive too). [Rules and clauses](rules.md#the-clauses) explains them, with an example.
 
 ## What it does next
 

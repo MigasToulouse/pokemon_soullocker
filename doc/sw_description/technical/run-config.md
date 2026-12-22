@@ -10,13 +10,15 @@
 | `generations` | The generation chosen: the run includes every Pokémon up to it. |
 | `players` | For each player: `name`, `gender`, and `image` (the trainer image's file). |
 | `rules` | The clauses chosen in init_run. They don't change during the run. |
-| `rules.tributes` | The tributes clause, `false` unless it was turned on. `true` if 3 pairs of each gym's team are tributed (`#` in `pokemon_list.xlsx`), out of the later gyms. Runs of earlier versions have `winners_banned` instead, which isn't read: the clause counts as off. |
-| `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the tributes clause). `true` if the starter pair can't be chosen as a tribute and is a joker in the draw. Runs of earlier versions may not have it: they count as `false`. |
+| `rules.tributes` | The tributes clause, `false` unless it was turned on. See [the clause](../functional/rules.md#the-tributes-clause). Runs of earlier versions have `winners_banned` instead, which isn't read: the clause counts as off. |
+| `rules.soul_overdrive` | The soul overdrive clause, `false` unless it was turned on (only possible with the tributes clause). See [the clause](../functional/rules.md#the-soul-overdrive-clause). Runs of earlier versions may not have it: they count as `false`. |
+| `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the soul overdrive clause). See [the clause](../functional/rules.md#the-childhood-friend-clause). Runs of earlier versions may have it without the soul overdrive clause: the starter still gets `^`. |
 | `rules.upper_cap` | `true` if the level cap is the highest level among each leader's Pokémon, `false` if it's the lowest. |
 | `progress` | What the other modes keep up to date. |
 | `progress.level_cap` | The level cap: the last one entered in Box mode, and the next leader's after each gym. `null` until box or gym_finish is used. |
 | `progress.custom_cap` | `true` if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to `false` (gym_finish). Runs of earlier versions may not have it: they count as `false`. |
 | `progress.started` | The leader whose gym was started with gym_start and isn't finished yet, or `null`: gym_start writes it and gym_finish clears it. Only one gym is started at a time, and box, encounters and the menu remind it. Runs of earlier versions may not have it: they count as `null`. |
+| `progress.overdrive` | The nicknames that have had `^` (soul overdrive), added by the program or by hand: the program never adds it to them again, so only the players remove it. Runs of earlier versions may not have it: they count as empty. |
 | `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
 
 `levels` is the lowest and highest level among the leader's Pokémon, e.g. `{"min": 7, "max": 9}`, copied from `leaders_levels.json`. Box mode offers one of the next leader's as the default level cap, depending on `upper_cap`. In a romhack they're the base game's, and box says so. Changing them here only affects this run.
@@ -38,13 +40,15 @@ A run made by an earlier version, with another structure, can't be used: the mod
   ],
   "rules": {
     "tributes": false,
+    "soul_overdrive": false,
     "childhood_friend": false,
     "upper_cap": true
   },
   "progress": {
     "level_cap": 17,
     "custom_cap": false,
-    "started": null
+    "started": null,
+    "overdrive": []
   },
   "leaders": [
     {"number": 1, "name": "Falkner", "levels": {"min": 9, "max": 13}, "image": "gym1_falkner.png"},

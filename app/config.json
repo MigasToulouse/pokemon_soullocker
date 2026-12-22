@@ -36,6 +36,8 @@
     "pokemon_list": "pokemon_list.xlsx",
     "gym_list": "gym_list.xlsx",
     "pokedex": "pokedex.json",
+    "_evolutions": "{species: its evolution chain on PokeAPI}, next to pokedex.json: the soul overdrive clause compares them",
+    "evolutions": "evolutions.json",
     "games": "games.json",
     "leaders_levels": "leaders_levels.json",
     "location_encounters": "location_encounters.json",
@@ -87,7 +89,8 @@
     "tombstone": "tombstone.png",
     "unown": "unown_question.png",
     "missed": "missed.png",
-    "winner": "winner.png"
+    "winner": "winner.png",
+    "soul_overdrive": "souloverdrive.png"
   },
 
   "urls": {
@@ -155,6 +158,11 @@
     "nick_size": 60,
     "tombstone_h": 140,
     "winner_h": 140,
+    "_overdrive": "a soul overdrive pair: overdrive_w and overdrive_h = the most the image above the nickname takes (wider than the column), overdrive_outline = thickness of the line around its Pokémon (0 = none) and overdrive_glow = the glow around that line, in pixels",
+    "overdrive_w": 330,
+    "overdrive_h": 100,
+    "overdrive_outline": 3,
+    "overdrive_glow": 5,
     "medal_size": 143,
     "_shiny_stars": "stars around a shiny Pokémon: [angle (0 = right, 90 = up), size]",
     "shiny_stars": [[38, 27], [152, 20], [-28, 16]],
@@ -189,6 +197,9 @@
       "_emblem": "top and bottom of the discs of the medal and the champion in the VS banner",
       "emblem": [[70, 85, 165], [20, 25, 65]],
       "winner_gold": [178, 124, 0],
+      "_overdrive": "a soul overdrive pair: its nickname, and the line around Pokémon 1 and Pokémon 2",
+      "overdrive_violet": [96, 50, 180],
+      "overdrive_outline": [[70, 150, 255], [215, 80, 235]],
       "_gold_scale": "dark, middle and light tones of a winner's Pokémon",
       "gold_scale": [[66, 38, 0], [222, 164, 24], [255, 246, 190]],
       "missed_grey": [125, 125, 125],

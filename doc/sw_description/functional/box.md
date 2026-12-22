@@ -30,6 +30,6 @@ The Elite Four's levels include the champion's, except in Black/White, where Ald
 
 ## What is drawn
 
-- With the [tributes clause](init_run.md#the-optional-clauses): the tributed pairs (`#` after the nickname), out of the later gyms, are golden, with a medal above the nickname. A tributed pair that died (`#+`) is drawn as dead.
-- Dead, missed, shiny and unknown Pokémon: see [Images](images.md).
+- With the [soul overdrive clause](rules.md#the-soul-overdrive-clause), before asking for the level cap, it adds `^` to the pairs that have come into soul overdrive, and says why.
+- Dead, missed, tributed, soul overdrive, shiny and unknown Pokémon: see [Images](images.md).
 - Rows without a nickname are left out, and the program says how many.

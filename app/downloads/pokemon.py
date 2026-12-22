@@ -1,5 +1,6 @@
 """Pokémon sprites: downloaded from PokeAPI to shared_sprites/pokemon (shinies to shared_sprites/shiny), with their ids
-cached in pokedex.json, and the greyscale sprites of dead Pokémon (shared_sprites/cemetery).
+cached in pokedex.json, and the greyscale sprites of dead Pokémon (shared_sprites/cemetery). Also whether two Pokémon
+are of the same evolution line, for the soul overdrive clause, with the lines cached in evolutions.json.
 Every run uses the same ones, and end_run keeps them.
 Single downloads raise an exception saying why they failed; the batch functions report their
 progress on one line and list the failures at the end, without stopping."""
@@ -21,6 +22,7 @@ from ..core.pairs import split_gender, split_region
 from ..core.progress import Progress
 from ..core.settings import (
     CEMETERY_SPRITES,
+    EVOLUTIONS,
     POKEAPI_POKEMON_URL,
     POKEAPI_SPECIES_LIST_URL,
     POKEAPI_SPECIES_URL,
@@ -42,19 +44,28 @@ Job = Tuple[str, Callable[[], object]]      # (name shown, what downloads it)
 _pokedex_lock = threading.Lock()
 
 
-def _load_pokedex() -> dict[str, int]:
-    if os.path.exists(POKEDEX):
-        with open(POKEDEX, encoding="utf-8") as f:
+def _load_json(path: str) -> dict[str, int]:
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     return {}
 
 
-def _save_pokedex(pokedex: dict[str, int]) -> None:
-    def save(path: str) -> None:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(pokedex, f, indent=1)
+def _save_json(path: str, data: dict[str, int]) -> None:
+    def save(temporary: str) -> None:
+        with open(temporary, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=1)
 
-    save_whole(POKEDEX, save)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    save_whole(path, save)
+
+
+def _load_pokedex() -> dict[str, int]:
+    return _load_json(POKEDEX)
+
+
+def _save_pokedex(pokedex: dict[str, int]) -> None:
+    _save_json(POKEDEX, pokedex)
 
 
 def _api_id(name: str) -> int:
@@ -202,6 +213,48 @@ def prefetch_sprites(names: Iterable[str]) -> None:
                                                                     is_female(base)))
             for base, shiny in missing.values()]
     _download_sprites(jobs, "Pokémon sprites")
+
+
+# ---------- evolution lines (soul overdrive clause) ----------
+def _chain(species: str) -> int:
+    """The evolution chain of a species on PokeAPI, from evolutions.json or else PokeAPI (then cached). A name that
+    isn't a species (a form, e.g. rotom-wash) is looked up as a Pokémon first, for its species."""
+    with _pokedex_lock:
+        chains = _load_json(EVOLUTIONS)
+    if species in chains:
+        return chains[species]
+    try:
+        data = get_json(POKEAPI_SPECIES_URL.format(species))
+    except Exception as e:
+        log.debug("%s isn't a species of PokeAPI, looking for the species of the Pokémon: %s", species, e)
+        data = get_json(POKEAPI_SPECIES_URL.format(get_json(POKEAPI_POKEMON_URL.format(species))["species"]["name"]))
+    chain = int(re.search(r"/(\d+)/?$", data["evolution_chain"]["url"]).group(1))
+    with _pokedex_lock:
+        chains = _load_json(EVOLUTIONS)
+        chains[species] = chain
+        _save_json(EVOLUTIONS, chains)
+    return chain
+
+
+def _line_key(name: str) -> tuple[str, str | None]:
+    """(species, region) of a list name: without the shiny and gender marks, 'Meowth-g*' -> ('meowth', 'galar')."""
+    species, _ = split_gender(slug(name.rstrip("*")))
+    return split_region(species)
+
+
+def same_line(first: str, second: str) -> bool | None:
+    """Whether two list names are the same Pokémon or of the same evolution line: Onix and Steelix are, Meowth-g and
+    Meowth aren't (a regional form is another line). None if PokeAPI couldn't say (e.g. without internet)."""
+    (species, region), (other, other_region) = _line_key(first), _line_key(second)
+    if region != other_region:
+        return False
+    if species == other:
+        return True
+    try:
+        return _chain(species) == _chain(other)
+    except Exception as e:
+        log.warning("Couldn't compare the evolution lines of %s and %s: %s", first, second, e)
+        return None
 
 
 def get_sprite(name: str) -> Image.Image | None:

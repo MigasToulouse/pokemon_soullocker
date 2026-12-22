@@ -8,6 +8,8 @@ Makes the images of your two-player **Soul Link Nuzlocke** ("Soullocke"). You wr
 
 It knows the leaders, levels and locations of [34 games](#games), from Red to Violet, and downloads every image it needs.
 
+New to Nuzlockes? [Rules and clauses](doc/sw_description/functional/rules.md) has the basic rules, and the optional ones of this program.
+
 Check the [requirements](doc/sw_description/setup/requirements.md) first: you mainly need Python.
 
 ## Examples
@@ -21,7 +23,7 @@ Each one is from a run of a different game:
     <th width="33%" align="center">Elite Four (Sword)</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the tributed pairs, only with the optional <a href="#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause">tributes clause</a>.</td>
+    <td align="center" valign="top"><img src="doc/examples/box.png" width="193" alt="Box with eight pairs"><br>Every pair: alive, shiny (stars), dead (grey), missed (balloon) and not caught yet (<code>?</code>). Gold marks the tributed pairs, only with the optional <a href="#optional-clauses-tributes-soul-overdrive-and-childhood-friend">tributes clause</a>.</td>
     <td align="center" valign="top"><img src="doc/examples/gym.png" width="192" alt="Six pairs against Valerie"><br>The team against a leader, with the level cap and the medal.</td>
     <td align="center" valign="top"><img src="doc/examples/elite_four.png" width="192" alt="Six pairs against the Champion Cup"><br>The team for the final battles, with the champion in the centre. In Sword and Shield it's the Champion Cup.</td>
   </tr>
@@ -56,7 +58,7 @@ The first time, it starts by itself. For the next ones, type `init_run` in the t
 1. **Answer its questions.** Press Enter to accept a suggested answer:
    - the base game, and the name of the romhack if you play one (up to 50 characters)
    - up to which generation there are Pokémon
-   - the clauses: if the level cap is each leader's lowest or highest level, and if you want the [optional ones](#optional-clauses-the-tributes-clause-and-the-childhood-friend-clause)
+   - the clauses: if the level cap is each leader's lowest or highest level, and if you want the [optional ones](#optional-clauses-tributes-soul-overdrive-and-childhood-friend)
    - the gender and name of each player
 2. **Wait until it says `Ready`.** It's downloading hundreds of images, but it won't ask anything more. Your next runs will be quicker.
 
@@ -106,6 +108,7 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | it's a regional form | `-a` (Alola), `-g` (Galar), `-h` (Hisui) or `-p` (Paldea) after its name: `Meowth-g` for Galarian Meowth, `Meowth-g*` if it's shiny too, and `Meowth-g-f` with the gender after it. The drop-down list doesn't have them: type them in the cell |
 | a pair has died | `+` after its nickname: `Rocky+` |
 | a pair is tributed, with the tributes clause | `#` after its nickname: `Rocky#`, or `Rocky#+` if it dies later. `gym_finish` writes it for you |
+| a pair is in soul overdrive, with its clause | `^` after its nickname: `Rocky^`, or `Rocky^+` if it dies. The program writes it for you, and you can add it yourself too. Only you remove it |
 | you missed the encounter | `MISSED` as the nickname, in capitals |
 | you haven't caught it yet | nothing, or `?` |
 
@@ -124,21 +127,15 @@ In the terminal, type:
 
 A typical round is `box` to see the level cap, `gym_start` before each leader, `gym_finish` after the fight, and `box` again: the level cap moves on to the next leader, even if you had typed your own. You can't start another gym until you finish the one you started, and until then `box`, `encounters` and the menu remind you to use `gym_finish`.
 
-### Optional clauses: the tributes clause and the childhood friend clause
+### Optional clauses: tributes, soul overdrive and childhood friend
 
-They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks about them when you start the run, and they're off unless you say yes.
+They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks about them when you start the run, and they're off unless you say yes. [Rules and clauses](doc/sw_description/functional/rules.md) explains them in detail, next to the basic rules of a Nuzlocke and a Soul Link.
 
-- **The tributes clause** makes a run harder. After every gym, `gym_finish` takes three pairs of the team as tributes and marks them with `#` in your list: they can't fight any later leader, and `box` draws them in gold. Each player chooses one, and the third is drawn at random from the rest of the team. Every death in the fight takes the place of one:
+<p align="center"><img src="doc/examples/rules.png" width="222" alt="Seven pairs: two in soul overdrive, an alive one, a shiny, a dead one, a tributed one and a missed encounter"><br>From the top: the starter in soul overdrive (childhood friend clause), an alive pair, Pichu and Pikachu in soul overdrive (same evolution line, one shiny), a shiny, a dead pair, a tributed pair and a missed encounter.</p>
 
-  | Deaths | Tributes |
-  |---|---|
-  | 0 | one chosen by each player, and one drawn |
-  | 1 | one chosen by the player whose Pokémon survived, and one drawn |
-  | 2 | only the drawn one |
-  | 3 or more | none |
-
-  Without it, you can use the same pairs against every leader and nothing is drawn in gold.
-- **The childhood friend clause** is only asked if you take the tributes clause, as it changes it: your starter pair (the one at `Starter` in the list) is never tributed: it can't be chosen as a tribute, and it's a joker in the draw. If the draw falls on it, there's no random tribute that time. It can still die like any other pair, and its death counts as one.
+- **The tributes clause** makes a run harder: after every gym, three pairs of the team are tributed (`#`), chosen by you and drawn, and can't fight any later leader. Your deaths take their place.
+- **The soul overdrive clause**, only with the tributes clause: a pair of the same Pokémon or evolution line gets `^` and is never tributed.
+- **The childhood friend clause**, only with soul overdrive: your starter pair gets `^` too.
 
 ## Have several runs
 

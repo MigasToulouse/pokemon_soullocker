@@ -541,6 +541,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../functional/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules and clauses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../functional/lists.html" class="md-nav__link">
         
   
@@ -582,10 +610,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
             
   
   
@@ -603,8 +631,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1713,6 +1741,7 @@
     gyms &lt;--&gt;|"teams"| gym
     gyms --&gt;|"team"| finish
     finish --&gt;|"+ dead, # tributed"| pokemon
+    box &amp; gym &amp; finish --&gt;|"^ soul overdrive"| pokemon
     config &lt;--&gt;|"level cap"| box
     config &lt;--&gt;|"level cap, started"| gym
     config &lt;--&gt;|"started, level cap"| finish
@@ -1735,9 +1764,9 @@
 <tr>
 <td><code>pokemon_list.xlsx</code></td>
 <td>Creates</td>
-<td>Reads</td>
-<td>Reads</td>
-<td>Reads, marks the dead (<code>+</code>) and tributed (<code>#</code>)</td>
+<td>Reads, marks soul overdrive (<code>^</code>)</td>
+<td>Reads, marks soul overdrive (<code>^</code>)</td>
+<td>Reads, marks soul overdrive (<code>^</code>), the dead (<code>+</code>) and tributed (<code>#</code>)</td>
 <td>Reads</td>
 </tr>
 <tr>
@@ -1751,9 +1780,9 @@
 <tr>
 <td><code>run_config.json</code></td>
 <td>Creates</td>
-<td>Reads, writes <code>level_cap</code></td>
-<td>Reads, writes <code>started</code></td>
-<td>Reads, clears <code>started</code>, writes <code>level_cap</code></td>
+<td>Reads, writes <code>level_cap</code> and <code>overdrive</code></td>
+<td>Reads, writes <code>started</code> and <code>overdrive</code></td>
+<td>Reads, clears <code>started</code>, writes <code>level_cap</code> and <code>overdrive</code></td>
 <td>Reads</td>
 </tr>
 <tr>
@@ -1774,29 +1803,10 @@
 </tr>
 </tbody>
 </table>
-<p><code>pokemon_list.xlsx</code> is the only file with the signals of a pair: <code>+</code> dead, <code>#</code> tributed. Box draws them from there.</p>
+<p><code>pokemon_list.xlsx</code> is the only file with the signals of a pair: <code>+</code> dead, <code>#</code> tributed, <code>^</code> soul overdrive. Box draws them from there. The <code>^</code> is only written with the soul overdrive or childhood friend clause.</p>
 <p>The level cap is how box and the gym modes are connected: box suggests it from the started gym or else the first leader without a team in <code>gym_list.xlsx</code> and saves it, gym_start shows it, and gym_finish moves it on to the next leader.</p>
 <h2 id="state-machine-of-a-run">State machine of a run<a class="headerlink" href="#state-machine-of-a-run" title="Permanent link">&para;</a></h2>
-<p>The modes behave as a state machine, worked out from the files of each run every time a mode starts: nothing else keeps the state. The <a href="../functional/overview.html#state-machine">overview</a> shows it from the player's side; here it is with what decides each state.</p>
-<pre class="mermaid"><code>stateDiagram-v2
-    state "No run" as Clean
-    state "Unfinished run" as Unfinished
-    state "Run ready" as Ready
-    state Ready {
-        state "Between gyms" as Between
-        state "Gym started" as Started
-
-        [*] --&gt; Between
-        Between --&gt; Started: gym_start writes progress.started
-        Started --&gt; Started: gym_start with the same leader
-        Started --&gt; Between: gym_finish clears progress.started
-    }
-
-    [*] --&gt; Clean
-    Clean --&gt; Unfinished: init_run makes the folder
-    Unfinished --&gt; Ready: init_run writes run_config.json last
-    Ready --&gt; Clean: end_run removes the folder
-    Unfinished --&gt; Clean: end_run removes the folder</code></pre>
+<p>The modes behave as the state machine of the <a href="../functional/overview.html#state-machine">overview</a>, worked out from the files of each run every time a mode starts: nothing else keeps the state. Here is what decides each state in the code:</p>
 <table>
 <thead>
 <tr>

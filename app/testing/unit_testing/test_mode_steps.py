@@ -77,11 +77,22 @@ def test_decide_tributes(answers, monkeypatch, capsys):
             ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne")]
     monkeypatch.setattr(gym_finish, "draw", lambda pool: pool[-1])
     left = answers("1", "Mud")                              # Ana's Pokémon died: Beto chooses
-    tributes = gym_finish.decide_tributes(config, team, ["Bird"])
+    tributes = gym_finish.decide_tributes(config, team, ["Bird"], ["Onyx"])
     assert not left and left.asked[0] == "Whose Pokémon died? Name or number: "
-    assert tributes == ([("Beto", "Mud")], "Onyx", True)
+    assert tributes == ([("Beto", "Mud")], "Onyx", gym_finish.FRIEND)
     assert tributes.names() == ["Mud"]                                                  # Onyx drawn: the joker
-    assert "1 death, so 1 chosen and one drawn at random" in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    assert "1 death, so 1 chosen and one drawn at random" in shown and "In soul overdrive (^): Onyx." in shown
+
+
+def test_a_soul_overdrive_pair_drawn_is_a_joker(answers, monkeypatch, capsys):
+    config = {"rules": {"soul_overdrive": True}, "players": [{"name": "Ana"}, {"name": "Beto"}]}
+    team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne"), ("Pidgey", "Bird", "Pidgey", "Route 1", "Roxanne"),
+            ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne")]
+    monkeypatch.setattr(gym_finish, "draw", lambda pool: "Bird")
+    tributes = gym_finish.decide_tributes(config, team, ["Onyx", "Mud"], ["Bird"])      # 2 deaths: only the draw
+    assert tributes == ([], "Bird", gym_finish.OVERDRIVE) and tributes.names() == []
+    assert "Soul overdrive! The draw fell on Bird. The bond of this pair" in capsys.readouterr().out
 
 
 def test_ask_whose(answers, capsys):
@@ -111,21 +122,23 @@ def test_the_draw_is_plain_text_when_piped(monkeypatch, capsys):
 
 
 def test_tribute_notes_say_who_tributed_each_pair():
-    assert gym_finish.tribute_notes(gym_finish.Tributes([("Ana", "Bird"), ("Beto", "Mud")], "Rocky", False)) == [
+    assert gym_finish.tribute_notes(gym_finish.Tributes([("Ana", "Bird"), ("Beto", "Mud")], "Rocky", "")) == [
         "Tributes", "Ana: Bird", "Beto: Mud", "Random: Rocky"]
-    joker = gym_finish.Tributes([("both players", "Mud")], "Onyx", True)
+    joker = gym_finish.Tributes([("both players", "Mud")], "Onyx", gym_finish.FRIEND)
     assert joker.names() == ["Mud"]
     assert gym_finish.tribute_notes(joker) == ["Tributes", "Both players: Mud",
                                                "Random: Onyx, the childhood friend. No tribute!"]
-    assert gym_finish.tribute_notes(gym_finish.Tributes([], None, False)) == ["No tributes!"]
-    assert gym_finish.tribute_notes(gym_finish.Tributes([], "Onyx", True)) == ["No tributes!"]     # only the joker
+    overdrive = gym_finish.Tributes([("Ana", "Mud")], "Bird", gym_finish.OVERDRIVE)
+    assert gym_finish.tribute_notes(overdrive)[-1] == "Random: Bird, soul overdrive. No tribute!"
+    assert gym_finish.tribute_notes(gym_finish.Tributes([], None, "")) == ["No tributes!"]
+    assert gym_finish.tribute_notes(gym_finish.Tributes([], "Onyx", gym_finish.FRIEND)) == ["No tributes!"]
 
 
 def test_final_rows_mark_how_the_gym_ended():
     team = [("Onix", "Onyx", "Zubat", "Starter", "Roxanne"), ("Pidgey", "Bird", "Abra", "Route 1", "Roxanne"),
             ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne")]
-    assert gym_finish.final_rows(team, ["Bird"], ["Mud"]) == [
-        ("Onix", "Onyx", "Zubat", "Starter"), ("Pidgey", "Bird+", "Abra", "Route 1"),
+    assert gym_finish.final_rows(team, ["Bird", "Onyx"], ["Mud"], ["Onyx"]) == [
+        ("Onix", "Onyx^+", "Zubat", "Starter"), ("Pidgey", "Bird+", "Abra", "Route 1"),
         ("Mudkip", "Mud#", "Lotad", "Route 2")]
 
 
@@ -166,12 +179,21 @@ def test_ask_tributes_clause(answers, capsys, typed, tributes):
     assert "-- Tributes clause --" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("typed, overdrive", [("", False), ("no", False), ("y", True)])
+def test_ask_soul_overdrive(answers, capsys, typed, overdrive):
+    answers(typed)
+    assert init_run.ask_soul_overdrive() is overdrive
+    out = capsys.readouterr().out
+    assert "-- Soul overdrive clause --" in out and "The bond of this pair is bursting with energy" in out
+    assert "joker in the random draw" in out and "It can still die, like any other pair" in out
+
+
 @pytest.mark.parametrize("typed, friend", [("", False), ("no", False), ("y", True)])
 def test_ask_childhood_friend(answers, capsys, typed, friend):
     answers(typed)
     assert init_run.ask_childhood_friend() is friend
     out = capsys.readouterr().out
-    assert "joker in the random draw" in out and "It can still die, like any other pair" in out
+    assert "The starter pair goes into soul overdrive" in out and "Your lifelong friendship overflows" in out
 
 
 @pytest.mark.parametrize("typed, upper", [("", True), ("max", True), ("-", False), ("MIN", False)])

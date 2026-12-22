@@ -1,4 +1,5 @@
 """The modes from start to finish, in the temporary project and with a pretend internet."""
+import json
 import os
 
 import openpyxl
@@ -43,8 +44,9 @@ def end_images(monkeypatch):
 
 
 def marks(leader):
-    """{nickname: its marks in pokemon_list.xlsx} of the leader's team: "+" dead, "#" tributed, "" neither."""
-    team = [row[1] for row in lists.load_teams()[leader.lower()]]
+    """{nickname: its marks in pokemon_list.xlsx} of the leader's team: "+" dead, "#" tributed, "^" soul overdrive,
+    "" none."""
+    team = [pairs.clean_nick(row[1]) for row in lists.load_teams()[leader.lower()]]
     return {pairs.clean_nick(row[1]): pairs.split_marks(row[1])[1] for row in lists.load_rows(quiet=True)
             if pairs.clean_nick(row[1]) in team}
 
@@ -55,8 +57,8 @@ def test_init_run(new_run):
     config = run_config.load()
     assert config["game"] == "emerald" and config["romhack_name"] is None and config["generations"] == 1
     assert [player["name"] for player in config["players"]] == ["Ana", "Beto"]
-    assert config["rules"] == {"tributes": False, "childhood_friend": False, "upper_cap": True}
-    assert config["progress"] == {"level_cap": None, "custom_cap": False, "started": None}
+    assert config["rules"] == {"tributes": False, "soul_overdrive": False, "childhood_friend": False, "upper_cap": True}
+    assert config["progress"] == {"level_cap": None, "custom_cap": False, "started": None, "overdrive": []}
     names = [leader["name"] for leader in config["leaders"]]
     assert names == [g["name"] for g in settings.GAMES["emerald"]["gyms"]] + ["Elite Four"]
     for leader in config["leaders"]:
@@ -86,7 +88,7 @@ def test_init_run_with_a_romhack(new_run):
     config = run_config.load()
     assert paths.run_name() == "Radical_Red_4"
     assert run_config.game_name(config) == "Radical Red: 4"
-    assert config["rules"] == {"tributes": True, "childhood_friend": False, "upper_cap": False}
+    assert config["rules"] == {"tributes": True, "soul_overdrive": False, "childhood_friend": False, "upper_cap": False}
 
 
 # ---------- box ----------
@@ -121,7 +123,7 @@ def test_an_own_level_cap_lasts_until_the_next_gym(new_run, answers, monkeypatch
     assert box.default_level_cap(run_config.load()) == (12, "your own, until the next gym")
     answers("")
     box.run()                                               # Enter keeps it
-    assert run_config.load()["progress"] == {"level_cap": 12, "custom_cap": True, "started": None}
+    assert run_config.load()["progress"] == {"level_cap": 12, "custom_cap": True, "started": None, "overdrive": []}
     fight(answers, "2", "Onyx")
     assert drawn == [levels["Roxanne"]["max"], 12]          # the 2nd gym shows the players' own cap
     assert run_config.load()["progress"]["level_cap"] == 12
@@ -442,20 +444,22 @@ def test_tributes_are_only_golden_with_the_clause(new_run, answers, monkeypatch,
     assert set(os.listdir(settings.WINNER_SPRITES)) == {settings.WINNER_SPRITE.format(name=name) for name in golden}
 
 
-# ---------- the childhood friend clause ----------
+# ---------- the soul overdrive and childhood friend clauses ----------
 def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answers, monkeypatch, capsys):
     """Onyx is the starter pair: the first row of the list, at the location Starter."""
-    new_run(tributes="yes", friend="yes")
+    new_run(tributes="yes", overdrive="yes", friend="yes")
     assert run_config.load()["rules"]["childhood_friend"] is True
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
+    assert "Onyx is your childhood friend. Your lifelong friendship overflows the soul" in capsys.readouterr().out
+    assert lists.load_rows(quiet=True)[0][1] == "Onyx^" and run_config.load()["progress"]["overdrive"] == ["Onyx"]
     pools = finish(answers, monkeypatch, "", "Onyx", "Bird", "Mud", drawn="Onyx")
     shown = capsys.readouterr().out
-    assert "Onyx is the starter (childhood friend clause)" in shown
+    assert "In soul overdrive (^): Onyx. They can't be chosen" in shown
     assert "Please type one of: Bird, Mud, or its number" in shown
-    assert "Lucky! The draw fell on Onyx, your childhood friend. No random tribute!" in shown
+    assert "Lucky! The draw fell on Onyx, your childhood friend. Your lifelong friendship" in shown
     assert pools == [["Onyx"]]
-    assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#"}
+    assert marks("Roxanne") == {"Onyx": "^", "Bird": "#", "Mud": "#"}
     fight(answers, "2", "Onyx")                         # the joker can fight again
     answers("")
     box.run()
@@ -464,12 +468,77 @@ def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answer
 
 
 def test_a_dead_starter_is_no_joker(new_run, answers, monkeypatch):
-    new_run(tributes="yes", friend="yes")
+    new_run(tributes="yes", overdrive="yes", friend="yes")
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
     pools = finish(answers, monkeypatch, "Onyx", "2", "Bird", drawn="Mud")       # Beto's Onyx died: Ana chooses
     assert pools == [["Mud"]]
-    assert marks("Roxanne") == {"Onyx": "+", "Bird": "#", "Mud": "#"}
+    assert marks("Roxanne") == {"Onyx": "^+", "Bird": "#", "Mud": "#"}
+
+
+SAME = [("Onix", "Onyx", "Zubat"), ("Pidgey", "Bird", "Pidgey"), ("Mudkip", "Mud", "Marshtomp"),
+        ("Meowth-g", "Coin", "Meowth"), ("Eevee", "Vee", "")]
+
+
+def evolution_chains(internet, chains):
+    """PokeAPI's evolution chain of each species: {species: chain}."""
+    for species, chain in chains.items():
+        internet.answers[settings.POKEAPI_SPECIES_URL.format(species)] = json.dumps(
+            {"evolution_chain": {"url": f"https://pokeapi.co/api/v2/evolution-chain/{chain}/"}}).encode()
+
+
+def test_pairs_of_the_same_line_go_into_soul_overdrive(new_run, internet, answers, monkeypatch, capsys):
+    new_run(tributes="yes", overdrive="yes")
+    evolution_chains(internet, {"onix": 1, "zubat": 2, "mudkip": 3, "marshtomp": 3})
+    fill(SAME)
+    fight(answers, "1", "Onyx, Bird, Mud, Coin")
+    shown = capsys.readouterr().out
+    assert "Bird (Pidgey and Pidgey): The bond of this pair is bursting with energy" in shown
+    assert "Mud (Mudkip and Marshtomp)" in shown and "Coin (" not in shown and "Onyx (" not in shown
+    assert "Marked as soul overdrive (^) in" in shown
+    assert run_config.load()["progress"]["overdrive"] == ["Bird", "Mud"]
+    pools = finish(answers, monkeypatch, "", "Onyx", "Coin", drawn="Mud")
+    shown = capsys.readouterr().out
+    assert "Soul overdrive! The draw fell on Mud. The bond of this pair is bursting with energy" in shown
+    assert pools == [["Bird", "Mud"]]
+    assert marks("Roxanne") == {"Onyx": "#", "Bird": "^", "Mud": "^", "Coin": "#"}
+
+
+def test_soul_overdrive_removed_by_hand_is_not_added_again(new_run, internet, answers, capsys):
+    new_run(tributes="yes", overdrive="yes")
+    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Zubat"), ("Abra", "Kadabra^", "Zubat")])
+    answers("")
+    box.run()
+    assert [row[1] for row in lists.load_rows(quiet=True)] == ["Bird^", "Onyx", "Kadabra^"]
+    assert run_config.load()["progress"]["overdrive"] == ["Kadabra", "Bird"]       # by hand too
+    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Zubat"), ("Abra", "Kadabra", "Zubat")])     # removed
+    capsys.readouterr()
+    answers("")
+    box.run()
+    assert [row[1] for row in lists.load_rows(quiet=True)] == ["Bird", "Onyx", "Kadabra"]
+    assert "Soul overdrive" not in capsys.readouterr().out
+
+
+def test_without_internet_the_line_is_checked_next_time(new_run, internet, answers):
+    new_run(tributes="yes", overdrive="yes")
+    internet.answers[settings.POKEAPI_SPECIES_URL.format("")] = OSError("no internet")
+    fill([("Mudkip", "Mud", "Marshtomp")])
+    answers("")
+    box.run()
+    assert lists.load_rows(quiet=True)[0][1] == "Mud"
+    del internet.answers[settings.POKEAPI_SPECIES_URL.format("")]
+    evolution_chains(internet, {"mudkip": 3, "marshtomp": 3})
+    answers("")
+    box.run()
+    assert lists.load_rows(quiet=True)[0][1] == "Mud^"
+
+
+def test_no_soul_overdrive_without_its_clause(new_run, answers):
+    new_run(tributes="yes")
+    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Zubat")])
+    answers("")
+    box.run()
+    assert [row[1] for row in lists.load_rows(quiet=True)] == ["Bird", "Onyx"]
 
 
 def test_the_starter_can_be_a_tribute_without_the_childhood_friend_clause(new_run, answers, monkeypatch):

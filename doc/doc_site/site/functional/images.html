@@ -546,6 +546,34 @@
   
   
     <li class="md-nav__item">
+      <a href="rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules and clauses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="lists.html" class="md-nav__link">
         
   
@@ -590,10 +618,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
             
   
   
@@ -611,8 +639,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1756,7 +1784,12 @@
 <td>Dark red, under a tombstone</td>
 </tr>
 <tr>
-<td>Tributed, <code>#</code> after the nickname (<a href="init_run.html#the-optional-clauses">tributes clause</a>)</td>
+<td>Soul overdrive, <code>^</code> after the nickname (<a href="rules.html#the-soul-overdrive-clause">soul overdrive clause</a>); with <code>#</code> too, as it nullifies the tribute</td>
+<td>In colour, with a glowing line around each: blue for Pokémon 1, magenta for Pokémon 2</td>
+<td>Violet, under the soul overdrive image (two linked spheres)</td>
+</tr>
+<tr>
+<td>Tributed, <code>#</code> after the nickname (<a href="rules.html#the-tributes-clause">tributes clause</a>)</td>
 <td>Golden</td>
 <td>Golden, under a medal</td>
 </tr>
@@ -1778,7 +1811,7 @@
 <tbody>
 <tr>
 <td>Shiny</td>
-<td>Its shiny colours with stars around it (grey if dead, golden if it's tributed)</td>
+<td>Its shiny colours with stars around it (grey if dead, golden if it's tributed). In soul overdrive, the line goes around the Pokémon, not the stars.</td>
 </tr>
 <tr>
 <td>Female or male (<code>-f</code>, <code>-m</code>)</td>
@@ -1808,10 +1841,12 @@
     mode --&gt;|no| unown["Unown ?"]
     unknown --&gt;|no| dead{"Dead pair?"}
     dead --&gt;|yes| grey["Greyscale&lt;br/&gt;shared_sprites/cemetery"]
-    dead --&gt;|no| winner{"Tributed?&lt;br/&gt;# after the nickname"}
+    dead --&gt;|no| overdrive{"Soul overdrive?&lt;br/&gt;^ after the nickname"}
+    overdrive --&gt;|yes| lined["Normal, with a line&lt;br/&gt;around it"]
+    overdrive --&gt;|no| winner{"Tributed?&lt;br/&gt;# after the nickname"}
     winner --&gt;|yes| gold["Golden&lt;br/&gt;shared_sprites/winners"]
     winner --&gt;|no| normal["Normal&lt;br/&gt;shared_sprites/pokemon or shiny"]
-    grey &amp; gold &amp; normal --&gt; shiny{"Shiny?"}
+    grey &amp; lined &amp; gold &amp; normal --&gt; shiny{"Shiny?"}
     shiny --&gt;|yes| stars["Add stars&lt;br/&gt;(grey if dead)"]
     shiny --&gt;|no| done(["Placed in the cell"])
     stars --&gt; done</code></pre>

@@ -5,7 +5,7 @@ from collections import deque
 from math import cos, radians, sin
 from typing import Tuple
 
-from PIL import Image, ImageChops, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 from .core.log import log
 
@@ -134,6 +134,25 @@ def gold_scale(im: Image.Image, dark: Color, middle: Color, light: Color) -> Ima
     gold = ImageOps.colorize(im.convert("L"), dark, light, mid=middle).convert("RGBA")
     gold.putalpha(im.getchannel("A"))
     return gold
+
+
+def outline(im: Image.Image, colour: Color, width: int, glow: int) -> Image.Image:
+    """The image with a glowing line of colour around its shape, width pixels thick and glow pixels of glow around it,
+    on a canvas grown to hold them."""
+    pad = width + 2 * glow
+    out = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    out.alpha_composite(im, (pad, pad))
+    shape = out.getchannel("A").point(lambda a: 255 if a > 60 else 0)
+    ring = ImageChops.subtract(shape.filter(ImageFilter.MaxFilter(2 * width + 1)), shape)
+    halo = ring.filter(ImageFilter.GaussianBlur(glow)).point(lambda a: min(255, a * 2)) if glow else ring
+    lighter = tuple(min(255, c + 90) for c in colour[:3])
+    result = Image.new("RGBA", out.size, tuple(colour[:3]) + (0,))
+    result.putalpha(halo)
+    line = Image.new("RGBA", out.size, lighter + (0,))
+    line.putalpha(ring)
+    result.alpha_composite(line)
+    result.alpha_composite(out)
+    return result
 
 
 def fit(im: Image.Image, max_w: int, max_h: int) -> Image.Image:

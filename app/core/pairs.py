@@ -8,6 +8,8 @@ Row = Tuple[str, ...]
 
 DEAD_MARK = "+"        # a nickname ending in "+" means the pair is dead
 TRIBUTE_MARK = "#"     # a nickname ending in "#" means the pair is tributed (tributes clause). With both: "Rocky#+"
+OVERDRIVE_MARK = "^"   # soul overdrive (its clause, or the childhood friend's): never tributed. Dead too: "Rocky^+"
+                       # it nullifies a tribute: "Rocky^#" can fight
 MISSED = "MISSED"      # nickname of a missed encounter (exact, in capitals)
 UNKNOWN = "?"          # Pokémon cell not known yet (same as leaving it empty)
 STARTER = "Starter"    # location of the starter: the first one of every game in location_encounters.json
@@ -20,7 +22,7 @@ def split_marks(nick: str) -> tuple[str, str]:
     """A nickname without the marks at its end, and the marks: 'Rocky#+' -> ('Rocky', '#+'). In any order, and with
     spaces in between."""
     base, marks = nick.rstrip(), ""
-    while base and base[-1] in (DEAD_MARK, TRIBUTE_MARK):
+    while base and base[-1] in (DEAD_MARK, TRIBUTE_MARK, OVERDRIVE_MARK):
         marks = base[-1] + marks
         base = base[:-1].rstrip()
     return base, marks
@@ -31,7 +33,13 @@ def is_dead(nick: str) -> bool:
 
 
 def is_tribute(nick: str) -> bool:
-    return TRIBUTE_MARK in split_marks(nick)[1]
+    """Tributed, so it can't fight: soul overdrive (^) nullifies the tribute, so 'Rocky^#' isn't."""
+    marks = split_marks(nick)[1]
+    return TRIBUTE_MARK in marks and OVERDRIVE_MARK not in marks
+
+
+def is_overdrive(nick: str) -> bool:
+    return OVERDRIVE_MARK in split_marks(nick)[1]
 
 
 def is_starter(row: Row) -> bool:
@@ -63,5 +71,5 @@ def split_region(key: str) -> tuple[str, str | None]:
 
 
 def clean_nick(nick: str) -> str:
-    """Nickname as shown: without the marks at the end ('Kaladink+' -> 'Kaladink', 'Rocky#+' -> 'Rocky')."""
+    """Nickname as shown: without the marks at the end ('Kaladink+' -> 'Kaladink', 'Rocky^+' -> 'Rocky')."""
     return split_marks(nick)[0]

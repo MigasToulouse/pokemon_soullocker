@@ -7,7 +7,8 @@ from PIL import Image, ImageDraw
 from app import imaging
 from app.core import static
 from app.downloads import pokemon
-from app.rendering import region_map, render_map, style
+from app.rendering import region_map, render_map, style, table
+from app.rendering.sparkles import add_sparkles
 
 ONYX = ("Onix", "Onyx", "Zubat", "Route 1")
 
@@ -40,6 +41,43 @@ def test_tributed_pairs_are_golden_but_dead_goes_first(draw):
     assert tributed.tobytes() != plain.tobytes()
     assert gone.tobytes() != plain.tobytes()
     assert draw([("Onix", "Onyx#+", "Zubat", "Route 1")]).tobytes() == gone.tobytes()
+
+
+def test_soul_overdrive_pairs_have_their_image_dead_goes_first_and_a_tribute_is_nullified(draw):
+    plain, overdrive = draw([ONYX]), draw([("Onix", "Onyx^", "Zubat", "Route 1")])
+    assert overdrive.tobytes() != plain.tobytes()
+    top = style.TITLE_H + style.HEADER_H
+    sprites = (0, top, style.COL_W[0] - 30, top + style.ROW_H)      # Pokémon 1 has a line around it
+    assert overdrive.crop(sprites).tobytes() != plain.crop(sprites).tobytes()
+    assert draw([("Onix", "Onyx^+", "Zubat", "Route 1")]).tobytes() == draw([("Onix", "Onyx+", "Zubat", "Route 1")]
+                                                                            ).tobytes()
+    assert draw([("Onix", "Onyx^#", "Zubat", "Route 1")]).tobytes() == overdrive.tobytes()
+
+
+def test_the_outline_of_soul_overdrive_can_be_turned_off(draw, monkeypatch):
+    monkeypatch.setattr(table, "OVERDRIVE_OUTLINE", 0)
+    plain, overdrive = draw([ONYX]), draw([("Onix", "Onyx^", "Zubat", "Route 1")])
+    top = style.TITLE_H + style.HEADER_H
+    sprites = (0, top, style.COL_W[0] - 30, top + style.ROW_H)      # the Pokémon are drawn as always
+    assert overdrive.crop(sprites).tobytes() == plain.crop(sprites).tobytes()
+
+
+def test_the_outline_goes_around_the_pokemon_and_not_its_shiny_stars(internet):
+    pokemon.prefetch_sprites(["Onix*"])
+    blue = style.OUTLINE_COLORS[0]
+    shiny = table.cell_image("Onix*", "Onyx^", line=blue)
+    sprite = imaging.fit(pokemon.get_sprite("Onix*"), style.SPRITE_BOX, style.SPRITE_BOX)
+    lined = imaging.outline(sprite, blue, style.OVERDRIVE_OUTLINE, style.OVERDRIVE_GLOW)
+    assert shiny.tobytes() == add_sparkles(lined, style.COL_W[0] - 20, style.ROW_H - 20).tobytes()
+
+
+def test_outline_is_a_line_of_its_colour_around_the_shape():
+    disc = Image.new("RGBA", (40, 40), (0, 0, 0, 0))
+    ImageDraw.Draw(disc).ellipse((0, 0, 39, 39), fill=(200, 40, 40, 255))
+    lined = imaging.outline(disc, (70, 150, 255), 3, 0)
+    assert lined.size == (46, 46) and lined.getpixel((23, 23)) == (200, 40, 40, 255)      # the shape, as it was
+    r, g, b, a = lined.getpixel((23, 1))                                                   # just above it
+    assert a == 255 and b > r and lined.getpixel((0, 0))[3] == 0
 
 
 def test_unknown_pokemon_can_be_left_empty(draw):

@@ -541,6 +541,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../functional/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules and clauses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../functional/lists.html" class="md-nav__link">
         
   
@@ -582,10 +610,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
             
   
   
@@ -603,8 +631,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1621,7 +1649,8 @@ pyproject.toml, uv.lock             the Python packages and their exact versions
 app/                                the program
     config.json                     settings
     static/                         files that come with the program
-        images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, medal of a tribute
+        images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, medal of a tribute,
+                                    soul overdrive
         maps/                       the region maps of encounters mode
         data/                       games.json, leaders_levels.json, location_encounters.json, region_maps.json
     core/ run/ downloads/           the code (see the modules diagram)
@@ -1646,7 +1675,8 @@ app/                                the program
     videos/                         empty: the players put the recordings of their gyms here; kept in the history
 
 shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by end_run only if you ask, and by clean_project
-    pokemon/                        &lt;pokemon&gt;.png + pokedex.json (name -&gt; number)
+    pokemon/                        &lt;pokemon&gt;.png + pokedex.json (name -&gt; number) + evolutions.json (species -&gt;
+                                    evolution chain, for the soul overdrive clause)
     shiny/                          &lt;pokemon&gt;_shiny.png
     cemetery/                       greyscale Pokémon, for dead pairs
     winners/                        &lt;pokemon&gt;_winner.png, golden Pokémon (tributes)

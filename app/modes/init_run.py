@@ -5,9 +5,10 @@ First it asks everything, without creating or downloading anything:
    of the romhack, if it's one. The folder of the run is named after the romhack or, without one, the base game
 2. generations
 3. clauses, one subsection each: the level cap (each leader's lowest or highest level), the tributes clause (after
-   every gym, 3 pairs of its team are tributed, out of the later ones: 2 chosen, 1 drawn, deaths taking their place)
-   and, only with it, the childhood friend clause (the starter is never tributed: it can't be chosen, and is a
-   joker in the draw; it can still die)
+   every gym, 3 pairs of its team are tributed, out of the later ones: 2 chosen, 1 drawn, deaths taking their place),
+   only with it the soul overdrive clause (a pair of the same Pokémon or evolution line is in soul overdrive, ^: never
+   tributed, as it can't be chosen and is a joker in the draw; it can still die) and, only with that one, the
+   childhood friend clause (the starter pair is in soul overdrive)
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
@@ -34,6 +35,7 @@ from ..downloads.medals import download_medals
 from ..downloads.pokemon import download_all_pokemon
 from ..downloads.trainers import download_trainers
 from ..run import lists, run_config
+from . import overdrive
 
 
 def section(number: int, title: str) -> None:
@@ -120,17 +122,27 @@ def ask_tributes() -> bool:
     subsection("Tributes clause")
     print("Optional. After every gym, 3 pairs of its team are tributed: they can't fight any later leader, and box\n"
           "draws them in gold. Each player chooses one and the third is drawn at random from the rest. Every death\n"
-          "takes the place of one: 1 death = 1 chosen by both players and the random one, 2 = only the random one,\n"
-          "3 = none.\n")
+          "takes the place of one: 1 death = 1 chosen by the player whose Pokémon didn't die and the random one,\n"
+          "2 = only the random one, 3 = none.\n")
     return ask_yes_no("Do you want to play with this clause? (yes / no, Enter = no): ", default=False)
 
 
-def ask_childhood_friend() -> bool:
+def ask_soul_overdrive() -> bool:
     """Only asked with the tributes clause, which it changes."""
+    subsection("Soul overdrive clause")
+    print("Optional, as it changes the tributes clause. A pair whose two Pokémon are the same or of the same\n"
+          "evolution line (a regional form is another line) goes into soul overdrive: ^ after its nickname.\n"
+          f"{overdrive.OVERDRIVE[0].upper()}{overdrive.OVERDRIVE[1:]} It can't be chosen, and it's a joker in the "
+          "random draw:\nif the draw falls on it, there's no random tribute that time. It can still die, like any "
+          "other pair,\nand its death counts as one. The ^ can also be added by hand, and only a player removes it.\n")
+    return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
+
+
+def ask_childhood_friend() -> bool:
+    """Only asked with the soul overdrive clause."""
     subsection("Childhood friend clause")
-    print("Optional, as it changes the tributes clause. The starter pair is never tributed: it can't be chosen,\n"
-          "and it's a joker in the random draw: if the draw falls on it, there's no random tribute that time.\n"
-          "It can still die, like any other pair, and its death counts as one.\n")
+    print("Optional. The starter pair goes into soul overdrive, whatever its Pokémon are.\n"
+          f"{overdrive.FRIEND[0].upper()}{overdrive.FRIEND[1:]}\n")
     return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
@@ -178,8 +190,11 @@ def run() -> None:
     upper_cap = ask_upper_cap()
     print()
     tributes = ask_tributes()
-    childhood_friend = False
+    soul_overdrive = childhood_friend = False
     if tributes:
+        print()
+        soul_overdrive = ask_soul_overdrive()
+    if soul_overdrive:
         print()
         childhood_friend = ask_childhood_friend()
 
@@ -227,10 +242,12 @@ def run() -> None:
         "romhack_name": romhack,            # None = the base game as it is
         "generations": generations,
         "players": players,
-        "rules": {"tributes": tributes, "childhood_friend": childhood_friend, "upper_cap": upper_cap},
+        "rules": {"tributes": tributes, "soul_overdrive": soul_overdrive, "childhood_friend": childhood_friend,
+                  "upper_cap": upper_cap},
         "progress": {"level_cap": None,     # set by box mode, and by gym_finish to the next leader's
                      "custom_cap": False,   # the level cap was typed by the user in box mode, until the next gym
-                     "started": None},      # the leader of the gym started by gym_start, until gym_finish
+                     "started": None,       # the leader of the gym started by gym_start, until gym_finish
+                     "overdrive": []},      # the nicknames that have had ^ (soul overdrive): never added again
         "leaders": [{"number": leader["number"], "name": leader["name"], "levels": leader_levels[leader["name"]],
                      **leader} for leader in leaders],
     })

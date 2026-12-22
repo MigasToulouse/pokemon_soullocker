@@ -3,12 +3,13 @@
 2. with the tributes clause, the tributed pairs: 3 of the team, out of every later gym, 2 chosen by the players
    (one each) and 1 drawn at random from the rest. Every death takes the place of one: 1 death = 1 chosen by the
    player whose Pokémon didn't die (by both if both did) and the random one, 2 = only the random one, 3 or more =
-   none. With the childhood friend clause, the starter can't be chosen, and if the draw falls on it, it's a joker:
+   none. A soul overdrive pair (^, see overdrive.py) can't be chosen, and if the draw falls on it, it's a joker:
    there's no random tribute
 3. renders how the gym ended -> images/gyms/gym<n>_<leader>_end.png (<name>_end.png for the Elite Four): the team
    with the dead and the tributed ones and, with the tributes clause, who tributed each one below
 4. marks them in pokemon_list.xlsx, the only file with these signals: + after the nickname of the dead ones, # after
    the tributed ones (box draws them in gold). Then the gym is finished and the level cap is the next leader's.
+Before all this, the soul overdrive of the pairs is checked, as in box and gym_start.
 Nothing changes before step 4, so if the image can't be made, gym_finish can be run again."""
 from __future__ import annotations
 
@@ -19,18 +20,27 @@ from typing import NamedTuple
 
 from ..core import paths
 from ..core.files import rel
-from ..core.pairs import DEAD_MARK, TRIBUTE_MARK, Row, clean_nick, is_dead, is_starter
+from ..core.pairs import DEAD_MARK, OVERDRIVE_MARK, TRIBUTE_MARK, Row, clean_nick, is_dead, is_overdrive, is_starter
 from ..core.prompts import numbered, pick
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Config
+from . import overdrive
 from .gym_start import label, nick_key
 
 TRIBUTES = 3        # tributed after every gym with the tributes clause, deaths included
 CHOSEN = 2          # of them, chosen by the players: one each
+FRIEND = "the childhood friend"     # why the draw was a joker (Tributes.joker)
+OVERDRIVE = "soul overdrive"
 
 
 # ---------- deaths ----------
+def in_overdrive(team: list[Row], rows: list[Row]) -> list[str]:
+    """The nicknames of the team in soul overdrive (^) in pokemon_list.xlsx, and not dead."""
+    marked = {clean_nick(row[1]).lower() for row in rows if is_overdrive(row[1]) and not is_dead(row[1])}
+    return [clean_nick(row[1]) for row in team if clean_nick(row[1]).lower() in marked]
+
+
 def dead_before(team: list[Row], rows: list[Row]) -> list[str]:
     """The nicknames of the team already marked dead in pokemon_list.xlsx (by hand), with no alive pair of that name."""
     alive = {clean_nick(row[1]).lower() for row in rows if not is_dead(row[1])}
@@ -146,25 +156,27 @@ class Tributes(NamedTuple):
     """What decide_tributes decided."""
     chosen: list[tuple[str, str]]       # (who chose it: a player or "both players", nickname)
     drawn: str | None                   # the pair the draw fell on, if there was a draw
-    joker: bool                         # the draw fell on the childhood friend: no random tribute
+    joker: str                          # the draw fell on a soul overdrive pair: why (FRIEND or OVERDRIVE), or ""
 
     def names(self) -> list[str]:
         """The nicknames tributed."""
         return [nick for _, nick in self.chosen] + ([self.drawn] if self.drawn and not self.joker else [])
 
 
-def decide_tributes(config: Config, team: list[Row], deaths: list[str]) -> Tributes:
-    """The tributes after the gym: the chosen ones and the drawn one, unless the draw was the joker."""
+def decide_tributes(config: Config, team: list[Row], deaths: list[str], overdriven: list[str]) -> Tributes:
+    """The tributes after the gym: the chosen ones and the drawn one, unless the draw was a joker: a pair of
+    overdriven (in soul overdrive)."""
     chosen_count, drawn = tribute_counts(len(deaths))
     alive = [clean_nick(row[1]) for row in team if clean_nick(row[1]) not in deaths]
-    starter = None
+    jokers = [nick for nick in alive if nick in overdriven]
+    friend = None
     if config["rules"].get("childhood_friend"):
-        starter = next((clean_nick(row[1]) for row in team if is_starter(row) and clean_nick(row[1]) in alive), None)
+        friend = next((clean_nick(row[1]) for row in team if is_starter(row) and clean_nick(row[1]) in jokers), None)
     print(f"\nTributes: {len(deaths)} death{'s' * (len(deaths) != 1)}, so {chosen_count or 'none'} chosen and "
           f"{'one' if drawn else 'none'} drawn at random. They can't fight any later leader.")
-    if starter:
-        print(f"{starter} is the starter (childhood friend clause): it can't be chosen, and if it's drawn, it's a "
-              "joker and there's no random tribute.")
+    if jokers:
+        print(f"In soul overdrive ({OVERDRIVE_MARK}): {', '.join(jokers)}. They can't be chosen, and if the draw falls "
+              "on one, it's a joker and there's no random tribute.")
     print()
     players = [player["name"] for player in config["players"]]
     died = None
@@ -172,21 +184,25 @@ def decide_tributes(config: Config, team: list[Row], deaths: list[str]) -> Tribu
         died = ask_whose(players)
         print()
     who = choosers(chosen_count, players, died)
-    chosen = list(zip(who, ask_tributes([nick for nick in alive if nick != starter], who)))
+    chosen = list(zip(who, ask_tributes([nick for nick in alive if nick not in jokers], who)))
     pool = [nick for nick in alive if nick not in [nick for _, nick in chosen]]
     nick = None
     if drawn and pool:
         nick = draw(pool)
         reveal(pool, nick)
         print()
-        if nick == starter:
-            print(f"  *** Lucky! The draw fell on {nick}, your childhood friend. No random tribute! ***")
+        if nick == friend:
+            print(f"  *** Lucky! The draw fell on {nick}, your childhood friend. {overdrive.FRIEND} "
+                  "No random tribute! ***")
+        elif nick in jokers:
+            print(f"  *** Soul overdrive! The draw fell on {nick}. {overdrive.OVERDRIVE} No random tribute! ***")
         else:
             print(f"  *** {nick} is the random tribute! ***")
         print("=" * LINE)
     elif drawn:
         print("No pair left to draw.")
-    return Tributes(chosen, nick, nick is not None and nick == starter)
+    joker = (FRIEND if nick == friend else OVERDRIVE) if nick is not None and nick in jokers else ""
+    return Tributes(chosen, nick, joker)
 
 
 def tribute_notes(tributes: Tributes) -> list[str]:
@@ -194,19 +210,21 @@ def tribute_notes(tributes: Tributes) -> list[str]:
     Only the heading "No tributes!" if there were none."""
     notes = [f"{who[:1].upper()}{who[1:]}: {nick}" for who, nick in tributes.chosen]
     if tributes.joker:
-        notes.append(f"Random: {tributes.drawn}, the childhood friend. No tribute!")
+        notes.append(f"Random: {tributes.drawn}, {tributes.joker}. No tribute!")
     elif tributes.drawn:
         notes.append(f"Random: {tributes.drawn}")
     return ["Tributes", *notes] if tributes.names() else ["No tributes!"]
 
 
 # ---------- the image ----------
-def final_rows(team: list[Row], deaths: list[str], tributed: list[str]) -> list[Row]:
-    """The team as the gym ended: # after the nicknames of the tributed pairs, + after the dead ones."""
+def final_rows(team: list[Row], deaths: list[str], tributed: list[str], overdriven: list[str]) -> list[Row]:
+    """The team as the gym ended: ^ after the nicknames of the pairs in soul overdrive, # after the tributed ones and
+    + after the dead ones."""
     rows = []
     for p1, nick, p2, loc, *_ in team:
         nick = clean_nick(nick)
-        rows.append((p1, nick + TRIBUTE_MARK * (nick in tributed) + DEAD_MARK * (nick in deaths), p2, loc))
+        marks = OVERDRIVE_MARK * (nick in overdriven) + TRIBUTE_MARK * (nick in tributed) + DEAD_MARK * (nick in deaths)
+        rows.append((p1, nick + marks, p2, loc))
     return rows
 
 
@@ -224,6 +242,7 @@ def next_cap(config: Config) -> None:
 # ---------- gym_finish ----------
 def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
+    overdrive.check(config)
     rows = lists.load_rows(quiet=True)
     order = run_config.leader_order(config)
     teams = lists.load_teams()
@@ -242,16 +261,17 @@ def run() -> None:
     print(f"\nGym: {label(leader)}. Team: {', '.join(nicknames)}\n")
 
     already = dead_before(team, rows)
+    overdriven = in_overdrive(team, rows)
     new_deaths = ask_deaths(nicknames, already)
     deaths = [nick for nick in nicknames if nick in already or nick in new_deaths]
     marks = {nick: DEAD_MARK for nick in new_deaths}
     notes = []
     if config["rules"].get("tributes"):                     # the tributes clause
-        tributes = decide_tributes(config, team, deaths)
+        tributes = decide_tributes(config, team, deaths, overdriven)
         marks.update({nick: TRIBUTE_MARK for nick in tributes.names()})
         notes = tribute_notes(tributes)
     tributed = [nick for nick, mark in marks.items() if mark == TRIBUTE_MARK]
-    render(final_rows(team, deaths, tributed), paths.gym_image(*leader, paths.END), leader,
+    render(final_rows(team, deaths, tributed, overdriven), paths.gym_image(*leader, paths.END), leader,
            level_cap=run_config.level_cap(config), notes=notes, won=True)
     print()
     if marks:

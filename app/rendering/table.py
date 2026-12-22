@@ -7,13 +7,21 @@ from PIL import Image, ImageDraw
 
 from ..core import paths
 from ..core.files import retry_if_locked
-from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_tribute, is_unknown
-from ..core.settings import CENTER_IMG, MISSED_IMG, POKEBALL_IMG, TOMBSTONE_IMG, UNOWN_IMG, WINNER_IMG
+from ..core.pairs import MISSED, Row, clean_nick, is_dead, is_overdrive, is_tribute, is_unknown
+from ..core.settings import (
+    CENTER_IMG,
+    MISSED_IMG,
+    OVERDRIVE_IMG,
+    POKEBALL_IMG,
+    TOMBSTONE_IMG,
+    UNOWN_IMG,
+    WINNER_IMG,
+)
 from ..core.static import static_image
 from ..downloads.leaders import get_leader_image
 from ..downloads.medals import get_medal
 from ..downloads.pokemon import get_dead_sprite, get_sprite, get_winner_sprite, prefetch_sprites
-from ..imaging import fit, fit_sprite, greyscale
+from ..imaging import Color, fit, fit_sprite, greyscale, outline
 from ..run import run_config
 from ..run.run_config import Leader
 from .background import grass_background
@@ -30,6 +38,12 @@ from .style import (
     NICK_SIZE,
     NOTE_H,
     NOTE_SIZE,
+    OUTLINE_COLORS,
+    OVERDRIVE_GLOW,
+    OVERDRIVE_H,
+    OVERDRIVE_OUTLINE,
+    OVERDRIVE_VIOLET,
+    OVERDRIVE_W,
     ROW_H,
     ROWS_PER_BLOCK,
     SPRITE_BOX,
@@ -58,8 +72,9 @@ def load_static(filename: str) -> Image.Image | None:
     return Image.open(path).convert("RGBA") if path else None
 
 
-def cell_image(name: str, nick: str, winner: bool = False) -> Image.Image | None:
-    """Image of a Pokémon cell, fitted to SPRITE_BOX (None if there isn't one). Shinies get stars around them."""
+def cell_image(name: str, nick: str, winner: bool = False, line: Color | None = None) -> Image.Image | None:
+    """Image of a Pokémon cell, fitted to SPRITE_BOX (None if there isn't one). Shinies get stars around them.
+    line = the colour of the outline around the Pokémon (soul overdrive), drawn before the stars, which have none."""
     if nick == MISSED:
         im = load_static(MISSED_IMG)
     elif is_unknown(name):
@@ -69,6 +84,8 @@ def cell_image(name: str, nick: str, winner: bool = False) -> Image.Image | None
     if im is None:
         return None
     im = fit(im, SPRITE_BOX, SPRITE_BOX)
+    if line and OVERDRIVE_OUTLINE > 0:
+        im = outline(im, line, OVERDRIVE_OUTLINE, OVERDRIVE_GLOW)
     if nick != MISSED and name.endswith("*"):
         im = add_sparkles(im, COL_W[0] - 20, ROW_H - 20)
         if is_dead(nick):
@@ -91,7 +108,9 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
     draw_unknown=False leaves the unknown Pokémon cells empty instead of drawing Unown "?".
-    A nickname with the tribute mark (#) is drawn in gold, unless it's dead too.
+    A nickname with the tribute mark (#) is drawn in gold, unless it's dead too. One with the soul overdrive mark (^)
+    has its image above the nickname and a line around its Pokémon (OVERDRIVE_OUTLINE), unless it's dead: soul
+    overdrive nullifies the tribute, so it wins over #.
     A strip across the top, above every block, has the name of the game and, if there's one, the level_cap.
     notes = lines in a band at the bottom, one each, the first one an underlined heading (gym_finish: the tributes).
     won = the gym was won (gym_finish): the banner says "Victory!" instead of "Get Ready!"."""
@@ -152,6 +171,11 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     trophy = load_static(WINNER_IMG) if won else None
     if trophy:
         trophy = fit(trophy, COL_W[1] - 2 * TEXT_MARGIN, WINNER_H)
+    max_h = ROW_H - 2 * TEXT_MARGIN - 16            # of the nickname, and what's above it
+    overdriven = {row[1] for row in rows if row[1] != MISSED and is_overdrive(row[1]) and not is_dead(row[1])}
+    spark = load_static(OVERDRIVE_IMG) if overdriven else None
+    if spark:
+        spark = fit(spark, OVERDRIVE_W, OVERDRIVE_H)
     prefetch_sprites(name for row in rows if row[1] != MISSED for name in (row[0], row[2]) if not is_unknown(name))
     cache = {}
 
@@ -176,27 +200,28 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
         for i, (p1, nick, p2, loc) in enumerate(block):
             cy = oy + HEADER_H + i * ROW_H + ROW_H / 2
             missed = nick == MISSED
-            dead, winner = is_dead(nick), nick in won
+            dead, winner, overdrive = is_dead(nick), nick in won, nick in overdriven
             for col, name in ((0, p1), (2, p2)):
                 if not draw_unknown and not missed and is_unknown(name):
                     continue
-                key = (name, missed, dead, winner)
+                line = OUTLINE_COLORS[col // 2] if overdrive else None      # col 0: Pokémon 1, col 2: Pokémon 2
+                key = (name, missed, dead, winner, line)
                 if key not in cache:
-                    cache[key] = cell_image(name, nick, winner)
+                    cache[key] = cell_image(name, nick, winner, line)
                 sp = cache[key]
                 if sp is None:
                     draw_placeholder(d, cxs[col], cy, MISSED if missed else name or "?")
                 else:
                     img.alpha_composite(sp, (int(cxs[col] - sp.width / 2), int(cy - sp.height / 2)))
-            max_h = ROW_H - 2 * TEXT_MARGIN - 16
             nick_cy, nick_h = cy, max_h
-            above = tombstone if dead else trophy if winner else None
+            above = tombstone if dead else trophy if winner else spark if overdrive else None
             if above:                           # the nickname goes below it
                 top = cy - max_h / 2
                 img.alpha_composite(above, (int(cxs[1] - above.width / 2), int(top)))
                 nick_h = max_h - above.height - 10
                 nick_cy = top + max_h - nick_h / 2
-            nick_color = MISSED_GREY if missed else BLOOD_RED if dead else WINNER_GOLD if winner else DARK_GREEN
+            nick_color = (MISSED_GREY if missed else BLOOD_RED if dead else WINNER_GOLD if winner
+                          else OVERDRIVE_VIOLET if overdrive else DARK_GREEN)
             draw_fitted_text(d, cxs[1], nick_cy, clean_nick(nick), NICK_SIZE, COL_W[1] - 2 * TEXT_MARGIN, nick_h,
                              nick_color, bold=True)
             draw_fitted_text(d, cxs[3], cy, loc, LOC_SIZE, COL_W[3] - 2 * TEXT_MARGIN, max_h,

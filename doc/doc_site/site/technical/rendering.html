@@ -541,6 +541,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../functional/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules and clauses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../functional/lists.html" class="md-nav__link">
         
   
@@ -582,10 +610,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
         
           
-          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
             
   
   
@@ -603,8 +631,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1704,9 +1732,9 @@
 <h1 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h1>
 <p>Box, gym_start, gym_finish and encounters all call <code>rendering.render()</code> for their table. Only what they give it changes.</p>
 <pre class="mermaid"><code>flowchart TD
-    box["box&lt;br/&gt;rows (# = tributed, in gold),&lt;br/&gt;level cap"]
+    box["box&lt;br/&gt;rows (# = tributed, in gold;&lt;br/&gt;^ = soul overdrive), level cap"]
     gym["gym_start&lt;br/&gt;team, level cap, leader"]
-    finish["gym_finish&lt;br/&gt;team with + and #, level cap,&lt;br/&gt;leader, notes (tributes)"]
+    finish["gym_finish&lt;br/&gt;team with ^, + and #, level cap,&lt;br/&gt;leader, notes (tributes)"]
     enc["encounters&lt;br/&gt;rows left, unknown ones blank"]
 
     box &amp; gym &amp; finish &amp; enc --&gt; render["rendering/table.py&lt;br/&gt;render()"]

@@ -16,10 +16,10 @@ It's split into sections:
 | `lists` | The column headers of `pokemon_list.xlsx` and `gym_list.xlsx`. |
 | `outputs` | Names of the output images. |
 | `dependencies` | Python packages, as `required`, `optional` and `docs` (the website of the documentation) lists. Each entry maps the package to the module it provides, to check if it's there. Their versions are in `pyproject.toml` (see [Packages](../setup/packages.md)). |
-| `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, the medal of a tribute): their file names in `app/static/images`. They come with the program and are never downloaded. |
+| `static_images` | Images that don't depend on the game (Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, the medal of a tribute, the soul overdrive spheres): their file names in `app/static/images`. They come with the program and are never downloaded. |
 | `urls` | Download sources: PokeAPI, the PokeAPI sprite repository, Serebii trainer renders (`render_names` holds the names it writes differently), Pokémon Showdown trainer sprites, and the User-Agent sent with every request. |
 | `downloads` | Download settings, e.g. how many sprites are downloaded in parallel. |
 | `generations` | The total number of Pokémon when a run includes generations 1..N, e.g. `"3": 386`. |
-| `style` | Sizes and colours of the generated images. |
+| `style` | Sizes and colours of the generated images. For a pair in soul overdrive: `overdrive_w` and `overdrive_h` (the most its image above the nickname takes), `overdrive_outline` (the thickness of the line around its Pokémon, `0` = no line) and `overdrive_glow` (the glow around it), and in `colors`, `overdrive_violet` (its nickname) and `overdrive_outline` (the line around Pokémon 1 and Pokémon 2). |
 | `limits` | The maximum team size (6), the range of the level cap (1 to 100), the size of the log and the length of a name that becomes a folder (50 characters: the romhack, the run and the history). |
 | `location_fixes` | Corrections for misspelled places in the Nuzlocke Tracker data, used when `location_encounters.json` is made again. |

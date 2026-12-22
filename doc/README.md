@@ -26,6 +26,7 @@ What the program does, seen from outside. No programming knowledge needed.
 | Document | Contents |
 |---|---|
 | [Overview](sw_description/functional/overview.md) | What a Soullocke is, the terms used, the modes and the life of a run. |
+| [Rules and clauses](sw_description/functional/rules.md) | The basic rules of a Nuzlocke and a Soul Link, and the optional clauses of this program: tributes, soul overdrive and childhood friend. |
 | [The Excel lists](sw_description/functional/lists.md) | The pairs list, the teams list and the marks you can write in them. |
 | [init_run](sw_description/functional/init_run.md) | Setting up a run. |
 | [Box](sw_description/functional/box.md) | The image with every pair, and the level cap. |
@@ -81,7 +82,7 @@ How the program is built.
 | About | Diagrams |
 |---|---|
 | Setup | [How the program gets ready](sw_description/setup/overview.md#how-it-works) |
-| What it does | [Life of a run](sw_description/functional/overview.md#life-of-a-run), [init_run](sw_description/functional/init_run.md#flow), [gym_start](sw_description/functional/gym.md#gym_start), [gym_finish](sw_description/functional/gym.md#gym_finish), [how a pair is drawn](sw_description/functional/images.md#how-a-pair-is-drawn) |
+| What it does | [Life of a run](sw_description/functional/overview.md#life-of-a-run), [the clauses](sw_description/functional/rules.md#the-clauses), [how a pair ends a gym](sw_description/functional/rules.md#how-a-pair-of-the-team-ends-a-gym), [init_run](sw_description/functional/init_run.md#flow), [gym_start](sw_description/functional/gym.md#gym_start), [gym_finish](sw_description/functional/gym.md#gym_finish), [how a pair is drawn](sw_description/functional/images.md#how-a-pair-is-drawn) |
 | How it's built | [System context](sw_description/technical/system-context.md), [modules](sw_description/technical/modules.md), [data flow](sw_description/technical/data-flow.md), [rendering](sw_description/technical/rendering.md) |
 
 They're written in [Mermaid](https://mermaid.js.org), which GitHub draws by itself. In an editor you may need a Mermaid extension.

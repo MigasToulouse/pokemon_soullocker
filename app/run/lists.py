@@ -19,7 +19,17 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from ..core import paths
 from ..core.files import rel, retry_if_locked
-from ..core.pairs import DEAD_MARK, MISSED, TRIBUTE_MARK, UNKNOWN, Row, clean_nick, is_dead, is_tribute
+from ..core.pairs import (
+    DEAD_MARK,
+    MISSED,
+    OVERDRIVE_MARK,
+    TRIBUTE_MARK,
+    UNKNOWN,
+    Row,
+    clean_nick,
+    is_dead,
+    is_tribute,
+)
 from ..core.settings import GYM_LIST_HEADERS, GYM_SIZE, POKEMON_LIST_HEADERS
 from . import run_config
 from .run_config import Config, Leader
@@ -35,6 +45,8 @@ HINTS = [                    # written to the right of the columns of a new list
     f"Kaladink{DEAD_MARK} = dead pair ({DEAD_MARK} after the nickname)",
     f"Kaladink{TRIBUTE_MARK} = tributed pair ({TRIBUTE_MARK} after the nickname, by gym_finish), "
     f"Kaladink{TRIBUTE_MARK}{DEAD_MARK} if it dies later",
+    f"Kaladink{OVERDRIVE_MARK} = soul overdrive pair, never tributed ({OVERDRIVE_MARK} after the nickname, by the "
+    f"program or by hand; only removed by hand), Kaladink{OVERDRIVE_MARK}{DEAD_MARK} if it dies",
     f"{MISSED} as the nickname, in capitals = missed encounter",
     f"{UNKNOWN} or an empty Pokémon cell = Pokémon not known yet",
     "No nickname = the row is only drawn in encounters mode",
@@ -175,8 +187,9 @@ def save_team(leader: str, team: list[Row]) -> None:
 
 
 def mark(marks: dict[str, str]) -> None:
-    """Adds marks to the end of nicknames in pokemon_list.xlsx: {nickname: DEAD_MARK or TRIBUTE_MARK}. Each goes to
-    the first row of that nickname that's neither dead nor tributed, the one that can fight."""
+    """Adds marks to the end of nicknames in pokemon_list.xlsx: {nickname: DEAD_MARK, TRIBUTE_MARK or
+    OVERDRIVE_MARK}. Each goes to the first row of that nickname that's neither dead nor tributed, the one that can
+    fight."""
     wb = _open(paths.POKEMON_LIST)
     ws = wb.worksheets[0]
     left = {nick.lower(): added for nick, added in marks.items()}
@@ -187,7 +200,7 @@ def mark(marks: dict[str, str]) -> None:
         if key in left and not is_dead(text) and not is_tribute(text):
             _text(ws, row, column, text + left.pop(key))
     retry_if_locked(lambda: wb.save(paths.POKEMON_LIST), paths.POKEMON_LIST)
-    for added, what in ((DEAD_MARK, "dead"), (TRIBUTE_MARK, "tributed")):
+    for added, what in ((DEAD_MARK, "dead"), (TRIBUTE_MARK, "tributed"), (OVERDRIVE_MARK, "soul overdrive")):
         nicks = [nick for nick, mark_added in marks.items() if mark_added == added]
         if nicks:
             print(f"Marked as {what} ({added}) in {rel(paths.POKEMON_LIST)}:", ", ".join(nicks))

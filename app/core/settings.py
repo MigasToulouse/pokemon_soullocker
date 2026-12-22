@@ -54,6 +54,7 @@ VENV = _path("venv")                                 # the project's own Python 
 # ---------- files ----------
 _files = CONFIG["files"]
 POKEDEX = os.path.join(POKEMON_SPRITES, _files["pokedex"])
+EVOLUTIONS = os.path.join(POKEMON_SPRITES, _files["evolutions"])   # {species: evolution chain}
 GAMES_FILE = os.path.join(STATIC_DATA_DIR, _files["games"])
 LEADERS_LEVELS = os.path.join(STATIC_DATA_DIR, _files["leaders_levels"])
 LOCATION_ENCOUNTERS = os.path.join(STATIC_DATA_DIR, _files["location_encounters"])
@@ -88,6 +89,7 @@ TOMBSTONE_IMG = STATIC_IMAGES["tombstone"]   # drawn above the nickname when the
 UNOWN_IMG = STATIC_IMAGES["unown"]           # Unown "?": Pokémon not known yet
 WINNER_IMG = STATIC_IMAGES["winner"]         # drawn above the nickname of a pair that has won a gym
 MISSED_IMG = STATIC_IMAGES["missed"]         # both Pokémon cells of a missed encounter
+OVERDRIVE_IMG = STATIC_IMAGES["soul_overdrive"]   # drawn above the nickname of a soul overdrive pair
 
 # ---------- download sources ----------
 _urls = CONFIG["urls"]

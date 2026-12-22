@@ -25,7 +25,8 @@ In the rows with a location, both Pokémon cells have a **drop-down list** with 
 | `Meowth-g`, `Diglett-a` | Pokémon | Regional form: `-a` Alola, `-g` Galar, `-h` Hisui, `-p` Paldea, in capitals or not. It goes before the other marks: `Meowth-g-f*`. The drop-down list only has the species, so type it. PokeAPI's own name (`Diglett-Alola`) works too. |
 | `?`, or nothing | Pokémon | Not caught yet |
 | `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
-| `Kaladink#` | Nickname | The pair is tributed ([tributes clause](init_run.md#the-optional-clauses)): it can't fight any more leaders, and box draws it in gold. gym_finish writes it. If it dies later, `Kaladink#+`. The `#` isn't shown. |
+| `Kaladink#` | Nickname | The pair is tributed ([tributes clause](rules.md#the-tributes-clause)): it can't fight any more leaders. gym_finish writes it. If it dies later, `Kaladink#+`. The `#` isn't shown. |
+| `Kaladink^` | Nickname | The pair is in soul overdrive ([soul overdrive clause](rules.md#the-soul-overdrive-clause)): never tributed, so `Kaladink^#` can fight. The program writes it, and you can too; only you remove it. If it dies, `Kaladink^+`. The `^` isn't shown. |
 | `MISSED` | Nickname, exactly like this, in capitals | Missed encounter |
 | nothing | Nickname | The row only appears in encounters mode |
 

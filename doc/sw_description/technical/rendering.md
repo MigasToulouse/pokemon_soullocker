@@ -4,9 +4,9 @@ Box, gym_start, gym_finish and encounters all call `rendering.render()` for thei
 
 ```mermaid
 flowchart TD
-    box["box<br/>rows (# = tributed, in gold),<br/>level cap"]
+    box["box<br/>rows (# = tributed, in gold;<br/>^ = soul overdrive), level cap"]
     gym["gym_start<br/>team, level cap, leader"]
-    finish["gym_finish<br/>team with + and #, level cap,<br/>leader, notes (tributes)"]
+    finish["gym_finish<br/>team with ^, + and #, level cap,<br/>leader, notes (tributes)"]
     enc["encounters<br/>rows left, unknown ones blank"]
 
     box & gym & finish & enc --> render["rendering/table.py<br/>render()"]

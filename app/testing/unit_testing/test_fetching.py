@@ -254,3 +254,34 @@ def test_the_full_name_of_a_form_still_works(internet, sprites_folder):
     """Diglett-Alola, as PokeAPI writes it, isn't a regional mark: it's looked up as it is."""
     internet.answers["/pokemon/diglett-alola"] = b'{"id": 10105}'
     assert pokemon.pokemon_id("Diglett-Alola") == 10105
+
+
+# ---------- evolution lines (soul overdrive clause) ----------
+def chain(number):
+    return json.dumps({"evolution_chain": {"url": f"https://pokeapi.co/api/v2/evolution-chain/{number}/"}}).encode()
+
+
+def test_same_line_compares_the_evolution_chains_once(internet):
+    internet.answers.update({"species/mudkip": chain(3), "species/marshtomp": chain(3), "species/onix": chain(41)})
+    assert pokemon.same_line("Mudkip*", "Marshtomp-f") is True and pokemon.same_line("Onix", "Mudkip") is False
+    asked = len(internet)
+    assert pokemon.same_line("Marshtomp", "Onix") is False and len(internet) == asked       # kept in evolutions.json
+    with open(settings.EVOLUTIONS, encoding="utf-8") as f:
+        assert json.load(f) == {"mudkip": 3, "marshtomp": 3, "onix": 41}
+
+
+def test_same_species_and_regional_forms_need_no_internet(internet):
+    assert pokemon.same_line("Pidgey", "pidgey*") is True and pokemon.same_line("Meowth-g", "Meowth") is False
+    assert pokemon.same_line("Meowth-g", "Meowth-G-f") is True and not internet
+
+
+def test_a_form_is_looked_up_by_its_species(internet):
+    internet.answers.update({"species/rotom-wash": OSError("not a species"), "species/rotom": chain(200),
+                             "pokemon/rotom-wash": b'{"species": {"name": "rotom"}}'})
+    assert pokemon.same_line("Rotom-wash", "Rotom") is True       # same line: the form is the species'
+
+
+def test_same_line_without_internet_is_unknown(internet):
+    internet.answers["pokemon-species/"] = OSError("no internet")
+    internet.answers["pokemon/"] = OSError("no internet")
+    assert pokemon.same_line("Mudkip", "Marshtomp") is None

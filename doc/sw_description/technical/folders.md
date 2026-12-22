@@ -9,7 +9,8 @@ pyproject.toml, uv.lock             the Python packages and their exact versions
 app/                                the program
     config.json                     settings
     static/                         files that come with the program
-        images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, medal of a tribute
+        images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, medal of a tribute,
+                                    soul overdrive
         maps/                       the region maps of encounters mode
         data/                       games.json, leaders_levels.json, location_encounters.json, region_maps.json
     core/ run/ downloads/           the code (see the modules diagram)
@@ -34,7 +35,8 @@ app/                                the program
     videos/                         empty: the players put the recordings of their gyms here; kept in the history
 
 shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by end_run only if you ask, and by clean_project
-    pokemon/                        <pokemon>.png + pokedex.json (name -> number)
+    pokemon/                        <pokemon>.png + pokedex.json (name -> number) + evolutions.json (species ->
+                                    evolution chain, for the soul overdrive clause)
     shiny/                          <pokemon>_shiny.png
     cemetery/                       greyscale Pokémon, for dead pairs
     winners/                        <pokemon>_winner.png, golden Pokémon (tributes)

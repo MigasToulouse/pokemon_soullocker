@@ -8,6 +8,7 @@ from app.core.naming import SPECIAL_NAMES, game_key, leader_slugs, ordinal, poke
 from app.core.pairs import (
     clean_nick,
     is_dead,
+    is_overdrive,
     is_starter,
     is_tribute,
     is_unknown,
@@ -69,7 +70,8 @@ def test_dead_pairs():
 
 @pytest.mark.parametrize("nick, split", [
     ("Rocky", ("Rocky", "")), ("Rocky+", ("Rocky", "+")), ("Rocky#", ("Rocky", "#")), ("Rocky#+", ("Rocky", "#+")),
-    ("Rocky + # ", ("Rocky", "+#")), ("#", ("", "#")), ("Ro#cky", ("Ro#cky", "")),
+    ("Rocky + # ", ("Rocky", "+#")), ("#", ("", "#")), ("Ro#cky", ("Ro#cky", "")), ("Rocky^+", ("Rocky", "^+")),
+    ("Rocky+ ^", ("Rocky", "+^")),
 ])
 def test_split_marks_takes_both_marks_off_in_any_order(nick, split):
     assert split_marks(nick) == split
@@ -78,6 +80,12 @@ def test_split_marks_takes_both_marks_off_in_any_order(nick, split):
 def test_is_tribute():
     assert is_tribute("Rocky#") and is_tribute("Rocky#+") and is_tribute("Rocky+#") and not is_tribute("Rocky+")
     assert not is_dead("Rocky#") and is_dead("Rocky#+") and clean_nick("Rocky#+") == "Rocky"
+
+
+def test_is_overdrive():
+    assert is_overdrive("Rocky^") and is_overdrive("Rocky^+") and not is_overdrive("Ro^cky") and not is_dead("Rocky^")
+    assert is_tribute("Rocky#") and not is_tribute("Rocky^#") and not is_tribute("Rocky#^+")    # nullified
+    assert clean_nick("Rocky^+") == "Rocky"
 
 
 def test_unknown_pokemon():

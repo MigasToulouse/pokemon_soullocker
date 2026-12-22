@@ -2,7 +2,8 @@
 renders it with the leader -> images/gyms/gym<n>_<leader>_start.png (<name>_start.png for the Elite Four, e.g.
 elite_four_start.png).
 No tributes here: gym_finish decides them after the fight. The gym is started (progress.started in run_config.json)
-until gym_finish, and only one is started at a time."""
+until gym_finish, and only one is started at a time. Before anything, the soul overdrive of the pairs is checked
+(overdrive.py), so the image shows it."""
 from __future__ import annotations
 
 import sys
@@ -16,6 +17,7 @@ from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Leader
+from . import overdrive
 
 ELITE_FOUR_KEYS = ("e", "e4", "elite", "elite4")      # besides its name and its first letter
 
@@ -151,6 +153,7 @@ def ask_team(rows: list[Row]) -> list[Row]:
 # ---------- gym_start ----------
 def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
+    overdrive.check(config)
     rows = lists.load_rows()
     order = run_config.leader_order(config)
     teams = lists.load_teams()

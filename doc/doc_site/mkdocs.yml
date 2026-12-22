@@ -72,6 +72,7 @@ nav:
   - Player guide: player_guide.md
   - How it works:
       - functional/overview.md
+      - functional/rules.md
       - functional/lists.md
       - Modes:
           - functional/init_run.md
