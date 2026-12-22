@@ -2,10 +2,24 @@
 
 - Elite four team full description by reading images
 - Run statistics
+  - Top 3 most powerful Pokémon, by their base stat total (BST)
+  - Most used Pokémon
+  - Number of dead Pokémon
+  - Number of tributed Pokémon (with the tributes clause)
+  - Number of missed Pokémon
+  - Number of captured Pokémon
+  - Number of missed encounters (maybe on the encounters map)
+  - Most used Pokémon types
+  - Type coverage of the Elite Four team (attacks and types)
+  - Worst gym (most deaths)
+  - Average Pokémon per gym
 - Pyright and GitHub Actions, from the [plan](#plan)
 - Improve efficiency
+  - Make static images (backgrounds, headers, banners...) once and reuse them, so the modes do less work when they output images
 - Start front-end
 - Best moments, based on videos.
+- Consider making the gym images always show 6 rows, even when the team has fewer Pokémon
+- Defeat: the feature for a lost gym, and its image (the counterpart of gym_finish's Victory!)
 - Make `doc/examples/summary.png` again from a whole run of X: its gym images still have the old banner, without Get Ready!, the Poké Ball over the medal or the end images of gym_finish
 
 ## Maps of encounters mode
