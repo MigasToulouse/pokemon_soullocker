@@ -139,7 +139,7 @@ def draw_plate(img: Image.Image, cx: float, cy: float, w: float, h: float) -> No
 
 
 def as_shiny(name: str) -> str:
-    """The Pokémon of a shiny kept apart (*~), always drawn shiny: 'Eevee' -> 'Eevee*'.
+    """The Pokémon of a shiny kept apart (~), always drawn shiny: 'Eevee' -> 'Eevee*'.
     An empty cell stays empty."""
     return name if is_unknown(name) or name.endswith("*") else name + "*"
 

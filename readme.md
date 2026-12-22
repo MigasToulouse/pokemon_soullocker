@@ -113,7 +113,7 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | a pair is in soul overdrive, with its clause | `^` after its nickname: `Rocky^`, or `Rocky^+` if it dies. The program writes it for you, and you can add it yourself too. Only you remove it |
 | you missed the encounter | `MISSED` as the nickname, in capitals |
 | it's a static encounter (a Pokémon you meet in a fixed place, like Snorlax), in a row you add | <code>&#124;</code> after its nickname: <code>Zzz&#124;</code>, or <code>Zzz&#124;^</code> in soul overdrive. It isn't an encounter left, and the box draws it after the others |
-| you found a shiny to replace any living pair later, in a row you add | `*~` after its nickname: `Gleam*~`, with one Pokémon or both. Its Pokémon are always drawn shiny, its nickname in rainbow letters, and it goes last in the box. It can't go to a gym, isn't an encounter left and doesn't go into soul overdrive. When you decide which pair it replaces, remove the `*~` |
+| you found a shiny to replace any living pair later, in a row you add | `~` after its nickname: `Gleam~`, with one Pokémon or both. Its Pokémon are always drawn shiny, its nickname in rainbow letters, and it goes last in the box. It can't go to a gym, isn't an encounter left and doesn't go into soul overdrive. When you decide which pair it replaces, remove the `~` |
 | you haven't caught it yet | nothing, or `?` |
 
 Every pair needs a nickname to appear in the box and to go to a gym. Write plain text: a formula (anything starting with `=`) isn't calculated, and its text is drawn as it is.

@@ -18,7 +18,7 @@ If several apply, the first one in the table wins.
 | Dead | Greyscale | Dark red, under a tombstone |
 | Soul overdrive, `^` after the nickname ([soul overdrive clause](rules.md#the-soul-overdrive-clause)); with `#` too, as it nullifies the tribute | In colour, with a glowing line around each: blue for Pokémon 1, magenta for Pokémon 2 | Violet, under the soul overdrive image (two linked spheres) |
 | Tributed, `#` after the nickname ([tributes clause](rules.md#the-tributes-clause)) | Golden | Golden, under a medal |
-| Shiny kept apart, `*~` after the nickname (box only, always last) | Shiny, with stars, even without `*`. An empty cell is blank | In rainbow letters |
+| Shiny kept apart, `~` after the nickname (box only, always last) | Shiny, with stars, even without `*`. An empty cell is blank | In rainbow letters |
 | Static encounter, <code>&#124;</code> after the nickname (after the others in box) | Like any other pair | On a see-through silver plate with a screw in each corner, in its usual colour |
 | Any other | In colour | Green |
 

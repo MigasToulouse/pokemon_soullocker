@@ -507,13 +507,13 @@ def test_pairs_of_the_same_line_go_into_soul_overdrive(new_run, internet, answer
 def test_only_box_draws_a_shiny_pair_and_a_static_one_can_be_in_soul_overdrive(new_run, internet, answers, capsys):
     new_run(tributes="yes", overdrive="yes")
     evolution_chains(internet, {"pidgey": 1, "onix": 2, "zubat": 3})
-    fill([("Onix", "Onyx", "Zubat"), ("Pidgey", "Gold*~", "Pidgey"), ("Absol", "Blade*~", ""),
+    fill([("Onix", "Onyx", "Zubat"), ("Pidgey", "Gold~", "Pidgey"), ("Absol", "Blade~", ""),
           ("Pidgey", "Calm|", "Pidgey")])
     capsys.readouterr()
     answers("")
     box.run()
     assert run_config.load()["progress"]["overdrive"] == ["Calm"]        # a static pair can, a shiny one can't
-    assert [row[1] for row in lists.load_rows(quiet=True)[1:4]] == ["Gold*~", "Blade*~", "Calm|^"]
+    assert [row[1] for row in lists.load_rows(quiet=True)[1:4]] == ["Gold~", "Blade~", "Calm|^"]
     assert set(os.listdir(settings.SHINY_SPRITES)) == {"pidgey_shiny.png", "absol_shiny.png"}    # always shiny
     encounters.run()
     assert f"{len(static.locations('emerald')) - 4} encounters left" in capsys.readouterr().out

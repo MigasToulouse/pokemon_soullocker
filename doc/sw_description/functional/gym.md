@@ -64,7 +64,7 @@ Team: 1 to 6 nicknames or numbers separated by ', ': 2, Luna
 A pair can't be chosen if:
 
 - it's dead or `MISSED`
-- it's a shiny kept apart (`*~` after the nickname), until you remove the `*~` to replace a pair
+- it's a shiny kept apart (`~` after the nickname), until you remove the `~` to replace a pair
 - either Pokémon is missing
 - it's tributed: its nickname ends with `#`, written by gym_finish with the [tributes clause](rules.md#the-tributes-clause), and without `^`
 

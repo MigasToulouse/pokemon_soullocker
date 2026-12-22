@@ -1,7 +1,7 @@
 """Encounters mode: the encounters still to be done in pokemon_list.xlsx -> images/encounters_left.png, and where they
 are on the map of the region -> images/encounters_map.png (in the games that have one).
 An encounter is left while Pokémon 1, Pokémon 2 or both are empty or "?". Missed encounters, static ones (|)
-and shinies kept apart (*~) aren't left.
+and shinies kept apart (~) aren't left.
 The missing Pokémon are left blank, not drawn as Unown "?": most cells would be one."""
 from __future__ import annotations
 

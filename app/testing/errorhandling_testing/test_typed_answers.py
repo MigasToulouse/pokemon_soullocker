@@ -129,7 +129,7 @@ def test_team_ignores_repeated_dead_and_missed(answers, capsys):
 
 def test_a_shiny_pair_is_not_offered_for_a_team(answers, capsys):
     answers("Gold, Onyx", "")
-    assert gym_start.ask_team([ONYX, ("Pidgey", "Gold*~", "Zubat", "Route 1")]) == [ONYX]
+    assert gym_start.ask_team([ONYX, ("Pidgey", "Gold~", "Zubat", "Route 1")]) == [ONYX]
     shown = capsys.readouterr().out
     assert "'Gold' is a shiny kept apart" in shown and "1. Onyx\n\n\n" in shown and "2." not in shown
 

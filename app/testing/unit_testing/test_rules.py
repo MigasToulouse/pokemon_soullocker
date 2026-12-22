@@ -83,7 +83,7 @@ def test_a_nickname_used_again_is_the_one_alive(answers):
 @pytest.mark.parametrize("row, left", [
     (("", "", "", "Route 1"), True), (("Onix", "Onyx", "?", "Route 1"), True),
     (("Onix", "", "Zubat", "Route 1"), False), (("", "MISSED", "", "Route 1"), False), (ONYX, False),
-    (("Pidgey", "Gold*~", "", "Route 1"), False), (("", "Gold *~ +", "", "Route 1"), False),
+    (("Pidgey", "Gold~", "", "Route 1"), False), (("", "Gold ~ +", "", "Route 1"), False),
     (("Snorlax", "Zzz|", "", "Route 7"), False), (("", "Zzz|^", "", "Route 7"), False),
 ])
 def test_encounters_left(row, left):
@@ -91,13 +91,13 @@ def test_encounters_left(row, left):
 
 
 def test_box_draws_the_static_then_the_shiny_pairs_last():
-    shiny, other = ("Absol", "Blade*~", "", "Route 9"), ("Onix", "Rock", "Zubat", "Route 1")
+    shiny, other = ("Absol", "Blade~", "", "Route 9"), ("Onix", "Rock", "Zubat", "Route 1")
     static = ("Snorlax", "Zzz|", "Snorlax", "Route 7")
     assert pairs.box_order([shiny, static, ONYX, other]) == [ONYX, other, static, shiny]
 
 
 @pytest.mark.parametrize("nick, base, marks", [
-    ("Gleam*~", "Gleam", "*~"), ("Zzz|^", "Zzz", "|^"), ("Zzz | +", "Zzz", "|+"), ("Gleam~", "Gleam~", ""),
+    ("Gleam~", "Gleam", "~"), ("Zzz|^", "Zzz", "|^"), ("Zzz | +", "Zzz", "|+"), ("Gleam*", "Gleam*", ""),
 ])
 def test_static_and_shiny_marks(nick, base, marks):
     assert pairs.split_marks(nick) == (base, marks)
