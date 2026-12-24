@@ -13,7 +13,10 @@ from app.modes import box, encounters, end_run, gym_finish, gym_start, switch_ru
 from app.rendering import render, style
 from app.run import lists, run_config
 
-MORE = [*PAIRS, ("Mudkip", "Mud", "Treecko"), ("Torchic", "Chic", "Seedot"), ("Poochyena", "Pooch", "Lotad")]
+MORE = [*PAIRS, ("Mudkip", "Mud", "Treecko"), ("Wurmple", "Chic", "Seedot"), ("Poochyena", "Pooch", "Lotad")]
+# with the tributes clause the team is every pair that can fight, up to six: these leave 4 and 3 of them
+MORE4 = [*MORE[:7], ("Poochyena", "Pooch+", "Lotad")]
+MORE3 = [*MORE[:6], ("Wurmple", "Chic+", "Seedot"), ("Poochyena", "Pooch+", "Lotad")]
 
 
 def fight(answers, leader, *typed):
@@ -53,11 +56,13 @@ def marks(leader):
 
 # ---------- init_run ----------
 def test_init_run(new_run):
+    """init_run of Emerald for Ana and Beto: run_config.json has the game, players, rules and leaders."""
     new_run()
     config = run_config.load()
     assert config["game"] == "emerald" and config["romhack_name"] is None and config["generations"] == 1
     assert [player["name"] for player in config["players"]] == ["Ana", "Beto"]
-    assert config["rules"] == {"tributes": False, "soul_overdrive": False, "childhood_friend": False, "upper_cap": True}
+    assert config["rules"] == {"tributes": False, "soul_overdrive": False, "childhood_friend": False, "upper_cap": True,
+                               "encounters_until_gym": True}
     assert config["progress"] == {"level_cap": None, "custom_cap": False, "started": None, "overdrive": []}
     names = [leader["name"] for leader in config["leaders"]]
     assert names == [g["name"] for g in settings.GAMES["emerald"]["gyms"]] + ["Elite Four"]
@@ -71,6 +76,7 @@ def test_init_run(new_run):
 
 
 def test_init_run_fills_the_lists(new_run):
+    """init_run: both lists have the locations and the leaders' rows."""
     new_run()
     ws = openpyxl.load_workbook(paths.POKEMON_LIST).worksheets[0]
     assert [cell.value for cell in ws[1]][:4] == settings.POKEMON_LIST_HEADERS
@@ -84,15 +90,18 @@ def test_init_run_fills_the_lists(new_run):
 
 
 def test_init_run_with_a_romhack(new_run):
+    """init_run with a romhack: its name is the run's, its base game's data is used."""
     new_run("FireRed", romhack="Radical Red: 4", tributes="yes", cap="min")
     config = run_config.load()
     assert paths.run_name() == "Radical_Red_4"
     assert run_config.game_name(config) == "Radical Red: 4"
-    assert config["rules"] == {"tributes": True, "soul_overdrive": False, "childhood_friend": False, "upper_cap": False}
+    assert config["rules"] == {"tributes": True, "soul_overdrive": False, "childhood_friend": False, "upper_cap": False,
+                               "encounters_until_gym": False}         # a romhack may have other routes
 
 
 # ---------- box ----------
 def test_box(new_run, answers):
+    """box with Enter: Roxanne's cap is saved, and the table is drawn."""
     new_run()
     fill()
     answers("")
@@ -100,7 +109,7 @@ def test_box(new_run, answers):
     assert run_config.load()["progress"]["level_cap"] == static.leader_levels("emerald")["Roxanne"]["max"]
     with Image.open(paths.BOX_IMAGE) as image:
         assert image.width == sum(settings.STYLE["col_w"])
-    assert {"onix.png", "zubat.png"} <= set(os.listdir(settings.POKEMON_SPRITES))
+    assert {"onix.png", "machop.png"} <= set(os.listdir(settings.POKEMON_SPRITES))
     assert os.listdir(settings.SHINY_SPRITES) == ["pidgey_shiny.png"]
 
 
@@ -135,6 +144,7 @@ def test_an_own_level_cap_lasts_until_the_next_gym(new_run, answers, monkeypatch
 
 
 def test_typing_the_leader_s_own_cap_is_not_an_own_cap(new_run, answers):
+    """The leader's own cap typed in box: it isn't saved as the players' own."""
     new_run()
     fill()
     answers(str(static.leader_levels("emerald")["Roxanne"]["max"]))
@@ -143,6 +153,7 @@ def test_typing_the_leader_s_own_cap_is_not_an_own_cap(new_run, answers):
 
 
 def test_level_cap_of_the_rule_and_the_romhack(new_run):
+    """Cap = max or min of the leader's levels, in a base game and a romhack."""
     new_run(romhack="Hack", cap="min")
     level, why = box.default_level_cap(run_config.load())
     assert level == static.leader_levels("emerald")["Roxanne"]["min"]
@@ -151,6 +162,7 @@ def test_level_cap_of_the_rule_and_the_romhack(new_run):
 
 # ---------- gym_start ----------
 def test_gym_start_saves_the_team_without_finishing_the_gym(new_run, answers):
+    """gym_start: the team is saved and the gym marked as started."""
     new_run()
     fill()
     fight(answers, "", "Onyx, Bird")
@@ -164,6 +176,7 @@ def test_gym_start_saves_the_team_without_finishing_the_gym(new_run, answers):
 
 
 def test_a_started_gym_is_offered_again_and_its_team_replaced(new_run, answers, capsys):
+    """gym_start again on the started gym: its team is replaced."""
     new_run()
     fill()
     fight(answers, "1", "Onyx, Bird")
@@ -173,6 +186,7 @@ def test_a_started_gym_is_offered_again_and_its_team_replaced(new_run, answers, 
 
 
 def test_another_gym_cannot_start_before_the_started_one_is_finished(new_run, answers):
+    """gym_start on another leader while one is started: refused."""
     new_run()
     fill()
     fight(answers, "1", "Onyx")
@@ -182,7 +196,47 @@ def test_another_gym_cannot_start_before_the_started_one_is_finished(new_run, an
     assert list(lists.load_teams()) == ["roxanne"]
 
 
+def test_box_asks_the_forms_the_list_does_not_say_and_writes_them(new_run, answers, capsys):
+    """In a romhack the forms of every region can be caught. The shiny Pikachu is a female, the first Meowth a
+    Galarian and the other one the original: none of them is asked again."""
+    new_run(romhack="Crystal Clear")
+    fill([("Pikachu*", "Spark", "Meowth"), ("Meowth", "Coin", "Pikachu-m"), ("Vulpix-a", "Snow", "Onix")])
+    answers("f", "Kantonian", "3", "", "")      # Galarian by its number; the last one: the level cap
+    box.run()
+    assert [row[:3] for row in lists.load_rows(quiet=True)] == [
+        ("Pikachu-f*", "Spark", "Meowth-g"), ("Meowth", "Coin", "Pikachu-m"), ("Vulpix-a", "Snow", "Onix")]
+    assert run_config.load()["progress"]["original_forms"] == [["Coin", 1, "meowth"]]
+    assert "Ana's Pokémon of Spark is Pikachu*" not in capsys.readouterr().out      # the name, without the star
+    answers("")
+    box.run()
+
+
+def test_box_only_asks_the_regional_forms_that_the_game_has(new_run, answers, capsys):
+    """Emerald has none, so Meowth isn't asked; Pikachu's gender is, until the answer is f or m."""
+    new_run()
+    fill([("Meowth", "Coin", "Pikachu"), ("?", "Spark", ""), ("", "MISSED", "")])
+    answers("girl", "m", "")
+    box.run()
+    assert lists.load_rows(quiet=True)[0][:3] == ("Meowth", "Coin", "Pikachu-m")
+    out = capsys.readouterr().out
+    assert "Beto's Pokémon of Coin is Pikachu, whose female looks different." in out
+    assert "Please type f (female) or m (male)." in out
+
+
+def test_init_run_downloads_the_females_and_the_forms_of_the_game(internet, new_run):
+    """So that box draws them without downloading. Emerald has no regional forms; a romhack has them all."""
+    pokedex = [{"name": name, "url": f"https://pokeapi.co/api/v2/pokemon-species/{n}/"}
+               for n, name in ((25, "pikachu"), (52, "meowth"), (95, "onix"))]
+    internet.answers["pokemon-species?limit"] = json.dumps({"results": pokedex}).encode()
+    new_run()
+    sprites = set(os.listdir(settings.POKEMON_SPRITES))
+    assert {"pikachu.png", "pikachu-f.png", "meowth.png", "onix.png"} <= sprites and "meowth-g.png" not in sprites
+    new_run(romhack="Crystal Clear")
+    assert {"meowth-a.png", "meowth-g.png"} <= set(os.listdir(settings.POKEMON_SPRITES))
+
+
 def test_box_and_encounters_remind_to_finish_a_started_gym(new_run, answers, monkeypatch, capsys):
+    """A gym started: box and encounters remind to run gym_finish."""
     new_run()
     fill()
     fight(answers, "1", "Onyx")
@@ -200,6 +254,7 @@ def test_box_and_encounters_remind_to_finish_a_started_gym(new_run, answers, mon
 
 
 def test_a_started_team_emptied_by_hand_has_to_be_started_again(new_run, answers, monkeypatch):
+    """The started team emptied by hand: gym_finish asks to start it again."""
     new_run()
     fill()
     fight(answers, "1", "Onyx")
@@ -213,6 +268,7 @@ def test_a_started_team_emptied_by_hand_has_to_be_started_again(new_run, answers
 
 
 def test_gym_elite_four(new_run, answers):
+    """The Champion Cup of Sword: its own letter, and its own image."""
     new_run("Sword")
     fill()
     fight(answers, "c", "Onyx")
@@ -221,6 +277,7 @@ def test_gym_elite_four(new_run, answers):
 
 # ---------- gym_finish ----------
 def test_gym_finish_without_a_started_gym_stops(new_run, answers, monkeypatch):
+    """gym_finish without a started gym: it stops."""
     new_run()
     fill()
     with pytest.raises(SystemExit, match="There's no gym to finish: start one with gym_start"):
@@ -228,6 +285,7 @@ def test_gym_finish_without_a_started_gym_stops(new_run, answers, monkeypatch):
 
 
 def test_gym_finish_without_deaths_finishes_the_gym(new_run, answers, monkeypatch, capsys):
+    """gym_finish with Enter at the deaths: the gym is finished."""
     new_run()
     fill()
     fight(answers, "1", "Onyx, Bird")
@@ -238,6 +296,7 @@ def test_gym_finish_without_deaths_finishes_the_gym(new_run, answers, monkeypatc
 
 
 def test_deaths_are_marked_in_pokemon_list(new_run, answers, monkeypatch, capsys):
+    """Deaths typed in gym_finish: + after their nicknames in the list."""
     new_run()
     fill()
     fight(answers, "1", "Onyx, Bird")
@@ -249,12 +308,13 @@ def test_deaths_are_marked_in_pokemon_list(new_run, answers, monkeypatch, capsys
 
 
 def test_gym_finish_makes_the_image_of_how_the_gym_ended(new_run, answers, monkeypatch):
+    """gym_finish: the end image, with the deaths and Victory!."""
     new_run()
     fill()
     fight(answers, "1", "Onyx, Bird")
     made = end_images(monkeypatch)
     finish(answers, monkeypatch, "2")                       # Bird, by its number
-    assert made == [([("Onix", "Onyx", "Zubat", "Starter"), ("Pidgey*", "Bird+", "Abra", "Littleroot Town")],
+    assert made == [([("Onix", "Onyx", "Machop", "Starter"), ("Pidgey*", "Bird+", "Abra", "Littleroot Town")],
                       "gym1_Roxanne_end.png", [])]          # without the tributes clause, no notes
     assert set(os.listdir(paths.GYMS)) == {"gym1_Roxanne_start.png", "gym1_Roxanne_end.png"}
     with Image.open(paths.gym_image(1, "Roxanne", paths.START)) as start, \
@@ -263,8 +323,9 @@ def test_gym_finish_makes_the_image_of_how_the_gym_ended(new_run, answers, monke
 
 
 def test_the_image_of_how_the_gym_ended_says_who_tributed_each_pair(new_run, answers, monkeypatch):
+    """The end image with the tributes: who chose each one."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE4)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     made = end_images(monkeypatch)
     finish(answers, monkeypatch, "", "2", "Mud", drawn="Chic")           # Ana: Bird by its number
@@ -278,6 +339,7 @@ def test_the_image_of_how_the_gym_ended_says_who_tributed_each_pair(new_run, ans
 
 
 def test_a_death_must_be_one_of_the_team(new_run, answers, monkeypatch, capsys):
+    """A death typed that isn't in the team: asked again."""
     new_run()
     fill(MORE)
     fight(answers, "1", "Onyx, Bird")
@@ -289,42 +351,46 @@ def test_a_death_must_be_one_of_the_team(new_run, answers, monkeypatch, capsys):
 
 
 def test_a_pair_marked_dead_by_hand_counts_as_a_death(new_run, answers, monkeypatch, capsys):
+    """A team pair marked + by hand: counted as a death without asking."""
     new_run()
     fill()
     fight(answers, "1", "Onyx, Bird")
-    fill([("Onix", "Onyx", "Zubat"), ("Pidgey*", "Bird+", "Abra")])
+    fill([("Onix", "Onyx", "Machop"), ("Pidgey*", "Bird+", "Abra")])
     finish(answers, monkeypatch, "")
     assert "Already dead in the list, so they count as deaths: Bird" in capsys.readouterr().out
     assert marks("Roxanne") == {"Onyx": "", "Bird": "+"}
 
 
 def test_a_team_all_dead_by_hand_is_not_asked_for_deaths(new_run, answers, monkeypatch):
+    """Every team pair marked + by hand: the deaths aren't asked."""
     new_run()
     fill()
     fight(answers, "1", "Bird")
-    fill([("Onix", "Onyx", "Zubat"), ("Pidgey*", "Bird+", "Abra")])
+    fill([("Onix", "Onyx", "Machop"), ("Pidgey*", "Bird+", "Abra")])
     finish(answers, monkeypatch)
     assert marks("Roxanne") == {"Bird": "+"}
 
 
 # ---------- the tributes clause ----------
 def test_two_tributes_are_chosen_and_one_is_drawn(new_run, answers, monkeypatch, capsys):
+    """No deaths: each player chooses one tribute, and one is drawn."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE4)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     pools = finish(answers, monkeypatch, "", "Bird", "mud", drawn="Chic")
     assert finish.asked[1:] == ["Tribute chosen by Ana (nickname or number): ",
                                 "Tribute chosen by Beto (nickname or number): "]
     assert pools == [["Onyx", "Chic"]]
     assert marks("Roxanne") == {"Onyx": "", "Bird": "#", "Mud": "#", "Chic": "#"}
-    fight(answers, "2", "Bird, Onyx", "")
+    fight(answers, "2", "Bird, Onyx")                       # Onyx is the only one left: the team is full
     assert "'Bird' is tributed (# in pokemon_list.xlsx): it can't fight any more leaders." in capsys.readouterr().out
     assert [row[1] for row in lists.load_teams()["brawly"]] == ["Onyx"]
 
 
 def test_a_tribute_must_be_one_of_the_team_alive(new_run, answers, monkeypatch, capsys):
+    """A tribute typed that isn't alive in the team: asked again."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "Mud", "both", "Mud", "Vee", "Bird", drawn="Onyx")
     assert capsys.readouterr().out.count("Please type one of: Onyx, Bird, or its number (1 to 2).") == 2
@@ -332,8 +398,9 @@ def test_a_tribute_must_be_one_of_the_team_alive(new_run, answers, monkeypatch, 
 
 
 def test_one_death_leaves_one_tribute_chosen_by_the_other_player(new_run, answers, monkeypatch):
+    """One death: the other player chooses one, and one is drawn."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE4)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     made = end_images(monkeypatch)
     pools = finish(answers, monkeypatch, "Chic", "Beto", "Bird", drawn="Mud")
@@ -368,8 +435,9 @@ def test_every_number_of_deaths(new_run, answers, monkeypatch, capsys, deaths, t
 
 
 def test_two_deaths_leave_only_the_drawn_tribute(new_run, answers, monkeypatch):
+    """Two deaths: only the drawn tribute."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE4)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     pools = finish(answers, monkeypatch, "Chic, Mud", drawn="Bird")
     assert pools == [["Onyx", "Bird"]]
@@ -377,8 +445,9 @@ def test_two_deaths_leave_only_the_drawn_tribute(new_run, answers, monkeypatch):
 
 
 def test_three_deaths_leave_no_tributes(new_run, answers, monkeypatch):
+    """Three deaths: no tributes."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE4)
     fight(answers, "1", "Onyx, Bird, Mud, Chic")
     made = end_images(monkeypatch)
     pools = finish(answers, monkeypatch, "Chic, Mud, Bird")
@@ -387,8 +456,9 @@ def test_three_deaths_leave_no_tributes(new_run, answers, monkeypatch):
 
 
 def test_a_small_team_gives_the_tributes_it_has(new_run, answers, monkeypatch, capsys):
+    """A team of one: only the tributes it can give."""
     new_run(tributes="yes")
-    fill()
+    fill([("Onix", "Onyx+", "Machop"), *PAIRS[1:]])         # Bird is the only one that can fight
     fight(answers, "1", "Bird")
     pools = finish(answers, monkeypatch, "", "Bird")
     shown = capsys.readouterr().out
@@ -397,6 +467,7 @@ def test_a_small_team_gives_the_tributes_it_has(new_run, answers, monkeypatch, c
 
 
 def test_without_the_clause_there_are_no_tributes(new_run, answers, monkeypatch):
+    """Without the tributes clause: no tributes are asked."""
     new_run()
     fill(MORE)
     fight(answers, "1", "Onyx, Bird, Mud")
@@ -409,17 +480,18 @@ def test_without_the_clause_there_are_no_tributes(new_run, answers, monkeypatch)
 def test_repeating_a_finished_gym_keeps_the_tributed_pairs(new_run, answers, monkeypatch, capsys):
     """The mark is in pokemon_list.xlsx: to free a pair, the players take its # away."""
     new_run(tributes="yes")
-    fill(MORE)
-    fight(answers, "1", "Onyx, Bird, Mud")
+    fill(MORE4)
+    fight(answers, "1", "Onyx, Bird, Mud, Chic")
     finish(answers, monkeypatch, "", "Bird", "Mud", drawn="Onyx")
-    fight(answers, "1", "Bird, Chic", "")
+    fight(answers, "1", "Bird, Chic")                       # Chic is the only one left: the team is full
     assert "'Bird' is tributed (# in pokemon_list.xlsx)" in capsys.readouterr().out
     assert [row[1] for row in lists.load_teams()["roxanne"]] == ["Chic"]
 
 
 def test_a_tributed_pair_that_dies_later_is_drawn_dead(new_run, answers, monkeypatch, capsys):
+    """A tributed pair marked dead later: drawn dead, not gold."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "", "Bird", "Mud", drawn="Onyx")
     fill([*MORE[:1], ("Pidgey*", "Bird#+", "Abra"), *MORE[2:5], ("Mudkip", "Mud#", "Treecko")])   # by hand
@@ -433,8 +505,9 @@ def test_a_tributed_pair_that_dies_later_is_drawn_dead(new_run, answers, monkeyp
     assert "'Bird' is dead." in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("tributes, golden", [("yes", {"pidgey_shiny", "abra", "onix", "zubat"}), ("no", set())])
+@pytest.mark.parametrize("tributes, golden", [("yes", {"pidgey_shiny", "abra", "onix", "machop"}), ("no", set())])
 def test_tributes_are_only_golden_with_the_clause(new_run, answers, monkeypatch, tributes, golden):
+    """A # pair: gold only with the tributes clause."""
     new_run(tributes=tributes)
     fill()
     fight(answers, "1", "Onyx, Bird")
@@ -449,7 +522,7 @@ def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answer
     """Onyx is the starter pair: the first row of the list, at the location Starter."""
     new_run(tributes="yes", overdrive="yes", friend="yes")
     assert run_config.load()["rules"]["childhood_friend"] is True
-    fill(MORE)
+    fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
     assert "Onyx is your childhood friend. Together since the very first step!" in capsys.readouterr().out
     assert lists.load_rows(quiet=True)[0][1] == "Onyx^" and run_config.load()["progress"]["overdrive"] == ["Onyx"]
@@ -468,16 +541,17 @@ def test_the_starter_cannot_be_chosen_and_is_a_joker_in_the_draw(new_run, answer
 
 
 def test_a_dead_starter_is_no_joker(new_run, answers, monkeypatch):
+    """A starter in soul overdrive that died: no joker in the draw."""
     new_run(tributes="yes", overdrive="yes", friend="yes")
-    fill(MORE)
+    fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
     pools = finish(answers, monkeypatch, "Onyx", "2", "Bird", drawn="Mud")       # Beto's Onyx died: Ana chooses
     assert pools == [["Mud"]]
     assert marks("Roxanne") == {"Onyx": "^+", "Bird": "#", "Mud": "#"}
 
 
-SAME = [("Onix", "Onyx", "Zubat"), ("Pidgey", "Bird", "Pidgey"), ("Mudkip", "Mud", "Marshtomp"),
-        ("Meowth-g", "Coin", "Meowth"), ("Eevee", "Vee", "")]
+SAME = [("Onix", "Onyx", "Machop"), ("Pidgey", "Bird", "Pidgey"), ("Mudkip", "Mud", "Marshtomp"),
+        ("Meowth-g", "Coin", "Meowth"), ("Psyduck", "Vee", "")]
 
 
 def evolution_chains(internet, chains):
@@ -488,8 +562,9 @@ def evolution_chains(internet, chains):
 
 
 def test_pairs_of_the_same_line_go_into_soul_overdrive(new_run, internet, answers, monkeypatch, capsys):
+    """Pairs of the same evolution line: ^ added, and why it's shown."""
     new_run(tributes="yes", overdrive="yes")
-    evolution_chains(internet, {"onix": 1, "zubat": 2, "mudkip": 3, "marshtomp": 3})
+    evolution_chains(internet, {"onix": 1, "machop": 2, "mudkip": 3, "marshtomp": 3})
     fill(SAME)
     fight(answers, "1", "Onyx, Bird, Mud, Coin")
     shown = capsys.readouterr().out
@@ -505,9 +580,10 @@ def test_pairs_of_the_same_line_go_into_soul_overdrive(new_run, internet, answer
 
 
 def test_only_box_draws_a_shiny_pair_and_a_static_one_can_be_in_soul_overdrive(new_run, internet, answers, capsys):
+    """A shiny kept apart and a static pair: only box draws the shiny; the static gets ^."""
     new_run(tributes="yes", overdrive="yes")
-    evolution_chains(internet, {"pidgey": 1, "onix": 2, "zubat": 3})
-    fill([("Onix", "Onyx", "Zubat"), ("Pidgey", "Gold~", "Pidgey"), ("Absol", "Blade~", ""),
+    evolution_chains(internet, {"pidgey": 1, "onix": 2, "machop": 3})
+    fill([("Onix", "Onyx", "Machop"), ("Pidgey", "Gold~", "Pidgey"), ("Absol", "Blade~", ""),
           ("Pidgey", "Calm|", "Pidgey")])
     capsys.readouterr()
     answers("")
@@ -516,17 +592,18 @@ def test_only_box_draws_a_shiny_pair_and_a_static_one_can_be_in_soul_overdrive(n
     assert [row[1] for row in lists.load_rows(quiet=True)[1:4]] == ["Gold~", "Blade~", "Calm|^"]
     assert set(os.listdir(settings.SHINY_SPRITES)) == {"pidgey_shiny.png", "absol_shiny.png"}    # always shiny
     encounters.run()
-    assert f"{len(static.locations('emerald')) - 4} encounters left" in capsys.readouterr().out
+    assert "7 encounters left (encounters until Rustboro City gym is cleared)" in capsys.readouterr().out
 
 
 def test_soul_overdrive_removed_by_hand_is_not_added_again(new_run, internet, answers, capsys):
+    """A ^ removed by hand: it isn't added again."""
     new_run(tributes="yes", overdrive="yes")
-    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Zubat"), ("Abra", "Kadabra^", "Zubat")])
+    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Machop"), ("Abra", "Kadabra^", "Machop")])
     answers("")
     box.run()
     assert [row[1] for row in lists.load_rows(quiet=True)] == ["Bird^", "Onyx", "Kadabra^"]
     assert run_config.load()["progress"]["overdrive"] == ["Kadabra", "Bird"]       # by hand too
-    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Zubat"), ("Abra", "Kadabra", "Zubat")])     # removed
+    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Machop"), ("Abra", "Kadabra", "Machop")])     # removed
     capsys.readouterr()
     answers("")
     box.run()
@@ -535,6 +612,7 @@ def test_soul_overdrive_removed_by_hand_is_not_added_again(new_run, internet, an
 
 
 def test_without_internet_the_line_is_checked_next_time(new_run, internet, answers):
+    """The evolution line can't be checked without internet: it's checked next time."""
     new_run(tributes="yes", overdrive="yes")
     internet.answers[settings.POKEAPI_SPECIES_URL.format("")] = OSError("no internet")
     fill([("Mudkip", "Mud", "Marshtomp")])
@@ -549,16 +627,18 @@ def test_without_internet_the_line_is_checked_next_time(new_run, internet, answe
 
 
 def test_no_soul_overdrive_without_its_clause(new_run, answers):
+    """Pairs of the same line without the clause: no ^."""
     new_run(tributes="yes")
-    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Zubat")])
+    fill([("Pidgey", "Bird", "Pidgey"), ("Onix", "Onyx", "Machop")])
     answers("")
     box.run()
     assert [row[1] for row in lists.load_rows(quiet=True)] == ["Bird", "Onyx"]
 
 
 def test_the_starter_can_be_a_tribute_without_the_childhood_friend_clause(new_run, answers, monkeypatch):
+    """The starter without the childhood friend clause: it can be a tribute."""
     new_run(tributes="yes")
-    fill(MORE)
+    fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
     finish(answers, monkeypatch, "", "Onyx", "Bird", drawn="Mud")
     assert marks("Roxanne") == {"Onyx": "#", "Bird": "#", "Mud": "#"}
@@ -566,23 +646,79 @@ def test_the_starter_can_be_a_tribute_without_the_childhood_friend_clause(new_ru
 
 # ---------- encounters ----------
 def test_encounters(new_run, capsys):
+    """Before Roxanne: 11 locations (Route 116 and Rusturf Tunnel too), 3 pairs complete and 1 missed among them."""
     new_run()
     fill()
     encounters.run()
-    total = len(static.locations("emerald"))
-    assert f"{total - 4} encounters left" in capsys.readouterr().out      # 3 pairs are complete and 1 is missed
+    assert "7 encounters left (encounters until Rustboro City gym is cleared)" in capsys.readouterr().out
     assert files_in(paths.IMAGES) == {"encounters_left.png", "encounters_map.png"}
 
 
-def test_encounters_with_none_left(new_run, capsys):
+def test_encounters_go_on_to_the_next_milestone_once_the_gym_is_cleared(new_run, answers, monkeypatch, capsys):
+    """A started gym isn't cleared yet. Once Roxanne is beaten, the ones before Brawly: Route 105 and Dewford Town."""
+    drawn = []
+    monkeypatch.setattr(encounters, "render", lambda rows, output, **kwargs: drawn.append(kwargs["heading"]))
+    monkeypatch.setattr(encounters, "render_map", lambda locations, output, heading: drawn.append(locations))
     new_run()
-    fill([("Onix", f"N{n}", "Zubat") for n in range(len(static.locations("emerald")))])
+    fill()
+    fight(answers, "1", "Onyx")
+    encounters.run()
+    assert "7 encounters left (encounters until Rustboro City gym is cleared)" in capsys.readouterr().out
+    finish(answers, monkeypatch, "")
+    encounters.run()
+    assert "9 encounters left (encounters until Dewford Town gym is cleared)" in capsys.readouterr().out
+    assert drawn[2] == "Encounters until Dewford Town gym is cleared" and "Rustboro City" in drawn[3]
+
+
+@pytest.mark.parametrize("romhack, until", [("", "no"), ("Hack", ""), ("Hack", "no")],
+                         ids=["turned off", "romhack", "romhack turned off"])
+def test_encounters_until_the_next_gym_can_be_turned_off(new_run, capsys, romhack, until):
+    """Then every encounter left is shown. In a romhack it's off unless the players turn it on."""
+    new_run(romhack=romhack, until=until)
+    fill()
+    encounters.run()
+    assert f"{len(static.locations('emerald')) - 4} encounters left\n" in capsys.readouterr().out
+
+
+def test_encounters_until_the_next_gym_in_a_romhack_if_the_players_want(new_run, capsys):
+    """A romhack with the milestones turned on: they're used."""
+    new_run(romhack="Hack", until="yes")
+    fill()
+    encounters.run()
+    assert "7 encounters left (encounters until Rustboro City gym is cleared)" in capsys.readouterr().out
+
+
+def test_encounters_after_every_leader_and_the_rows_the_players_add(new_run, capsys):
+    """With every leader beaten, every encounter left. A row whose location isn't one of the game's is always shown."""
+    new_run()
+    fill()
+    lists.add_locations(paths.POKEMON_LIST, ["Mirage Island 2"])
+    for leader in run_config.load()["leaders"]:
+        lists.save_team(leader["name"], [("Onix", "Onyx", "Machop", "Starter")])
+    encounters.run()
+    assert f"{len(static.locations('emerald')) - 4 + 1} encounters left\n" in capsys.readouterr().out
+
+
+def test_encounters_with_none_left_until_the_milestone(new_run, capsys):
+    """Every encounter before the next gym done: no image, and it says so."""
+    new_run()
+    fill([("Onix", f"N{n}", "Machop") for n in range(12)])
+    encounters.run()
+    assert "No encounters left until Rustboro City gym is cleared" in capsys.readouterr().out
+    assert not files_in(paths.IMAGES)
+
+
+def test_encounters_with_none_left(new_run, capsys):
+    """Every encounter done: no image, and it says so."""
+    new_run()
+    fill([("Onix", f"N{n}", "Machop") for n in range(len(static.locations("emerald")))])
     encounters.run()
     assert "No encounters left" in capsys.readouterr().out and not files_in(paths.IMAGES)
 
 
 # ---------- end_run ----------
 def test_end_run_keeps_the_history(new_run, answers):
+    """end_run with a history copy: run_data and images are kept in history/."""
     new_run()
     fill()
     encounters.run()
@@ -601,6 +737,7 @@ def test_end_run_keeps_the_history(new_run, answers):
 
 
 def test_end_run_deletes_everything_if_asked(new_run, answers, capsys):
+    """end_run without a copy and with shared_sprites: everything is removed."""
     new_run()
     open(os.path.join(paths.VIDEOS, "gym1.mp4"), "wb").close()
     answers("no", "yes", "end_run")
@@ -612,6 +749,7 @@ def test_end_run_deletes_everything_if_asked(new_run, answers, capsys):
 
 
 def test_end_run_only_removes_the_active_run(new_run, answers):
+    """end_run with two runs: only the active one is removed."""
     new_run("Red")
     new_run("Emerald")
     answers("no", "no", "end_run")
@@ -621,6 +759,7 @@ def test_end_run_only_removes_the_active_run(new_run, answers):
 
 
 def test_end_run_leaves_the_choice_of_another_run(new_run, answers):
+    """end_run of a run that isn't the chosen one: .active_run stays."""
     new_run("Red")
     new_run("Emerald")
     new_run("Crystal")
@@ -638,6 +777,7 @@ def test_end_run_leaves_the_choice_of_another_run(new_run, answers):
 
 # ---------- switch_run ----------
 def test_switch_run(new_run, answers):
+    """switch_run by name on the command line, and by typing it: the active run changes."""
     new_run("Red")
     new_run("Emerald")
     switch_run.run("red")
@@ -656,6 +796,7 @@ def test_switch_run(new_run, answers):
 
 
 def test_the_menu_asks_for_a_mode(monkeypatch, answers, capsys):
+    """Started without a mode: the menu, and the mode typed runs."""
     monkeypatch.setattr(environment, "inside", lambda: True)
     monkeypatch.setattr("sys.argv", ["app"])
     left = answers("bocs", "end_run")

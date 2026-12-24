@@ -19,7 +19,8 @@ Common extras:
 
 | Rule | What it means | In the program |
 |---|---|---|
-| **Shiny clause** | A shiny Pokémon can always be caught, even if it isn't the first of its place. | `*` after its name: drawn with stars. |
+| **Shiny clause** | A shiny Pokémon can always be caught, even if it isn't the first of its place. | `*` after its name: drawn with stars. A shiny that isn't the first encounter goes in a row of its own, [kept apart](#static-encounters-and-shinies-kept-apart): `~` after the nickname. |
+| **Static encounters** | Pokémon met in a fixed place, like Snorlax or the legendaries, can be caught besides the first encounter of that place. | A row of its own, with <code>&#124;</code> after the nickname: [static encounters](#static-encounters-and-shinies-kept-apart). |
 | **Dupes clause** | If the first Pokémon of a place is one you already have, you can look for another one. | Up to you: write the one you catch. |
 | **Level cap** | Your Pokémon can't be above the level of the next leader's strongest (or weakest) Pokémon. | `box` shows it, and moves it on after every gym. |
 
@@ -33,6 +34,24 @@ A **Soullocke** (Soul Link Nuzlocke) is played by two players, each in their own
 | **Shared fate** | If one Pokémon of a pair dies, the other one dies too. If one player misses the encounter, the pair is lost. | One `+` for the whole pair; `MISSED` for both. |
 | **Teams in pairs** | If a Pokémon is in your team, its pair must be in the other player's team. | The gym teams are pairs: `gym_start` saves both. |
 | **No shared types** | Often, two pairs in the team can't share a type, so that the teams stay different. | Not available |
+
+### Static encounters and shinies kept apart
+
+Both are extra catches, outside the one encounter of each place, so they go in rows you add at the end of `pokemon_list.xlsx`, with the place where you found them. A mark after the nickname says what they are:
+
+| | Static encounter | Shiny kept apart |
+|---|---|---|
+| **Mark** | <code>&#124;</code> after the nickname: <code>Zzz&#124;</code> | `~` after the nickname: `Gleam~` |
+| **When** | A Pokémon met in a fixed place: Snorlax, a gift, a legendary. | A shiny found where you already have the encounter. It can replace any pair that isn't dead, and you decide which one later. |
+| **Pokémon** | Both, as usual. | One is enough: the player who found it. Always drawn shiny, even without `*`. |
+| **In box** | After the other pairs, with the nickname on a silver plate. | Last, with the nickname in rainbow letters. |
+| **Gyms** | Like any other pair. | Can't be chosen. |
+| **Soul overdrive** | Like any other pair: <code>Zzz&#124;^</code>. | Never. |
+| **Encounters left** | Never one. | Never one. |
+
+When you decide which pair a shiny kept apart replaces, change the rows by hand: for example, write the shiny in the row of that pair, or remove the `~` and mark the other pair as you agreed. Without the `~`, it's an ordinary pair.
+
+The [example](#example) at the bottom has two of each.
 
 ## The clauses
 
@@ -57,6 +76,7 @@ For a harder run: after every gym, 3 pairs of its team are **tributed** (`#` aft
 | 3 or more | none |
 
 - **Without it,** the same pairs can fight every leader, and no pair is tributed.
+- **The team is always full:** [gym_start](gym.md#2-the-team) asks for 6 pairs, or every pair that can fight if there are fewer, so nobody can keep pairs out of the draw by leaving them in the box.
 - **With it,** [gym_finish](gym.md#2-the-tributes) asks for the tributes after each fight, [gym_start](gym.md#2-the-team) doesn't let you choose them again, and the images draw them in gold (see [Images](images.md)). A tributed pair that dies later is `#+`.
 - **To free a tributed pair,** remove its `#`.
 
@@ -109,17 +129,23 @@ A box with every kind of pair, drawn by the program:
 
 <table>
   <tr>
-    <td width="420" align="center" valign="top"><img src="../../examples/rules.png" width="400" alt="Seven pairs: the starter and a Pichu and Pikachu in soul overdrive, an alive pair, a shiny, a dead pair, a tributed pair and a missed encounter"></td>
+    <td width="400" align="center" valign="top"><img src="../../examples/rules.png" width="380" alt="Thirteen pairs: every kind, from the starter in soul overdrive to two shinies kept apart"></td>
     <td valign="middle">
-      From top to bottom:
+      From top to bottom, the left column and then the right one:
       <ol>
         <li><b>Duo</b>, the starter: in soul overdrive with the childhood friend clause.</li>
         <li><b>Breeze</b>: alive.</li>
         <li><b>Spark</b>: Pichu and Pikachu, the same evolution line, so in soul overdrive with its clause. Pikachu is shiny.</li>
         <li><b>Dash</b>: Zigzagoon is shiny.</li>
         <li><b>Buddy</b>: dead.</li>
+        <li><b>Route 5</b>: a missed encounter.</li>
         <li><b>Blade</b>: tributed, with the tributes clause.</li>
-        <li><b>Route 3</b>: a missed encounter.</li>
+        <li><b>Mane</b>: the encounter of Route 7.</li>
+        <li><b>Nova</b>: Ana hasn't caught hers yet (<code>?</code>).</li>
+        <li><b>Zzz</b>: a static encounter (<code>Zzz&#124;</code>), also on Route 7: it doesn't take the place of Mane, and it's drawn after the other pairs.</li>
+        <li><b>Wave</b>: a static encounter in soul overdrive (<code>Wave&#124;^</code>).</li>
+        <li><b>Gleam</b>: a shiny Eevee kept apart (<code>Gleam~</code>), found by Leo.</li>
+        <li><b>Glint</b>: a shiny Absol kept apart (<code>Glint~</code>), found by Ana. The shinies kept apart are always last.</li>
       </ol>
     </td>
   </tr>

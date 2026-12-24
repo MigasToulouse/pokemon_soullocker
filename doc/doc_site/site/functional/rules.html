@@ -546,6 +546,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#static-encounters-and-shinies-kept-apart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static encounters and shinies kept apart
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2054,6 +2065,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#static-encounters-and-shinies-kept-apart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static encounters and shinies kept apart
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2197,7 +2219,12 @@
 <tr>
 <td><strong>Shiny clause</strong></td>
 <td>A shiny Pokémon can always be caught, even if it isn't the first of its place.</td>
-<td><code>*</code> after its name: drawn with stars.</td>
+<td><code>*</code> after its name: drawn with stars. A shiny that isn't the first encounter goes in a row of its own, <a href="#static-encounters-and-shinies-kept-apart">kept apart</a>: <code>~</code> after the nickname.</td>
+</tr>
+<tr>
+<td><strong>Static encounters</strong></td>
+<td>Pokémon met in a fixed place, like Snorlax or the legendaries, can be caught besides the first encounter of that place.</td>
+<td>A row of its own, with <code>&#124;</code> after the nickname: <a href="#static-encounters-and-shinies-kept-apart">static encounters</a>.</td>
 </tr>
 <tr>
 <td><strong>Dupes clause</strong></td>
@@ -2244,6 +2271,56 @@
 </tr>
 </tbody>
 </table>
+<h3 id="static-encounters-and-shinies-kept-apart">Static encounters and shinies kept apart<a class="headerlink" href="#static-encounters-and-shinies-kept-apart" title="Permanent link">&para;</a></h3>
+<p>Both are extra catches, outside the one encounter of each place, so they go in rows you add at the end of <code>pokemon_list.xlsx</code>, with the place where you found them. A mark after the nickname says what they are:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Static encounter</th>
+<th>Shiny kept apart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mark</strong></td>
+<td><code>&#124;</code> after the nickname: <code>Zzz&#124;</code></td>
+<td><code>~</code> after the nickname: <code>Gleam~</code></td>
+</tr>
+<tr>
+<td><strong>When</strong></td>
+<td>A Pokémon met in a fixed place: Snorlax, a gift, a legendary.</td>
+<td>A shiny found where you already have the encounter. It can replace any pair that isn't dead, and you decide which one later.</td>
+</tr>
+<tr>
+<td><strong>Pokémon</strong></td>
+<td>Both, as usual.</td>
+<td>One is enough: the player who found it. Always drawn shiny, even without <code>*</code>.</td>
+</tr>
+<tr>
+<td><strong>In box</strong></td>
+<td>After the other pairs, with the nickname on a silver plate.</td>
+<td>Last, with the nickname in rainbow letters.</td>
+</tr>
+<tr>
+<td><strong>Gyms</strong></td>
+<td>Like any other pair.</td>
+<td>Can't be chosen.</td>
+</tr>
+<tr>
+<td><strong>Soul overdrive</strong></td>
+<td>Like any other pair: <code>Zzz&#124;^</code>.</td>
+<td>Never.</td>
+</tr>
+<tr>
+<td><strong>Encounters left</strong></td>
+<td>Never one.</td>
+<td>Never one.</td>
+</tr>
+</tbody>
+</table>
+<p>When you decide which pair a shiny kept apart replaces, change the rows by hand: for example, write the shiny in the row of that pair, or remove the <code>~</code> and mark the other pair as you agreed. Without the <code>~</code>, it's an ordinary pair.</p>
+<p>The <a href="#example">example</a> at the bottom has two of each.</p>
 <h2 id="the-clauses">The clauses<a class="headerlink" href="#the-clauses" title="Permanent link">&para;</a></h2>
 <p>They aren't standard Nuzlocke or Soul Link rules: they're extras of this program. <a href="init_run.html">init_run</a> asks about them when you start the run, and they're off unless you say yes. Each one is only asked if you take the one before it:</p>
 <pre class="mermaid"><code>flowchart LR
@@ -2280,6 +2357,7 @@
 </table>
 <ul>
 <li><strong>Without it,</strong> the same pairs can fight every leader, and no pair is tributed.</li>
+<li><strong>The team is always full:</strong> <a href="gym.html#2-the-team">gym_start</a> asks for 6 pairs, or every pair that can fight if there are fewer, so nobody can keep pairs out of the draw by leaving them in the box.</li>
 <li><strong>With it,</strong> <a href="gym.html#2-the-tributes">gym_finish</a> asks for the tributes after each fight, <a href="gym.html#2-the-team">gym_start</a> doesn't let you choose them again, and the images draw them in gold (see <a href="images.html">Images</a>). A tributed pair that dies later is <code>#+</code>.</li>
 <li><strong>To free a tributed pair,</strong> remove its <code>#</code>.</li>
 </ul>
@@ -2325,17 +2403,23 @@ flowchart TD
 <p>A box with every kind of pair, drawn by the program:</p>
 <table>
   <tr>
-    <td width="420" align="center" valign="top"><img src="../examples/rules.png" width="400" alt="Seven pairs: the starter and a Pichu and Pikachu in soul overdrive, an alive pair, a shiny, a dead pair, a tributed pair and a missed encounter"></td>
+    <td width="400" align="center" valign="top"><img src="../examples/rules.png" width="380" alt="Thirteen pairs: every kind, from the starter in soul overdrive to two shinies kept apart"></td>
     <td valign="middle">
-      From top to bottom:
+      From top to bottom, the left column and then the right one:
       <ol>
         <li><b>Duo</b>, the starter: in soul overdrive with the childhood friend clause.</li>
         <li><b>Breeze</b>: alive.</li>
         <li><b>Spark</b>: Pichu and Pikachu, the same evolution line, so in soul overdrive with its clause. Pikachu is shiny.</li>
         <li><b>Dash</b>: Zigzagoon is shiny.</li>
         <li><b>Buddy</b>: dead.</li>
+        <li><b>Route 5</b>: a missed encounter.</li>
         <li><b>Blade</b>: tributed, with the tributes clause.</li>
-        <li><b>Route 3</b>: a missed encounter.</li>
+        <li><b>Mane</b>: the encounter of Route 7.</li>
+        <li><b>Nova</b>: Ana hasn't caught hers yet (<code>?</code>).</li>
+        <li><b>Zzz</b>: a static encounter (<code>Zzz&#124;</code>), also on Route 7: it doesn't take the place of Mane, and it's drawn after the other pairs.</li>
+        <li><b>Wave</b>: a static encounter in soul overdrive (<code>Wave&#124;^</code>).</li>
+        <li><b>Gleam</b>: a shiny Eevee kept apart (<code>Gleam~</code>), found by Leo.</li>
+        <li><b>Glint</b>: a shiny Absol kept apart (<code>Glint~</code>), found by Ana. The shinies kept apart are always last.</li>
       </ol>
     </td>
   </tr>

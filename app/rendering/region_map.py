@@ -29,10 +29,9 @@ from .style import (
     MAP_W,
     TEXT_COLOR,
     TEXT_MARGIN,
-    TITLE_H,
 )
 from .text import Font, cached_font, draw_fitted_text
-from .title import draw_title
+from .title import draw_title, title_height
 
 
 def find_places(game: str, locations: list[str]) -> tuple[list[tuple[str, str, list[str]]], list[str]]:
@@ -161,8 +160,9 @@ def draw_number(d: ImageDraw.ImageDraw, cx: float, cy: float, number: int) -> No
     d.text((cx, cy), str(number), font=cached_font(int(MAP_MARKER * 0.55), True), fill="white", anchor="mm")
 
 
-def render_map(locations: list[str], output: str) -> None:
-    """Saves the map with these locations lit up as output, unless the game has no map or its image is missing."""
+def render_map(locations: list[str], output: str, heading: str | None = None) -> None:
+    """Saves the map with these locations lit up as output, unless the game has no map or its image is missing.
+    heading = a line below the name of the game."""
     run = run_config.load()
     if not GAMES[run["game"]].get("maps"):
         print(f"There's no map for {GAMES[run['game']]['name']}, so only the list was made.")
@@ -194,7 +194,8 @@ def render_map(locations: list[str], output: str) -> None:
     numbers_rows = -(-len(numbered) // legend_columns)
     heights = [sum(images[i].height for i in column) + MAP_MARGIN * (len(column) - 1) for column in columns]
     map_h = max(heights)
-    legend_top = TITLE_H + MAP_MARGIN + map_h + MAP_MARGIN
+    top = title_height(heading)
+    legend_top = top + MAP_MARGIN + map_h + MAP_MARGIN
     font = cached_font(LEGEND_SIZE, False)
     notes = [f"{name}: {region['hints'][name]}" for _, region in regions for name in region.get("hints", {})
              if any(name in names for *_, names in numbered)]
@@ -210,10 +211,10 @@ def render_map(locations: list[str], output: str) -> None:
     img = grass_background(total_w, legend_top + legend_h + MAP_MARGIN)
 
     # ---- title and maps ----
-    draw_title(img, run_config.game_name(run))
+    draw_title(img, run_config.game_name(run), heading)
     x = MAP_MARGIN
     for column, width, height in zip(columns, widths, heights):
-        y = TITLE_H + MAP_MARGIN + (map_h - height) // 2
+        y = top + MAP_MARGIN + (map_h - height) // 2
         for i in column:
             img.paste(images[i], (x + (width * scale - images[i].width) // 2, y))
             y += images[i].height + MAP_MARGIN

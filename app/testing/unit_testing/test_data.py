@@ -24,6 +24,7 @@ UNDERGROUND = ("brilliantdiamond", "shiningpearl")
 # ---------- games ----------
 @pytest.mark.parametrize("game", GAMES)
 def test_every_game_has_its_data(game):
+    """Every game: levels, locations and maps."""
     data = settings.GAMES[game]
     assert data["name"] and data["boy"] and data["girl"] and data["champion"] and data["elite_four"]
     assert data["generation"] in settings.GENERATIONS
@@ -32,7 +33,28 @@ def test_every_game_has_its_data(game):
 
 
 @pytest.mark.parametrize("game", GAMES)
+def test_the_milestones_are_locations_of_the_game_that_only_grow(game):
+    """Every leader of the game, in the order they're fought, with locations of the game: each one keeps the ones of
+    the leaders before it. Only Scarlet and Violet, which are open, have none."""
+    data = settings.GAMES[game]
+    order = [gym["name"] for gym in data["gyms"]]
+    order.insert(data.get("elite_four_after", len(order)), elite_four_name(game))
+    milestones = static.milestones(game)
+    if game in ("scarlet", "violet"):
+        assert milestones == {}
+        return
+    assert list(milestones) == order
+    locations, before = static.locations(game), set()
+    for milestone in milestones.values():
+        assert milestone["gym"] and set(milestone["locations"]) <= set(locations)
+        assert before <= set(milestone["locations"])
+        assert milestone["locations"] == [name for name in locations if name in milestone["locations"]]   # play order
+        before = set(milestone["locations"])
+
+
+@pytest.mark.parametrize("game", GAMES)
 def test_every_leader_has_levels(game):
+    """Every leader of every game: its levels."""
     names = [gym["name"] for gym in settings.GAMES[game]["gyms"]] + [elite_four_name(game)]
     levels = static.leader_levels(game)
     assert set(levels) == set(names)
@@ -42,6 +64,7 @@ def test_every_leader_has_levels(game):
 
 @pytest.mark.parametrize("game", GAMES)
 def test_locations_are_not_repeated(game):
+    """The locations of each game: none repeated."""
     names = [name.lower() for name in static.locations(game)]
     assert names and len(names) == len(set(names))
 
@@ -49,6 +72,7 @@ def test_locations_are_not_repeated(game):
 # ---------- maps ----------
 @pytest.mark.parametrize("game", GAMES)
 def test_every_location_is_on_the_map(game):
+    """Every location of each game: on its map, or named below it."""
     missing = set(find_places(game, static.locations(game))[1])
     if game in UNDERGROUND:
         missing = {name for name in missing if not name.startswith("Underground: ")}
@@ -57,6 +81,7 @@ def test_every_location_is_on_the_map(game):
 
 @pytest.mark.parametrize("game", [game for game in GAMES if "map_grey" in settings.GAMES[game]])
 def test_grey_is_only_what_the_game_does_not_have(game):
+    """The grey places of a map: only the ones the game doesn't have."""
     grey, maps = settings.GAMES[game]["map_grey"], settings.GAMES[game]["maps"]
     areas = {area for key in maps for area in static.region_maps()[key]["areas"]}
     assert set(grey["places"]) <= areas | set(maps)
@@ -67,6 +92,7 @@ def test_grey_is_only_what_the_game_does_not_have(game):
 
 @pytest.mark.parametrize("key", MAPS)
 def test_map_is_right(key):
+    """Every map: its crop and areas inside the image."""
     region = static.region_maps()[key]
     left, top, right, bottom = region["crop"]
     with Image.open(static.map_image(region["image"])) as image:
@@ -83,11 +109,13 @@ def test_map_is_right(key):
 
 
 def test_every_map_is_used():
+    """Every map image: used by some game."""
     assert set(MAPS) == {key for game in settings.GAMES.values() for key in game["maps"]}
 
 
 # ---------- the rest of the project ----------
 def test_static_images_are_there():
+    """Every image of app/static/images: there."""
     assert all(static.static_image(name) for name in settings.STATIC_IMAGES.values())
 
 
@@ -97,6 +125,7 @@ def _pyproject():
 
 
 def test_every_mode_and_dev_command_is_a_script_and_a_module():
+    """Every mode and dev command: a script of pyproject.toml and a module."""
     scripts = set(re.findall(r'^(\w+) = "app\.__main__:script"$', _pyproject(), re.M))
     assert scripts == {"soullocker", *cli.MODES, *cli.DEV_COMMANDS}
     assert set(cli.DEV_COMMAND_PACKAGES) == set(cli.DEV_COMMANDS)
@@ -127,6 +156,7 @@ def test_what_runs_before_the_packages_are_installed_uses_only_the_standard_libr
 
 
 def test_packages_are_the_same_in_both_files():
+    """The packages of config.json and pyproject.toml: the same."""
     text = _pyproject()
     for line, packages in (("dependencies", settings.REQUIRED_DEPENDENCIES),
                            ("optional", settings.OPTIONAL_DEPENDENCIES), ("docs", settings.DOCS_DEPENDENCIES)):
@@ -135,6 +165,7 @@ def test_packages_are_the_same_in_both_files():
 
 
 def test_uv_version_is_in_the_range():
+    """The uv version of config.json: inside pyproject.toml's range."""
     limits = re.search(r'required-version = ">=([\d.]+),<([\d.]+)"', _pyproject()).groups()
     low, version, high = (tuple(map(int, v.split("."))) for v in (limits[0], settings.UV_VERSION, limits[1]))
     assert low <= version < high

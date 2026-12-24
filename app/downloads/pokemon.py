@@ -136,10 +136,14 @@ def pokemon_id(base: str) -> int:
 
 
 def sprite_path(base: str, shiny: bool = False) -> str:
-    """Where the sprite of a Pokémon is saved."""
+    """Where the sprite of a Pokémon is saved. The male's is the species' (Pikachu-m = Pikachu)."""
+    key = slug(base)
+    species, gender = split_gender(key)
+    if gender == "male":
+        key = species
     if shiny:
-        return os.path.join(SHINY_SPRITES, f"{slug(base)}_shiny.png")
-    return os.path.join(POKEMON_SPRITES, f"{slug(base)}.png")
+        return os.path.join(SHINY_SPRITES, f"{key}_shiny.png")
+    return os.path.join(POKEMON_SPRITES, f"{key}.png")
 
 
 def download_pokemon_sprite(pid: int, dest: str, shiny: bool = False, female: bool = False) -> None:
@@ -197,7 +201,7 @@ def download_all_pokemon(total: int) -> list[str]:
     return [s["name"] for s in species]
 
 
-def prefetch_sprites(names: Iterable[str]) -> None:
+def prefetch_sprites(names: Iterable[str], label: str = "Pokémon sprites") -> None:
     """Downloads the missing sprites of these list names ("*" at the end = shiny). Silent if none is missing."""
     missing = {}
     for name in names:
@@ -212,7 +216,7 @@ def prefetch_sprites(names: Iterable[str]) -> None:
              lambda base=base, shiny=shiny: download_pokemon_sprite(pokemon_id(base), sprite_path(base, shiny), shiny,
                                                                     is_female(base)))
             for base, shiny in missing.values()]
-    _download_sprites(jobs, "Pokémon sprites")
+    _download_sprites(jobs, label)
 
 
 # ---------- evolution lines (soul overdrive clause) ----------

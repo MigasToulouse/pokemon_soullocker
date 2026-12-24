@@ -1951,6 +1951,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#i-caught-a-legendary-a-gift-or-another-pokemon-outside-the-encounters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I caught a legendary, a gift or another Pokémon outside the encounters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#i-found-a-shiny-where-i-already-have-the-encounter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I found a shiny where I already have the encounter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#i-cant-choose-a-pair-for-a-gym" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2139,6 +2161,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#i-caught-a-legendary-a-gift-or-another-pokemon-outside-the-encounters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I caught a legendary, a gift or another Pokémon outside the encounters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#i-found-a-shiny-where-i-already-have-the-encounter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I found a shiny where I already have the encounter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#i-cant-choose-a-pair-for-a-gym" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2248,8 +2292,12 @@
 <p>It was damaged, or saved in another format. Restore it from a copy, or open it in Excel and save it as an Excel workbook (<code>.xlsx</code>).</p>
 <h2 id="a-pair-isnt-in-the-image">A pair isn't in the image<a class="headerlink" href="#a-pair-isnt-in-the-image" title="Permanent link">&para;</a></h2>
 <p>Check that it has a nickname and that you saved the Excel file.</p>
+<h2 id="i-caught-a-legendary-a-gift-or-another-pokemon-outside-the-encounters">I caught a legendary, a gift or another Pokémon outside the encounters<a class="headerlink" href="#i-caught-a-legendary-a-gift-or-another-pokemon-outside-the-encounters" title="Permanent link">&para;</a></h2>
+<p>Add a row at the end of the list, with the place where you met it, and write <code>&#124;</code> after its nickname: it's a <a href="rules.html#static-encounters-and-shinies-kept-apart">static encounter</a>. It isn't counted as an encounter left, and it can fight as usual.</p>
+<h2 id="i-found-a-shiny-where-i-already-have-the-encounter">I found a shiny where I already have the encounter<a class="headerlink" href="#i-found-a-shiny-where-i-already-have-the-encounter" title="Permanent link">&para;</a></h2>
+<p>Add a row at the end of the list with the shiny (only your Pokémon cell is enough) and <code>~</code> after the nickname: it's a <a href="rules.html#static-encounters-and-shinies-kept-apart">shiny kept apart</a>. It's drawn in the box, but it can't fight until you decide which pair it replaces and remove the <code>~</code>.</p>
 <h2 id="i-cant-choose-a-pair-for-a-gym">I can't choose a pair for a gym<a class="headerlink" href="#i-cant-choose-a-pair-for-a-gym" title="Permanent link">&para;</a></h2>
-<p>The program says why: it's dead, a Pokémon is missing, or it's tributed (<code>#</code>). To free a tributed pair, remove its <code>#</code>.</p>
+<p>The program says why: it's dead, a Pokémon is missing, it's tributed (<code>#</code>) or it's a shiny kept apart (<code>~</code>). To free a tributed pair, remove its <code>#</code>; to use a shiny kept apart, remove its <code>~</code>.</p>
 <h2 id="i-chose-the-wrong-team">I chose the wrong team<a class="headerlink" href="#i-chose-the-wrong-team" title="Permanent link">&para;</a></h2>
 <p>Use <code>gym_start</code> again and choose the same leader: the new team replaces the old one, and the gym has to be finished again with <code>gym_finish</code>. If every leader is finished, first empty that leader's pairs in <code>resources/run_data/gym_list.xlsx</code>, in the folder of your run, keeping the Leader column.</p>
 <h2 id="it-says-to-finish-a-gym-first">It says to finish a gym first<a class="headerlink" href="#it-says-to-finish-a-gym-first" title="Permanent link">&para;</a></h2>

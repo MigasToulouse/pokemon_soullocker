@@ -28,8 +28,31 @@ The answer is saved, and gym_start shows it too. gym_start never asks for it.
 
 The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. To correct a level for this run only, edit `levels` in [run_config.json](../technical/run-config.md).
 
+## Forms
+
+Before the level cap, box asks for what the Pokémon cells don't say, and writes the answer in `pokemon_list.xlsx`, so it's asked only once:
+
+- **Gender,** for a Pokémon whose female looks different (Pikachu, Torchic, Eevee...) without `-f` or `-m`. Type `f` or `m`.
+- **Regional form,** for a Pokémon that has one in the game (Meowth in Sword: Alolan or Galarian) without its mark. Type its number or its name; Enter is the original form, which has no mark, so the run remembers it (`progress.original_forms` of [run_config.json](../technical/run-config.md)) and doesn't ask again for that Pokémon of that pair.
+
+```
+Ana's Pokémon of Coin is Meowth. Which form?
+    1. Original
+    2. Alolan
+    3. Galarian
+Form (Enter = original): 3
+
+Beto's Pokémon of Spark is Pikachu, whose female looks different.
+Female or male? (f/m): f
+
+Written in pokemon_list.xlsx: Meowth-g, Pikachu-f*
+```
+
+Only the regions whose forms can be caught in the game are asked: Alola's in Sun, Moon, Ultra Sun and Ultra Moon; Alola's and Galar's in Sword and Shield; all four in Scarlet and Violet (`regional_forms` in [games.json](../technical/game-data.md#gamesjson)), and all of them in a romhack. Which Pokémon have them is in [pokemon_forms.json](../technical/game-data.md#pokemon_formsjson). init_run has already downloaded their images, so box doesn't download them. The marks are explained in [Lists](lists.md#marks).
+
 ## What is drawn
 
 - With the [soul overdrive clause](rules.md#the-soul-overdrive-clause), before asking for the level cap, it adds `^` to the pairs that have come into soul overdrive, and says why.
 - Dead, missed, tributed, soul overdrive, shiny and unknown Pokémon: see [Images](images.md).
+- The pairs are in the order of the list, except the [static encounters](rules.md#static-encounters-and-shinies-kept-apart) (<code>&#124;</code>), which come after the others, and then the shinies kept apart (`~`), last. The list itself isn't changed.
 - Rows without a nickname are left out, and the program says how many.

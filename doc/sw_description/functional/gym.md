@@ -26,7 +26,7 @@ flowchart TD
     other -->|yes| stop3(["Stops: finish it first<br/>with gym_finish"])
     other -->|no| any{"Can any pair<br/>be chosen?"}
     any -->|no| stop2(["Stops: says why"])
-    any -->|yes| team["2. Choose 1 to 6 pairs"]
+    any -->|yes| team["2. Choose 1 to 6 pairs<br/>(tributes clause: 6, or all that can fight)"]
     team --> valid{"Are they<br/>all valid?"}
     valid -->|"no: says why and<br/>keeps the valid ones"| team
     valid -->|yes| save["3. Save the team"]
@@ -83,10 +83,12 @@ Up to 5 more (Enter = continue with these):
 
 If that would make more than 6, none of the new ones are added. If a dead or tributed pair and another one share a nickname, the one that can fight is used.
 
+With the [tributes clause](rules.md#the-tributes-clause) the team is always full: 6 pairs, or every pair that can fight if there are fewer. Enter doesn't end it early: the program asks for the rest (`2 more:`) until there are enough. Without the clause, any team from 1 to 6 is fine.
+
 ### 3. The result
 
 1. The team is saved in the leader's rows of `gym_list.xlsx`, and the gym is started (`progress.started` in `run_config.json`).
-2. The image is made: the team, the level cap from box mode (also one you typed yourself) and the leader's banner, as in [Images](images.md#layout). If box mode hasn't been used yet, there's no level cap.
+2. The image is made: the team, always in six rows (the ones without a pair are left empty, so every gym image is the same size), the level cap from box mode (also one you typed yourself) and the leader's banner, as in [Images](images.md#layout). If box mode hasn't been used yet, there's no level cap.
 
 | Leader | Image of gym_start | Image of gym_finish |
 |---|---|---|

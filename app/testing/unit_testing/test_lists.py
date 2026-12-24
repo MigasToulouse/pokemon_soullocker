@@ -8,8 +8,8 @@ import pytest
 from app.core import paths, settings
 from app.run import lists, run_config
 
-ONYX = ("Onix", "Onyx", "Zubat", "Route 1", "Roxanne")
-BAT = ("Zubat", "Bat+", "Pidgey", "Route 2", "Roxanne")
+ONYX = ("Onix", "Onyx", "Machop", "Route 1", "Roxanne")
+BAT = ("Machop", "Bat+", "Pidgey", "Route 2", "Roxanne")
 
 
 @pytest.fixture
@@ -33,6 +33,7 @@ def column(path, header, headers):
 
 # ---------- creating ----------
 def test_create_lists_makes_both_with_their_headers_and_hints(capsys):
+    """Creating the lists: both, with headers and hints."""
     paths.use("Test")
     os.makedirs(paths.RUN_DATA)
     lists.create_lists()
@@ -47,6 +48,7 @@ def test_create_lists_makes_both_with_their_headers_and_hints(capsys):
 
 
 def test_add_locations_fills_only_the_location(lists_made, capsys):
+    """Adding the locations: only the Location column."""
     lists.add_locations(paths.POKEMON_LIST, ["Route 101", "Petalburg City", "Route 102"])
     assert "Added 3 locations" in capsys.readouterr().out
     headers = settings.POKEMON_LIST_HEADERS
@@ -55,6 +57,7 @@ def test_add_locations_fills_only_the_location(lists_made, capsys):
 
 
 def test_add_pokemon_choices_puts_a_hidden_list_in_the_pokemon_cells(lists_made):
+    """The Pokémon cells: a drop-down list from a hidden sheet."""
     lists.add_locations(paths.POKEMON_LIST, ["Route 101", "Route 102"])
     lists.add_pokemon_choices(["Bulbasaur", "Ivysaur", "Venusaur"])
     wb = openpyxl.load_workbook(paths.POKEMON_LIST)
@@ -69,6 +72,7 @@ def test_add_pokemon_choices_puts_a_hidden_list_in_the_pokemon_cells(lists_made)
 
 
 def test_add_leaders_gives_each_leader_its_rows_in_order(lists_made):
+    """gym_list.xlsx: six rows per leader, in order."""
     lists.add_leaders(["Roxanne", "Brawly", "Elite Four"])
     leaders = column(paths.GYM_LIST, "Leader", settings.GYM_LIST_HEADERS)
     assert leaders == ["Roxanne"] * settings.GYM_SIZE + ["Brawly"] * settings.GYM_SIZE + \
@@ -79,6 +83,7 @@ def test_add_leaders_gives_each_leader_its_rows_in_order(lists_made):
 
 
 def test_last_row_only_counts_the_columns_of_the_list(lists_made):
+    """Text outside the list's columns: not counted as a row."""
     ws = sheet(paths.POKEMON_LIST)
     assert lists._last_row(ws, settings.POKEMON_LIST_HEADERS) == 1      # the hints on the right don't count
     ws.cell(row=4, column=1).value = "Onix"
@@ -87,6 +92,7 @@ def test_last_row_only_counts_the_columns_of_the_list(lists_made):
 
 # ---------- teams ----------
 def test_a_saved_team_is_read_back_and_replaced(lists_made):
+    """A team saved: read back, and replaced."""
     lists.add_leaders(["Roxanne", "Brawly"])
     lists.save_team("Roxanne", [ONYX, BAT])
     lists.save_team("Brawly", [ONYX[:4] + ("Brawly",)])
@@ -107,6 +113,7 @@ def test_an_older_banned_column_is_not_read(lists_made):
 
 
 def test_a_started_gym_is_reminded(capsys):
+    """A started gym: the reminder."""
     lists.remind_started({"progress": {}})
     assert not capsys.readouterr().out
     lists.remind_started({"progress": {"started": "Roxanne"}})
@@ -114,9 +121,11 @@ def test_a_started_gym_is_reminded(capsys):
 
 
 def test_marks_go_to_the_pair_that_can_fight(lists_made, capsys):
+    """A nickname used twice: the mark goes to the one that can fight."""
     from conftest import fill
     lists.add_locations(paths.POKEMON_LIST, ["Route 101", "Route 102", "Route 103", "Route 104"])
-    fill([("Onix", "Onyx+", "Zubat"), ("Onix", "Onyx", "Zubat"), ("Abra", "Bird#", "Ralts"), ("Abra", "Bird", "Ralts")])
+    fill([("Onix", "Onyx+", "Machop"), ("Onix", "Onyx", "Machop"), ("Abra", "Bird#", "Ralts"),
+          ("Abra", "Bird", "Ralts")])
     lists.mark({"Onyx": "+", "bird": "#"})
     assert [row[1] for row in lists.load_rows(quiet=True)] == ["Onyx+", "Onyx+", "Bird#", "Bird#"]
     out = capsys.readouterr().out
@@ -124,14 +133,16 @@ def test_marks_go_to_the_pair_that_can_fight(lists_made, capsys):
 
 
 def test_cells_are_always_texts_and_always_as_many():
+    """Rows of the list: always texts, always the same count."""
     assert lists._cells((None, "  Onyx ", 7), 4) == ["", "Onyx", "7", ""]
 
 
 def test_load_rows_reads_the_pairs_and_says_how_many(lists_made, capsys):
+    """Reading the list: the pairs and how many."""
     from conftest import fill
     lists.add_locations(paths.POKEMON_LIST, ["Route 101", "Route 102", "Route 103"])
-    fill([("Onix", "Onyx", "Zubat"), ("Abra", "Bird", "?")])
-    assert lists.load_rows() == [("Onix", "Onyx", "Zubat", "Route 101"), ("Abra", "Bird", "?", "Route 102")]
+    fill([("Onix", "Onyx", "Machop"), ("Abra", "Bird", "?")])
+    assert lists.load_rows() == [("Onix", "Onyx", "Machop", "Route 101"), ("Abra", "Bird", "?", "Route 102")]
     out = capsys.readouterr().out
     assert "1 rows without a nickname yet" in out and "Read 2 rows" in out
 
@@ -147,6 +158,7 @@ CONFIG = {"game": "emerald", "game_name": "Emerald", "romhack_name": None, "gene
 
 
 def test_run_config_is_saved_and_read_back(capsys):
+    """run_config.json: saved and read back the same."""
     paths.use("Test")
     os.makedirs(paths.RUN_DATA)
     run_config.save(CONFIG)
@@ -155,6 +167,7 @@ def test_run_config_is_saved_and_read_back(capsys):
 
 
 def test_run_config_has_one_line_per_player_and_leader():
+    """run_config.json: one line per player and leader."""
     text = run_config._dump(CONFIG)
     assert json.loads(text) == CONFIG
     lines = text.splitlines()
@@ -164,4 +177,5 @@ def test_run_config_has_one_line_per_player_and_leader():
 
 
 def test_leader_order_is_number_and_name():
+    """The leaders' order: number and name."""
     assert run_config.leader_order(CONFIG) == [(1, "Roxanne"), (None, "Elite Four")]

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22 18:01",
+  "date": "2026-12-24 11:55",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -7,49 +7,57 @@
       "name": "unit_testing",
       "about": "Every function works in normal conditions",
       "passed": true,
-      "tests": 505,
+      "tests": 555,
       "failed": 0,
       "findings": 0,
-      "seconds": 35,
-      "functions": "290/307",
-      "coverage": 83.71744986530979
+      "seconds": 24,
+      "functions": "300/322",
+      "coverage": 82.41633579126488
     },
     {
       "name": "integration_testing",
       "about": "The player's workflow, from init_run to end_run",
       "passed": true,
-      "tests": 79,
+      "tests": 89,
       "failed": 0,
       "findings": 0,
-      "seconds": 122,
-      "functions": "294/307",
-      "coverage": 89.19485184076623
+      "seconds": 92,
+      "functions": "307/322",
+      "coverage": 88.82586500283608
     },
     {
       "name": "errorhandling_testing",
       "about": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
       "passed": true,
-      "tests": 149,
+      "tests": 151,
       "failed": 0,
       "findings": 0,
-      "seconds": 60,
-      "functions": "246/307",
-      "coverage": 77.70128703980843
+      "seconds": 40,
+      "functions": "252/322",
+      "coverage": 76.40385706182643
     },
     {
       "name": "security_testing",
       "about": "The program only changes its own files, and can't be made to reach the rest of the computer",
       "passed": true,
-      "tests": 331,
+      "tests": 335,
       "failed": 0,
       "findings": 0,
-      "seconds": 90,
-      "functions": "241/307",
-      "coverage": 75.21700089793475
+      "seconds": 58,
+      "functions": "249/322",
+      "coverage": 74.24844015882019
     }
   ],
-  "coverage": 100.0,
+  "coverage": 99.97163925127623,
   "findings": [],
   "failed": [],
-  "below_goal": []
+  "below_goal": [
+    {
+      "file": "app/run/lists.py",
+      "coverage": 99.48186528497409,
+      "lines": [
+        273
+      ]
+    }
+  ]
 }

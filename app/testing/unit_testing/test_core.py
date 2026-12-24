@@ -24,33 +24,40 @@ from app.core.pairs import (
     ("Flabébé", "flabebe"), ("Type: Null", "type-null"), ("  Tapu Koko ", "tapu-koko"), ("Ho-Oh", "ho-oh"),
 ])
 def test_slug(name, expected):
+    """Names with spaces, accents and symbols: their slug."""
     assert slug(name) == expected
 
 
 def test_special_names_give_their_slug_back():
+    """Names whose slug is special (Mr. Mime, Farfetch'd...): their own slug."""
     assert {slug(name): name for name in SPECIAL_NAMES.values()} == SPECIAL_NAMES
 
 
 def test_pokemon_name():
+    """Slugs (tapu-koko, mr-mime): their names to show."""
     assert pokemon_name("tapu-koko") == "Tapu Koko"
     assert pokemon_name("mr-mime") == "Mr. Mime"
 
 
 @pytest.mark.parametrize("typed", ["ultrasun", "Ultra Sun", "Pokémon Ultra Sun", "ULTRA-SUN", " pokemon ultrasun "])
 def test_game_key(typed):
+    """A game typed in different ways: its key."""
     assert game_key(typed) == "ultrasun"
 
 
 def test_every_game_is_found_by_its_name():
+    """Every game of games.json: found by its name."""
     assert all(game_key(game["name"]) == key for key, game in settings.GAMES.items())
 
 
 def test_leader_slugs():
+    """Leader names, one and several (Tate & Liza): the names their files may have."""
     assert leader_slugs("Norman") == ["norman"]
     assert leader_slugs("Tate & Liza") == ["tateandliza", "tate-liza", "tate"]
 
 
 def test_safe_filename():
+    """Names with symbols and paths: a file name without them."""
     assert safe_filename("Radical Red: v4.1") == "Radical_Red_v4_1"
     assert safe_filename("Tate & Liza") == "Tate_and_Liza"
     assert safe_filename("../..\\") == ""
@@ -59,11 +66,13 @@ def test_safe_filename():
 @pytest.mark.parametrize("n, expected", [(1, "1st"), (2, "2nd"), (3, "3rd"), (4, "4th"), (11, "11th"), (12, "12th"),
                                          (21, "21st"), (112, "112th")])
 def test_ordinal(n, expected):
+    """Numbers: 1st, 2nd, 3rd, 11th..."""
     assert ordinal(n) == expected
 
 
 # ---------- marks in the list ----------
 def test_dead_pairs():
+    """Nicknames with + and without: which are dead, and their names."""
     assert is_dead("Onyx+") and is_dead("Onyx+ ") and not is_dead("Onyx") and not is_dead("O+nyx")
     assert clean_nick("Onyx+ ") == "Onyx"
 
@@ -74,21 +83,25 @@ def test_dead_pairs():
     ("Rocky+ ^", ("Rocky", "+^")),
 ])
 def test_split_marks_takes_both_marks_off_in_any_order(nick, split):
+    """Nicknames with + and # in either order: both taken off."""
     assert split_marks(nick) == split
 
 
 def test_is_tribute():
+    """Nicknames with # and +: which are tributed."""
     assert is_tribute("Rocky#") and is_tribute("Rocky#+") and is_tribute("Rocky+#") and not is_tribute("Rocky+")
     assert not is_dead("Rocky#") and is_dead("Rocky#+") and clean_nick("Rocky#+") == "Rocky"
 
 
 def test_is_overdrive():
+    """Nicknames with ^, # and +: soul overdrive, and # nullified by it."""
     assert is_overdrive("Rocky^") and is_overdrive("Rocky^+") and not is_overdrive("Ro^cky") and not is_dead("Rocky^")
     assert is_tribute("Rocky#") and not is_tribute("Rocky^#") and not is_tribute("Rocky#^+")    # nullified
     assert clean_nick("Rocky^+") == "Rocky"
 
 
 def test_unknown_pokemon():
+    """Empty and ? cells: unknown; Unown isn't."""
     assert is_unknown("") and is_unknown("?") and not is_unknown("Unown")
 
 
@@ -96,17 +109,20 @@ def test_unknown_pokemon():
 
 
 def test_yes_no_default(answers):
+    """Enter at a yes/no question: its default."""
     answers("", "")
     assert prompts.ask_yes_no("?", default=False) is False
     assert prompts.ask_yes_no("?", default=True) is True
 
 
 def test_columns_go_from_top_to_bottom():
+    """A long list of options: shown in columns, read downwards."""
     lines = prompts.in_columns(["a", "b", "c", "d", "e"], rows=2).splitlines()
     assert [line.split() for line in lines] == [["a", "c", "e"], ["b", "d"]]
 
 
 def test_numbered_options_can_be_typed_by_name_or_number():
+    """Numbered options: chosen by name or by number."""
     options = ["Onyx", "7", "Bird"]
     assert prompts.numbered(options).split() == ["1.", "Onyx", "2.", "7", "3.", "Bird"]
     assert prompts.numbered([f"N{n}" for n in range(1, 11)]).startswith("     1. N1")       # aligned to 10
@@ -120,6 +136,7 @@ def test_numbered_options_can_be_typed_by_name_or_number():
 
 
 def test_download(internet, tmp_path):
+    """A download: the file saved whole, with no temporary file left."""
     web.download_url("https://example.com/a.png", str(tmp_path / "a.png"))
     assert (tmp_path / "a.png").read_bytes().startswith(b"\x89PNG")
     assert os.listdir(tmp_path) == ["a.png"]
@@ -132,15 +149,18 @@ def _make(*names):
 
 
 def test_without_runs_there_is_no_active_one():
+    """No run: no active one."""
     assert paths.runs() == [] and paths.active_run() is None
 
 
 def test_the_only_run_is_the_active_one():
+    """One run: it's the active one."""
     _make("Emerald")
     assert paths.run_name(paths.active_run()) == "Emerald"
 
 
 def test_with_several_runs_one_has_to_be_chosen():
+    """Several runs: the one in .active_run."""
     _make("Emerald", "Red")
     assert paths.active_run() is None
     paths.activate(paths.new_run("Red"))
@@ -149,6 +169,7 @@ def test_with_several_runs_one_has_to_be_chosen():
 
 
 def test_a_removed_run_is_not_active():
+    """The run in .active_run removed: no active one."""
     _make("Emerald", "Red", "Gold")
     paths.activate(paths.new_run("Gold"))
     os.rmdir(paths.new_run("Gold"))
@@ -157,6 +178,7 @@ def test_a_removed_run_is_not_active():
 
 # ---------- packages, log and downloads ----------
 def test_a_package_counts_only_if_it_is_whole():
+    """A package half installed: counted as missing."""
     from app.core import dependencies
     assert dependencies._installed("pytest", "pytest")
     assert not dependencies._installed("a-package-that-is-not-there", "nothing")
@@ -165,6 +187,7 @@ def test_a_package_counts_only_if_it_is_whole():
 
 
 def test_the_log_is_started_once(monkeypatch, tmp_path):
+    """The log started twice: one handler."""
     import logging
 
     from app.core import log
@@ -182,6 +205,7 @@ def test_the_log_is_started_once(monkeypatch, tmp_path):
 
 
 def test_a_download_waits_at_most_30_seconds(monkeypatch):
+    """A download: its time limit is 30 seconds."""
     import urllib.request
     opened = []
     monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: opened.append((request, timeout)))
@@ -198,6 +222,7 @@ OPEN = web._open        # the real one: the tests replace it with a pretend inte
                                         ("nidoran-m", ("nidoran-m", None)), ("porygon-z", ("porygon-z", None)),
                                         ("f", ("f", None))])
 def test_split_gender_takes_the_mark_off(key, split):
+    """Names with -f and -m: the species and the gender."""
     assert split_gender(key) == split
 
 
@@ -206,9 +231,11 @@ def test_split_gender_takes_the_mark_off(key, split):
                                         ("diglett-alola", ("diglett-alola", None)), ("onix", ("onix", None)),
                                         ("ho-oh", ("ho-oh", None)), ("g", ("g", None))])
 def test_split_region_takes_the_mark_off(key, split):
+    """Names with -a, -g, -h, -p: the species and the region."""
     assert split_region(key) == split
 
 
 @pytest.mark.parametrize("location, starter", [("Starter", True), (" starter ", True), ("Route 1", False), ("", False)])
 def test_is_starter_goes_by_the_location(location, starter):
-    assert is_starter(("Onix", "Onyx", "Zubat", location, "Roxanne")) is starter
+    """The location Starter: the starter pair."""
+    assert is_starter(("Onix", "Onyx", "Machop", location, "Roxanne")) is starter

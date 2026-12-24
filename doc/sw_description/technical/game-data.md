@@ -1,6 +1,6 @@
 # Game data
 
-The four files in `app/static/data` come with the program.
+The six files in `app/static/data` come with the program.
 
 ## games.json
 
@@ -36,9 +36,12 @@ Paired versions only say what's different: `"sapphire": {"same_as": "ruby", "nam
 | `map_grey` | What the map shows but this game doesn't have, which is drawn in grey. It has its `places` (from `areas`, or a whole map) and `only_in`, the games that do have them, named below the map. One of each pair of versions is enough, e.g. `firered` without `leafgreen`. So games with small differences can share a map. |
 | `route_file`, `league_file` | The game's files in the Nuzlocke Tracker data. Only used to make the data files again. |
 | `level_fixes` | Levels, `[min, max]`, that replace the wrong or unsuitable ones in that data. |
+| `milestone_gyms` | What's cleared with each leader, for `encounters_milestones.json`: `"Roxanne": "Rustboro City gym"`. |
+| `milestone_fixes` | `{location: leader}`: where the game lets you reach a location before a different leader than the Nuzlocke Tracker order says, e.g. `"Route 116": "Roxanne"`. `null` = only after every leader. Only used to make `encounters_milestones.json` again. |
 | `gyms` | The gyms in order: gym 1 first. Each has the leader's `name` and the image of its `medal` in the PokeAPI sprites. `sprites` lists several trainers to put in one image, e.g. Black/White's Cilan, Chili & Cress. |
 | `elite_four`, `champion` | The trainers combined into the Elite Four image. |
 | `elite_four_after` | Only in Gold, Silver, Crystal, HeartGold and SoulSilver: the gym the Elite Four comes after (8). Otherwise it comes after the last gym. |
+| `regional_forms` | Only in the games where they can be caught: the regions whose forms of Pokémon box [asks for](../functional/box.md#forms), e.g. `["alola", "galar"]` in Sword/Shield. A romhack has them all. |
 | `elite_four_name` | Only in Sword/Shield: what the game calls the Elite Four (`Champion Cup`). It's the name shown in gym_start, its image and `gym_list.xlsx`, and the one used in `leaders_levels.json`. |
 
 ## leaders_levels.json and location_encounters.json
@@ -49,6 +52,33 @@ The game's key (`emerald`) also finds its entry in the other two files in `app/s
 |---|---|
 | `leaders_levels.json` | The lowest and highest level among each leader's Pokémon, e.g. `"Roxanne": {"min": 12, "max": 15}`. The Elite Four is one leader and includes the champion, except in Black/White, where Alder is only fought after the story. |
 | `location_encounters.json` | The locations where Pokémon can be obtained (wild, gift or trade), in play order. Made with the Nuzlocke Tracker data, with some misspellings corrected. |
+
+## pokemon_forms.json
+
+The other forms of the Pokémon, for the questions of [box](../functional/box.md#forms) and the images init_run downloads. Made from PokeAPI (`has_gender_differences` and `varieties` of each species). If it's missing, init_run makes it again, like the two above.
+
+| Field | Meaning |
+|---|---|
+| `gender` | The species whose female looks different from the male, e.g. `"pikachu"`. |
+| `regions` | The regions of each species' forms, e.g. `"meowth": ["alola", "galar"]`. Pikachu's caps aren't forms. |
+
+## encounters_milestones.json
+
+For each game, each leader in the order they're fought, for [encounters mode](../functional/encounters.md#until-the-next-milestone):
+
+```json
+"emerald": {
+  "Roxanne": {"gym": "Rustboro City gym", "locations": ["Starter", "Littleroot Town", ..., "Route 116", "Rusturf Tunnel"]},
+  ...
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `gym` | What's cleared, shown as `Encounters until Rustboro City gym is cleared` (`the Elite Four`, `Hala's grand trial`...). |
+| `locations` | Every location of `location_encounters.json` where Pokémon can be caught before that leader is beaten, in play order: each leader has the ones of the leaders before it too. |
+
+It's made from the Nuzlocke Tracker route files, which have the battles among the locations, in play order: a location belongs to the first leader whose battle comes after it. Then `milestone_fixes` of `games.json` corrects what the game lets you reach earlier or later than that order (an HM, a badge or the story isn't needed). Scarlet and Violet are `{}`: they're open. If it's missing, init_run makes it again, like the two above. A test checks that every leader is there and that each one keeps the locations of the ones before.
 
 ## region_maps.json
 

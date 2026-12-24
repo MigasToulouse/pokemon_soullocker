@@ -43,8 +43,9 @@ HINTS = [                    # written to the right of the columns of a new list
     "How to fill in this list:",
     "Onix* = shiny Pokémon (* after its name)",
     "Pikachu-f / Pikachu-m = female / male (-f or -m after its name), Pikachu-f* if shiny too. Only for Pokémon "
-    "whose female and male look different: with the others it changes nothing",
-    "Meowth-g = regional form (-a Alola, -g Galar, -h Hisui, -p Paldea), Meowth-g* if shiny too",
+    "whose female and male look different: with the others it changes nothing. Box asks if it's missing",
+    "Meowth-g = regional form (-a Alola, -g Galar, -h Hisui, -p Paldea), Meowth-g* if shiny too. Box asks if it's "
+    "missing, in the games that have them",
     f"Kaladink{DEAD_MARK} = dead pair ({DEAD_MARK} after the nickname)",
     f"Kaladink{TRIBUTE_MARK} = tributed pair ({TRIBUTE_MARK} after the nickname, by gym_finish), "
     f"Kaladink{TRIBUTE_MARK}{DEAD_MARK} if it dies later",
@@ -264,6 +265,27 @@ def leader_cap(config: Config) -> tuple[int | None, str]:
                 name += " base game"
             return level, f"{following[1]}'s {name} lvl"
     return None, ""
+
+
+def pokemon_cells() -> list[tuple[int, Row]]:
+    """[(row number in Excel, (Pokémon 1, Nickname, Pokémon 2, Location))] of the rows with a nickname."""
+    if not os.path.exists(paths.POKEMON_LIST):
+        sys.exit(f'Can\'t find {rel(paths.POKEMON_LIST)}. Use init_run first.')
+    wb = _open(paths.POKEMON_LIST, read_only=True)
+    rows = [(number, tuple(cells)) for number, values in enumerate(
+                wb.worksheets[0].iter_rows(min_row=2, max_col=4, values_only=True), 2)
+            for cells in [_cells(values, 4)] if cells[1]]
+    wb.close()
+    return rows
+
+
+def set_pokemon(changes: dict[tuple[int, int], str]) -> None:
+    """Writes {(row number, 0 = Pokémon 1 or 2 = Pokémon 2): name} in pokemon_list.xlsx."""
+    wb = _open(paths.POKEMON_LIST)
+    ws = wb.worksheets[0]
+    for (row, index), name in changes.items():
+        _text(ws, row, index + 1, name)
+    retry_if_locked(lambda: wb.save(paths.POKEMON_LIST), paths.POKEMON_LIST)
 
 
 def load_rows(quiet: bool = False, need_nickname: bool = True) -> list[Row]:

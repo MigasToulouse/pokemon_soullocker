@@ -31,6 +31,7 @@ def arguments(monkeypatch, *words):
 
 # ---------- the launchers ----------
 def test_a_new_computer_is_made_ready_and_starts_a_run(computer, monkeypatch, capsys):
+    """The launcher on a new computer: init, then init_run."""
     arguments(monkeypatch, "--launcher")
     assert cli.main() == 0
     assert os.path.exists(environment.PYTHON)
@@ -39,6 +40,7 @@ def test_a_new_computer_is_made_ready_and_starts_a_run(computer, monkeypatch, ca
 
 
 def test_a_ready_computer_with_a_run_goes_to_the_menu(computer, monkeypatch, answers, new_run):
+    """The launcher with .venv ready and a run: the menu."""
     new_run()
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     arguments(monkeypatch, "--launcher")
@@ -48,6 +50,7 @@ def test_a_ready_computer_with_a_run_goes_to_the_menu(computer, monkeypatch, ans
 
 
 def test_the_launcher_stops_if_init_fails(computer, monkeypatch):
+    """The launcher when init fails: it stops there."""
     computer.program = 1                # init couldn't install the packages
     arguments(monkeypatch, "--launcher")
     assert cli.main() == 1
@@ -55,6 +58,7 @@ def test_the_launcher_stops_if_init_fails(computer, monkeypatch):
 
 
 def test_a_mode_runs_again_in_venv_with_its_words(computer, monkeypatch):
+    """A mode started with another Python: run again in .venv with its arguments."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     arguments(monkeypatch, "switch_run", "Radical", "Red", "--debug")
     assert cli.main() == 0
@@ -62,6 +66,7 @@ def test_a_mode_runs_again_in_venv_with_its_words(computer, monkeypatch):
 
 
 def test_ctrl_c_while_a_mode_runs_waits_for_it_to_end(computer, monkeypatch):
+    """Ctrl+C while the mode runs in .venv: it waits for it to end."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     computer.interrupted, computer.program = True, 1        # it says it's cancelled and ends with 1
     arguments(monkeypatch, "box")
@@ -69,6 +74,7 @@ def test_ctrl_c_while_a_mode_runs_waits_for_it_to_end(computer, monkeypatch):
 
 
 def test_the_program_knows_when_it_runs_in_venv(monkeypatch):
+    """Started with the Python of .venv: it isn't run again."""
     assert not environment.inside()         # the tests run in another Python
     monkeypatch.setattr(sys, "prefix", environment.VENV)
     assert environment.inside()
@@ -77,6 +83,7 @@ def test_the_program_knows_when_it_runs_in_venv(monkeypatch):
 # ---------- the dev commands ----------
 def test_init_installs_the_required_packages_and_only_offers_the_rest(computer, monkeypatch, answers, in_venv,
                                                                       capsys):
+    """init: the required packages are installed, the optional ones asked."""
     computer.make_venv()
     computer.add_powershell("powershell", policy="RemoteSigned")
     arguments(monkeypatch, "init")
@@ -89,12 +96,14 @@ def test_init_installs_the_required_packages_and_only_offers_the_rest(computer, 
 
 
 def test_init_from_another_python_creates_venv_first(computer, monkeypatch):
+    """init with the system's Python: .venv is created first."""
     arguments(monkeypatch, "init")
     assert cli.main() == 0
     assert os.path.exists(environment.PYTHON) and started_in_venv(computer) == [["init"]]
 
 
 def test_init_again_only_says_what_is_ready(computer, monkeypatch, answers, in_venv, capsys):
+    """init on a ready computer: it says so and installs nothing."""
     computer.make_venv(set(settings.REQUIRED_DEPENDENCIES) | set(settings.OPTIONAL_DEPENDENCIES)
                        | set(settings.DOCS_DEPENDENCIES))
     environment.create()
@@ -107,6 +116,7 @@ def test_init_again_only_says_what_is_ready(computer, monkeypatch, answers, in_v
 
 
 def test_install_dependencies_adds_the_optional_ones_if_wanted(computer, monkeypatch, answers, in_venv):
+    """install_dependencies with a yes: the optional packages are installed."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     arguments(monkeypatch, "install_dependencies")
     answers("yes", "no")
@@ -118,6 +128,7 @@ def test_install_dependencies_adds_the_optional_ones_if_wanted(computer, monkeyp
 
 
 def test_build_docsite_makes_the_website(computer, monkeypatch, in_venv, capsys):
+    """build_docsite: MkDocs makes the website."""
     computer.make_venv(set(settings.REQUIRED_DEPENDENCIES) | set(settings.DOCS_DEPENDENCIES))
     os.makedirs(settings.DOC_SITE)
     open(os.path.join(settings.DOC_SITE, "mkdocs.yml"), "w").close()
@@ -128,15 +139,17 @@ def test_build_docsite_makes_the_website(computer, monkeypatch, in_venv, capsys)
 
 
 def test_init_run_mentions_the_optional_package(computer, monkeypatch, in_venv, internet, answers, capsys):
+    """init_run without the optional package: it mentions what it would improve."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     arguments(monkeypatch, "init_run")
-    answers("Emerald", "", "1", "", "", "b", "Ana", "g", "Beto")
+    answers("Emerald", "", "1", "", "", "", "b", "Ana", "g", "Beto")
     assert cli.main() == 0
     assert paths.runs() and "the optional package" in capsys.readouterr().out
 
 
 def test_a_mode_says_which_run_it_uses_when_there_are_several(computer, monkeypatch, in_venv, new_run, answers,
                                                               capsys):
+    """A mode with several runs and one chosen: it names the one it uses."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     new_run("Red")
     new_run("Emerald")
@@ -150,6 +163,7 @@ def test_a_mode_says_which_run_it_uses_when_there_are_several(computer, monkeypa
 # ---------- uv run and the names of the modes ----------
 @pytest.mark.parametrize("name, words", [("box", ["box"]), ("soullocker", [])])
 def test_the_names_of_uv_run(computer, monkeypatch, answers, name, words):
+    """The scripts of uv run (soullocker, box...): each starts its mode."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     monkeypatch.setattr(sys, "argv", [os.path.join(environment.VENV, "Scripts", name + ".exe")])
     answers("box")                          # soullocker asks for one
@@ -159,6 +173,7 @@ def test_the_names_of_uv_run(computer, monkeypatch, answers, name, words):
 
 
 def test_dev_commands_only_run_through_uv(computer, monkeypatch, capsys):
+    """A dev command started outside uv run: refused."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     monkeypatch.delenv("UV", raising=False)
     monkeypatch.setattr(sys, "argv", ["init"])
@@ -179,6 +194,7 @@ def as_a_program(monkeypatch):
 
 
 def test_a_double_click_asks_for_a_mode_and_waits_before_closing(computer, monkeypatch, answers, as_a_program):
+    """Started without a mode: the menu, and a pause before closing."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     arguments(monkeypatch)
     left = answers("box", "")               # the mode, then Enter to close
@@ -188,6 +204,7 @@ def test_a_double_click_asks_for_a_mode_and_waits_before_closing(computer, monke
 
 
 def test_closing_the_window_while_it_waits_is_not_an_error(computer, monkeypatch, answers, as_a_program):
+    """The window closed during that pause: no error."""
     computer.make_venv(settings.REQUIRED_DEPENDENCIES)
     arguments(monkeypatch)
     answers("box")
@@ -205,6 +222,7 @@ def test_closing_the_window_while_it_waits_is_not_an_error(computer, monkeypatch
 
 
 def test_an_old_python_is_told_what_to_do(monkeypatch, as_a_program):
+    """Python older than 3.8: it says which version is needed."""
     monkeypatch.setattr(sys, "version_info", (3, 7, 9))
     with pytest.raises(SystemExit, match="Python 3.8 or newer is needed"):
         as_a_program()
@@ -212,6 +230,7 @@ def test_an_old_python_is_told_what_to_do(monkeypatch, as_a_program):
 
 # ---------- runs made in other ways ----------
 def test_end_run_of_a_run_copied_without_its_choice(new_run, answers):
+    """end_run of a run copied in without .active_run: it's found and removed."""
     new_run()
     os.remove(settings.ACTIVE_RUN)          # copied from another computer: only the folder of the run
     answers("no", "no", "end_run")
@@ -221,6 +240,7 @@ def test_end_run_of_a_run_copied_without_its_choice(new_run, answers):
 
 
 def test_end_run_without_a_run_can_still_delete_the_pokemon(new_run, answers, capsys):
+    """end_run without a run: it offers to delete shared_sprites."""
     new_run()
     answers("no", "no", "end_run")
     from app.modes import end_run
@@ -233,6 +253,7 @@ def test_end_run_without_a_run_can_still_delete_the_pokemon(new_run, answers, ca
 
 
 def test_switch_run_with_only_one_run_changes_nothing(new_run, capsys):
+    """switch_run with only one run: it says it's already active."""
     new_run()
     from app.modes import switch_run
     switch_run.run()
@@ -241,6 +262,7 @@ def test_switch_run_with_only_one_run_changes_nothing(new_run, capsys):
 
 # ---------- games with something different ----------
 def test_a_gym_of_several_leaders_is_one_image(new_run):
+    """A gym of several leaders (Tate & Liza): one image with both."""
     new_run("Black")
     from PIL import Image
 
@@ -250,6 +272,7 @@ def test_a_gym_of_several_leaders_is_one_image(new_run):
 
 
 def test_without_a_3d_render_the_sprite_is_used(new_run, internet, capsys):
+    """A game with 3D renders whose render is missing: the sprite is used."""
     internet.answers[settings.TRAINER_RENDER_URL.split("{")[0]] = OSError("HTTP Error 404: Not Found")
     new_run("Omega Ruby")
     out = capsys.readouterr().out

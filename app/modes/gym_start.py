@@ -90,10 +90,11 @@ def why_not(row: Row) -> str | None:
     return None
 
 
-def ask_team(rows: list[Row]) -> list[Row]:
+def ask_team(rows: list[Row], full: bool = False) -> list[Row]:
     """Shows the nicknames that can be chosen, numbered, asks for 1 to GYM_SIZE of them separated by commas, as
     nicknames or numbers, and returns their rows in that order. A nickname made only of digits is the nickname.
-    The valid ones are kept when another one is wrong, so only that one has to be typed again."""
+    The valid ones are kept when another one is wrong, so only that one has to be typed again.
+    full (the tributes clause) = exactly GYM_SIZE, or every one available if there are fewer."""
     by_nick = {}
     for row in rows:
         key = nick_key(row[1])
@@ -105,16 +106,22 @@ def ask_team(rows: list[Row]) -> list[Row]:
         sys.exit("\nNo pair can be chosen: they're all dead, missing a Pokémon or tributed.")
     print("\nAvailable nicknames:\n")
     print(numbered([clean_nick(row[1]) for row in available]))
+    needed = min(GYM_SIZE, len(available)) if full else 1
+    if full:
+        print()
+        print(FULL_TEAM.format(needed))
     print()
     chosen = []
     while True:
         if chosen:
             print("So far:", ", ".join(clean_nick(r[1]) for r in chosen))
-            prompt = f"Up to {GYM_SIZE - len(chosen)} more (Enter = continue with these): "
+            prompt = (f"{needed - len(chosen)} more: " if full
+                      else f"Up to {GYM_SIZE - len(chosen)} more (Enter = continue with these): ")
         else:
-            prompt = f"Team: 1 to {GYM_SIZE} nicknames or numbers separated by ', ': "
+            prompt = (f"Team: {needed} nicknames or numbers separated by ', ': " if full
+                      else f"Team: 1 to {GYM_SIZE} nicknames or numbers separated by ', ': ")
         typed = [n.strip() for n in input(prompt).split(",") if n.strip()]
-        if not typed and chosen:
+        if not typed and len(chosen) >= needed:
             return chosen
         problems, valid = [], []
         for nick in typed:
@@ -137,20 +144,27 @@ def ask_team(rows: list[Row]) -> list[Row]:
                 else:
                     valid.append(row)
         if not typed:
-            problems.append("Type at least one nickname or number.")
+            problems.append(f"Type {needed - len(chosen)} more nicknames or numbers." if full and chosen
+                            else "Type at least one nickname or number.")
         if len(chosen) + len(valid) > GYM_SIZE:
             problems.append(f"That makes {len(chosen) + len(valid)} pairs and the maximum is {GYM_SIZE}. "
                             "None of these were added.")
             valid = []
         chosen += valid
-        if not problems:
+        if not problems and len(chosen) >= needed:
             return chosen
+        if not problems:
+            continue
         print()
         for problem in problems:
             print(" ", problem)
         print()
-        if len(chosen) == GYM_SIZE:
+        if len(chosen) == (needed if full else GYM_SIZE):        # nothing more can be added
             return chosen
+
+
+FULL_TEAM = ("With the tributes clause the team is always full: six pairs, or every one that can fight if there are "
+             "fewer. Choose {}.")
 
 
 # ---------- gym_start ----------
@@ -173,7 +187,7 @@ def run() -> None:
     number, name = ask_leader(order, teams, following or order[0], started)
     if started and name.lower() != started.lower():
         sys.exit(f"\nFinish the gym against {started} first, with gym_finish. Nothing was changed.")
-    team = ask_team(rows)
+    team = ask_team(rows, full=bool(config["rules"].get("tributes")))
 
     print()
     lists.save_team(name, team)
@@ -182,6 +196,6 @@ def run() -> None:
     level_cap = run_config.level_cap(config)                # box's, even the user's own
     if level_cap is None:
         print("No level cap saved yet, so the image won't show it. Box mode asks for it.")
-    render(team, paths.gym_image(number, name, paths.START), (number, name), level_cap=level_cap)
+    render(team, paths.gym_image(number, name, paths.START), (number, name), level_cap=level_cap, slots=GYM_SIZE)
     tributes = " and the tributes" if config["rules"].get("tributes") else ""
     print(f"\nAfter the fight, run gym_finish: it asks for the deaths{tributes}.")

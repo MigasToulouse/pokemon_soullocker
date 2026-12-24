@@ -2,7 +2,8 @@
 on top. The cap is kept in run_config.json, where gym_start reads it. Its default is the highest level among the
 next leader's Pokémon, or the lowest if upper_cap is false. A cap the user types that isn't that one is their own
 (progress.custom_cap): it's the default until the next gym, which goes back to the next leader's.
-Before that, the soul overdrive of the pairs is checked (overdrive.py)."""
+Before that, the soul overdrive of the pairs is checked (overdrive.py), and the forms of the Pokémon that the list
+doesn't say are asked and written in it (forms.py)."""
 from __future__ import annotations
 
 from ..core import paths
@@ -11,7 +12,7 @@ from ..core.settings import LEVEL_MAX, LEVEL_MIN
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Config
-from . import overdrive
+from . import forms, overdrive
 
 
 def default_level_cap(config: Config) -> tuple[int | None, str]:
@@ -43,6 +44,7 @@ def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
     lists.remind_started(config)
     overdrive.check(config)
+    forms.check(config)
     rows = box_order(lists.load_rows())         # in the image only: the list stays as it is
     level_cap = ask_level_cap(*default_level_cap(config))
     progress = config["progress"]

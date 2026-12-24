@@ -18,6 +18,7 @@ HOSTS = {urlparse(url.split("{")[0]).netloc for url in [
 
 # ---------- internet ----------
 def test_it_only_downloads_from_its_sources(new_run, internet, answers):
+    """A whole run: every download is from a source in config.json."""
     new_run("Sword")
     fill([("Onix*", "Onyx+", "Mew")])
     answers("")
@@ -27,6 +28,7 @@ def test_it_only_downloads_from_its_sources(new_run, internet, answers):
 
 
 def test_every_source_is_https():
+    """Every address in config.json is https."""
     assert all(urlparse(url).scheme == "https" for url in [
         settings.POKEAPI_POKEMON_URL, settings.POKEAPI_SPECIES_URL, *settings.POKEMON_SPRITE_URLS,
         *settings.POKEMON_FEMALE_SPRITE_URLS, settings.TRAINER_RENDER_URL,
@@ -38,7 +40,7 @@ def test_every_source_is_https():
 def test_a_decompression_bomb_is_left_out(draw, internet, capsys, size):
     """An image made to fill the memory when it's opened: it's removed, like any download that fails."""
     internet.answers["/sprites/pokemon/"] = png(size, mode="1")
-    draw([("Onix", "Onyx", "Zubat", "Route 1")])
+    draw([("Onix", "Onyx", "Machop", "Route 1")])
     assert "no sprite found for #" in capsys.readouterr().out
     assert not [name for name in os.listdir(settings.POKEMON_SPRITES) if name.endswith(".png")]
 
@@ -55,6 +57,7 @@ def profile(tmp_path, monkeypatch):
 
 
 def test_the_terminal_is_not_changed_without_a_yes(profile, answers, watch):
+    """init with a no: the shell settings aren't touched."""
     left = answers("")
     with watch() as seen:
         terminal.offer()
@@ -63,6 +66,7 @@ def test_the_terminal_is_not_changed_without_a_yes(profile, answers, watch):
 
 
 def test_the_terminal_settings_are_only_added_to(profile, answers, watch):
+    """init with a yes: the lines are appended, nothing else changes."""
     answers("yes")
     with watch() as seen:
         terminal.offer()
@@ -80,6 +84,7 @@ def lines_of(folder):
 
 
 def test_only_the_lines_of_this_project_are_removed(profile, answers, watch, tmp_path):
+    """clean_project with the lines of two copies: only this one's are removed."""
     answers("yes")
     terminal.offer()
     other = lines_of(str(tmp_path / "another_copy")).encode()
@@ -92,6 +97,7 @@ def test_only_the_lines_of_this_project_are_removed(profile, answers, watch, tmp
 
 
 def test_the_terminal_lines_are_only_removed_with_a_yes(profile, answers, watch):
+    """clean_project with a no: the lines stay."""
     answers("yes")
     terminal.offer()
     added = profile.read_bytes()
@@ -102,6 +108,7 @@ def test_the_terminal_lines_are_only_removed_with_a_yes(profile, answers, watch)
 
 
 def test_without_the_lines_nothing_is_asked(profile, answers, watch):
+    """clean_project without the lines: nothing is asked."""
     left = answers()
     with watch() as seen:
         terminal.remove()
@@ -109,6 +116,7 @@ def test_without_the_lines_nothing_is_asked(profile, answers, watch):
 
 
 def test_a_powershell_blocked_on_purpose_is_left_alone(monkeypatch):
+    """A PowerShell whose policy blocks scripts on purpose: left alone."""
     monkeypatch.setattr(terminal.shutil, "which", lambda name: name)
     monkeypatch.setattr(terminal, "_policy", lambda name: "blocked")
     monkeypatch.setattr(terminal, "_allow_scripts", lambda name: pytest.fail("the policy was changed"))
@@ -116,12 +124,14 @@ def test_a_powershell_blocked_on_purpose_is_left_alone(monkeypatch):
 
 
 def test_scripts_are_only_allowed_with_a_yes(monkeypatch, answers):
+    """A PowerShell with Restricted: scripts allowed only with a yes."""
     monkeypatch.setattr(terminal, "_allow_scripts", lambda name: pytest.fail("the policy was changed"))
     answers("")
     assert terminal._ask_allow_scripts(["powershell"]) == []
 
 
 def test_the_lines_added_only_work_inside_the_project():
+    """The lines added activate .venv only inside the project folder."""
     lines = terminal._powershell_lines() if os.name == "nt" else terminal._sh_lines()
     assert os.path.join(settings.ROOT, "") in lines.replace("''", "'") and "activate" in lines
 
@@ -136,6 +146,7 @@ def policies(computer, name):
 
 @windows
 def test_scripts_are_allowed_only_for_the_user_and_only_with_a_yes(computer, answers, watch):
+    """Allowing scripts: only for the current user, and with a yes."""
     computer.add_powershell("powershell")               # as Windows comes: Restricted
     left = answers("yes", "yes")                        # allow scripts, add the lines
     with watch() as seen:
@@ -154,6 +165,7 @@ def test_scripts_are_allowed_only_for_the_user_and_only_with_a_yes(computer, ans
 @pytest.mark.parametrize("policy, forced", [("Restricted", "Undefined"), ("Undefined", "AllSigned")],
                          ids=["by the user", "by a company"])
 def test_a_policy_set_on_purpose_is_never_changed_or_asked(computer, answers, policy, forced, watch):
+    """A policy set on purpose: never changed or asked."""
     computer.add_powershell("powershell", policy=policy, forced=forced)
     before = policies(computer, "powershell")
     left = answers()
@@ -164,6 +176,7 @@ def test_a_policy_set_on_purpose_is_never_changed_or_asked(computer, answers, po
 
 @windows
 def test_if_windows_does_not_allow_it_nothing_else_is_done(computer, answers, capsys):
+    """Windows refuses the policy change: nothing else is changed."""
     computer.add_powershell("powershell")
     computer.locked.add("powershell")
     answers("yes")
@@ -174,6 +187,7 @@ def test_if_windows_does_not_allow_it_nothing_else_is_done(computer, answers, ca
 
 @windows
 def test_both_powershells_get_the_lines_in_their_own_encoding(computer, answers):
+    """Windows PowerShell and PowerShell 7: each gets the lines in its encoding."""
     computer.add_powershell("pwsh", policy="RemoteSigned")
     computer.add_powershell("powershell", policy="RemoteSigned")
     old = computer.powershells["powershell"]["profile"]
@@ -191,6 +205,7 @@ def test_both_powershells_get_the_lines_in_their_own_encoding(computer, answers)
 
 @windows
 def test_a_profile_saved_with_a_bom_keeps_it(computer, answers):
+    """A profile with a BOM: it's kept."""
     computer.add_powershell("powershell", policy="RemoteSigned")
     profile = computer.powershells["powershell"]["profile"]
     os.makedirs(os.path.dirname(profile))
@@ -204,6 +219,7 @@ def test_a_profile_saved_with_a_bom_keeps_it(computer, answers):
 
 @windows
 def test_a_profile_that_cannot_be_changed_is_left_as_it_is(computer, answers, capsys):
+    """A profile that can't be written: left as it is, and it says so."""
     import stat
     computer.add_powershell("powershell", policy="RemoteSigned")
     profile = computer.powershells["powershell"]["profile"]
@@ -225,6 +241,7 @@ def test_a_profile_that_cannot_be_changed_is_left_as_it_is(computer, answers, ca
 @pytest.mark.parametrize("shell, platform, name", [("/bin/bash", "linux", ".bashrc"), ("/bin/zsh", "darwin", ".zshrc"),
                                                     ("/bin/bash", "darwin", ".bash_profile")])
 def test_linux_and_macos_get_the_lines_in_their_shell(monkeypatch, tmp_path, answers, watch, shell, platform, name):
+    """Linux and macOS: the lines go to the shell's own settings file."""
     monkeypatch.setattr(terminal.os, "name", "posix")
     monkeypatch.setattr(terminal.sys, "platform", platform)
     monkeypatch.setenv("SHELL", shell)
@@ -240,6 +257,7 @@ def test_linux_and_macos_get_the_lines_in_their_shell(monkeypatch, tmp_path, ans
 
 
 def test_another_shell_is_left_alone(monkeypatch, answers, watch):
+    """A shell the program doesn't know: left alone."""
     monkeypatch.setattr(terminal.os, "name", "posix")
     monkeypatch.setenv("SHELL", "/usr/bin/fish")
     left = answers()
@@ -252,6 +270,7 @@ def test_another_shell_is_left_alone(monkeypatch, answers, watch):
 @pytest.mark.parametrize("address", ["file:///C:/Windows/win.ini", "http://pokeapi.co/api/v2/pokemon/onix",
                                      "ftp://example.com/sprite.png"])
 def test_only_https_addresses_are_opened(address):
+    """Addresses that aren't https: never opened."""
     with pytest.raises(ValueError, match="Only https"):
         OPEN(address)
 
@@ -262,6 +281,7 @@ OPEN = web._open        # the real one: the tests replace it with a pretend inte
 @windows
 @pytest.mark.parametrize("policy, said", [("RemoteSigned", True), ("Undefined", False), ("AllSigned", False)])
 def test_the_policy_is_never_changed_back_only_explained(computer, answers, capsys, watch, policy, said):
+    """clean_project: the policy isn't changed back, only explained."""
     computer.add_powershell("powershell", policy=policy)
     left = answers()
     with watch() as seen:

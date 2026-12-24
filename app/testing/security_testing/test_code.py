@@ -32,6 +32,7 @@ def calls(node):
 
 @pytest.mark.parametrize("name", FILES)
 def test_no_text_is_run_as_code(name):
+    """The code never runs text as code (eval, exec, pickle)."""
     for call, function in calls(tree(name)):
         owner = getattr(getattr(call.func, "value", None), "id", None)
         assert not (isinstance(call.func, ast.Name) and function in BUILT_INS), f"{name}:{call.lineno} {function}"
@@ -41,6 +42,7 @@ def test_no_text_is_run_as_code(name):
 
 @pytest.mark.parametrize("name", FILES)
 def test_no_dangerous_modules(name):
+    """The code doesn't import modules that run commands or code from text."""
     for node in ast.walk(tree(name)):
         modules = [a.name for a in node.names] if isinstance(node, ast.Import) else \
             [node.module or ""] if isinstance(node, ast.ImportFrom) else []
@@ -49,6 +51,7 @@ def test_no_dangerous_modules(name):
 
 @pytest.mark.parametrize("name", FILES)
 def test_other_programs_only_where_they_are_needed_and_never_with_a_shell(name):
+    """Other programs are only started where needed, never through a shell."""
     for call, function in calls(tree(name)):
         if function in ("run", "Popen", "call", "check_call", "check_output") and \
                 getattr(getattr(call.func, "value", None), "id", "") == "subprocess":
@@ -60,12 +63,14 @@ def test_other_programs_only_where_they_are_needed_and_never_with_a_shell(name):
 
 @pytest.mark.parametrize("name", FILES)
 def test_downloads_always_have_a_time_limit(name):
+    """Every download has a time limit."""
     for call, function in calls(tree(name)):
         if function == "urlopen":
             assert [k for k in call.keywords if k.arg == "timeout"], f"{name}:{call.lineno}"
 
 
 def test_files_are_never_opened_from_a_shell_or_made_executable():
+    """No file is opened from a shell or made executable."""
     for name in FILES:
         for call, function in calls(tree(name)):
             assert function not in ("chmod", "setuid", "symlink", "link"), f"{name}:{call.lineno}"

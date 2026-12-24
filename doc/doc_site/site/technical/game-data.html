@@ -1725,6 +1725,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pokemon_formsjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pokemon_forms.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encounters_milestonesjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        encounters_milestones.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#region_mapsjson" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1992,6 +2014,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pokemon_formsjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pokemon_forms.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encounters_milestonesjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        encounters_milestones.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#region_mapsjson" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2042,7 +2086,7 @@
 
 
 <h1 id="game-data">Game data<a class="headerlink" href="#game-data" title="Permanent link">&para;</a></h1>
-<p>The four files in <code>app/static/data</code> come with the program.</p>
+<p>The six files in <code>app/static/data</code> come with the program.</p>
 <h2 id="gamesjson">games.json<a class="headerlink" href="#gamesjson" title="Permanent link">&para;</a></h2>
 <p><code>app/static/data/games.json</code> has one entry for each of the 34 supported games, with everything init_run mode needs for it. Emerald, for example:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">"emerald"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -2112,6 +2156,14 @@
 <td>Levels, <code>[min, max]</code>, that replace the wrong or unsuitable ones in that data.</td>
 </tr>
 <tr>
+<td><code>milestone_gyms</code></td>
+<td>What's cleared with each leader, for <code>encounters_milestones.json</code>: <code>"Roxanne": "Rustboro City gym"</code>.</td>
+</tr>
+<tr>
+<td><code>milestone_fixes</code></td>
+<td><code>{location: leader}</code>: where the game lets you reach a location before a different leader than the Nuzlocke Tracker order says, e.g. <code>"Route 116": "Roxanne"</code>. <code>null</code> = only after every leader. Only used to make <code>encounters_milestones.json</code> again.</td>
+</tr>
+<tr>
 <td><code>gyms</code></td>
 <td>The gyms in order: gym 1 first. Each has the leader's <code>name</code> and the image of its <code>medal</code> in the PokeAPI sprites. <code>sprites</code> lists several trainers to put in one image, e.g. Black/White's Cilan, Chili &amp; Cress.</td>
 </tr>
@@ -2122,6 +2174,10 @@
 <tr>
 <td><code>elite_four_after</code></td>
 <td>Only in Gold, Silver, Crystal, HeartGold and SoulSilver: the gym the Elite Four comes after (8). Otherwise it comes after the last gym.</td>
+</tr>
+<tr>
+<td><code>regional_forms</code></td>
+<td>Only in the games where they can be caught: the regions whose forms of Pokémon box <a href="../functional/box.html#forms">asks for</a>, e.g. <code>["alola", "galar"]</code> in Sword/Shield. A romhack has them all.</td>
 </tr>
 <tr>
 <td><code>elite_four_name</code></td>
@@ -2149,6 +2205,52 @@
 </tr>
 </tbody>
 </table>
+<h2 id="pokemon_formsjson">pokemon_forms.json<a class="headerlink" href="#pokemon_formsjson" title="Permanent link">&para;</a></h2>
+<p>The other forms of the Pokémon, for the questions of <a href="../functional/box.html#forms">box</a> and the images init_run downloads. Made from PokeAPI (<code>has_gender_differences</code> and <code>varieties</code> of each species). If it's missing, init_run makes it again, like the two above.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gender</code></td>
+<td>The species whose female looks different from the male, e.g. <code>"pikachu"</code>.</td>
+</tr>
+<tr>
+<td><code>regions</code></td>
+<td>The regions of each species' forms, e.g. <code>"meowth": ["alola", "galar"]</code>. Pikachu's caps aren't forms.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="encounters_milestonesjson">encounters_milestones.json<a class="headerlink" href="#encounters_milestonesjson" title="Permanent link">&para;</a></h2>
+<p>For each game, each leader in the order they're fought, for <a href="../functional/encounters.html#until-the-next-milestone">encounters mode</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"emerald"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"Roxanne"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"gym"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Rustboro City gym"</span><span class="p">,</span><span class="w"> </span><span class="nt">"locations"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Starter"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Littleroot Town"</span><span class="p">,</span><span class="w"> </span><span class="err">...</span><span class="p">,</span><span class="w"> </span><span class="s2">"Route 116"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Rusturf Tunnel"</span><span class="p">]},</span>
+<span class="w">  </span><span class="err">...</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gym</code></td>
+<td>What's cleared, shown as <code>Encounters until Rustboro City gym is cleared</code> (<code>the Elite Four</code>, <code>Hala's grand trial</code>...).</td>
+</tr>
+<tr>
+<td><code>locations</code></td>
+<td>Every location of <code>location_encounters.json</code> where Pokémon can be caught before that leader is beaten, in play order: each leader has the ones of the leaders before it too.</td>
+</tr>
+</tbody>
+</table>
+<p>It's made from the Nuzlocke Tracker route files, which have the battles among the locations, in play order: a location belongs to the first leader whose battle comes after it. Then <code>milestone_fixes</code> of <code>games.json</code> corrects what the game lets you reach earlier or later than that order (an HM, a badge or the story isn't needed). Scarlet and Violet are <code>{}</code>: they're open. If it's missing, init_run makes it again, like the two above. A test checks that every leader is there and that each one keeps the locations of the ones before.</p>
 <h2 id="region_mapsjson">region_maps.json<a class="headerlink" href="#region_mapsjson" title="Permanent link">&para;</a></h2>
 <p>Where each location is on the region maps, for <a href="../functional/encounters.html#the-map">encounters mode</a>. The positions come from the maps of <a href="https://www.serebii.net/pokearth/">Serebii</a>, with some corrected. Alola's map is <a href="https://frontiernav.net/">FrontierNav</a>'s. The images do too, and are in <code>app/static/maps</code>. Paldea's areas were drawn by hand, around the trainers Serebii places in each. It can't be made again like the other two: restore it from the repository if it's missing.</p>
 <table>

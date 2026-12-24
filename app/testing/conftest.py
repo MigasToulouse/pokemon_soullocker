@@ -199,13 +199,15 @@ def internet(monkeypatch):
 
 @pytest.fixture
 def new_run(internet, answers):
-    """new_run(game="Emerald", romhack="", tributes="no", cap="max", overdrive="no", friend="no"): makes a run with
-    init_run, up to generation 1. overdrive (the soul overdrive clause) is only asked with tributes = yes (the tributes
-    clause), and friend (the childhood friend clause) only with overdrive = yes."""
-    def make(game="Emerald", romhack="", tributes="no", cap="max", overdrive="no", friend="no"):
+    """new_run(game="Emerald", romhack="", tributes="no", cap="max", overdrive="no", friend="no", until=""): makes a
+    run with init_run, up to generation 1. overdrive (the soul overdrive clause) is only asked with tributes = yes (the
+    tributes clause), and friend (the childhood friend clause) only with overdrive = yes. until = encounters only until
+    the next gym (Enter: yes, no in a romhack)."""
+    def make(game="Emerald", romhack="", tributes="no", cap="max", overdrive="no", friend="no", until=""):
         rules = (tributes,)
         if tributes == "yes":
             rules += (overdrive, friend) if overdrive == "yes" else (overdrive,)
+        rules += (until,)
         left = answers(game, romhack, "1", cap, *rules, "boy", "Ana", "girl", "Beto")
         init_run.run()
         assert not left
@@ -238,8 +240,8 @@ def draw(game, tmp_path):
     return make
 
 
-PAIRS = [("Onix", "Onyx", "Zubat"), ("Pidgey*", "Bird", "Abra"), ("Gastly", "Boo+", "Ditto"), ("", "MISSED", ""),
-         ("Eevee", "Vee", "")]
+PAIRS = [("Onix", "Onyx", "Machop"), ("Pidgey*", "Bird", "Abra"), ("Gastly", "Boo+", "Ditto"), ("", "MISSED", ""),
+         ("Psyduck", "Vee", "")]
 
 
 def fill(pairs=PAIRS):
@@ -452,3 +454,27 @@ def computer(monkeypatch, tmp_path):
 def pytest_html_report_title(report):
     """The title of the report of pytest-html: the type of test that run_tests.py is running."""
     report.title = f"Pokémon Soullocker: {os.environ.get('SOULLOCKER_TEST_TYPE', 'tests')}"
+
+
+def case_of(item):
+    """The case a test checks: the first paragraph of its docstring, in one line."""
+    doc = getattr(item, "function", None).__doc__ if hasattr(item, "function") else None
+    return " ".join((doc or "").strip().split("\n\n")[0].split())
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Gives every result its case, for the Case column of the report."""
+    outcome = yield
+    outcome.get_result().case = case_of(item)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_html_results_table_header(cells):
+    cells.insert(2, "<th>Case</th>")
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_html_results_table_row(report, cells):
+    import html
+    cells.insert(2, f"<td>{html.escape(getattr(report, 'case', ''))}</td>")

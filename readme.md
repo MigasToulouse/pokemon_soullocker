@@ -33,7 +33,7 @@ Each one is from a run of a different game:
     <th colspan="3" align="center">Encounters (SoulSilver)</th>
   </tr>
   <tr>
-    <td colspan="3" align="center" valign="top"><img src="doc/examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="doc/examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something. You always get both images: the list, and the same places highlighted on the map.</td>
+    <td colspan="3" align="center" valign="top"><img src="doc/examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="doc/examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something before the next gym. You always get both images: the list, and the same places highlighted on the map.</td>
   </tr>
   <tr>
     <th colspan="3" align="center">Summary (X)</th>
@@ -82,7 +82,7 @@ Everything else is done by typing one word in a terminal, the window where you w
 | `box` | Makes the image of all your pairs |
 | `gym_start` | Before a gym: saves your team for a leader and makes its image |
 | `gym_finish` | After a gym: marks the pairs that died and, with the tributes clause, decides the tributed ones |
-| `encounters` | Makes the list of the encounters you have left, and the map with them highlighted |
+| `encounters` | Makes the list of the encounters you have left until the next gym, and the map with them highlighted |
 | `init_run` | Starts a new run |
 | `switch_run` | Changes to another run, if you have several |
 | `end_run` | Ends a run: makes its summary image and removes it, keeping its lists, images and videos if you want |
@@ -106,8 +106,8 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | To say that... | Write |
 |---|---|
 | a Pokémon is shiny | `*` after its name: `Gyarados*` |
-| it's a female or a male, only for Pokémon whose female and male look different | `-f` or `-m` after its name: `Pikachu-f`, or `Pikachu-f*` if it's shiny too |
-| it's a regional form | `-a` (Alola), `-g` (Galar), `-h` (Hisui) or `-p` (Paldea) after its name: `Meowth-g` for Galarian Meowth, `Meowth-g*` if it's shiny too, and `Meowth-g-f` with the gender after it. The drop-down list doesn't have them: type them in the cell |
+| it's a female or a male, only for Pokémon whose female and male look different | `-f` or `-m` after its name: `Pikachu-f`, or `Pikachu-f*` if it's shiny too. If you don't, the box asks you |
+| it's a regional form | `-a` (Alola), `-g` (Galar), `-h` (Hisui) or `-p` (Paldea) after its name: `Meowth-g` for Galarian Meowth, `Meowth-g*` if it's shiny too, and `Meowth-g-f` with the gender after it. The drop-down list doesn't have them: type them in the cell, or the box asks you, in the games that have them |
 | a pair has died | `+` after its nickname: `Rocky+` |
 | a pair is tributed, with the tributes clause | `#` after its nickname: `Rocky#`, or `Rocky#+` if it dies later. `gym_finish` writes it for you |
 | a pair is in soul overdrive, with its clause | `^` after its nickname: `Rocky^`, or `Rocky^+` if it dies. The program writes it for you, and you can add it yourself too. Only you remove it |
@@ -115,6 +115,8 @@ Write them in `resources/run_data/pokemon_list.xlsx`. The locations of your game
 | it's a static encounter (a Pokémon you meet in a fixed place, like Snorlax), in a row you add | <code>&#124;</code> after its nickname: <code>Zzz&#124;</code>, or <code>Zzz&#124;^</code> in soul overdrive. It isn't an encounter left, and the box draws it after the others |
 | you found a shiny to replace any living pair later, in a row you add | `~` after its nickname: `Gleam~`, with one Pokémon or both. Its Pokémon are always drawn shiny, its nickname in rainbow letters, and it goes last in the box. It can't go to a gym, isn't an encounter left and doesn't go into soul overdrive. When you decide which pair it replaces, remove the `~` |
 | you haven't caught it yet | nothing, or `?` |
+
+Static encounters and shinies kept apart are explained, with an example, in [Rules and clauses](doc/sw_description/functional/rules.md#static-encounters-and-shinies-kept-apart).
 
 Every pair needs a nickname to appear in the box and to go to a gym. Write plain text: a formula (anything starting with `=`) isn't calculated, and its text is drawn as it is.
 
@@ -139,7 +141,7 @@ They aren't usual Nuzlocke rules, but extras of this program. `init_run` asks ab
 - **The soul overdrive clause**, only with the tributes clause: a pair of the same Pokémon or evolution line gets `^` and is never tributed.
 - **The childhood friend clause**, only with soul overdrive: your starter pair gets `^` too.
 
-<p align="center"><img src="doc/examples/rules.png" width="222" alt="Seven pairs: two in soul overdrive, an alive one, a shiny, a dead one, a tributed one and a missed encounter"><br>From the top: the starter in soul overdrive (childhood friend clause), an alive pair, Pichu and Pikachu in soul overdrive (same evolution line, one shiny), a shiny, a dead pair, a tributed pair and a missed encounter.</p>
+<p align="center"><img src="doc/examples/rules.png" width="344" alt="Thirteen pairs: every kind, from the starter in soul overdrive to two shinies kept apart"><br>Every kind of pair: in soul overdrive (the starter, and Pichu and Pikachu), alive, shiny, dead, missed, tributed, not caught yet, two static encounters (one on a place that already has its encounter) and two shinies kept apart. Each one is explained in <a href="doc/sw_description/functional/rules.md#example">Rules and clauses</a>.</p>
 
 ## Have several runs
 

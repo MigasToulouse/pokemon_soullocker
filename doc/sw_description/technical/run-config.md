@@ -14,10 +14,12 @@
 | `rules.soul_overdrive` | The soul overdrive clause, `false` unless it was turned on (only possible with the tributes clause). See [the clause](../functional/rules.md#the-soul-overdrive-clause). Runs of earlier versions may not have it: they count as `false`. |
 | `rules.childhood_friend` | The childhood friend clause, `false` unless it was turned on (only possible with the soul overdrive clause). See [the clause](../functional/rules.md#the-childhood-friend-clause). Runs of earlier versions may have it without the soul overdrive clause: the starter still gets `^`. |
 | `rules.upper_cap` | `true` if the level cap is the highest level among each leader's Pokémon, `false` if it's the lowest. |
+| `rules.encounters_until_gym` | `true` if [encounters mode](../functional/encounters.md#until-the-next-milestone) shows only the encounters reachable before the next leader, `false` for every encounter left. Change it here to turn it on or off. Runs of earlier versions may not have it: on, except in a romhack. |
 | `progress` | What the other modes keep up to date. |
 | `progress.level_cap` | The level cap: the last one entered in Box mode, and the next leader's after each gym. `null` until box or gym_finish is used. |
 | `progress.custom_cap` | `true` if the level cap was typed in Box mode and isn't the next leader's: Box offers it until the next gym, which sets it back to `false` (gym_finish). Runs of earlier versions may not have it: they count as `false`. |
 | `progress.started` | The leader whose gym was started with gym_start and isn't finished yet, or `null`: gym_start writes it and gym_finish clears it. Only one gym is started at a time, and box, encounters and the menu remind it. Runs of earlier versions may not have it: they count as `null`. |
+| `progress.original_forms` | The Pokémon that box asked for a regional form and kept the original: `[nickname, 1 or 2, species]`, e.g. `["Coin", 1, "meowth"]`. It doesn't ask for them again. Runs of earlier versions may not have it. |
 | `progress.overdrive` | The nicknames that have had `^` (soul overdrive), added by the program or by hand: the program never adds it to them again, so only the players remove it. Runs of earlier versions may not have it: they count as empty. |
 | `leaders` | The leaders in the order they're fought, one per line: `number`, `name`, `levels` and `image` (the file in `sprites/leaders`). The Elite Four is one of them, with `number` `null`, its name in the game, its `members` and the `champion`. |
 
@@ -42,7 +44,8 @@ A run made by an earlier version, with another structure, can't be used: the mod
     "tributes": false,
     "soul_overdrive": false,
     "childhood_friend": false,
-    "upper_cap": true
+    "upper_cap": true,
+    "encounters_until_gym": true
   },
   "progress": {
     "level_cap": 17,

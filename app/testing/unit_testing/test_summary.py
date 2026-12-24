@@ -20,6 +20,7 @@ def gym(number, name, colour, stage=paths.END):
 
 
 def test_gym_images_are_the_ones_made_in_the_order_they_are_fought():
+    """The summary: each gym's image, in the order fought."""
     paths.use("Emerald")
     gym(None, "Elite Four", "red")
     gym(2, "Brawly", "blue", paths.START)                   # started, not finished
@@ -31,6 +32,7 @@ def test_gym_images_are_the_ones_made_in_the_order_they_are_fought():
 
 
 def test_run_line_has_the_players_and_the_dates():
+    """The summary's line: the players and the dates."""
     assert summary.run_line(CONFIG, date(2026, 12, 21)) == "Ana & Beto · Start 2026-11-02 · End 2026-12-21"
     assert summary.run_line(CONFIG, date(2026, 11, 2)) == "Ana & Beto · Start 2026-11-02 · End 2026-11-02"
     older = {key: value for key, value in CONFIG.items() if key != "created"}          # a run of an earlier version
@@ -38,6 +40,7 @@ def test_run_line_has_the_players_and_the_dates():
 
 
 def test_the_gyms_are_in_rows_with_the_last_one_centred(tmp_path):
+    """The summary: the gyms in rows, the last centred."""
     paths.use("Emerald")
     colours = ["green", "blue", "yellow", "purple", "orange", "cyan", "red"]
     config = {**CONFIG, "leaders": [{"number": n, "name": f"Leader{n}"} for n in range(1, 8)]}
@@ -60,6 +63,7 @@ def test_the_gyms_are_in_rows_with_the_last_one_centred(tmp_path):
 
 
 def test_a_run_without_gym_images_has_no_summary(tmp_path):
+    """No gym images: no summary."""
     paths.use("Emerald")
     output = str(tmp_path / "summary.png")
     assert not summary.render_summary(CONFIG, output) and not os.path.exists(output)

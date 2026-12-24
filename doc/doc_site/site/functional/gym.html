@@ -2181,7 +2181,7 @@
     other --&gt;|yes| stop3(["Stops: finish it first&lt;br/&gt;with gym_finish"])
     other --&gt;|no| any{"Can any pair&lt;br/&gt;be chosen?"}
     any --&gt;|no| stop2(["Stops: says why"])
-    any --&gt;|yes| team["2. Choose 1 to 6 pairs"]
+    any --&gt;|yes| team["2. Choose 1 to 6 pairs&lt;br/&gt;(tributes clause: 6, or all that can fight)"]
     team --&gt; valid{"Are they&lt;br/&gt;all valid?"}
     valid --&gt;|"no: says why and&lt;br/&gt;keeps the valid ones"| team
     valid --&gt;|yes| save["3. Save the team"]
@@ -2227,10 +2227,11 @@ So far: Luna
 Up to 5 more (Enter = continue with these):
 </code></pre></div>
 <p>If that would make more than 6, none of the new ones are added. If a dead or tributed pair and another one share a nickname, the one that can fight is used.</p>
+<p>With the <a href="rules.html#the-tributes-clause">tributes clause</a> the team is always full: 6 pairs, or every pair that can fight if there are fewer. Enter doesn't end it early: the program asks for the rest (<code>2 more:</code>) until there are enough. Without the clause, any team from 1 to 6 is fine.</p>
 <h3 id="3-the-result">3. The result<a class="headerlink" href="#3-the-result" title="Permanent link">&para;</a></h3>
 <ol>
 <li>The team is saved in the leader's rows of <code>gym_list.xlsx</code>, and the gym is started (<code>progress.started</code> in <code>run_config.json</code>).</li>
-<li>The image is made: the team, the level cap from box mode (also one you typed yourself) and the leader's banner, as in <a href="images.html#layout">Images</a>. If box mode hasn't been used yet, there's no level cap.</li>
+<li>The image is made: the team, always in six rows (the ones without a pair are left empty, so every gym image is the same size), the level cap from box mode (also one you typed yourself) and the leader's banner, as in <a href="images.html#layout">Images</a>. If box mode hasn't been used yet, there's no level cap.</li>
 </ol>
 <table>
 <thead>

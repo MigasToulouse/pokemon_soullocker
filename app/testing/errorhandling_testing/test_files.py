@@ -14,6 +14,7 @@ from app.run import lists, run_config
 
 # ---------- locked and interrupted ----------
 def test_an_interrupted_save_leaves_the_old_file(tmp_path):
+    """A save that fails halfway: the old file stays whole."""
     path = tmp_path / "file.txt"
     path.write_text("old")
 
@@ -28,6 +29,7 @@ def test_an_interrupted_save_leaves_the_old_file(tmp_path):
 
 
 def test_a_locked_file_is_tried_again(answers, capsys):
+    """A file open in another program: the user is asked to close it, then it's saved."""
     left, tries = answers("", ""), []
 
     def action():
@@ -41,6 +43,7 @@ def test_a_locked_file_is_tried_again(answers, capsys):
 
 
 def test_a_locked_list_is_tried_again(new_run, answers, monkeypatch):
+    """pokemon_list.xlsx open in Excel: the user is asked to close it, then it's saved."""
     new_run()
     fill()
     real, tries = openpyxl.load_workbook, []
@@ -59,11 +62,13 @@ def test_a_locked_list_is_tried_again(new_run, answers, monkeypatch):
 
 # ---------- the run ----------
 def test_modes_need_a_run():
+    """box without a run: it stops and points to init_run."""
     with pytest.raises(SystemExit, match="Use init_run first"):
         box.run()
 
 
 def test_an_interrupted_init_run_is_noticed(new_run):
+    """A run whose init_run didn't finish: the modes say so."""
     new_run()
     os.remove(paths.RUN_CONFIG)
     with pytest.raises(SystemExit, match="wasn't finished"):
@@ -73,6 +78,7 @@ def test_an_interrupted_init_run_is_noticed(new_run):
 @pytest.mark.parametrize("change", [{"players": []}, {"leaders": None}, {"rules": []}, {"game": 3}, {"progress": 1}],
                          ids=str)
 def test_a_broken_run_config_is_noticed(new_run, change):
+    """run_config.json that isn't JSON: the modes stop and say why."""
     new_run()
     config = run_config.load()
     with open(paths.RUN_CONFIG, "w", encoding="utf-8") as f:
@@ -83,6 +89,7 @@ def test_a_broken_run_config_is_noticed(new_run, change):
 
 @pytest.mark.parametrize("text", ["", "{", "null", "[]", "\x00\x01"])
 def test_a_damaged_run_config_is_noticed(new_run, text):
+    """run_config.json without the structure it needs: the modes stop and say why."""
     new_run()
     with open(paths.RUN_CONFIG, "w", encoding="utf-8") as f:
         f.write(text)
@@ -91,6 +98,7 @@ def test_a_damaged_run_config_is_noticed(new_run, text):
 
 
 def test_an_unknown_game_in_run_config_is_noticed(new_run):
+    """run_config.json names a game the program doesn't have: it stops."""
     new_run()
     fill()
     with open(paths.RUN_CONFIG, encoding="utf-8") as f:
@@ -102,6 +110,7 @@ def test_an_unknown_game_in_run_config_is_noticed(new_run):
 
 
 def test_a_wrong_saved_level_cap_is_ignored(new_run, answers):
+    """A level cap in run_config.json that isn't a level: it's ignored."""
     new_run()
     config = run_config.load()
     config["progress"]["level_cap"] = "lots"
@@ -110,6 +119,7 @@ def test_a_wrong_saved_level_cap_is_ignored(new_run, answers):
 
 # ---------- the lists ----------
 def test_box_without_pairs(new_run):
+    """box with an empty pokemon_list.xlsx: it stops and says there are no rows."""
     new_run()
     with pytest.raises(SystemExit, match="no Pokémon rows"):
         box.run()
@@ -118,6 +128,7 @@ def test_box_without_pairs(new_run):
 @pytest.mark.parametrize("mode", ["gym_start", "gym_finish"])
 @pytest.mark.parametrize("name", ["pokemon_list", "gym_list"])
 def test_a_deleted_list_is_noticed(new_run, answers, name, mode):
+    """pokemon_list.xlsx deleted: the modes stop and say so."""
     new_run()
     fill()
     answers("", "Onyx")
@@ -143,6 +154,7 @@ def test_a_damaged_list_is_noticed(new_run, answers, name, mode):
 
 
 def test_gym_finish_stops_if_rows_of_a_leader_were_deleted(new_run, answers):
+    """A leader's rows deleted from gym_list.xlsx: gym_finish stops."""
     new_run()
     fill()
     answers("", "Onyx")
@@ -155,6 +167,7 @@ def test_gym_finish_stops_if_rows_of_a_leader_were_deleted(new_run, answers):
 
 
 def test_gym_stops_if_rows_of_a_leader_were_deleted(new_run):
+    """A leader's rows deleted from gym_list.xlsx: gym_start stops."""
     new_run()
     fill()
     wb = openpyxl.load_workbook(paths.GYM_LIST)
@@ -165,15 +178,17 @@ def test_gym_stops_if_rows_of_a_leader_were_deleted(new_run):
 
 
 def test_odd_values_in_the_list_are_read_as_text(new_run, answers):
+    """Numbers, dates and formulas in the list: read as text."""
     new_run()
-    fill([(25, "Pika", 3.5), ("Onix", 7, "Zubat")])
+    fill([(25, "Pika", 3.5), ("Onix", 7, "Machop")])
     rows = lists.load_rows(quiet=True)
-    assert rows[:2] == [("25", "Pika", "3.5", "Starter"), ("Onix", "7", "Zubat", "Littleroot Town")]
+    assert rows[:2] == [("25", "Pika", "3.5", "Starter"), ("Onix", "7", "Machop", "Littleroot Town")]
 
 
 # ---------- the files that come with the program ----------
 @pytest.mark.parametrize("text", ["{", "[1, 2", ""])
 def test_a_damaged_settings_file_stops(tmp_path, text):
+    """config.json that isn't JSON: the program stops and says which file."""
     path = tmp_path / "config.json"
     path.write_text(text)
     with pytest.raises(SystemExit, match="not valid JSON"):
@@ -181,19 +196,22 @@ def test_a_damaged_settings_file_stops(tmp_path, text):
 
 
 def test_a_missing_settings_file_stops(tmp_path):
+    """config.json missing: the program stops and says which file."""
     with pytest.raises(SystemExit, match="Can't find"):
         settings._load(str(tmp_path / "config.json"))
 
 
 def test_a_missing_data_file_stops(monkeypatch, tmp_path):
+    """A data file of app/static missing that can't be made again: it stops."""
     monkeypatch.setattr(static, "LOCATION_ENCOUNTERS", str(tmp_path / "missing.json"))
     with pytest.raises(SystemExit, match="restore it"):
         static.locations("emerald")
 
 
 def test_a_missing_data_file_is_made_again_or_stops(internet, answers, monkeypatch, tmp_path):
+    """A data file of app/static missing: init_run makes it again, or stops without internet."""
     monkeypatch.setattr("app.downloads.static_data.LEADERS_LEVELS", str(tmp_path / "leaders_levels.json"))
-    answers("Emerald", "", "1", "", "", "b", "Ana", "g", "Beto")
+    answers("Emerald", "", "1", "", "", "", "b", "Ana", "g", "Beto")
     with pytest.raises(SystemExit, match="No run was created"):
         init_run.run()
     assert not paths.runs()
@@ -204,11 +222,12 @@ def test_missing_images_of_the_program_only_warn(draw, monkeypatch, capsys):
     original = static.static_image
     nowhere = os.path.join(settings.ROOT, "nowhere")
     monkeypatch.setattr("app.rendering.table.static_image", lambda name: original(name, folder=nowhere))
-    assert draw([("Onix", "Onyx+", "Zubat", "Route 1"), ("", "MISSED", "", "Route 2")]).width
+    assert draw([("Onix", "Onyx+", "Machop", "Route 1"), ("", "MISSED", "", "Route 2")]).width
     assert "is missing" in capsys.readouterr().out
 
 
 def test_a_deleted_trainer_image_only_warns(new_run, answers, capsys):
+    """A player's image deleted: box warns and draws without it."""
     new_run()
     fill()
     for name in os.listdir(paths.TRAINER_SPRITES):
@@ -220,6 +239,7 @@ def test_a_deleted_trainer_image_only_warns(new_run, answers, capsys):
 
 @pytest.mark.parametrize("text", ["{", "[]", "null"])
 def test_a_damaged_pokedex_only_loses_the_new_sprites(new_run, answers, text, capsys):
+    """pokedex.json damaged: it's made again, and only the new sprites are downloaded."""
     new_run()
     fill([("Mew", "Pink", "Onix")])
     with open(settings.POKEDEX, "w", encoding="utf-8") as f:
@@ -231,6 +251,7 @@ def test_a_damaged_pokedex_only_loses_the_new_sprites(new_run, answers, text, ca
 
 # ---------- files edited by hand ----------
 def test_a_data_file_edited_wrong_stops(monkeypatch, tmp_path):
+    """A data file of app/static edited into wrong JSON: it stops and says which."""
     path = tmp_path / "leaders_levels.json"
     path.write_text('{"emerald": {"Roxanne": {"min": 12, "max": 15},}}', encoding="utf-8")    # a comma too many
     monkeypatch.setattr(static, "LEADERS_LEVELS", str(path))
@@ -239,6 +260,7 @@ def test_a_data_file_edited_wrong_stops(monkeypatch, tmp_path):
 
 
 def test_a_data_file_without_the_game_stops(monkeypatch, tmp_path):
+    """A data file of app/static without the run's game: it stops and says which."""
     path = tmp_path / "location_encounters.json"
     path.write_text('{"red": ["Route 1"]}', encoding="utf-8")       # e.g. a new game added only to games.json
     monkeypatch.setattr(static, "LOCATION_ENCOUNTERS", str(path))
@@ -248,6 +270,7 @@ def test_a_data_file_without_the_game_stops(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("same_as", ["nowhere", "blue"], ids=["a game that isn't there", "a game that is a copy"])
 def test_a_game_copied_from_a_wrong_one_stops(monkeypatch, tmp_path, same_as):
+    """A game in games.json whose same_as names no game: it stops."""
     with open(settings.GAMES_FILE, encoding="utf-8") as f:
         games = json.load(f)
     games["newgame"] = {"same_as": same_as, "name": "New Game"}
@@ -259,8 +282,9 @@ def test_a_game_copied_from_a_wrong_one_stops(monkeypatch, tmp_path, same_as):
 
 
 def test_empty_rows_in_the_middle_of_the_list_are_skipped(new_run):
+    """Empty rows between the pairs of the list: they're left out."""
     new_run()
-    fill([("Onix", "Onyx", "Zubat"), ("", "", ""), ("Abra", "Bird", "Pidgey")])
+    fill([("Onix", "Onyx", "Machop"), ("", "", ""), ("Abra", "Bird", "Pidgey")])
     wb = openpyxl.load_workbook(paths.POKEMON_LIST)
     wb.worksheets[0].cell(row=3, column=4).value = None     # the player cleared the whole row, location too
     wb.save(paths.POKEMON_LIST)
@@ -271,6 +295,7 @@ def test_empty_rows_in_the_middle_of_the_list_are_skipped(new_run):
 
 # ---------- runs left half made ----------
 def test_end_run_of_an_interrupted_init_run(new_run, answers, capsys):
+    """end_run of a run whose init_run didn't finish: it's removed all the same."""
     new_run()
     os.remove(paths.RUN_CONFIG)                     # as if init_run had stopped before writing it
     answers("no", "no", "end_run")
@@ -280,6 +305,7 @@ def test_end_run_of_an_interrupted_init_run(new_run, answers, capsys):
 
 
 def test_end_run_of_a_run_with_a_damaged_list(new_run, answers, capsys):
+    """end_run with a damaged list: no summary, and the run is removed."""
     new_run()
     with open(paths.POKEMON_LIST, "wb") as f:
         f.write(b"not an Excel file")
@@ -290,6 +316,7 @@ def test_end_run_of_a_run_with_a_damaged_list(new_run, answers, capsys):
 
 
 def test_switch_run_shows_an_unfinished_run(new_run, answers, capsys):
+    """switch_run with a run whose init_run didn't finish: it's listed as unfinished."""
     new_run("Red")
     new_run("Emerald")
     os.remove(paths.RUN_CONFIG)
@@ -299,6 +326,7 @@ def test_switch_run_shows_an_unfinished_run(new_run, answers, capsys):
 
 
 def test_switch_run_without_runs(capsys):
+    """switch_run without any run: it says so and points to init_run."""
     from app.modes import switch_run
     with pytest.raises(SystemExit, match="There's no run yet"):
         switch_run.run()

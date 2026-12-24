@@ -2004,6 +2004,10 @@
 <td><code>true</code> if the level cap is the highest level among each leader's Pokémon, <code>false</code> if it's the lowest.</td>
 </tr>
 <tr>
+<td><code>rules.encounters_until_gym</code></td>
+<td><code>true</code> if <a href="../functional/encounters.html#until-the-next-milestone">encounters mode</a> shows only the encounters reachable before the next leader, <code>false</code> for every encounter left. Change it here to turn it on or off. Runs of earlier versions may not have it: on, except in a romhack.</td>
+</tr>
+<tr>
 <td><code>progress</code></td>
 <td>What the other modes keep up to date.</td>
 </tr>
@@ -2018,6 +2022,10 @@
 <tr>
 <td><code>progress.started</code></td>
 <td>The leader whose gym was started with gym_start and isn't finished yet, or <code>null</code>: gym_start writes it and gym_finish clears it. Only one gym is started at a time, and box, encounters and the menu remind it. Runs of earlier versions may not have it: they count as <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>progress.original_forms</code></td>
+<td>The Pokémon that box asked for a regional form and kept the original: <code>[nickname, 1 or 2, species]</code>, e.g. <code>["Coin", 1, "meowth"]</code>. It doesn't ask for them again. Runs of earlier versions may not have it.</td>
 </tr>
 <tr>
 <td><code>progress.overdrive</code></td>
@@ -2046,7 +2054,8 @@
 <span class="w">    </span><span class="nt">"tributes"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"soul_overdrive"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"childhood_friend"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">"upper_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="nt">"upper_cap"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"encounters_until_gym"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"progress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"level_cap"</span><span class="p">:</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span>

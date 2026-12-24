@@ -58,6 +58,8 @@ EVOLUTIONS = os.path.join(POKEMON_SPRITES, _files["evolutions"])   # {species: e
 GAMES_FILE = os.path.join(STATIC_DATA_DIR, _files["games"])
 LEADERS_LEVELS = os.path.join(STATIC_DATA_DIR, _files["leaders_levels"])
 LOCATION_ENCOUNTERS = os.path.join(STATIC_DATA_DIR, _files["location_encounters"])
+POKEMON_FORMS = os.path.join(STATIC_DATA_DIR, _files["pokemon_forms"])
+MILESTONES = os.path.join(STATIC_DATA_DIR, _files["encounters_milestones"])
 REGION_MAPS = os.path.join(STATIC_DATA_DIR, _files["region_maps"])
 REGION_MAP = _files["region_map"]                  # {region} = image in region_maps.json, in STATIC_MAPS_DIR
 TRAINER_SPRITE = _files["trainer_sprite"]          # {game}, {gender}

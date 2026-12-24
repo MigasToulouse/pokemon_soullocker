@@ -1857,6 +1857,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#below-100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Below 100%
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-reports" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1948,6 +1959,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#below-100" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Below 100%
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-reports" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1976,7 +1998,7 @@
 
 
 <h1 id="test-results">Test results<a class="headerlink" href="#test-results" title="Permanent link">&para;</a></h1>
-<p>The last run of the <a href="setup/tests.html">tests</a>: 2026-12-22 18:01, Python 3.12.9. Coverage goal: 100%, with every type together.</p>
+<p>The last run of the <a href="setup/tests.html">tests</a>: 2026-12-24 11:55, Python 3.12.9. Coverage goal: 100%, with every type together.</p>
 <table>
 <thead>
 <tr>
@@ -1996,45 +2018,45 @@
 <td><strong>unit_testing</strong></td>
 <td>Every function works in normal conditions</td>
 <td>Passed</td>
-<td>505</td>
+<td>555</td>
 <td>0</td>
 <td>0</td>
-<td>290/307</td>
-<td>83.7%</td>
-<td>35 s</td>
+<td>300/322</td>
+<td>82.4%</td>
+<td>24 s</td>
 </tr>
 <tr>
 <td><strong>integration_testing</strong></td>
 <td>The player's workflow, from init_run to end_run</td>
 <td>Passed</td>
-<td>79</td>
+<td>89</td>
 <td>0</td>
 <td>0</td>
-<td>294/307</td>
-<td>89.2%</td>
-<td>122 s</td>
+<td>307/322</td>
+<td>88.8%</td>
+<td>92 s</td>
 </tr>
 <tr>
 <td><strong>errorhandling_testing</strong></td>
 <td>Wrong answers and broken or missing files: the program recovers, or stops saying why</td>
 <td>Passed</td>
-<td>149</td>
+<td>151</td>
 <td>0</td>
 <td>0</td>
-<td>246/307</td>
-<td>77.7%</td>
-<td>60 s</td>
+<td>252/322</td>
+<td>76.4%</td>
+<td>40 s</td>
 </tr>
 <tr>
 <td><strong>security_testing</strong></td>
 <td>The program only changes its own files, and can't be made to reach the rest of the computer</td>
 <td>Passed</td>
-<td>331</td>
+<td>335</td>
 <td>0</td>
 <td>0</td>
-<td>241/307</td>
-<td>75.2%</td>
-<td>90 s</td>
+<td>249/322</td>
+<td>74.2%</td>
+<td>58 s</td>
 </tr>
 </tbody>
 </table>
@@ -2042,6 +2064,23 @@
 <h2 id="findings">Findings<a class="headerlink" href="#findings" title="Permanent link">&para;</a></h2>
 <p>Problems of the program that a test has found and that aren't fixed yet.</p>
 <p>None.</p>
+<h2 id="below-100">Below 100%<a class="headerlink" href="#below-100" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Coverage</th>
+<th>Lines not tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/run/lists.py</code></td>
+<td>99.5%</td>
+<td>273</td>
+</tr>
+</tbody>
+</table>
 <h2 id="the-reports">The reports<a class="headerlink" href="#the-reports" title="Permanent link">&para;</a></h2>
 <p>In the project folder, in <code>app/testing/reports</code>. They open from this website when it's read from there.</p>
 <table>

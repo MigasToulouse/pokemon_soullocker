@@ -6,19 +6,45 @@ A **Nuzlocke** is a harder way of playing Pokémon: you can only catch the first
 
 A **Soullocke** (Soul Link Nuzlocke) is a Nuzlocke for two players. The Pokémon that both catch in the same place are linked as a pair, and share their fate: if one dies, so does the other.
 
-**Pokémon Soullocker** makes the images of your Soullocke, to share with your friends or show on stream. You write your pairs in an Excel list, and it draws your box, your team for each gym and the encounters you have left. It's also a tracker: the list has every location of your game and a drop-down list of Pokémon, and the program knows the dead pairs, the encounters left and the level cap.
+**Pokémon Soullocker** makes the images of your Soullocke, to share with your friends or show on stream. You write your pairs in an Excel list, and it draws your box, your team for each gym and the encounters you have left. It's also a tracker: the list has every location of your game and a drop-down list of Pokémon, and the program knows the dead pairs, the encounters left and the level cap. Static encounters and shinies kept apart have their own marks.
 
-## Where to start
+## The tabs
 
-| Section | What's inside |
+Each tab of this website is a section, in this order. To play, the **Player guide** is enough; the rest is there when you need it.
+
+| Tab | What's inside |
 |---|---|
-| [Player guide](../readme.md) | How to start a run, make the images, have several runs and remove them. **Enough to play.** |
-| [Rules and clauses](sw_description/functional/rules.md) | The basic rules of a Nuzlocke and a Soul Link, and the optional clauses of this program: tributes, soul overdrive and childhood friend. |
-| [How this app works](#how-this-app-works) | Every mode in detail: questions, results and messages. |
-| [Project setup](#project-setup) | What you need on your computer before using the program, and how it's installed and started. |
+| [Player guide](#player-guide) | How to start a run, write your catches, make the images, have several runs and end them. |
+| [Rules and clauses](#rules-and-clauses) | The rules of a Nuzlocke and a Soul Link, static encounters and shinies kept apart, and the optional clauses of this program. |
+| [How this app works](#how-this-app-works) | Every mode and dev command in detail: questions, results and messages. |
+| [Project setup](#project-setup) | What you need on your computer, and how the program is installed and started. |
 | [System design](#system-design) | How the program is built, for programmers. |
 | [Tests](#tests) | How the program is checked, and the results of the last run. |
-| [Q&A](sw_description/functional/questions.md) | The usual questions and problems while playing, and how to solve them. |
+| [Q&A](#qa) | The usual questions and problems while playing. |
+
+## Player guide
+
+[The player guide](../readme.md) is the readme of the project: everything needed to play, with an example of every image. **Enough to play.**
+
+| Part | Contents |
+|---|---|
+| [Examples](../readme.md#examples) | The box, a gym, the Elite Four, the encounters and the summary of a run. |
+| [Get the program](../readme.md#get-the-program) and [start a run](../readme.md#start-a-run) | Downloading it, and the questions of the first run. |
+| [Write down your catches](../readme.md#write-down-your-catches) | The Excel list and the marks: shiny, gender, regional form, dead, tributed, soul overdrive, missed, static and shiny kept apart. |
+| [Make your images](../readme.md#make-your-images) | The modes you use while playing. |
+| [Have several runs](../readme.md#have-several-runs) and [end a run](../readme.md#end-a-run) | Going from one run to another, and the summary image at the end. |
+| [Games compatible](../readme.md#games-compatible) | The 34 games the program knows. |
+
+## Rules and clauses
+
+[Rules and clauses](sw_description/functional/rules.md): what you play by, and how each rule is written in the lists. The program doesn't enforce any rule.
+
+| Part | Contents |
+|---|---|
+| [The basic rules](sw_description/functional/rules.md#the-basic-rules) | Nuzlocke and Soul Link rules, and the common extras: shiny clause, dupes clause, level cap. |
+| [Static encounters and shinies kept apart](sw_description/functional/rules.md#static-encounters-and-shinies-kept-apart) | Extra catches outside the one encounter of each place: <code>&#124;</code> and `~` after the nickname, with an example. |
+| [The clauses](sw_description/functional/rules.md#the-clauses) | The optional extras of this program, off unless you choose them: tributes, soul overdrive and childhood friend, and how a pair ends a gym. |
+| [Example](sw_description/functional/rules.md#example) | A box with every kind of pair. |
 
 ## How this app works
 
@@ -27,15 +53,34 @@ What the program does, seen from outside. No programming knowledge needed.
 | Document | Contents |
 |---|---|
 | [Overview](sw_description/functional/overview.md) | The terms used, the modes and the life of a run. |
-| [The Excel lists](sw_description/functional/lists.md) | The pairs list, the teams list and the marks you can write in them. |
+| [The Excel lists](sw_description/functional/lists.md) | The pairs list, the teams list, the marks you can write in them, and what each mode does with each kind of row. |
+
+**Modes**, used while playing:
+
+| Document | Contents |
+|---|---|
 | [init_run](sw_description/functional/init_run.md) | Setting up a run. |
-| [Box](sw_description/functional/box.md) | The image with every pair, and the level cap. |
+| [Box](sw_description/functional/box.md) | The image with every pair, in which order, and the level cap. |
 | [gym_start and gym_finish](sw_description/functional/gym.md) | The team against each leader, then the deaths and the tributes after the fight. |
 | [Encounters](sw_description/functional/encounters.md) | The encounters still to be done, as a list and on the map. |
 | [switch_run](sw_description/functional/switch_run.md) | Going from one run to another. |
 | [end_run](sw_description/functional/end_run.md) | Ending a run: its summary image, and its lists and images in the history if you want. |
-| [Dev commands](sw_description/functional/dev-commands.md) | `init`, `install_dependencies`, `build_docsite` and `clean_project`: getting the program ready, building the website of this documentation, and testing from scratch. |
-| [Images](sw_description/functional/images.md) | How the images are laid out and how each Pokémon is drawn. |
+
+**Dev commands**, to look after the project:
+
+| Document | Contents |
+|---|---|
+| [Overview](sw_description/functional/dev-commands.md) | What they are, and what the other modes check before starting. |
+| [init](sw_description/functional/init.md) | Gets the program ready the first time. |
+| [install_dependencies](sw_description/functional/install_dependencies.md) | Installs the Python packages that are missing, and the optional ones. |
+| [build_docsite](sw_description/functional/build_docsite.md) | Builds this website. |
+| [clean_project](sw_description/functional/clean_project.md) | Removes every run, the history and the downloads, to test from scratch. |
+
+**Images, games and errors:**
+
+| Document | Contents |
+|---|---|
+| [Images](sw_description/functional/images.md) | How the images are laid out, and how each pair and Pokémon is drawn: dead, tributed, soul overdrive, static, shiny. |
 | [Games](sw_description/functional/games.md) | The supported games and their special cases. |
 | [Errors and warnings](sw_description/functional/errors.md) | What the program does when something goes wrong. |
 
@@ -67,7 +112,7 @@ How the program is built.
 | [Launcher](sw_description/technical/launcher.md) | How the program starts, from a double-click to a mode. |
 | [Folders](sw_description/technical/folders.md) | Every folder and file, and who creates it. |
 | [config.json](sw_description/technical/config.md) | The settings. |
-| [Game data](sw_description/technical/game-data.md) | `games.json`, `leaders_levels.json`, `location_encounters.json` and `region_maps.json`. |
+| [Game data](sw_description/technical/game-data.md) | `games.json`, `leaders_levels.json`, `location_encounters.json`, `encounters_milestones.json`, `pokemon_forms.json` and `region_maps.json`. |
 | [run_config.json](sw_description/technical/run-config.md) | The file that records a run. |
 
 ## Tests
@@ -78,5 +123,9 @@ How the program is checked, and how it went the last time.
 |---|---|
 | [Tests](sw_description/setup/tests.md) | The four types of test, how to run them, and the reports they make. |
 | [Test results](../app/testing/reports/index.html) | The summary of the last run: tests, findings and coverage, with links to every report. |
+
+## Q&A
+
+[Q&A](sw_description/functional/questions.md): what to do when a file doesn't open, a word isn't known in the terminal, a pair isn't in the image or can't go to a gym, you caught something outside the encounters, an image is missing, and other usual problems while playing.
 
 [To do](ToDo.md) is the list of things to come.

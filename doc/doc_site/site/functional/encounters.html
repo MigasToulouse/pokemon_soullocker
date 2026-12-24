@@ -805,6 +805,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#until-the-next-milestone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Until the next milestone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-map" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1956,6 +1967,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#until-the-next-milestone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Until the next milestone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-map" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1984,7 +2006,7 @@
 
 
 <h1 id="encounters-mode">Encounters mode<a class="headerlink" href="#encounters-mode" title="Permanent link">&para;</a></h1>
-<p>Draws the encounters still to be done, in two images. It asks nothing.</p>
+<p>Draws the encounters still to be done until the next <a href="#until-the-next-milestone">milestone</a>, in two images. It asks nothing.</p>
 <table>
 <thead>
 <tr>
@@ -2020,9 +2042,18 @@
 <li><code>MISSED</code> rows aren't left: that chance is already used. Neither are static encounters (<code>|</code> after the nickname), nor shinies kept apart (<code>~</code>).</li>
 <li>The missing Pokémon are blank, not an Unown "?" as in box mode, because most of the image would be Unowns.</li>
 <li>A dead pair with a Pokémon missing counts as left.</li>
-<li>The name of the game is across the top, without a level cap.</li>
+<li>The name of the game is across the top and, below it, the next milestone: <code>Encounters until Rustboro City gym is cleared</code>.</li>
 </ul>
-<p>If no encounters are left, it says so and makes no image. The earlier images aren't deleted.</p>
+<p>If no encounters are left until the milestone, it says so and makes no image. The earlier images aren't deleted.</p>
+<h2 id="until-the-next-milestone">Until the next milestone<a class="headerlink" href="#until-the-next-milestone" title="Permanent link">&para;</a></h2>
+<p>Encounters mode shows only the encounters you can do <strong>before the next leader</strong> you haven't beaten: every location where you can catch something until then, even after reaching the gym's city. In Emerald, before Roxanne, that's up to Rustboro City plus Route 116 and Rusturf Tunnel, but not Route 105, as Mr. Briney only takes you there after her gym.</p>
+<ul>
+<li>The next leader is the one whose gym you started, or else the first one without a team saved. A started gym isn't beaten until gym_finish.</li>
+<li>Once every leader is beaten, it shows every encounter left, without the line below the name of the game.</li>
+<li>Rows you add with a location that isn't the game's are always shown.</li>
+<li><strong>You can turn it off:</strong> init_run asks, and <code>rules.encounters_until_gym</code> of <a href="../technical/run-config.html">run_config.json</a> changes it later. In a <strong>romhack</strong> it's off unless you turn it on, as it goes by the base game's routes, which the romhack may have changed.</li>
+<li>The locations of each leader are in <a href="../technical/game-data.html#encounters_milestonesjson">encounters_milestones.json</a>, made from the order of the Nuzlocke Tracker and corrected where the game lets you go further before a gym (Route 116 and Rusturf Tunnel before Roxanne). In Gold, Silver, Crystal, HeartGold and SoulSilver, Kanto's gyms can be done in any order, so they all have the same ones: all of Kanto except Route 28 and Mt. Silver. Scarlet and Violet are open, so they have none, and you always see every encounter left.</li>
+</ul>
 <h2 id="the-map">The map<a class="headerlink" href="#the-map" title="Permanent link">&para;</a></h2>
 <p>The map is slightly darkened, except for the places with an encounter left: those are brighter, with a yellow outline and a number. Below it, a list says what each number is.</p>
 <ul>

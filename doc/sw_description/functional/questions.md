@@ -30,9 +30,17 @@ It was damaged, or saved in another format. Restore it from a copy, or open it i
 
 Check that it has a nickname and that you saved the Excel file.
 
+## I caught a legendary, a gift or another Pokémon outside the encounters
+
+Add a row at the end of the list, with the place where you met it, and write <code>&#124;</code> after its nickname: it's a [static encounter](rules.md#static-encounters-and-shinies-kept-apart). It isn't counted as an encounter left, and it can fight as usual.
+
+## I found a shiny where I already have the encounter
+
+Add a row at the end of the list with the shiny (only your Pokémon cell is enough) and `~` after the nickname: it's a [shiny kept apart](rules.md#static-encounters-and-shinies-kept-apart). It's drawn in the box, but it can't fight until you decide which pair it replaces and remove the `~`.
+
 ## I can't choose a pair for a gym
 
-The program says why: it's dead, a Pokémon is missing, or it's tributed (`#`). To free a tributed pair, remove its `#`.
+The program says why: it's dead, a Pokémon is missing, it's tributed (`#`) or it's a shiny kept apart (`~`). To free a tributed pair, remove its `#`; to use a shiny kept apart, remove its `~`.
 
 ## I chose the wrong team
 

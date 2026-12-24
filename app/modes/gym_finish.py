@@ -22,6 +22,7 @@ from ..core import paths
 from ..core.files import rel
 from ..core.pairs import DEAD_MARK, OVERDRIVE_MARK, TRIBUTE_MARK, Row, clean_nick, is_dead, is_overdrive, is_starter
 from ..core.prompts import numbered, pick
+from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Config
@@ -272,7 +273,7 @@ def run() -> None:
         notes = tribute_notes(tributes)
     tributed = [nick for nick, mark in marks.items() if mark == TRIBUTE_MARK]
     render(final_rows(team, deaths, tributed, overdriven), paths.gym_image(*leader, paths.END), leader,
-           level_cap=run_config.level_cap(config), notes=notes, won=True)
+           level_cap=run_config.level_cap(config), notes=notes, won=True, slots=GYM_SIZE)
     print()
     if marks:
         lists.mark(marks)

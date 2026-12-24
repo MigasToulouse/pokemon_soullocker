@@ -8,7 +8,8 @@ First it asks everything, without creating or downloading anything:
    every gym, 3 pairs of its team are tributed, out of the later ones: 2 chosen, 1 drawn, deaths taking their place),
    only with it the soul overdrive clause (a pair of the same Pokémon or evolution line is in soul overdrive, ^: never
    tributed, as it can't be chosen and is a joker in the draw; it can still die) and, only with that one, the
-   childhood friend clause (the starter pair is in soul overdrive)
+   childhood friend clause (the starter pair is in soul overdrive), and whether encounters mode shows only the
+   encounters reachable before the next leader (encounters_milestones.json; off by default in a romhack)
 4. players
 Then it does the rest without asking anything more, so the user can leave it running. If the files in
 app/static/data are missing, it makes them again before anything else:
@@ -16,7 +17,8 @@ app/static/data are missing, it makes them again before anything else:
 6. gym leaders and their medals, Elite Four + champion, the game's locations in pokemon_list.xlsx and the leaders in
    gym_list.xlsx
 7. every Pokémon sprite up to the chosen generation that isn't in shared_sprites from another run, and the
-   drop-down lists with their names in pokemon_list.xlsx
+   drop-down lists with their names in pokemon_list.xlsx; then the females that look different and the forms of the
+   game's regions (pokemon_forms.json), so that box draws what it asks without downloading
 8. player trainer sprites (always downloaded again)
 9. run_config.json with everything chosen and generated (always written last)"""
 from __future__ import annotations
@@ -32,7 +34,7 @@ from ..core.settings import GAMES, GENERATIONS, NAME_LENGTH, SHARED_FOLDERS, TRA
 from ..downloads import static_data
 from ..downloads.leaders import download_leaders
 from ..downloads.medals import download_medals
-from ..downloads.pokemon import download_all_pokemon
+from ..downloads.pokemon import download_all_pokemon, prefetch_sprites
 from ..downloads.trainers import download_trainers
 from ..run import lists, run_config
 from . import overdrive
@@ -147,6 +149,18 @@ def ask_childhood_friend() -> bool:
     return ask_yes_no("Do you want to play with this clause too? (yes / no, Enter = no): ", default=False)
 
 
+def ask_encounters_until_gym(romhack: str | None) -> bool:
+    """Whether encounters mode shows only the encounters reachable before the next leader. In a romhack the
+    locations are the base game's, so it's off unless the players want it."""
+    subsection("Encounters milestones")
+    print("Encounters milestones: each leader is a milestone. Encounters mode can show only the encounters you can\n"
+          "reach before the next leader you haven't beaten, with 'Encounters until <gym> is cleared' on top, and the\n"
+          "following ones once you beat that leader (gym_finish). After the last one, every encounter left.\n"
+          "It goes by the base game's routes" + (", which your romhack may have changed" if romhack else "") + ".\n")
+    enter = "yes" if not romhack else "no"
+    return ask_yes_no(f"Only the encounters until the next gym? (yes / no, Enter = {enter}): ", default=not romhack)
+
+
 # ---------- 4. players ----------
 GENDERS = {"boy": "boy", "b": "boy", "girl": "girl", "g": "girl"}
 
@@ -198,6 +212,8 @@ def run() -> None:
     if soul_overdrive:
         print()
         childhood_friend = ask_childhood_friend()
+    print()
+    until_gym = ask_encounters_until_gym(romhack)
 
     section(4, "Players")
     players = []
@@ -231,6 +247,8 @@ def run() -> None:
     if species:
         print()
         lists.add_pokemon_choices([pokemon_name(s) for s in sorted(species)])
+        regions = static.regional_forms(game, romhack)       # so that box draws them without downloading
+        prefetch_sprites([form for s in species for form in static.form_names(s, regions)], "Female and regional forms")
 
     section(8, "Trainer sprites")
     download_trainers(game, players, paths.TRAINER_SPRITES)
@@ -244,7 +262,7 @@ def run() -> None:
         "generations": generations,
         "players": players,
         "rules": {"tributes": tributes, "soul_overdrive": soul_overdrive, "childhood_friend": childhood_friend,
-                  "upper_cap": upper_cap},
+                  "upper_cap": upper_cap, "encounters_until_gym": until_gym},
         "progress": {"level_cap": None,     # set by box mode, and by gym_finish to the next leader's
                      "custom_cap": False,   # the level cap was typed by the user in box mode, until the next gym
                      "started": None,       # the leader of the gym started by gym_start, until gym_finish

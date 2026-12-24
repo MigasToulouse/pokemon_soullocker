@@ -4,7 +4,9 @@
   "_elite_four": "elite_four_after = gym the Elite Four comes after, if it isn't the last one. elite_four_name = what the game calls it, if it isn't Elite Four (also its name in leaders_levels.json and level_fixes).",
   "_same_as": "Paired versions: the game has everything of the other one, except what's written here.",
   "_maps": "maps = the region maps of the game (region_maps.json). map_places = locations that in this game are in another place of the map, or in none (null). map_grey = what the map shows but this game doesn't have, in grey: places (of areas, or a whole map) and only_in, the games that have them, named below the map: one of each pair of versions is enough.",
+  "_regional_forms": "regional_forms = the regions whose forms of Pokémon can be caught in the game: box asks which form only for them (for every region with a romhack).",
   "_rebuild": "route_file, league_file (nuzlocke.data files) and level_fixes ([min, max], where that data is wrong) are only used to make the other files again if they're missing.",
+  "_milestones": "milestone_gyms = what's cleared with each leader, shown by encounters mode (Encounters until Pewter City gym is cleared). milestone_fixes = {location: the first leader it can be reached before, or null for after all of them}, where the Nuzlocke Tracker order isn't what the game blocks: a location reachable earlier (an HM, a badge or the story isn't needed) or later. Only used to make encounters_milestones.json again.",
   "red": {
     "name": "Red", "generation": 1,
     "maps": ["kanto", "sevii"],
@@ -25,7 +27,9 @@
       {"name": "Giovanni", "medal": "badges/8"}
     ],
     "elite_four": ["Lorelei", "Bruno", "Agatha", "Lance"], "champion": "Blue",
-    "route_file": "red", "league_file": "rb"
+    "route_file": "red", "league_file": "rb",
+    "milestone_gyms": {"Brock": "Pewter City gym", "Misty": "Cerulean City gym", "Lt. Surge": "Vermilion City gym", "Erika": "Celadon City gym", "Koga": "Fuchsia City gym", "Sabrina": "Saffron City gym", "Blaine": "Cinnabar Island gym", "Giovanni": "Viridian City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Route 24": "Misty", "Route 25": "Misty", "Route 5": "Misty", "Route 6": "Misty", "Vermilion City": "Misty", "Route 11": "Misty", "Diglett's Cave": "Misty", "Route 9": "Lt. Surge", "Route 10": "Lt. Surge", "Rock Tunnel": "Lt. Surge", "Pokémon Tower": "Lt. Surge", "Route 12": "Lt. Surge", "Route 8": "Lt. Surge", "Route 7": "Lt. Surge", "Celadon City": "Lt. Surge", "Saffron City": "Lt. Surge", "Route 16": "Lt. Surge", "Route 17": "Lt. Surge", "Route 18": "Lt. Surge", "Fuchsia City": "Lt. Surge", "Safari Zone": "Lt. Surge", "Route 15": "Lt. Surge", "Route 14": "Lt. Surge", "Route 13": "Lt. Surge", "Power Plant": "Sabrina", "Route 19": "Sabrina", "Route 20": "Sabrina", "Seafoam Islands": "Sabrina", "Cinnabar Island": "Sabrina", "Pokémon Mansion": "Sabrina", "Route 21": "Sabrina"}
   },
   "blue": {"same_as": "red", "name": "Blue", "route_file": "blue"},
   "yellow": {"same_as": "red", "name": "Yellow", "route_file": "yel", "league_file": "yel"},
@@ -57,7 +61,9 @@
       {"name": "Blue", "medal": "badges/8"}
     ],
     "elite_four": ["Will", "Koga", "Bruno", "Karen"], "champion": "Lance", "elite_four_after": 8,
-    "route_file": "gold", "league_file": "gsc"
+    "route_file": "gold", "league_file": "gsc",
+    "milestone_gyms": {"Falkner": "Violet City gym", "Bugsy": "Azalea Town gym", "Whitney": "Goldenrod City gym", "Morty": "Ecruteak City gym", "Chuck": "Cianwood City gym", "Jasmine": "Olivine City gym", "Pryce": "Mahogany Town gym", "Clair": "Blackthorn City gym", "Brock": "Pewter City gym", "Misty": "Cerulean City gym", "Lt. Surge": "Vermilion City gym", "Erika": "Celadon City gym", "Janine": "Fuchsia City gym", "Sabrina": "Saffron City gym", "Blaine": "Cinnabar Island gym", "Blue": "Viridian City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Vermilion City": "Brock", "Route 6": "Brock", "Route 5": "Brock", "Route 7": "Brock", "Route 8": "Brock", "Route 10": "Brock", "Rock Tunnel": "Brock", "Route 9": "Brock", "Cerulean City": "Brock", "Route 24": "Brock", "Route 25": "Brock", "Route 4": "Brock", "Route 16": "Brock", "Route 17": "Brock", "Route 18": "Brock", "Fuchsia City": "Brock", "Route 15": "Brock", "Route 14": "Brock", "Route 13": "Brock", "Route 12": "Brock", "Route 11": "Brock", "Diglett's Cave": "Brock", "Route 2": "Brock", "Pewter City": "Brock", "Route 3": "Brock", "Mt. Moon": "Brock", "Viridian City": "Brock", "Route 1": "Brock", "Pallet Town": "Brock", "Route 21": "Brock", "Cinnabar Island": "Brock", "Route 20": "Brock", "Route 19": "Brock", "Route 22": "Brock"}
   },
   "silver": {"same_as": "gold", "name": "Silver", "route_file": "silv"},
   "crystal": {"same_as": "gold", "name": "Crystal", "route_file": "crys"},
@@ -77,7 +83,9 @@
       {"name": "Wallace", "medal": "badges/24"}
     ],
     "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Steven",
-    "route_file": "ruby", "league_file": "rs"
+    "route_file": "ruby", "league_file": "rs",
+    "milestone_gyms": {"Roxanne": "Rustboro City gym", "Brawly": "Dewford Town gym", "Wattson": "Mauville City gym", "Flannery": "Lavaridge Town gym", "Norman": "Petalburg City gym", "Winona": "Fortree City gym", "Tate & Liza": "Mossdeep City gym", "Wallace": "Sootopolis City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Route 117": "Wattson", "Route 116": "Roxanne", "Rusturf Tunnel": "Roxanne", "Altering Cave": "Winona", "New Mauville": "Winona", "Desert Underpass": null}
   },
   "sapphire": {"same_as": "ruby", "name": "Sapphire", "route_file": "saph"},
   "emerald": {
@@ -96,7 +104,9 @@
       {"name": "Juan", "medal": "badges/24"}
     ],
     "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Wallace",
-    "route_file": "em", "league_file": "em"
+    "route_file": "em", "league_file": "em",
+    "milestone_gyms": {"Roxanne": "Rustboro City gym", "Brawly": "Dewford Town gym", "Wattson": "Mauville City gym", "Flannery": "Lavaridge Town gym", "Norman": "Petalburg City gym", "Winona": "Fortree City gym", "Tate & Liza": "Mossdeep City gym", "Juan": "Sootopolis City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Route 117": "Wattson", "Cave of Origin": "Juan", "Sky Pillar": "Juan", "Route 116": "Roxanne", "Rusturf Tunnel": "Roxanne", "Altering Cave": "Winona", "Desert Underpass": null}
   },
   "firered": {
     "name": "FireRed", "generation": 1,
@@ -118,7 +128,9 @@
       {"name": "Giovanni", "medal": "badges/8"}
     ],
     "elite_four": ["Lorelei", "Bruno", "Agatha", "Lance"], "champion": "Blue",
-    "route_file": "fr", "league_file": "frlg"
+    "route_file": "fr", "league_file": "frlg",
+    "milestone_gyms": {"Brock": "Pewter City gym", "Misty": "Cerulean City gym", "Lt. Surge": "Vermilion City gym", "Erika": "Celadon City gym", "Koga": "Fuchsia City gym", "Sabrina": "Saffron City gym", "Blaine": "Cinnabar Island gym", "Giovanni": "Viridian City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Route 24": "Misty", "Route 25": "Misty", "Route 5": "Misty", "Route 6": "Misty", "Vermilion City": "Misty", "Route 11": "Misty", "Diglett's Cave": "Misty", "Route 9": "Lt. Surge", "Route 10": "Lt. Surge", "Rock Tunnel": "Lt. Surge", "Pokémon Tower": "Lt. Surge", "Route 12": "Lt. Surge", "Route 8": "Lt. Surge", "Route 7": "Lt. Surge", "Celadon City": "Lt. Surge", "Saffron City": "Lt. Surge", "Route 16": "Lt. Surge", "Route 17": "Lt. Surge", "Route 18": "Lt. Surge", "Fuchsia City": "Lt. Surge", "Safari Zone": "Lt. Surge", "Route 15": "Lt. Surge", "Route 14": "Lt. Surge", "Route 13": "Lt. Surge", "Power Plant": "Sabrina", "Route 19": "Sabrina", "Route 20": "Sabrina", "Seafoam Islands": "Sabrina", "Cinnabar Island": "Sabrina", "Pokémon Mansion": "Sabrina", "Route 21": "Sabrina"}
   },
   "leafgreen": {"same_as": "firered", "name": "LeafGreen", "route_file": "lg"},
   "diamond": {
@@ -137,7 +149,9 @@
       {"name": "Volkner", "medal": "badges/32"}
     ],
     "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia",
-    "route_file": "d", "league_file": "dp"
+    "route_file": "d", "league_file": "dp",
+    "milestone_gyms": {"Roark": "Oreburgh City gym", "Gardenia": "Eterna City gym", "Maylene": "Veilstone City gym", "Crasher Wake": "Pastoria City gym", "Fantina": "Hearthome City gym", "Byron": "Canalave City gym", "Candice": "Snowpoint City gym", "Volkner": "Sunyshore City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Oreburgh Mine": "Roark"}
   },
   "pearl": {"same_as": "diamond", "name": "Pearl", "route_file": "p"},
   "platinum": {
@@ -156,7 +170,9 @@
       {"name": "Volkner", "medal": "badges/32"}
     ],
     "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia",
-    "route_file": "pt", "league_file": "plat", "level_fixes": {"Candice": [40, 44]}
+    "route_file": "pt", "league_file": "plat", "level_fixes": {"Candice": [40, 44]},
+    "milestone_gyms": {"Roark": "Oreburgh City gym", "Gardenia": "Eterna City gym", "Fantina": "Hearthome City gym", "Maylene": "Veilstone City gym", "Crasher Wake": "Pastoria City gym", "Byron": "Canalave City gym", "Candice": "Snowpoint City gym", "Volkner": "Sunyshore City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Oreburgh Mine": "Roark"}
   },
   "heartgold": {
     "name": "HeartGold", "generation": 2,
@@ -186,7 +202,9 @@
       {"name": "Blue", "medal": "badges/8"}
     ],
     "elite_four": ["Will", "Koga", "Bruno", "Karen"], "champion": "Lance", "elite_four_after": 8,
-    "route_file": "hg", "league_file": "hgss", "level_fixes": {"Elite Four": [40, 50]}
+    "route_file": "hg", "league_file": "hgss", "level_fixes": {"Elite Four": [40, 50]},
+    "milestone_gyms": {"Falkner": "Violet City gym", "Bugsy": "Azalea Town gym", "Whitney": "Goldenrod City gym", "Morty": "Ecruteak City gym", "Chuck": "Cianwood City gym", "Jasmine": "Olivine City gym", "Pryce": "Mahogany Town gym", "Clair": "Blackthorn City gym", "Brock": "Pewter City gym", "Misty": "Cerulean City gym", "Lt. Surge": "Vermilion City gym", "Erika": "Celadon City gym", "Janine": "Fuchsia City gym", "Sabrina": "Saffron City gym", "Blaine": "Cinnabar Island gym", "Blue": "Viridian City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Vermilion City": "Brock", "Route 6": "Brock", "Saffron City": "Brock", "Route 7": "Brock", "Celadon City": "Brock", "Route 16": "Brock", "Route 17": "Brock", "Route 18": "Brock", "Fuchsia City": "Brock", "Route 15": "Brock", "Route 14": "Brock", "Route 13": "Brock", "Route 12": "Brock", "Route 8": "Brock", "Route 5": "Brock", "Route 9": "Brock", "Route 10": "Brock", "Power Plant": "Brock", "Route 24": "Brock", "Route 25": "Brock", "Cerulean City": "Brock", "Rock Tunnel": "Brock", "Route 4": "Brock", "Route 11": "Brock", "Diglett's Cave": "Brock", "Pewter City": "Brock", "Route 3": "Brock", "Mt. Moon": "Brock", "Viridian Forest": "Brock", "Route 2": "Brock", "Viridian City": "Brock", "Route 1": "Brock", "Pallet Town": "Brock", "Route 21": "Brock", "Cinnabar Island": "Brock", "Route 20": "Brock", "Route 19": "Brock", "Route 22": "Brock"}
   },
   "soulsilver": {"same_as": "heartgold", "name": "SoulSilver", "route_file": "ss"},
   "black": {
@@ -209,7 +227,8 @@
       {"name": "Drayden", "medal": "badges/41"}
     ],
     "elite_four": ["Shauntal", "Grimsley", "Caitlin", "Marshal"], "champion": "Alder",
-    "route_file": "bl", "league_file": "bw", "level_fixes": {"Elite Four": [48, 50]}
+    "route_file": "bl", "league_file": "bw", "level_fixes": {"Elite Four": [48, 50]},
+    "milestone_gyms": {"Cilan, Chili & Cress": "Striaton City gym", "Lenora": "Nacrene City gym", "Burgh": "Castelia City gym", "Elesa": "Nimbasa City gym", "Clay": "Driftveil City gym", "Skyla": "Mistralton City gym", "Brycen": "Icirrus City gym", "Drayden": "Opelucid City gym", "Elite Four": "the Elite Four"}
   },
   "white": {
     "name": "White", "generation": 5,
@@ -231,7 +250,8 @@
       {"name": "Iris", "medal": "badges/41"}
     ],
     "elite_four": ["Shauntal", "Grimsley", "Caitlin", "Marshal"], "champion": "Alder",
-    "route_file": "wh", "league_file": "bw", "level_fixes": {"Elite Four": [48, 50]}
+    "route_file": "wh", "league_file": "bw", "level_fixes": {"Elite Four": [48, 50]},
+    "milestone_gyms": {"Cilan, Chili & Cress": "Striaton City gym", "Lenora": "Nacrene City gym", "Burgh": "Castelia City gym", "Elesa": "Nimbasa City gym", "Clay": "Driftveil City gym", "Skyla": "Mistralton City gym", "Brycen": "Icirrus City gym", "Iris": "Opelucid City gym", "Elite Four": "the Elite Four"}
   },
   "black2": {
     "name": "Black 2", "generation": 5,
@@ -253,7 +273,8 @@
       {"name": "Marlon", "medal": "badges/42"}
     ],
     "elite_four": ["Shauntal", "Grimsley", "Caitlin", "Marshal"], "champion": "Iris",
-    "route_file": "bl2", "league_file": "b2w2"
+    "route_file": "bl2", "league_file": "b2w2",
+    "milestone_gyms": {"Cheren": "Aspertia City gym", "Roxie": "Virbank City gym", "Burgh": "Castelia City gym", "Elesa": "Nimbasa City gym", "Clay": "Driftveil City gym", "Skyla": "Mistralton City gym", "Drayden": "Opelucid City gym", "Marlon": "Humilau City gym", "Elite Four": "the Elite Four"}
   },
   "white2": {"same_as": "black2", "name": "White 2", "route_file": "wh2"},
   "x": {
@@ -272,7 +293,9 @@
       {"name": "Wulfric", "medal": "badges/50"}
     ],
     "elite_four": ["Malva", "Siebold", "Wikstrom", "Drasna"], "champion": "Diantha",
-    "route_file": "x", "league_file": "xy"
+    "route_file": "x", "league_file": "xy",
+    "milestone_gyms": {"Viola": "Santalune City gym", "Grant": "Cyllage City gym", "Korrina": "Shalour City gym", "Ramos": "Coumarine City gym", "Clemont": "Lumiose City gym", "Valerie": "Laverre City gym", "Olympia": "Anistar City gym", "Wulfric": "Snowbelle City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Route 3": "Viola"}
   },
   "y": {"same_as": "x", "name": "Y", "route_file": "y"},
   "omegaruby": {
@@ -291,7 +314,9 @@
       {"name": "Wallace", "medal": "badges/24"}
     ],
     "elite_four": ["Sidney", "Phoebe", "Glacia", "Drake"], "champion": "Steven",
-    "route_file": "or", "league_file": "oras"
+    "route_file": "or", "league_file": "oras",
+    "milestone_gyms": {"Roxanne": "Rustboro City gym", "Brawly": "Dewford Town gym", "Wattson": "Mauville City gym", "Flannery": "Lavaridge Town gym", "Norman": "Petalburg City gym", "Winona": "Fortree City gym", "Tate & Liza": "Mossdeep City gym", "Wallace": "Sootopolis City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Route 117": "Wattson", "Route 116": "Roxanne", "Rusturf Tunnel": "Roxanne"}
   },
   "alphasapphire": {"same_as": "omegaruby", "name": "Alpha Sapphire", "route_file": "as"},
   "sun": {
@@ -299,7 +324,7 @@
     "maps": ["melemele", "poni", "akala", "ulaula"],
     "map_grey": {"only_in": ["ultrasun"], "places": ["Dividing Peak Tunnel"]},
     "boy": "elio", "girl": "selene",
-    "trainer_tags": ["gen7", "gen7sm"], "renders": true,
+    "trainer_tags": ["gen7", "gen7sm"], "renders": true, "regional_forms": ["alola"],
     "gyms": [
       {"name": "Hala", "medal": "items/fightinium-z--bag"},
       {"name": "Olivia", "medal": "items/rockium-z--bag"},
@@ -307,7 +332,8 @@
       {"name": "Hapu", "medal": "items/groundium-z--bag"}
     ],
     "elite_four": ["Hala", "Olivia", "Acerola", "Kahili"], "champion": "Kukui",
-    "route_file": "sun", "league_file": "sm", "level_fixes": {"Olivia": [26, 27]}
+    "route_file": "sun", "league_file": "sm", "level_fixes": {"Olivia": [26, 27]},
+    "milestone_gyms": {"Hala": "Hala's grand trial", "Olivia": "Olivia's grand trial", "Nanu": "Nanu's grand trial", "Hapu": "Hapu's grand trial", "Elite Four": "the Elite Four"}
   },
   "moon": {"same_as": "sun", "name": "Moon", "route_file": "moon"},
   "ultrasun": {
@@ -315,7 +341,7 @@
     "maps": ["melemele", "poni", "akala", "ulaula"],
     "map_places": {"Starter": "Route 1"},
     "boy": "elio", "girl": "selene",
-    "trainer_tags": ["gen7", "gen7usum"], "renders": true,
+    "trainer_tags": ["gen7", "gen7usum"], "renders": true, "regional_forms": ["alola"],
     "gyms": [
       {"name": "Hala", "medal": "items/fightinium-z--bag"},
       {"name": "Olivia", "medal": "items/rockium-z--bag"},
@@ -323,14 +349,15 @@
       {"name": "Hapu", "medal": "items/groundium-z--bag"}
     ],
     "elite_four": ["Molayne", "Olivia", "Acerola", "Kahili"], "champion": "Hau",
-    "route_file": "usun", "league_file": "usum"
+    "route_file": "usun", "league_file": "usum",
+    "milestone_gyms": {"Hala": "Hala's grand trial", "Olivia": "Olivia's grand trial", "Nanu": "Nanu's grand trial", "Hapu": "Hapu's grand trial", "Elite Four": "the Elite Four"}
   },
   "ultramoon": {"same_as": "ultrasun", "name": "Ultra Moon", "route_file": "umoon"},
   "sword": {
     "name": "Sword", "generation": 8,
     "maps": ["galar", "isle_of_armor", "crown_tundra"],
     "boy": "victor", "girl": "gloria",
-    "trainer_tags": ["gen8", "masters"], "renders": true,
+    "trainer_tags": ["gen8", "masters"], "renders": true, "regional_forms": ["alola", "galar"],
     "gyms": [
       {"name": "Milo", "medal": "badges/51"},
       {"name": "Nessa", "medal": "badges/52"},
@@ -342,13 +369,14 @@
       {"name": "Raihan", "medal": "badges/60"}
     ],
     "elite_four": ["Marnie", "Hop", "Bede", "Nessa", "Bea", "Raihan"], "champion": "Leon", "elite_four_name": "Champion Cup",
-    "route_file": "sw", "league_file": "swsh"
+    "route_file": "sw", "league_file": "swsh",
+    "milestone_gyms": {"Milo": "Turffield gym", "Nessa": "Hulbury gym", "Kabu": "Motostoke gym", "Bea": "Stow-on-Side gym", "Opal": "Ballonlea gym", "Gordie": "Circhester gym", "Piers": "Spikemuth gym", "Raihan": "Hammerlocke gym", "Champion Cup": "the Champion Cup"}
   },
   "shield": {
     "name": "Shield", "generation": 8,
     "maps": ["galar", "isle_of_armor", "crown_tundra"],
     "boy": "victor", "girl": "gloria",
-    "trainer_tags": ["gen8", "masters"], "renders": true,
+    "trainer_tags": ["gen8", "masters"], "renders": true, "regional_forms": ["alola", "galar"],
     "gyms": [
       {"name": "Milo", "medal": "badges/51"},
       {"name": "Nessa", "medal": "badges/52"},
@@ -360,7 +388,8 @@
       {"name": "Raihan", "medal": "badges/60"}
     ],
     "elite_four": ["Marnie", "Hop", "Bede", "Nessa", "Allister", "Raihan"], "champion": "Leon", "elite_four_name": "Champion Cup",
-    "route_file": "sh", "league_file": "swsh"
+    "route_file": "sh", "league_file": "swsh",
+    "milestone_gyms": {"Milo": "Turffield gym", "Nessa": "Hulbury gym", "Kabu": "Motostoke gym", "Allister": "Stow-on-Side gym", "Opal": "Ballonlea gym", "Melony": "Circhester gym", "Piers": "Spikemuth gym", "Raihan": "Hammerlocke gym", "Champion Cup": "the Champion Cup"}
   },
   "brilliantdiamond": {
     "name": "Brilliant Diamond", "generation": 4,
@@ -378,14 +407,16 @@
       {"name": "Volkner", "medal": "badges/32"}
     ],
     "elite_four": ["Aaron", "Bertha", "Flint", "Lucian"], "champion": "Cynthia",
-    "route_file": "bd", "league_file": "bdsp"
+    "route_file": "bd", "league_file": "bdsp",
+    "milestone_gyms": {"Roark": "Oreburgh City gym", "Gardenia": "Eterna City gym", "Maylene": "Veilstone City gym", "Crasher Wake": "Pastoria City gym", "Fantina": "Hearthome City gym", "Byron": "Canalave City gym", "Candice": "Snowpoint City gym", "Volkner": "Sunyshore City gym", "Elite Four": "the Elite Four"},
+    "milestone_fixes": {"Oreburgh Mine": "Roark"}
   },
   "shiningpearl": {"same_as": "brilliantdiamond", "name": "Shining Pearl", "route_file": "sp"},
   "scarlet": {
     "name": "Scarlet", "generation": 9,
     "maps": ["paldea"],
     "boy": "florian", "girl": "juliana",
-    "trainer_tags": ["gen9", "masters"], "renders": true,
+    "trainer_tags": ["gen9", "masters"], "renders": true, "regional_forms": ["alola", "galar", "hisui", "paldea"],
     "gyms": [
       {"name": "Katy", "medal": "badges/70"},
       {"name": "Brassius", "medal": "badges/71"},
@@ -397,7 +428,8 @@
       {"name": "Grusha", "medal": "badges/77"}
     ],
     "elite_four": ["Rika", "Poppy", "Larry", "Hassel"], "champion": "Geeta",
-    "route_file": "sc", "league_file": "sv"
+    "route_file": "sc", "league_file": "sv",
+    "milestone_gyms": {"Katy": "Cortondo gym", "Brassius": "Artazon gym", "Iono": "Levincia gym", "Kofu": "Cascarrafa gym", "Larry": "Medali gym", "Ryme": "Montenevera gym", "Tulip": "Alfornada gym", "Grusha": "Glaseado gym", "Elite Four": "the Elite Four"}
   },
   "violet": {"same_as": "scarlet", "name": "Violet", "route_file": "vi"}
 }

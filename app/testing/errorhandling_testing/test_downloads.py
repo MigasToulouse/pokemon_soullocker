@@ -13,11 +13,12 @@ from app.run import run_config
 
 
 def test_init_run_without_internet_still_finishes(answers, monkeypatch, capsys):
+    """init_run with every download failing: the run is made, and what's missing is named."""
     def offline(url):
         raise OSError("no internet")
 
     monkeypatch.setattr(web, "_open", offline)
-    answers("Emerald", "", "1", "", "", "b", "Ana", "g", "Beto")
+    answers("Emerald", "", "1", "", "", "", "b", "Ana", "g", "Beto")
     init_run.run()
     assert run_config.load()["game"] == "emerald"
     shown = capsys.readouterr().out
@@ -25,18 +26,19 @@ def test_init_run_without_internet_still_finishes(answers, monkeypatch, capsys):
 
 
 def test_a_pokemon_without_an_image_does_not_stop_it(draw, monkeypatch, capsys):
+    """A Pokémon whose image can't be downloaded: the table is drawn with a slot instead."""
     def nothing(url):
         raise OSError("not found")
 
     monkeypatch.setattr(web, "_open", nothing)
-    assert draw([("Agumon", "Nick", "Zubat", "Route 1")]).width == style.W
+    assert draw([("Agumon", "Nick", "Machop", "Route 1")]).width == style.W
     assert "Agumon" in capsys.readouterr().out
 
 
 def test_a_sprite_that_is_not_an_image_does_not_stop_it(draw, internet, capsys):
     """A site answers with an error page: it isn't kept, the next source is tried, and the slot is left empty."""
     internet.answers["/sprites/pokemon/"] = b"<html>Too many requests</html>"
-    assert draw([("Onix", "Onyx", "Zubat", "Route 1")]).width == style.W
+    assert draw([("Onix", "Onyx", "Machop", "Route 1")]).width == style.W
     assert "no sprite found for #" in capsys.readouterr().out
     assert not [name for name in os.listdir(settings.POKEMON_SPRITES) if name.endswith(".png")]
     for source in settings.POKEMON_SPRITE_URLS:                     # every source was tried
@@ -44,6 +46,7 @@ def test_a_sprite_that_is_not_an_image_does_not_stop_it(draw, internet, capsys):
 
 
 def test_a_leader_image_that_is_not_an_image_is_not_kept(new_run, internet, answers, capsys):
+    """The leader's download isn't an image: it isn't saved."""
     internet.answers["sprites/trainers/"] = b"<html>Not found</html>"
     internet.answers["syncpairs/"] = b"<html>Not found</html>"
     new_run()
@@ -52,6 +55,7 @@ def test_a_leader_image_that_is_not_an_image_is_not_kept(new_run, internet, answ
 
 
 def test_a_leader_image_is_downloaded_again_for_gym(new_run, answers, internet):
+    """A leader image deleted after init_run: gym_start downloads it again."""
     new_run()
     fill()
     for name in os.listdir(paths.LEADER_SPRITES):
@@ -63,6 +67,7 @@ def test_a_leader_image_is_downloaded_again_for_gym(new_run, answers, internet):
 
 
 def test_gym_without_leader_image_or_medal_only_warns(new_run, answers, internet, capsys):
+    """gym_start with no leader image and no medal: a warning, and the image is made."""
     new_run()
     fill()
     for folder in (paths.LEADER_SPRITES, paths.MEDAL_SPRITES):
@@ -76,6 +81,7 @@ def test_gym_without_leader_image_or_medal_only_warns(new_run, answers, internet
 
 
 def test_elite_four_without_image_only_warns(new_run, answers, capsys):
+    """The Elite Four with no image: a warning, and the image is made."""
     new_run()
     fill()
     os.remove(leaders.elite_four_path())
@@ -85,6 +91,7 @@ def test_elite_four_without_image_only_warns(new_run, answers, capsys):
 
 
 def test_a_medal_that_is_not_an_image_is_not_kept(internet, tmp_path, monkeypatch):
+    """The medal's download isn't an image: it isn't saved."""
     internet.answers["badges"] = b"not a png"
     monkeypatch.setattr(paths, "MEDAL_SPRITES", str(tmp_path))
     with pytest.raises(OSError):
@@ -93,6 +100,7 @@ def test_a_medal_that_is_not_an_image_is_not_kept(internet, tmp_path, monkeypatc
 
 
 def test_the_showdown_index_can_be_missing(internet, capsys):
+    """Showdown's sprite index can't be downloaded: the trainers are tried by name."""
     internet.answers["sprites/trainers/"] = OSError("down")
     assert "misty" in trainers.showdown_candidates("Misty", [])
     assert "guessing the sprite names" in capsys.readouterr().out
@@ -100,11 +108,13 @@ def test_the_showdown_index_can_be_missing(internet, capsys):
 
 @pytest.mark.parametrize("text", ["", "--1|Brock|\nonix|14|bind"])
 def test_wrong_data_for_the_levels_is_an_error(text):
+    """The source of the leaders' levels has wrong data: it says so."""
     with pytest.raises(ValueError, match="isn't in the data"):
         static_data.game_levels("red", text)
 
 
 def test_a_missing_map_image_only_warns(game, tmp_path, monkeypatch):
+    """The region map of encounters is missing: a warning, and the table is still made."""
     game("emerald")
     monkeypatch.setattr(region_map, "map_image", lambda image: None)
     path = str(tmp_path / "map.png")
@@ -113,11 +123,13 @@ def test_a_missing_map_image_only_warns(game, tmp_path, monkeypatch):
 
 
 def test_a_huge_image_is_made_smaller(draw, internet):
+    """A downloaded image far too big: it's made smaller before it's used."""
     internet.answers["/sprites/pokemon/"] = png((3000, 3000))
-    assert draw([("Onix", "Onyx", "Zubat", "Route 1")]).width == style.W
+    assert draw([("Onix", "Onyx", "Machop", "Route 1")]).width == style.W
 
 
 def test_box_with_every_download_failing(new_run, answers, internet):
+    """box without internet: the table is drawn with slots for the missing images."""
     new_run()
     fill()
     for folder in (settings.POKEMON_SPRITES, settings.SHINY_SPRITES, settings.CEMETERY_SPRITES):
@@ -130,6 +142,7 @@ def test_box_with_every_download_failing(new_run, answers, internet):
 
 
 def test_a_sprite_missing_from_the_first_source_comes_from_the_next(internet, tmp_path):
+    """The first sprite source doesn't have it: the next one is used."""
     from app.downloads import pokemon
     first, second = (url.split("{")[0] for url in settings.POKEMON_SPRITE_URLS[:2])
     internet.answers[first] = OSError("HTTP Error 404: Not Found")         # Pokémon HOME has no image of it
@@ -138,6 +151,7 @@ def test_a_sprite_missing_from_the_first_source_comes_from_the_next(internet, tm
 
 
 def test_a_sprite_missing_from_every_source_says_so(internet, tmp_path):
+    """No source has the sprite: the Pokémon is named as missing."""
     from app.downloads import pokemon
     for url in settings.POKEMON_SPRITE_URLS:
         internet.answers[url.split("{")[0]] = OSError("HTTP Error 404: Not Found")
@@ -146,6 +160,7 @@ def test_a_sprite_missing_from_every_source_says_so(internet, tmp_path):
 
 
 def test_a_computer_without_the_usual_fonts_still_draws(draw, monkeypatch):
+    """No usual fonts on the computer: the images are drawn with Pillow's own."""
     from PIL import ImageFont
 
     from app.rendering import text
@@ -159,11 +174,12 @@ def test_a_computer_without_the_usual_fonts_still_draws(draw, monkeypatch):
 
     monkeypatch.setattr(ImageFont, "truetype", missing)     # e.g. a Linux without DejaVu
     monkeypatch.setattr(text, "_fonts", {})
-    assert draw([("Onix", "Onyx", "Zubat", "Route 1")]).size[0] > 0
+    assert draw([("Onix", "Onyx", "Machop", "Route 1")]).size[0] > 0
 
 
 def test_a_name_too_long_for_its_column_is_drawn_small(draw):
-    image = draw([("Onix", "Supercalifragilistic" * 4, "Zubat", "Route" * 30)])
+    """A nickname or location too long for its column: smaller letters."""
+    image = draw([("Onix", "Supercalifragilistic" * 4, "Machop", "Route" * 30)])
     assert image.size[0] > 0
 
 
@@ -177,6 +193,7 @@ def test_a_leader_missing_from_the_source_is_an_error():
 
 
 def test_a_game_without_locations_in_the_source_stops_init_run(internet, monkeypatch, tmp_path):
+    """The source has no locations for the game: init_run stops and says why."""
     from conftest import nuzlocke_files
     _, routes = nuzlocke_files()
     for name, text in routes.items():
@@ -194,6 +211,6 @@ def test_a_pokemon_with_forms_outside_the_generations_gets_its_image(draw, inter
     from urllib.error import HTTPError
     internet.answers[f"/pokemon/{name.lower()}"] = HTTPError("", 404, "Not Found", None, None)
     internet.answers[f"/pokemon-species/{name.lower()}"] = f'{{"id": {number}}}'.encode()
-    draw([(name, "Blade", "Zubat", "Route 1")])
+    draw([(name, "Blade", "Machop", "Route 1")])
     assert "not found on PokeAPI" not in capsys.readouterr().out
     assert os.path.exists(pokemon.sprite_path(name))

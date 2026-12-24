@@ -16,18 +16,21 @@ def sprite(size=(40, 60), colour=(200, 40, 40, 255)):
 
 # ---------- leaders ----------
 def test_compose_row_puts_them_side_by_side_at_one_height():
+    """Leader images of different sizes: side by side, at one height."""
     row = imaging.compose_row([sprite((40, 60)), sprite((30, 30)), sprite((90, 120))], 300, gap=20)
     assert row.height == 300 and row.width == 200 + 300 + 225 + 2 * 20
     assert row.getpixel((100, 150))[3] == 255 and row.getpixel((210, 150))[3] == 0       # a gap between them
 
 
 def test_zigzag_goes_from_one_radius_to_the_other():
+    """The zigzag of the banner: between its two radiuses."""
     points = imaging._zigzag(120, 0, 50, 110)
     assert len(points) == 5 and points[0] == (170, 120) and points[-1] == (230, 120)
     assert points[1][1] != 120                                     # the middle ones zigzag
 
 
 def test_the_wheel_has_the_champion_in_the_middle_and_the_rest_around():
+    """The Elite Four wheel: the champion in the middle, the rest around."""
     members = [sprite(colour=(0, 0, 255, 255)) for _ in range(4)]
     champion = sprite(colour=(0, 255, 0, 255))
     wheel = imaging.compose_wheel(members, champion, 480, (255, 210, 60), (255, 255, 255),
@@ -45,6 +48,7 @@ def test_the_wheel_has_the_champion_in_the_middle_and_the_rest_around():
 
 
 def test_the_wheel_without_a_champion_is_drawn_too():
+    """The Elite Four wheel without a champion image: still drawn."""
     wheel = imaging.compose_wheel([sprite(), sprite()], None, 240, (255, 210, 60), (255, 255, 255),
                                   [(40, 50, 110), (15, 20, 50)])
     assert wheel.size == (240, 240)
@@ -52,10 +56,12 @@ def test_the_wheel_without_a_champion_is_drawn_too():
 
 # ---------- shiny ----------
 def test_mix_goes_from_one_colour_to_the_other():
+    """Mixing two colours: from one to the other."""
     assert sparkles._mix((0, 100, 200), (100, 100, 0), 0.25) == (25, 100, 150)
 
 
 def test_a_star_is_gold_and_see_through_around_it():
+    """A shiny star: gold, and see-through around it."""
     star = sparkles.star(20)
     assert star.width == star.height
     assert star.getpixel((0, 0))[3] == 0
@@ -64,6 +70,7 @@ def test_a_star_is_gold_and_see_through_around_it():
 
 
 def test_add_sparkles_keeps_the_sprite_in_the_middle_with_stars_around():
+    """A shiny sprite: in the middle, with stars around."""
     pokemon = sprite((60, 60), (60, 60, 200, 255))
     canvas = sparkles.add_sparkles(pokemon, 200, 160)
     assert canvas.size == (200, 160)
@@ -75,6 +82,7 @@ def test_add_sparkles_keeps_the_sprite_in_the_middle_with_stars_around():
 
 # ---------- a Pokémon without an image ----------
 def test_draw_placeholder_is_a_slot_with_the_name():
+    """A missing image: a slot with the name."""
     im = Image.new("RGB", (400, 300), "black")
     table.draw_placeholder(ImageDraw.Draw(im), 200, 150, "Mew")
     s = style.SPRITE_BOX - 40
@@ -96,13 +104,23 @@ def test_a_screenshot_saved_as_a_players_image_loses_its_border(draw, monkeypatc
     fitted = []
     real = table.fit_sprite
     monkeypatch.setattr(table, "fit_sprite", lambda im, *a: fitted.append(im) or real(im, *a))
-    draw([("Onix", "Onyx", "Zubat", "Route 1")])
+    draw([("Onix", "Onyx", "Machop", "Route 1")])
     players = [im for im in fitted if im.size == (112, 152)]
     assert len(players) == 2 and all(im.getpixel((0, 0)) == (40, 90, 200, 255) for im in players)
 
 
 # ---------- VS banner ----------
+def test_a_gym_table_always_has_six_rows(draw):
+    """A team of one is as tall as a full one: the other rows are left empty."""
+    pair = ("Onix", "Onyx", "Machop", "Route 1")
+    one, six = draw([pair], slots=6), draw([pair] * 6, slots=6)
+    assert one.size == six.size and draw([pair]).height < one.height
+    row = style.HEADER_H + style.TITLE_H + style.ROW_H * 5 // 2        # in the middle of the third row
+    assert one.getpixel((style.COL_W[0] // 2, row)) != six.getpixel((style.COL_W[0] // 2, row))
+
+
 def test_power_text_is_slanted_letters_with_an_outline():
+    """The VS text: slanted letters with an outline."""
     solid = vs_banner.power_text("Victory!", 80, (255, 205, 40), (255, 205, 40))
     colours = {colour for _, colour in solid.getcolors(100000)}
     assert (255, 205, 40, 255) in colours and (25, 15, 40, 255) in colours                 # the fill and the outline
@@ -110,6 +128,7 @@ def test_power_text_is_slanted_letters_with_an_outline():
 
 
 def test_fitted_power_text_fits_the_width():
+    """A long VS text: made smaller to fit the width."""
     letters = vs_banner.fitted_power_text("Get Ready!", 96, 300, *vs_banner.VS_GRADIENT)
     left, _, right, _ = letters.getbbox()
     assert right - left <= 300
@@ -125,6 +144,7 @@ def banner(won, number=1, medal=None):
 
 
 def test_before_the_gym_the_banner_says_get_ready():
+    """gym_start's banner: Get Ready!."""
     before, after = banner(False), banner(True)
     bottom_left = (0, 380, 480, 500)
     assert before.crop(bottom_left).tobytes() != after.crop(bottom_left).tobytes()          # Get Ready! is there
@@ -132,12 +152,14 @@ def test_before_the_gym_the_banner_says_get_ready():
 
 
 def test_after_the_gym_the_leader_is_grey_with_victory_across_it():
+    """gym_finish's banner: the leader grey, with Victory! across."""
     colours = {colour for _, colour in banner(True).getcolors(1000000)}
     assert (200, 40, 40, 255) not in colours                                               # in greyscale
     assert vs_banner.VICTORY_FILL + (255,) in colours
 
 
 def test_the_pokeball_cover_is_red_above_and_white_below():
+    """The Poké Ball cover: red above, white below."""
     ball = vs_banner.pokeball_cover()
     middle = ball.width // 2
     assert ball.size == (vs_banner.EMBLEM, vs_banner.EMBLEM)
@@ -147,6 +169,7 @@ def test_the_pokeball_cover_is_red_above_and_white_below():
 
 
 def test_the_medal_is_covered_by_a_pokeball_until_the_gym_is_won():
+    """The medal: covered by a Poké Ball until the gym is won."""
     medal = sprite((60, 60), (40, 200, 40, 255))
     centre = (8 + int(1264 * 0.48), 8 + 504 // 2)
     assert banner(False, medal=medal).getpixel(centre) == (210, 210, 210, 255)            # the ball's button

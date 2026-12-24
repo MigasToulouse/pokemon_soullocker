@@ -9,7 +9,18 @@ from functools import lru_cache
 from typing import Any
 
 from .files import rel
-from .settings import LEADERS_LEVELS, LOCATION_ENCOUNTERS, REGION_MAP, REGION_MAPS, STATIC_IMAGES_DIR, STATIC_MAPS_DIR
+from .pairs import REGIONS
+from .settings import (
+    GAMES,
+    LEADERS_LEVELS,
+    LOCATION_ENCOUNTERS,
+    MILESTONES,
+    POKEMON_FORMS,
+    REGION_MAP,
+    REGION_MAPS,
+    STATIC_IMAGES_DIR,
+    STATIC_MAPS_DIR,
+)
 
 RESTORE = "It comes with the program: restore it from the repository."
 
@@ -61,3 +72,29 @@ def leader_levels(game: str) -> dict[str, dict[str, int]]:
 def locations(game: str) -> list[str]:
     """Names of the locations where Pokémon can be obtained, in play order."""
     return _game_data(LOCATION_ENCOUNTERS, game)
+
+
+@lru_cache(maxsize=None)
+def pokemon_forms() -> dict[str, Any]:
+    """{"gender": [species whose female looks different], "regions": {species: [regions of its forms]}}."""
+    return _data(POKEMON_FORMS)
+
+
+def regional_forms(game: str, romhack: str | None) -> list[str]:
+    """The regions whose forms can be caught in the game (regional_forms in games.json): all of them in a romhack."""
+    return list(REGIONS.values()) if romhack else GAMES.get(game, {}).get("regional_forms", [])
+
+
+def form_names(species: str, regions: list[str]) -> list[str]:
+    """The list names of a species' other forms: its female if it looks different (pikachu-f), and its forms of
+    these regions (meowth-g)."""
+    forms = pokemon_forms()
+    marks = {region: mark for mark, region in REGIONS.items()}
+    return ([f"{species}-f"] if species in forms["gender"] else []) + [
+        f"{species}-{marks[region]}" for region in forms["regions"].get(species, []) if region in regions]
+
+
+def milestones(game: str) -> dict[str, dict[str, Any]]:
+    """{leader: {"gym": what's cleared, "locations": [every location where Pokémon can be caught before that leader
+    is beaten]}}, in the order they're fought. {} in the open games (Scarlet, Violet)."""
+    return _game_data(MILESTONES, game)

@@ -28,7 +28,7 @@ They're made in `app/testing/reports`, and they're part of the project, as evide
 | File | What it has |
 |---|---|
 | `index.html` | The summary: each type, the functions it calls, the coverage of all of them together, the findings and the files below 100% |
-| `<type>/report.html` | Each test of that type, and the details of what failed |
+| `<type>/report.html` | Each test of that type, with its case (the first paragraph of its docstring), and the details of what failed |
 | `<type>/coverage/index.html` | The lines of the program that type goes through, and the ones it doesn't |
 | `coverage/index.html` | The same, with every type together |
 | `summary.json` | The summary as data: the website makes its page of [test results](../test_results.md) from it. Build the website again after the tests, so it shows the last run. |

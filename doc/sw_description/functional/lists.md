@@ -21,8 +21,8 @@ In the rows with a location, both Pokémon cells have a **drop-down list** with 
 | You write | Where | Meaning |
 |---|---|---|
 | `Onix*` | Pokémon | Shiny |
-| `Pikachu-f`, `Meowstic-m` | Pokémon | Female or male: its own image. Only for Pokémon whose female and male look different: with the others it changes nothing. With both marks, `Pikachu-f*`. `Nidoran-f` and `Nidoran-m` are the two Nidoran, as `Nidoran♀` and `Nidoran♂`. |
-| `Meowth-g`, `Diglett-a` | Pokémon | Regional form: `-a` Alola, `-g` Galar, `-h` Hisui, `-p` Paldea, in capitals or not. It goes before the other marks: `Meowth-g-f*`. The drop-down list only has the species, so type it. PokeAPI's own name (`Diglett-Alola`) works too. |
+| `Pikachu-f`, `Meowstic-m` | Pokémon | Female or male: its own image. Only for Pokémon whose female and male look different: with the others it changes nothing. With both marks, `Pikachu-f*`. Box [asks for it](box.md#forms) when it's missing, and writes it. `Nidoran-f` and `Nidoran-m` are the two Nidoran, as `Nidoran♀` and `Nidoran♂`. |
+| `Meowth-g`, `Diglett-a` | Pokémon | Regional form: `-a` Alola, `-g` Galar, `-h` Hisui, `-p` Paldea, in capitals or not. It goes before the other marks: `Meowth-g-f*`. The drop-down list only has the species, so type it, or let box [ask for it](box.md#forms). PokeAPI's own name (`Diglett-Alola`) works too. |
 | `?`, or nothing | Pokémon | Not caught yet |
 | `Kaladink+` | Nickname | The pair is dead. The `+` isn't shown. |
 | `Kaladink#` | Nickname | The pair is tributed ([tributes clause](rules.md#the-tributes-clause)): it can't fight any more leaders. gym_finish writes it. If it dies later, `Kaladink#+`. The `#` isn't shown. |

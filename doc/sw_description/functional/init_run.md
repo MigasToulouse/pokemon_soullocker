@@ -49,14 +49,14 @@ Both players may have the same gender. Nothing has been created for the run unti
 
 **The folder of the run** is `<name>_run_generated`, in the project. The name is the romhack's or, without one, the base game's. Spaces and symbols that can't be in a file name become `_`: *Radical Red 4.1* gives `Radical_Red_4_1_run_generated`. If there's already a run with that name, it asks for another one, so you can have two runs of the same game.
 
-Section 3 is called **Clauses**, with a subsection for each question, which explains its clause before asking: *Level cap*, *Tributes clause*, *Soul overdrive clause* and *Childhood friend clause*. The last three are optional extras of this program, chosen here once for the whole run: see [Rules and clauses](rules.md#the-clauses).
+Section 3 is called **Clauses**, with a subsection for each question, which explains its clause before asking: *Level cap*, *Tributes clause*, *Soul overdrive clause* and *Childhood friend clause*. The last three are optional extras of this program, chosen here once for the whole run: see [Rules and clauses](rules.md#the-clauses). The section ends with *Encounters milestones*, which explains them and asks whether [encounters mode](encounters.md#until-the-next-milestone) shows only the encounters you can reach before the next leader. Enter is yes, or no in a romhack, whose routes may not be the base game's.
 
 ## What it does next
 
 1. **Folders and lists.** Creates them, with headers and hints. One folder, `videos`, stays empty: it's for the players' recordings of their gyms.
 2. **Leaders.** Downloads the image of each leader and of the Elite Four with the champion, and each leader's medal.
 3. **Locations and leaders in the lists.** Fills in the Location column of `pokemon_list.xlsx` and the Leader column of `gym_list.xlsx`.
-4. **Pokémon.** Downloads every Pokémon up to the chosen generation and adds the drop-down lists. The ones from earlier runs are in `shared_sprites` and aren't downloaded again, so this is only slow the first time.
+4. **Pokémon.** Downloads every Pokémon up to the chosen generation and adds the drop-down lists. Then the females that look different and the regional forms of the game, which [box asks for](box.md#forms). The ones from earlier runs are in `shared_sprites` and aren't downloaded again, so this is only slow the first time.
 5. **Players.** Downloads the game's main character for each player.
 6. **Run config.** Saves the choices. This is always last: if `init_run` is interrupted before it, the run isn't valid and needs an `end_run`.
 

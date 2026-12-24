@@ -2274,7 +2274,7 @@
     <th colspan="3" align="center">Encounters (SoulSilver)</th>
   </tr>
   <tr>
-    <td colspan="3" align="center" valign="top"><img src="examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something. You always get both images: the list, and the same places highlighted on the map.</td>
+    <td colspan="3" align="center" valign="top"><img src="examples/encounters.png" width="201" align="top" alt="List of eight places without both Pokémon"> <img src="examples/encounters_map.png" width="430" align="top" alt="Map of Johto and Kanto with the same eight places highlighted"><br>The places where one of you, or both, still has to catch something before the next gym. You always get both images: the list, and the same places highlighted on the map.</td>
   </tr>
   <tr>
     <th colspan="3" align="center">Summary (X)</th>
@@ -2339,7 +2339,7 @@
 </tr>
 <tr>
 <td><code>encounters</code></td>
-<td>Makes the list of the encounters you have left, and the map with them highlighted</td>
+<td>Makes the list of the encounters you have left until the next gym, and the map with them highlighted</td>
 </tr>
 <tr>
 <td><code>init_run</code></td>
@@ -2413,11 +2413,11 @@
 </tr>
 <tr>
 <td>it's a female or a male, only for Pokémon whose female and male look different</td>
-<td><code>-f</code> or <code>-m</code> after its name: <code>Pikachu-f</code>, or <code>Pikachu-f*</code> if it's shiny too</td>
+<td><code>-f</code> or <code>-m</code> after its name: <code>Pikachu-f</code>, or <code>Pikachu-f*</code> if it's shiny too. If you don't, the box asks you</td>
 </tr>
 <tr>
 <td>it's a regional form</td>
-<td><code>-a</code> (Alola), <code>-g</code> (Galar), <code>-h</code> (Hisui) or <code>-p</code> (Paldea) after its name: <code>Meowth-g</code> for Galarian Meowth, <code>Meowth-g*</code> if it's shiny too, and <code>Meowth-g-f</code> with the gender after it. The drop-down list doesn't have them: type them in the cell</td>
+<td><code>-a</code> (Alola), <code>-g</code> (Galar), <code>-h</code> (Hisui) or <code>-p</code> (Paldea) after its name: <code>Meowth-g</code> for Galarian Meowth, <code>Meowth-g*</code> if it's shiny too, and <code>Meowth-g-f</code> with the gender after it. The drop-down list doesn't have them: type them in the cell, or the box asks you, in the games that have them</td>
 </tr>
 <tr>
 <td>a pair has died</td>
@@ -2449,6 +2449,7 @@
 </tr>
 </tbody>
 </table>
+<p>Static encounters and shinies kept apart are explained, with an example, in <a href="functional/rules.html#static-encounters-and-shinies-kept-apart">Rules and clauses</a>.</p>
 <p>Every pair needs a nickname to appear in the box and to go to a gym. Write plain text: a formula (anything starting with <code>=</code>) isn't calculated, and its text is drawn as it is.</p>
 <h2 id="make-your-images">Make your images<a class="headerlink" href="#make-your-images" title="Permanent link">&para;</a></h2>
 <p>In the terminal, type:</p>
@@ -2491,7 +2492,7 @@
 <li><strong>The soul overdrive clause</strong>, only with the tributes clause: a pair of the same Pokémon or evolution line gets <code>^</code> and is never tributed.</li>
 <li><strong>The childhood friend clause</strong>, only with soul overdrive: your starter pair gets <code>^</code> too.</li>
 </ul>
-<p align="center"><img src="examples/rules.png" width="222" alt="Seven pairs: two in soul overdrive, an alive one, a shiny, a dead one, a tributed one and a missed encounter"><br>From the top: the starter in soul overdrive (childhood friend clause), an alive pair, Pichu and Pikachu in soul overdrive (same evolution line, one shiny), a shiny, a dead pair, a tributed pair and a missed encounter.</p>
+<p align="center"><img src="examples/rules.png" width="344" alt="Thirteen pairs: every kind, from the starter in soul overdrive to two shinies kept apart"><br>Every kind of pair: in soul overdrive (the starter, and Pichu and Pikachu), alive, shiny, dead, missed, tributed, not caught yet, two static encounters (one on a place that already has its encounter) and two shinies kept apart. Each one is explained in <a href="doc/sw_description/functional/rules.md#example">Rules and clauses</a>.</p>
 
 <h2 id="have-several-runs">Have several runs<a class="headerlink" href="#have-several-runs" title="Permanent link">&para;</a></h2>
 <p>You can play several at once, for example one with each friend:</p>

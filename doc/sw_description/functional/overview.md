@@ -13,6 +13,8 @@ Pokémon Soullocker keeps no score by itself. The players write their pairs in a
 | **Encounter** | The chance to catch a pair in a location. It's *left* until both Pokémon are written down, unless it was missed. |
 | **Dead pair** | A pair that fainted. It can't be used in a gym. |
 | **Missed encounter** | A location where the chance was lost. |
+| **Static encounter** | An extra pair met in a fixed place, like Snorlax, marked <code>&#124;</code> after its nickname. Never an encounter left. See [Rules and clauses](rules.md#static-encounters-and-shinies-kept-apart). |
+| **Shiny kept apart** | An extra shiny, marked `~` after its nickname, that can replace a living pair later. It can't fight until then. See [Rules and clauses](rules.md#static-encounters-and-shinies-kept-apart). |
 | **Leader** | Whoever has a team in the list: each gym leader, plus the Elite Four with the champion, which count as one leader. |
 | **Tributed pair** | A pair of a gym's team that can't fight any later leader, marked `#` after its nickname. Only with the optional [tributes clause](rules.md#the-tributes-clause). |
 | **Soul overdrive** | A pair that is never tributed, marked `^` after its nickname: the same Pokémon or evolution line, or the starter. Only with the optional [soul overdrive clause](rules.md#the-soul-overdrive-clause). |

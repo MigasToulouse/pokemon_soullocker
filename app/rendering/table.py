@@ -154,7 +154,8 @@ def draw_placeholder(d: ImageDraw.ImageDraw, cx: float, cy: float, name: str) ->
 
 
 def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw_unknown: bool = True,
-           level_cap: int | None = None, notes: list[str] | None = None, won: bool = False) -> None:
+           level_cap: int | None = None, notes: list[str] | None = None, won: bool = False,
+           heading: str | None = None, slots: int = 0) -> None:
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
@@ -162,17 +163,20 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     A nickname with the tribute mark (#) is drawn in gold, unless it's dead too. One with the soul overdrive mark (^)
     has its image above the nickname and a line around its Pokémon (OVERDRIVE_OUTLINE), unless it's dead: soul
     overdrive nullifies the tribute, so it wins over #.
-    A strip across the top, above every block, has the name of the game and, if there's one, the level_cap.
+    A strip across the top, above every block, has the name of the game and, below it, the level_cap or heading.
     notes = lines in a band at the bottom, one each, the first one an underlined heading (gym_finish: the tributes).
-    won = the gym was won (gym_finish): the banner says "Victory!" instead of "Get Ready!"."""
+    won = the gym was won (gym_finish): the banner says "Victory!" instead of "Get Ready!".
+    slots = the least rows the table has: the ones without a pair are left empty (the gyms: always GYM_SIZE)."""
     run = run_config.load()
-    blocks = [rows[k:k + ROWS_PER_BLOCK] for k in range(0, len(rows), ROWS_PER_BLOCK)] or [[]]
+    line = heading or (f"Lvl cap {level_cap}" if level_cap else None)
+    places = list(rows) + [None] * (slots - len(rows))     # None = an empty row
+    blocks = [places[k:k + ROWS_PER_BLOCK] for k in range(0, len(places), ROWS_PER_BLOCK)] or [[]]
     across = min(len(blocks), BLOCKS_PER_ROW)
     total_w = across * W + (across - 1) * BLOCK_GAP
     # every row of blocks is full height, except the last one if all its blocks are shorter
     block_row_h = HEADER_H + ROW_H * ROWS_PER_BLOCK + BLOCK_GAP
     last_row = (len(blocks) - 1) // BLOCKS_PER_ROW
-    top = title_height(level_cap)
+    top = title_height(line)
     rows_h = top + last_row * block_row_h + HEADER_H + ROW_H * len(blocks[last_row * BLOCKS_PER_ROW])
     origins = [(b % BLOCKS_PER_ROW * (W + BLOCK_GAP), top + b // BLOCKS_PER_ROW * block_row_h)
                for b in range(len(blocks))]
@@ -192,7 +196,7 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
             dl.rounded_rectangle((ox + m, y0 + m, ox + W - m, y0 + ROW_H - m), 22,
                                  fill=(255, 255, 255, 185 if i % 2 == 0 else 165))
     img.alpha_composite(layer)
-    draw_title(img, run_config.game_name(run), level_cap)
+    draw_title(img, run_config.game_name(run), line)
     d = ImageDraw.Draw(img)
     xs = [sum(COL_W[:i]) for i in range(4)]
     base_cxs = [xs[i] + COL_W[i] / 2 for i in range(4)]
@@ -249,7 +253,10 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
             draw_baseline_text(d, cxs[col], oy + header_baseline, txt, header_font, "white")
 
         # ---- rows ----
-        for i, (p1, nick, p2, loc) in enumerate(block):
+        for i, row in enumerate(block):
+            if row is None:
+                continue
+            p1, nick, p2, loc = row[:4]
             cy = oy + HEADER_H + i * ROW_H + ROW_H / 2
             missed = nick == MISSED
             shiny = is_shiny(nick)

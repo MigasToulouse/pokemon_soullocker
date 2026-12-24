@@ -749,6 +749,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#forms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-drawn" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1956,6 +1967,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#forms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-drawn" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2001,10 +2023,29 @@
 <p>The answer is saved, and gym_start shows it too. gym_start never asks for it.</p>
 <p><strong>Your own level cap lasts until the next gym.</strong> For example, after the first gym you type <code>12</code>: every box from then on suggests 12, and the image of the second gym shows it too. Once that gym is finished with gym_finish, the level cap goes back to the next leader's, and box suggests it again.</p>
 <p>The Elite Four's levels include the champion's, except in Black/White, where Alder is only fought after the story. To correct a level for this run only, edit <code>levels</code> in <a href="../technical/run-config.html">run_config.json</a>.</p>
+<h2 id="forms">Forms<a class="headerlink" href="#forms" title="Permanent link">&para;</a></h2>
+<p>Before the level cap, box asks for what the Pokémon cells don't say, and writes the answer in <code>pokemon_list.xlsx</code>, so it's asked only once:</p>
+<ul>
+<li><strong>Gender,</strong> for a Pokémon whose female looks different (Pikachu, Torchic, Eevee...) without <code>-f</code> or <code>-m</code>. Type <code>f</code> or <code>m</code>.</li>
+<li><strong>Regional form,</strong> for a Pokémon that has one in the game (Meowth in Sword: Alolan or Galarian) without its mark. Type its number or its name; Enter is the original form, which has no mark, so the run remembers it (<code>progress.original_forms</code> of <a href="../technical/run-config.html">run_config.json</a>) and doesn't ask again for that Pokémon of that pair.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>Ana's Pokémon of Coin is Meowth. Which form?
+    1. Original
+    2. Alolan
+    3. Galarian
+Form (Enter = original): 3
+
+Beto's Pokémon of Spark is Pikachu, whose female looks different.
+Female or male? (f/m): f
+
+Written in pokemon_list.xlsx: Meowth-g, Pikachu-f*
+</code></pre></div>
+<p>Only the regions whose forms can be caught in the game are asked: Alola's in Sun, Moon, Ultra Sun and Ultra Moon; Alola's and Galar's in Sword and Shield; all four in Scarlet and Violet (<code>regional_forms</code> in <a href="../technical/game-data.html#gamesjson">games.json</a>), and all of them in a romhack. Which Pokémon have them is in <a href="../technical/game-data.html#pokemon_formsjson">pokemon_forms.json</a>. init_run has already downloaded their images, so box doesn't download them. The marks are explained in <a href="lists.html#marks">Lists</a>.</p>
 <h2 id="what-is-drawn">What is drawn<a class="headerlink" href="#what-is-drawn" title="Permanent link">&para;</a></h2>
 <ul>
 <li>With the <a href="rules.html#the-soul-overdrive-clause">soul overdrive clause</a>, before asking for the level cap, it adds <code>^</code> to the pairs that have come into soul overdrive, and says why.</li>
 <li>Dead, missed, tributed, soul overdrive, shiny and unknown Pokémon: see <a href="images.html">Images</a>.</li>
+<li>The pairs are in the order of the list, except the <a href="rules.html#static-encounters-and-shinies-kept-apart">static encounters</a> (<code>&#124;</code>), which come after the others, and then the shinies kept apart (<code>~</code>), last. The list itself isn't changed.</li>
 <li>Rows without a nickname are left out, and the program says how many.</li>
 </ul>
 

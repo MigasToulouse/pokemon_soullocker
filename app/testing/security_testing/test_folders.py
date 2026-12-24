@@ -25,6 +25,7 @@ def outside_its_files(seen):
 
 
 def test_a_whole_run_only_changes_its_own_files(new_run, answers, watch):
+    """A whole run: only files of the run, shared_sprites and the log change."""
     with watch() as seen:
         new_run()
         fill()
@@ -44,6 +45,7 @@ def test_a_whole_run_only_changes_its_own_files(new_run, answers, watch):
 
 
 def test_the_program_itself_is_never_changed(new_run, answers, watch):
+    """A whole run: nothing in app/ changes."""
     with watch() as seen:
         new_run()
         fill()
@@ -53,6 +55,7 @@ def test_the_program_itself_is_never_changed(new_run, answers, watch):
 
 
 def test_end_run_only_deletes_the_active_run(new_run, answers, watch):
+    """end_run with two runs: the other one is untouched."""
     new_run("Red")
     new_run("Emerald")
     with watch() as seen:
@@ -72,6 +75,7 @@ def test_end_run_only_deletes_the_active_run(new_run, answers, watch):
       for name in (".venv", ".git", ".claude")],
     pytest.param(os.path.join(settings.ROOT, ".git", "objects"), id="inside .git")])
 def test_end_run_never_removes_the_program_or_anything_outside(folder):
+    """end_run pointed at the program or outside the project: refused."""
     with pytest.raises(SystemExit, match="isn't a safe folder"):
         end_run.check_folder(folder)
 
@@ -88,6 +92,7 @@ def test_end_run_refuses_if_the_paths_were_changed(new_run, answers, monkeypatch
 
 
 def test_the_active_run_is_always_a_run_of_the_project(new_run):
+    """.active_run naming a folder outside: ignored."""
     new_run()
     new_run("Red")
     for written in ("..", "../..", "app", os.path.dirname(settings.ROOT), "C:\\Windows", ".venv"):
@@ -98,6 +103,7 @@ def test_the_active_run_is_always_a_run_of_the_project(new_run):
 
 @pytest.mark.parametrize("typed", ["..", "../app", "..\\..", "/", "C:\\", ".venv", "app"])
 def test_switch_run_only_goes_to_runs(new_run, typed):
+    """switch_run with a path or a folder that isn't a run: refused."""
     new_run()
     new_run("Red")
     with pytest.raises(SystemExit, match="Nothing was changed"):
@@ -122,6 +128,7 @@ def test_clean_project_refuses_if_the_paths_were_changed(new_run, answers, monke
 
 
 def test_clean_project_only_removes_what_the_program_made(new_run, answers, watch, computer):
+    """clean_project: only what the program made is removed."""
     from app.dev_commands import clean_project
     new_run()
     mine = os.path.join(settings.ROOT, "my_notes.txt")       # something of the developer's, in the project folder
