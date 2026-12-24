@@ -10,7 +10,7 @@ from PIL import Image
 from app import cli
 from app.core import environment, pairs, paths, settings, static
 from app.modes import box, encounters, end_run, gym_finish, gym_start, switch_run
-from app.rendering import render, style
+from app.rendering import render, style, table
 from app.run import lists, run_config
 
 MORE = [*PAIRS, ("Mudkip", "Mud", "Treecko"), ("Wurmple", "Chic", "Seedot"), ("Poochyena", "Pooch", "Lotad")]
@@ -320,6 +320,47 @@ def test_gym_finish_makes_the_image_of_how_the_gym_ended(new_run, answers, monke
     with Image.open(paths.gym_image(1, "Roxanne", paths.START)) as start, \
             Image.open(paths.gym_image(1, "Roxanne", paths.END)) as end:
         assert end.size == start.size
+
+
+def test_a_gym_won_without_tributes_says_victory(new_run, answers, monkeypatch):
+    """gym_finish without the tributes clause: the banner says Victory!, not Get Ready!."""
+    banners = []
+    monkeypatch.setattr(table, "draw_vs_banner", lambda *args, **kwargs: banners.append(kwargs))
+    new_run()
+    fill()
+    fight(answers, "1", "Onyx")
+    finish(answers, monkeypatch, "")
+    assert banners[-1] == {"won": True, "ready": True}
+
+
+def drawn_end(monkeypatch):
+    """The options of each image gym_finish makes, which are made as always."""
+    made = []
+    monkeypatch.setattr(gym_finish, "render", lambda *args, **kwargs: made.append(kwargs) or render(*args, **kwargs))
+    return made
+
+
+def test_a_gym_where_every_pair_left_dies_is_wiped(new_run, answers, monkeypatch, capsys):
+    """Onyx and Bird, the only pairs that can fight, die: the end image is wiped, with the hint below."""
+    new_run()
+    fill()
+    fight(answers, "1", "Onyx, Bird")
+    made = drawn_end(monkeypatch)
+    finish(answers, monkeypatch, "Onyx, Bird")
+    assert made[0]["wiped"] and not made[0]["won"] and made[0]["notes"] == [gym_finish.WIPED]
+    assert "No pair can fight any more: game over." in capsys.readouterr().out
+    assert marks("Roxanne") == {"Onyx": "+", "Bird": "+"}
+
+
+def test_a_pair_left_out_of_the_team_is_no_wipe(new_run, answers, monkeypatch, capsys):
+    """Onyx dies, but Bird stayed out of the team and can still fight: no wipe."""
+    new_run()
+    fill()
+    fight(answers, "1", "Onyx")
+    made = drawn_end(monkeypatch)
+    finish(answers, monkeypatch, "Onyx")
+    assert not made[0]["wiped"] and made[0]["won"]
+    assert "game over" not in capsys.readouterr().out
 
 
 def test_the_image_of_how_the_gym_ended_says_who_tributed_each_pair(new_run, answers, monkeypatch):

@@ -27,7 +27,7 @@ from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Config
 from . import overdrive
-from .gym_start import label, nick_key
+from .gym_start import label, nick_key, why_not
 
 TRIBUTES = 3        # tributed after every gym with the tributes clause, deaths included
 CHOSEN = 2          # of them, chosen by the players: one each
@@ -240,6 +240,16 @@ def next_cap(config: Config) -> None:
         print(f"The level cap is now {level}, {why}.")
 
 
+WIPED = "You ran out of Pokémon!"
+
+
+def wiped(rows: list[Row], marks: dict[str, str]) -> bool:
+    """Whether no pair of the list can fight any more once the marks of this gym (deaths and tributes) are
+    written: every one is dead, tributed, missed, incomplete or a shiny kept apart."""
+    marked = {nick_key(nick) for nick in marks}
+    return not any(why_not(row) is None and nick_key(row[1]) not in marked for row in rows)
+
+
 # ---------- gym_finish ----------
 def run() -> None:
     config = run_config.load()          # stops if init_run hasn't been run
@@ -272,8 +282,11 @@ def run() -> None:
         marks.update({nick: TRIBUTE_MARK for nick in tributes.names()})
         notes = tribute_notes(tributes)
     tributed = [nick for nick, mark in marks.items() if mark == TRIBUTE_MARK]
+    lost = wiped(rows, marks)
+    if lost:
+        notes = [WIPED]
     render(final_rows(team, deaths, tributed, overdriven), paths.gym_image(*leader, paths.END), leader,
-           level_cap=run_config.level_cap(config), notes=notes, won=True, slots=GYM_SIZE)
+           level_cap=run_config.level_cap(config), notes=notes, won=not lost, slots=GYM_SIZE, wiped=lost)
     print()
     if marks:
         lists.mark(marks)
@@ -282,3 +295,5 @@ def run() -> None:
     run_config.save(config)
     next_cap(config)
     print(f"\nThe gym against {leader[1]} is finished.")
+    if lost:
+        print(f"\n{WIPED} No pair can fight any more: game over.")

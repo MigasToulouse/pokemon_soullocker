@@ -176,6 +176,14 @@ Random: Rocky
 
 With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the random draw falls on a pair in soul overdrive, its line is `Random: Mud, soul overdrive. No tribute!`, or `Random: Onyx, the childhood friend. No tribute!` for the starter. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
 
+**Wiped!** If, after this gym's deaths and tributes, no pair in `pokemon_list.xlsx` can fight any more (they're all dead, tributed, `MISSED`, missing a Pokémon or shinies kept apart), the image is the one of a lost run:
+
+- every image in it is grey: the players, the Poké Ball, the Pokémon Center and the Pokémon;
+- the VS banner is grey too, without **Get Ready!** or **Victory!**, and a red stamp, **WIPED! GAME OVER**, leans across it;
+- the band at the bottom only says **You ran out of Pokémon!**, without the tributes.
+
+gym_finish ends with `You ran out of Pokémon! No pair can fight any more: game over.`. A pair left out of the team that can still fight means it isn't a wipe.
+
 It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.
 
 ### 4. The marks

@@ -2313,6 +2313,13 @@ Beto: Ruby
 Random: Rocky
 </code></pre></div>
 <p>With one death, there's only the line of the player who chose (<code>Xenir: Ruby</code>), or <code>Both players: Ruby</code> if both Pokémon died. If the random draw falls on a pair in soul overdrive, its line is <code>Random: Mud, soul overdrive. No tribute!</code>, or <code>Random: Onyx, the childhood friend. No tribute!</code> for the starter. If no pair was tributed, the band has only <strong>No tributes!</strong>, underlined. Without the clause there's no band.</p>
+<p><strong>Wiped!</strong> If, after this gym's deaths and tributes, no pair in <code>pokemon_list.xlsx</code> can fight any more (they're all dead, tributed, <code>MISSED</code>, missing a Pokémon or shinies kept apart), the image is the one of a lost run:</p>
+<ul>
+<li>every image in it is grey: the players, the Poké Ball, the Pokémon Center and the Pokémon;</li>
+<li>the VS banner is grey too, without <strong>Get Ready!</strong> or <strong>Victory!</strong>, and a red stamp, <strong>WIPED! GAME OVER</strong>, leans across it;</li>
+<li>the band at the bottom only says <strong>You ran out of Pokémon!</strong>, without the tributes.</li>
+</ul>
+<p>gym_finish ends with <code>You ran out of Pokémon! No pair can fight any more: game over.</code>. A pair left out of the team that can still fight means it isn't a wipe.</p>
 <p>It's made before anything is written: if it can't be made, nothing has changed, and gym_finish can be used again.</p>
 <h3 id="4-the-marks">4. The marks<a class="headerlink" href="#4-the-marks" title="Permanent link">&para;</a></h3>
 <ol>

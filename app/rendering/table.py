@@ -77,6 +77,7 @@ from .style import (
 from .text import cached_font, draw_baseline_text, draw_fitted_text, fit_text, load_font
 from .title import draw_title, title_height
 from .vs_banner import draw_vs_banner
+from .wiped import draw_wiped
 
 
 def load_icon(filename: str) -> Image.Image | None:
@@ -155,7 +156,7 @@ def draw_placeholder(d: ImageDraw.ImageDraw, cx: float, cy: float, name: str) ->
 
 def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw_unknown: bool = True,
            level_cap: int | None = None, notes: list[str] | None = None, won: bool = False,
-           heading: str | None = None, slots: int = 0) -> None:
+           heading: str | None = None, slots: int = 0, wiped: bool = False) -> None:
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
@@ -166,7 +167,9 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     A strip across the top, above every block, has the name of the game and, below it, the level_cap or heading.
     notes = lines in a band at the bottom, one each, the first one an underlined heading (gym_finish: the tributes).
     won = the gym was won (gym_finish): the banner says "Victory!" instead of "Get Ready!".
-    slots = the least rows the table has: the ones without a pair are left empty (the gyms: always GYM_SIZE)."""
+    slots = the least rows the table has: the ones without a pair are left empty (the gyms: always GYM_SIZE).
+    wiped = no pair can fight any more (gym_finish): every image in grey, and the VS banner grey, without
+    "Get Ready!" and with the wiped stamp across it."""
     run = run_config.load()
     line = heading or (f"Lvl cap {level_cap}" if level_cap else None)
     places = list(rows) + [None] * (slots - len(rows))     # None = an empty row
@@ -214,23 +217,23 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
             im0 = Image.open(path).convert("RGBA")
             if im0.getpixel((0, 0))[3] == 255:          # opaque edges (e.g. a screenshot): trim the border
                 im0 = im0.crop((4, 4, im0.width - 4, im0.height - 4))
-            trainers[col] = fit_sprite(im0, COL_W[col] - 30, image_area[1] - image_area[0])
+            trainers[col] = fit_sprite(greyscale(im0) if wiped else im0, COL_W[col] - 30, image_area[1] - image_area[0])
         else:
             print(f"Missing resources/sprites/trainers/{player['image']} - {player['name']} will have no image")
     icons = {1: load_icon(POKEBALL_IMG), 3: load_icon(CENTER_IMG)}
-    icons = {c: fit(ic, 210, 170) for c, ic in icons.items() if ic is not None}
+    icons = {c: fit(greyscale(ic) if wiped else ic, 210, 170) for c, ic in icons.items() if ic is not None}
     tombstone = load_static(TOMBSTONE_IMG) if any(is_dead(row[1]) for row in rows) else None
     if tombstone:
         tombstone = fit(tombstone, COL_W[1] - 2 * TEXT_MARGIN, TOMBSTONE_H)
-    won = {row[1] for row in rows if row[1] != MISSED and is_tribute(row[1]) and not is_dead(row[1])}
-    trophy = load_static(WINNER_IMG) if won else None
+    golden = {row[1] for row in rows if row[1] != MISSED and is_tribute(row[1]) and not is_dead(row[1])}
+    trophy = load_static(WINNER_IMG) if golden else None
     if trophy:
-        trophy = fit(trophy, COL_W[1] - 2 * TEXT_MARGIN, WINNER_H)
+        trophy = fit(greyscale(trophy) if wiped else trophy, COL_W[1] - 2 * TEXT_MARGIN, WINNER_H)
     max_h = ROW_H - 2 * TEXT_MARGIN - 16            # of the nickname, and what's above it
     overdriven = {row[1] for row in rows if row[1] != MISSED and is_overdrive(row[1]) and not is_dead(row[1])}
     spark = load_static(OVERDRIVE_IMG) if overdriven else None
     if spark:
-        spark = fit(spark, OVERDRIVE_W, OVERDRIVE_H)
+        spark = fit(greyscale(spark) if wiped else spark, OVERDRIVE_W, OVERDRIVE_H)
     prefetch_sprites(as_shiny(name) if is_shiny(row[1]) else name
                      for row in rows if row[1] != MISSED for name in (row[0], row[2]) if not is_unknown(name))
     cache = {}
@@ -262,7 +265,7 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
             shiny = is_shiny(nick)
             if shiny:                   # a shiny kept apart: its Pokémon (one or both) as shinies, blank if empty
                 p1, p2 = as_shiny(p1), as_shiny(p2)
-            dead, winner, overdrive = is_dead(nick), nick in won, nick in overdriven
+            dead, winner, overdrive = is_dead(nick), nick in golden, nick in overdriven
             for col, name in ((0, p1), (2, p2)):
                 if (not draw_unknown or shiny) and not missed and is_unknown(name):
                     continue
@@ -270,6 +273,8 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
                 key = (name, missed, dead, winner, line)
                 if key not in cache:
                     cache[key] = cell_image(name, nick, winner, line)
+                    if wiped and cache[key] is not None:
+                        cache[key] = greyscale(cache[key])
                 sp = cache[key]
                 if sp is None:
                     draw_placeholder(d, cxs[col], cy, MISSED if missed else name or "?")
@@ -298,7 +303,9 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     if leader:
         number, name = leader
         draw_vs_banner(img, 0, rows_h, W, VS_H, get_leader_image(number, name, run), name, number,
-                       get_medal(run["game"], number, name), won=won)
+                       get_medal(run["game"], number, name), won=won and not wiped, ready=not wiped)
+        if wiped:
+            draw_wiped(img, 0, rows_h, W, VS_H)
     if notes:
         band = Image.new("RGBA", (total_w, total_h), (0, 0, 0, 0))
         ImageDraw.Draw(band).rectangle((0, notes_y, total_w, notes_y + NOTE_H * len(notes) + NOTE_H // 3),

@@ -1,8 +1,8 @@
 ........................................................................ [ 21%]
 ........................................................................ [ 42%]
-........................................................................ [ 64%]
-........................................................................ [ 85%]
-...............................................                          [100%]
+........................................................................ [ 63%]
+........................................................................ [ 84%]
+...................................................                      [100%]
 - generated xml file: [project]\app\testing\reports\security_testing\results.xml -
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.12.9-final-0 _______________
@@ -10,4 +10,4 @@ _______________ coverage: platform win32, python 3.12.9-final-0 _______________
 Coverage HTML written to dir [project]\app\testing\reports\security_testing\coverage
 Coverage JSON written to file [project]\app\testing\reports\security_testing\coverage.json
 - Generated html report: file:///[project]/app/testing/reports/security_testing/report.html -
-335 passed in 56.09s
+339 passed in 46.51s

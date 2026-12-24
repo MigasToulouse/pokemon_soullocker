@@ -55,8 +55,8 @@
         </aside>
         <h2>
             <span class="text">148 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">94<span class="text"> run</span></button>
-            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">54<span class="text"> missing</span></button>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">95<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">53<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_d46aa0a3ddc8a088_init_run_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-24 11:53 +0100
+            created at 2026-12-24 13:24 +0100
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -163,7 +163,7 @@
     <p class="run"><span class="n"><a id="t81" href="#t81">81</a></span><span class="t">    <span class="key">if</span> <span class="nam">is_dead</span><span class="op">(</span><span class="nam">row</span><span class="op">[</span><span class="num">1</span><span class="op">]</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t82" href="#t82">82</a></span><span class="t">        <span class="key">return</span> <span class="fst">f&quot;</span><span class="fst">&#x27;</span><span class="op">{</span><span class="nam">nick</span><span class="op">}</span><span class="fst">&#x27; is dead.</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t83" href="#t83">83</a></span><span class="t">    <span class="key">if</span> <span class="nam">is_shiny</span><span class="op">(</span><span class="nam">row</span><span class="op">[</span><span class="num">1</span><span class="op">]</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t84" href="#t84">84</a></span><span class="t">        <span class="key">return</span> <span class="fst">f&quot;</span><span class="fst">&#x27;</span><span class="op">{</span><span class="nam">nick</span><span class="op">}</span><span class="fst">&#x27; is a shiny kept apart (</span><span class="op">{</span><span class="nam">SHINY_MARK</span><span class="op">}</span><span class="fst">): it fights once you remove it, to replace a pair.</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t84" href="#t84">84</a></span><span class="t">        <span class="key">return</span> <span class="fst">f&quot;</span><span class="fst">&#x27;</span><span class="op">{</span><span class="nam">nick</span><span class="op">}</span><span class="fst">&#x27; is a shiny kept apart (</span><span class="op">{</span><span class="nam">SHINY_MARK</span><span class="op">}</span><span class="fst">): it fights once you remove it, to replace a pair.</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t85" href="#t85">85</a></span><span class="t">    <span class="key">if</span> <span class="nam">is_tribute</span><span class="op">(</span><span class="nam">row</span><span class="op">[</span><span class="num">1</span><span class="op">]</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t86" href="#t86">86</a></span><span class="t">        <span class="key">return</span> <span class="fst">f&quot;</span><span class="fst">&#x27;</span><span class="op">{</span><span class="nam">nick</span><span class="op">}</span><span class="fst">&#x27; is tributed (</span><span class="op">{</span><span class="nam">TRIBUTE_MARK</span><span class="op">}</span><span class="fst"> in pokemon_list.xlsx): it can&#x27;t fight any more leaders.</span><span class="fst">&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t87" href="#t87">87</a></span><span class="t">    <span class="nam">missing</span> <span class="op">=</span> <span class="op">[</span><span class="fst">f&quot;</span><span class="fst">Pok&#233;mon </span><span class="op">{</span><span class="nam">n</span><span class="op">}</span><span class="fst">&quot;</span> <span class="key">for</span> <span class="nam">n</span><span class="op">,</span> <span class="nam">pokemon</span> <span class="key">in</span> <span class="op">(</span><span class="op">(</span><span class="num">1</span><span class="op">,</span> <span class="nam">row</span><span class="op">[</span><span class="num">0</span><span class="op">]</span><span class="op">)</span><span class="op">,</span> <span class="op">(</span><span class="num">2</span><span class="op">,</span> <span class="nam">row</span><span class="op">[</span><span class="num">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="key">if</span> <span class="nam">is_unknown</span><span class="op">(</span><span class="nam">pokemon</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
@@ -290,7 +290,7 @@
             <a class="nav" href="z_d46aa0a3ddc8a088_init_run_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-24 11:53 +0100
+            created at 2026-12-24 13:24 +0100
         </p>
     </div>
 </footer>

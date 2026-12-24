@@ -18,6 +18,8 @@ TOMBSTONE_H = STYLE["tombstone_h"]        # height of the tombstone above a dead
 WINNER_H = STYLE["winner_h"]              # height of the image above a winner's nickname
 OVERDRIVE_W = STYLE["overdrive_w"]        # the most the image above a soul overdrive pair's nickname takes: wider
 OVERDRIVE_H = STYLE["overdrive_h"]        # than the column, and this high
+WIPED_TILT = STYLE["wiped_tilt"]          # degrees the wiped stamp leans
+WIPED_OPACITY = STYLE["wiped_plate_opacity"]   # of the wiped stamp's white plate, 0-255
 PLATE_OPACITY = STYLE["static_plate_opacity"]     # of the plate of a static encounter, 0-255 (border and screws: 255)
 OVERDRIVE_OUTLINE = STYLE["overdrive_outline"]   # thickness of the line around its Pokémon (0 = none)
 OVERDRIVE_GLOW = STYLE["overdrive_glow"]  # the glow around that line
@@ -52,6 +54,7 @@ WINNER_GOLD = tuple(_colors["winner_gold"])  # nickname colour of a pair that ha
 OVERDRIVE_VIOLET = tuple(_colors["overdrive_violet"])   # nickname colour of a soul overdrive pair
 OUTLINE_COLORS = [tuple(c) for c in _colors["overdrive_outline"]]   # the line around Pokémon 1, Pokémon 2
 MISSED_GREY = tuple(_colors["missed_grey"])
+WIPED_INK, WIPED_OUTLINE, WIPED_SHADOW = (tuple(c) for c in _colors["wiped"])   # the wiped stamp
 PLATE_TOP, PLATE_BOTTOM, PLATE_BORDER = (tuple(c) for c in _colors["static_plate"])   # static encounters
 SCREW_HEAD, SCREW_EDGE, SCREW_SHINE, SCREW_SLOT = (tuple(c) for c in _colors["static_plate_screw"])
 SHINY_RAINBOW = [tuple(color) for color in _colors["shiny_rainbow"]]    # nickname of a shiny kept apart

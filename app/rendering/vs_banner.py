@@ -103,10 +103,11 @@ def medal_emblem(medal: Image.Image) -> Image.Image:
 
 
 def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_img: Image.Image | None, leader_name: str,
-                   number: int | None, medal: Image.Image | None = None, won: bool = False) -> None:
+                   number: int | None, medal: Image.Image | None = None, won: bool = False,
+                   ready: bool = True) -> None:
     """number = None for the Elite Four. medal = image drawn as an emblem on the cut between both sides, or None.
     won = after the gym (gym_finish): the leader in greyscale with "Victory!" across it; before it, "Get Ready!"
-    under the VS."""
+    under the VS. ready=False leaves "Get Ready!" out (gym_finish, when the gym was lost)."""
     m = 8
     x1, y1 = x0 + w - m, y0 + h - m
     x0, y0 = x0 + m, y0 + m
@@ -149,7 +150,7 @@ def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_im
     # --- the "VS" letters: slanted, gradient fill, outline and shadow ---
     vs = power_text("VS", 230, *VS_GRADIENT, box=(600, 360))
     img.alpha_composite(vs, (int(x0 + vs_cx - vs.width / 2), int(y0 + vs_cy - vs.height / 2)))
-    if not won:                     # under the VS, in the part left of the cut at the bottom
+    if ready and not won:           # under the VS, in the part left of the cut at the bottom
         bottom_cut = split - slant
         ready = fitted_power_text(GET_READY, 96, bottom_cut - 50, *VS_GRADIENT)
         box = ready.getbbox()

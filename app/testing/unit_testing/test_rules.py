@@ -221,3 +221,17 @@ def test_runs_made_before_the_choice_go_by_whether_they_are_a_romhack(fought, ru
     config = fought("emerald", "Roxanne")
     config["rules"], config["romhack_name"] = rules, romhack
     assert (encounters.next_milestone(config) is not None) == on
+
+
+@pytest.mark.parametrize("pairs, marks, wiped", [
+    ([ONYX, BAT], {"Onyx": "+", "Bat": "+"}, True),
+    ([ONYX, BAT], {"Onyx": "+", "Bat": "#"}, True),                 # the last one alive, tributed
+    ([ONYX, BAT], {"Onyx": "+"}, False),                            # Bat can still fight
+    ([ONYX, ("Machop", "Bat+", "Pidgey", "")], {"onyx": "+"}, True),     # Bat was dead already; capitals
+    ([ONYX, ("", "MISSED", "", ""), ("Abra", "Vee", "", ""), ("Absol", "Gold~", "Absol", "")], {"Onyx": "+"},
+     True),                                                         # missed, incomplete and kept apart
+    ([ONYX, ("Machop", "Bat^#", "Pidgey", "")], {"Onyx": "+"}, False),   # ^ nullifies #: Bat can fight
+])
+def test_a_gym_is_wiped_when_no_pair_can_fight_after_its_marks(pairs, marks, wiped):
+    """Lists after a gym's deaths and tributes: wiped only if no pair is left that can fight."""
+    assert gym_finish.wiped(pairs, marks) is wiped

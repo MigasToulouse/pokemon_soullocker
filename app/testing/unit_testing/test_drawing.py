@@ -5,7 +5,7 @@ from math import hypot
 from PIL import Image, ImageDraw
 
 from app import imaging
-from app.rendering import sparkles, style, table, vs_banner
+from app.rendering import sparkles, style, table, vs_banner, wiped
 
 
 def sprite(size=(40, 60), colour=(200, 40, 40, 255)):
@@ -176,3 +176,24 @@ def test_the_medal_is_covered_by_a_pokeball_until_the_gym_is_won():
     assert banner(True, medal=medal).getpixel(centre) == (40, 200, 40, 255)               # the medal
     covers = [banner(False, number).getpixel((centre[0], centre[1] - 50)) for number in (1, None)]
     assert covers[0] == (220, 30, 40, 255) and covers[1] != covers[0]                    # none for the Elite Four
+
+
+def test_the_wiped_stamp_greys_the_banner_and_crosses_it_in_red():
+    """A red banner wiped: grey around the stamp, its red ink across the middle, inside the box."""
+    img = Image.new("RGBA", (1200, 400), (200, 40, 40, 255))
+    wiped.draw_wiped(img, 0, 0, 1200, 400)
+    r, g, b, _ = img.getpixel((5, 5))
+    assert r == g == b                                              # the corner, outside the stamp
+    inks = [img.getpixel((x, 200)) for x in range(300, 900)]
+    assert any(p[0] > 150 and p[1] < 60 for p in inks)              # the letters, in red
+
+
+def test_the_words_of_the_stamp_fit_a_narrow_one():
+    """A stamp much wider than high and one much narrower: the words are made smaller to fit inside the border."""
+    for w, h in ((1200, 300), (300, 300)):
+        plate = wiped.stamp(w, h)
+        inner = 2 * max(4, h // 20)                                 # where the inner border is
+        word = [plate.getpixel((x, int(h * 0.4)))[1] < 60 for x in range(w)]     # red: little green
+        gap = range(inner + 8, 2 * inner)                           # between the inner border and the words
+        assert plate.size == (w, h) and any(word[2 * inner:w - 2 * inner])
+        assert not any(word[x] for x in gap) and not any(word[w - 1 - x] for x in gap)
