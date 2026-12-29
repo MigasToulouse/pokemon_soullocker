@@ -178,10 +178,25 @@ def test_an_empty_team_is_asked_again(answers, typed):
     assert not left
 
 
-def test_no_pair_can_fight():
-    """Every pair dead, tributed or incomplete: gym_start stops."""
-    with pytest.raises(SystemExit, match="No pair can be chosen"):
-        gym_start.ask_team([("Onix", "Onyx#", "Machop", ""), ("Onix", "Rock+", "Machop", "")])
+NOBODY = [("Onix", "Onyx#", "Machop", ""), ("Onix", "Rock+", "Machop", "")]
+
+
+def test_no_pair_can_fight(answers, capsys):
+    """Every pair dead, tributed or incomplete, and Enter: gym_start warns and stops, the run isn't ended."""
+    answers("")
+    with pytest.raises(SystemExit, match="Nothing was changed"):
+        gym_start.ask_team(NOBODY)
+    assert "WARNING: no pair can be chosen" in capsys.readouterr().out
+
+
+def test_no_pair_can_fight_and_the_run_is_ended(answers, monkeypatch):
+    """Every pair dead or tributed, and yes: end_run starts, then gym_start stops."""
+    ended = []
+    monkeypatch.setattr(gym_start.end_run, "run", lambda: ended.append(True))
+    answers("yes")
+    with pytest.raises(SystemExit):
+        gym_start.ask_team(NOBODY)
+    assert ended == [True]
 
 
 def test_every_leader_already_has_a_team(new_run, answers):

@@ -17,7 +17,7 @@ from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Leader
-from . import overdrive
+from . import end_run, overdrive
 
 ELITE_FOUR_KEYS = ("e", "e4", "elite", "elite4")      # besides its name and its first letter
 
@@ -103,7 +103,9 @@ def ask_team(rows: list[Row], full: bool = False) -> list[Row]:
             by_nick[key] = row
     available = [row for row in by_nick.values() if not why_not(row)]
     if not available:
-        sys.exit("\nNo pair can be chosen: they're all dead, missing a Pokémon or tributed.")
+        if not end_run.offer("WARNING: no pair can be chosen: they're all dead, missing a Pokémon or tributed."):
+            sys.exit("\nNothing was changed.")
+        sys.exit()
     print("\nAvailable nicknames:\n")
     print(numbered([clean_nick(row[1]) for row in available]))
     needed = min(GYM_SIZE, len(available)) if full else 1

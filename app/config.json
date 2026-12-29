@@ -94,7 +94,9 @@
     "unown": "unown_question.png",
     "missed": "missed.png",
     "winner": "winner.png",
-    "soul_overdrive": "souloverdrive.png"
+    "soul_overdrive": "souloverdrive.png",
+    "cracked_pokeball": "cracked_pokeball.png",
+    "laurel": "laurel.png"
   },
 
   "urls": {

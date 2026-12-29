@@ -13,16 +13,17 @@
   - Most used Pokémon types
   - Type coverage of the Elite Four team (attacks and types)
   - Worst gym (most deaths)
+  - Defeats: how many, and against which leaders
   - Average Pokémon per gym
 - Pyright and GitHub Actions, from the [plan](#plan)
 - Improve efficiency
   - Make static images (backgrounds, headers, banners...) once and reuse them, so the modes do less work when they output images
 - Start front-end
 - Best moments, based on videos.
-- Defeat: the feature for a lost gym, and its image (the counterpart of gym_finish's Victory!)
-- Make `doc/examples/summary.png` again from a whole run of X: its gym images still have the old banner, without Get Ready!, the Poké Ball over the medal or the end images of gym_finish
-- Review the content and the images of the website: some example images don't show every case they explain
+- Make `doc/examples/summary.png` again from a whole run of X: its gym images still have the old banner, without Get Ready!, the Poké Ball over the medal or the end images of gym_finish, and fewer than six rows when the team is smaller
+- Review the content and the images of the website: some example images don't show every case they explain, and there are none yet of a defeat or a wipe
 - Run states diagram to vertical view
+- Review the encounters list: the Pokémon that can be caught until the Ecruteak City gym (Morty) aren't right
 
 ## Maps of encounters mode
 

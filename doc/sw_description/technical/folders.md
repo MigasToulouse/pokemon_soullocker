@@ -10,7 +10,7 @@ app/                                the program
     config.json                     settings
     static/                         files that come with the program
         images/                     Poké Ball, Pokémon Center, tombstone, Unown "?", missed encounter, medal of a tribute,
-                                    soul overdrive
+                                    soul overdrive, broken Poké Ball and laurel (a gym lost)
         maps/                       the region maps of encounters mode
         data/                       games.json, leaders_levels.json, location_encounters.json,
                                     encounters_milestones.json, pokemon_forms.json, region_maps.json

@@ -330,7 +330,7 @@ def test_a_gym_won_without_tributes_says_victory(new_run, answers, monkeypatch):
     fill()
     fight(answers, "1", "Onyx")
     finish(answers, monkeypatch, "")
-    assert banners[-1] == {"won": True, "ready": True}
+    assert banners[-1] == {"won": True, "ready": True, "defeat": False}
 
 
 def drawn_end(monkeypatch):
@@ -346,21 +346,79 @@ def test_a_gym_where_every_pair_left_dies_is_wiped(new_run, answers, monkeypatch
     fill()
     fight(answers, "1", "Onyx, Bird")
     made = drawn_end(monkeypatch)
-    finish(answers, monkeypatch, "Onyx, Bird")
+    finish(answers, monkeypatch, "Onyx, Bird", "")           # Enter: the run isn't ended
     assert made[0]["wiped"] and not made[0]["won"] and made[0]["notes"] == [gym_finish.WIPED]
-    assert "No pair can fight any more: game over." in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "No pair can fight any more: game over." in out and "The run isn't ended" in out
     assert marks("Roxanne") == {"Onyx": "+", "Bird": "+"}
 
 
-def test_a_pair_left_out_of_the_team_is_no_wipe(new_run, answers, monkeypatch, capsys):
-    """Onyx dies, but Bird stayed out of the team and can still fight: no wipe."""
+def test_a_wipe_can_end_the_run(new_run, answers, monkeypatch):
+    """Onyx and Bird die, a wipe, and the players answer yes: end_run starts."""
     new_run()
     fill()
+    fight(answers, "1", "Onyx, Bird")
+    ended = []
+    monkeypatch.setattr(end_run, "run", lambda: ended.append(True))
+    finish(answers, monkeypatch, "Onyx, Bird", "yes")
+    assert ended == [True]
+
+
+def test_a_gym_with_a_survivor_is_won(new_run, answers, monkeypatch, capsys):
+    """Onyx dies and Bird doesn't: the gym is won, the next leader's cap is set."""
+    new_run()
+    fill()
+    fight(answers, "1", "Onyx, Bird")
+    made = drawn_end(monkeypatch)
+    finish(answers, monkeypatch, "Onyx")
+    assert made[0]["won"] and not made[0]["wiped"] and not made[0]["defeat"]
+    assert "The gym against Roxanne is finished." in capsys.readouterr().out
+    assert run_config.load()["progress"]["level_cap"] == static.leader_levels("emerald")["Brawly"]["max"]
+
+
+def test_a_team_that_all_dies_with_pairs_left_is_a_defeat(new_run, answers, monkeypatch, capsys):
+    """Onyx, the whole team, dies, but Bird stayed out of the team: a defeat, and Roxanne is fought again."""
+    new_run()
+    fill()
+    answers("")
+    box.run()
+    cap = run_config.load()["progress"]["level_cap"]
     fight(answers, "1", "Onyx")
     made = drawn_end(monkeypatch)
     finish(answers, monkeypatch, "Onyx")
-    assert not made[0]["wiped"] and made[0]["won"]
-    assert "game over" not in capsys.readouterr().out
+    assert made[0]["defeat"] and not made[0]["won"] and not made[0]["wiped"]
+    assert made[0]["notes"] == [gym_finish.RETRY]
+    assert "gym1_Roxanne_defeat.png" in os.listdir(paths.GYMS)
+    out = capsys.readouterr().out
+    assert "Roxanne won: the whole team died." in out and "game over" not in out
+    config = run_config.load()
+    assert config["progress"]["started"] is None and config["progress"]["level_cap"] == cap    # the cap stays
+    assert "roxanne" not in lists.load_teams() and [row[1] for row in lists.load_rows()][:2] == ["Onyx+", "Bird"]
+    fight(answers, "", "Bird")                              # Enter: Roxanne again
+    assert [row[1] for row in lists.load_teams()["roxanne"]] == ["Bird"]
+
+
+def test_a_second_defeat_keeps_the_first_image(new_run, answers, monkeypatch):
+    """Roxanne wins twice, against Onyx, then against Bird with Chic left: two defeat images, in order."""
+    new_run()
+    fill(MORE)
+    fight(answers, "1", "Onyx")
+    finish(answers, monkeypatch, "Onyx")
+    fight(answers, "", "Bird")
+    finish(answers, monkeypatch, "Bird")
+    assert paths.defeat_images(1, "Roxanne") == [paths.gym_image(1, "Roxanne", "defeat"),
+                                                 paths.gym_image(1, "Roxanne", "defeat2")]
+
+
+def test_a_defeat_has_no_tributes(new_run, answers, monkeypatch):
+    """With the tributes clause, a full team of six dies and a seventh pair is left: a defeat, no tributes asked."""
+    new_run(tributes="yes")
+    fill([*MORE, ("Machop", "Fist", "Ralts"), ("Zigzagoon", "Zag", "Taillow")])
+    team = "Onyx, Bird, Mud, Chic, Pooch, Fist"
+    fight(answers, "1", team)
+    pools = finish(answers, monkeypatch, team)               # only the deaths are asked
+    assert pools == [] and finish.asked == [finish.asked[0]]
+    assert [row[1] for row in lists.load_rows() if row[1].endswith("#")] == []
 
 
 def test_the_image_of_how_the_gym_ended_says_who_tributed_each_pair(new_run, answers, monkeypatch):
@@ -408,8 +466,9 @@ def test_a_team_all_dead_by_hand_is_not_asked_for_deaths(new_run, answers, monke
     fill()
     fight(answers, "1", "Bird")
     fill([("Onix", "Onyx", "Machop"), ("Pidgey*", "Bird+", "Abra")])
-    finish(answers, monkeypatch)
-    assert marks("Roxanne") == {"Bird": "+"}
+    finish(answers, monkeypatch)                            # the whole team dead: a defeat (Onyx is left)
+    assert "roxanne" not in lists.load_teams()
+    assert [row[1] for row in lists.load_rows()][:2] == ["Onyx", "Bird+"]
 
 
 # ---------- the tributes clause ----------
@@ -433,7 +492,7 @@ def test_a_tribute_must_be_one_of_the_team_alive(new_run, answers, monkeypatch, 
     new_run(tributes="yes")
     fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
-    finish(answers, monkeypatch, "Mud", "both", "Mud", "Vee", "Bird", drawn="Onyx")
+    finish(answers, monkeypatch, "Mud", "both", "Mud", "Vee", "Bird", "", drawn="Onyx")
     assert capsys.readouterr().out.count("Please type one of: Onyx, Bird, or its number (1 to 2).") == 2
     assert marks("Roxanne") == {"Onyx": "#", "Bird": "#", "Mud": "+"}
 
@@ -501,7 +560,7 @@ def test_a_small_team_gives_the_tributes_it_has(new_run, answers, monkeypatch, c
     new_run(tributes="yes")
     fill([("Onix", "Onyx+", "Machop"), *PAIRS[1:]])         # Bird is the only one that can fight
     fight(answers, "1", "Bird")
-    pools = finish(answers, monkeypatch, "", "Bird")
+    pools = finish(answers, monkeypatch, "", "Bird", "")
     shown = capsys.readouterr().out
     assert "No pair left to choose." in shown and "No pair left to draw." in shown and pools == []
     assert marks("Roxanne") == {"Bird": "#"}
@@ -534,7 +593,7 @@ def test_a_tributed_pair_that_dies_later_is_drawn_dead(new_run, answers, monkeyp
     new_run(tributes="yes")
     fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
-    finish(answers, monkeypatch, "", "Bird", "Mud", drawn="Onyx")
+    finish(answers, monkeypatch, "", "Bird", "Mud", "", drawn="Onyx")
     fill([*MORE[:1], ("Pidgey*", "Bird#+", "Abra"), *MORE[2:5], ("Mudkip", "Mud#", "Treecko")])   # by hand
     for name in os.listdir(settings.WINNER_SPRITES):        # made by the image of gym_finish: only box's count here
         os.remove(os.path.join(settings.WINNER_SPRITES, name))
@@ -552,7 +611,7 @@ def test_tributes_are_only_golden_with_the_clause(new_run, answers, monkeypatch,
     new_run(tributes=tributes)
     fill()
     fight(answers, "1", "Onyx, Bird")
-    finish(answers, monkeypatch, "", *(("Bird", "Onyx") if tributes == "yes" else ()))
+    finish(answers, monkeypatch, "", *(("Bird", "Onyx", "") if tributes == "yes" else ()))
     answers("")
     box.run()
     assert set(os.listdir(settings.WINNER_SPRITES)) == {settings.WINNER_SPRITE.format(name=name) for name in golden}
@@ -586,7 +645,7 @@ def test_a_dead_starter_is_no_joker(new_run, answers, monkeypatch):
     new_run(tributes="yes", overdrive="yes", friend="yes")
     fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
-    pools = finish(answers, monkeypatch, "Onyx", "2", "Bird", drawn="Mud")       # Beto's Onyx died: Ana chooses
+    pools = finish(answers, monkeypatch, "Onyx", "2", "Bird", "", drawn="Mud")       # Beto's Onyx died: Ana chooses
     assert pools == [["Mud"]]
     assert marks("Roxanne") == {"Onyx": "^+", "Bird": "#", "Mud": "#"}
 
@@ -681,7 +740,7 @@ def test_the_starter_can_be_a_tribute_without_the_childhood_friend_clause(new_ru
     new_run(tributes="yes")
     fill(MORE3)
     fight(answers, "1", "Onyx, Bird, Mud")
-    finish(answers, monkeypatch, "", "Onyx", "Bird", drawn="Mud")
+    finish(answers, monkeypatch, "", "Onyx", "Bird", "", drawn="Mud")
     assert marks("Roxanne") == {"Onyx": "#", "Bird": "#", "Mud": "#"}
 
 

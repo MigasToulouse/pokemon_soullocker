@@ -136,11 +136,27 @@ def test_fitted_power_text_fits_the_width():
     assert tiny.getbbox()[2] - tiny.getbbox()[0] > 5
 
 
-def banner(won, number=1, medal=None):
+def banner(won, number=1, medal=None, defeat=False):
     img = Image.new("RGBA", (1280, 520), (0, 0, 0, 255))
     vs_banner.draw_vs_banner(img, 0, 0, 1280, 520, sprite((200, 200), (200, 40, 40, 255)), "Falkner", number,
-                             medal=medal, won=won)
+                             medal=medal, won=won, defeat=defeat)
     return img
+
+
+def test_a_gym_lost_has_defeat_the_broken_ball_and_the_laurel():
+    """gym_finish's banner of a gym lost: the leader in colour, and the laurel and the broken ball over it."""
+    before, lost = banner(False), banner(False, defeat=True)
+    colours = {colour for _, colour in lost.getcolors(1000000)}
+    assert (200, 40, 40, 255) in colours                                                    # the leader in colour
+    for part in ((0, 380, 480, 500), (520, 150, 700, 330), (700, 0, 1280, 400)):     # Defeat!, the ball, the laurel
+        assert before.crop(part).tobytes() != lost.crop(part).tobytes()
+
+
+def test_a_gym_lost_without_its_images_is_drawn_without_them(monkeypatch):
+    """The broken ball and the laurel missing from app/static/images: a warning, and the banner without them."""
+    monkeypatch.setattr(vs_banner, "static_image", lambda name: None)
+    lost = banner(False, defeat=True)
+    assert lost.size == (1280, 520)
 
 
 def test_before_the_gym_the_banner_says_get_ready():

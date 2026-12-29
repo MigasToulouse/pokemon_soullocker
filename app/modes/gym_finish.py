@@ -26,7 +26,7 @@ from ..core.settings import GYM_SIZE
 from ..rendering import render
 from ..run import lists, run_config
 from ..run.run_config import Config
-from . import overdrive
+from . import end_run, overdrive
 from .gym_start import label, nick_key, why_not
 
 TRIBUTES = 3        # tributed after every gym with the tributes clause, deaths included
@@ -134,23 +134,75 @@ def draw(pool: list[str]) -> str:
 
 DRAW_STEPS = 18         # names the roulette of the draw goes through before it stops
 LINE = 46               # width of the frame of the draw
+COLORS = (91, 92, 93, 94, 95, 96)       # bright red, green, yellow, blue, magenta and cyan (ANSI), one per name
+BOLD, RESET = "\033[1m", "\033[0m"
+
+
+def colored(name: str, number: int) -> str:
+    """name in bold and in the colour of its place in the draw, for the terminal (Warp, Windows Terminal...)."""
+    return f"{BOLD}\033[{COLORS[number % len(COLORS)]}m{name}{RESET}"
 
 
 def reveal(pool: list[str], nick: str) -> None:
     """The suspense of the draw: a roulette through the pool that slows down until it stops on nick. Only in a
     terminal: piped, it just goes on."""
     print(f"\n{' THE DRAW ':=^{LINE}}")
-    print("In the draw:", ", ".join(pool))
     if not sys.stdout.isatty() or len(pool) < 2:
+        print("In the draw:", ", ".join(pool))
         return
+    print("In the draw:", ", ".join(colored(name, i) for i, name in enumerate(pool)))
     print()
-    width = max(len(name) for name in pool) + 12
+    width = max(len(name) for name in pool)
     first = (pool.index(nick) - DRAW_STEPS) % len(pool)
     for step in range(DRAW_STEPS + 1):
-        print(f"\r    >>>  {pool[(first + step) % len(pool)]}  <<<".ljust(width), end="", flush=True)
+        i = (first + step) % len(pool)
+        print(f"\r    >>>  {colored(pool[i], i)}  <<<" + " " * (width - len(pool[i])), end="", flush=True)
         sleep(0.05 + 0.45 * (step / DRAW_STEPS) ** 3)          # slower and slower
     sleep(0.8)
     print()
+
+
+SKY_H = 11              # rows of the sky of the fireworks
+BURSTS = ((8, 3, 0, 95), (36, 4, 4, 93), (22, 2, 8, 96), (13, 5, 12, 92), (31, 3, 15, 91))  # x, y, frame, colour
+FIREWORK_FRAMES = 32
+SPARKS = "@*+."         # a spark as it fades
+RADIUS = 3              # of a burst, in rows
+DIRECTIONS = ((1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1))
+
+
+def sky(frame: int) -> list[str]:
+    """One frame of the fireworks: each rocket climbs from the bottom, then bursts into sparks that grow and fade."""
+    cells = [[" "] * LINE for _ in range(SKY_H)]
+    for x, y, start, color in BURSTS:
+        age = frame - start
+        climb = SKY_H - 1 - age
+        if 0 <= age and climb > y:                          # the rocket on its way up
+            cells[climb][x] = f"\033[{color}m|{RESET}"
+        elif age >= 0:                                      # the burst: rings that grow, each one fading
+            burst = age - (SKY_H - 1 - y)
+            for radius in range(min(burst, RADIUS) + 1):
+                fade = burst - radius
+                if fade >= len(SPARKS):
+                    continue
+                spark = f"{BOLD}\033[{color}m{SPARKS[fade]}{RESET}"
+                for dx, dy in DIRECTIONS if radius else ((0, 0),):
+                    row, column = y + dy * radius, x + 2 * dx * radius     # twice as wide: letters are tall
+                    if 0 <= row < SKY_H and 0 <= column < LINE:
+                        cells[row][column] = spark
+    return ["".join(row) for row in cells]
+
+
+def fireworks() -> None:
+    """Fireworks for a joker of the draw (soul overdrive), drawn over and over in place. Only in a terminal."""
+    if not sys.stdout.isatty():
+        return
+    print()
+    for frame in range(FIREWORK_FRAMES):
+        if frame:
+            print(f"\033[{SKY_H}A", end="")                   # back up to redraw the sky
+        print("\n".join(sky(frame)), flush=True)
+        sleep(0.09)
+    print(f"\033[{SKY_H}A\033[J", end="")                     # the sky, empty by now, is cleared
 
 
 class Tributes(NamedTuple):
@@ -192,6 +244,8 @@ def decide_tributes(config: Config, team: list[Row], deaths: list[str], overdriv
         nick = draw(pool)
         reveal(pool, nick)
         print()
+        if nick in jokers:
+            fireworks()
         if nick == friend:
             print(f"  *** Lucky! The draw fell on {nick}, your childhood friend. {overdrive.FRIEND} "
                   "No random tribute! ***")
@@ -241,6 +295,7 @@ def next_cap(config: Config) -> None:
 
 
 WIPED = "You ran out of Pokémon!"
+RETRY = "Retry with a new team!"
 
 
 def wiped(rows: list[Row], marks: dict[str, str]) -> bool:
@@ -276,24 +331,31 @@ def run() -> None:
     new_deaths = ask_deaths(nicknames, already)
     deaths = [nick for nick in nicknames if nick in already or nick in new_deaths]
     marks = {nick: DEAD_MARK for nick in new_deaths}
+    defeated = len(deaths) == len(nicknames)               # the whole team died: the leader won
     notes = []
-    if config["rules"].get("tributes"):                     # the tributes clause
+    if config["rules"].get("tributes") and not defeated:   # the tributes clause, after a gym won
         tributes = decide_tributes(config, team, deaths, overdriven)
         marks.update({nick: TRIBUTE_MARK for nick in tributes.names()})
         notes = tribute_notes(tributes)
     tributed = [nick for nick, mark in marks.items() if mark == TRIBUTE_MARK]
     lost = wiped(rows, marks)
-    if lost:
-        notes = [WIPED]
-    render(final_rows(team, deaths, tributed, overdriven), paths.gym_image(*leader, paths.END), leader,
-           level_cap=run_config.level_cap(config), notes=notes, won=not lost, slots=GYM_SIZE, wiped=lost)
+    retry = defeated and not lost
+    if lost or retry:
+        notes = [WIPED if lost else RETRY]
+    image = paths.defeat_images(*leader, new=True)[-1] if retry else paths.gym_image(*leader, paths.END)
+    render(final_rows(team, deaths, tributed, overdriven), image, leader, level_cap=run_config.level_cap(config),
+           notes=notes, won=not (lost or retry), slots=GYM_SIZE, wiped=lost, defeat=retry)
     print()
     if marks:
         lists.mark(marks)
 
     config["progress"]["started"] = None
     run_config.save(config)
+    if retry:                       # the leader is fought again: its team is chosen again, the level cap stays
+        lists.save_team(leader[1], [])
+        print(f"\n{leader[1]} won: the whole team died. {RETRY} gym_start offers {leader[1]} again.")
+        return
     next_cap(config)
     print(f"\nThe gym against {leader[1]} is finished.")
     if lost:
-        print(f"\n{WIPED} No pair can fight any more: game over.")
+        end_run.offer(f"{WIPED} No pair can fight any more: game over.")

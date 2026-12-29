@@ -5,7 +5,7 @@ Ends a run: makes its summary image, keeps its lists, images and videos in the h
 ## Steps
 
 1. **The run.** Shows the base game, the romhack, the players, the number of pairs and the number of images, and of videos if there are any in `videos`. If you've put something else of yours in the folder of the run, it lists it too.
-2. **Summary.** Makes `images/summary.png`: every gym image of the run, in the order the leaders were fought (for each gym, how it ended, made by gym_finish, or its team, made by gym_start, if it wasn't finished), under the name of the game, the players, the start date (the day of `init_run`) and the end date (the day of `end_run`). Without gym images, it isn't made.
+2. **Summary.** Makes `images/summary.png`: every gym image of the run, in the order the leaders were fought (the images of `images/gyms/`: for each gym, its defeats first, then how it ended, made by gym_finish, or its team, made by gym_start, if it wasn't finished), under the name of the game, the players, the start date (the day of `init_run`) and the end date (the day of `end_run`). Without gym images, it isn't made.
 3. **History.** Asks if you want to keep the lists, images and videos (Enter = yes) and with what name, of up to 50 characters (Enter = the romhack's name or, without one, the base game's, unless there's already one with that name from today).
 4. **Downloaded Pokémon.** If there's a `shared_sprites` folder, asks if you want to delete it too (Enter = no). Every run uses those images: if you keep them, the next run is ready sooner, and if you delete them, they're downloaded again when they're needed.
 5. **Confirmation.** Type `end_run`. Anything else cancels, and nothing but `summary.png` has changed until then.

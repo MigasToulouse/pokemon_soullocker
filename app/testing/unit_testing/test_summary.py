@@ -20,13 +20,17 @@ def gym(number, name, colour, stage=paths.END):
 
 
 def test_gym_images_are_the_ones_made_in_the_order_they_are_fought():
-    """The summary: each gym's image, in the order fought."""
+    """The summary: each gym's defeats, then its image, in the order fought."""
     paths.use("Emerald")
+    gym(1, "Roxanne", "grey", "defeat")
+    gym(1, "Roxanne", "grey", "defeat2")
     gym(None, "Elite Four", "red")
     gym(2, "Brawly", "blue", paths.START)                   # started, not finished
     gym(1, "Roxanne", "green", paths.START)
     gym(1, "Roxanne", "green")
-    assert summary.gym_images(CONFIG) == [paths.gym_image(1, "Roxanne", paths.END),       # how it ended, only
+    assert summary.gym_images(CONFIG) == [paths.gym_image(1, "Roxanne", "defeat"),
+                                          paths.gym_image(1, "Roxanne", "defeat2"),
+                                          paths.gym_image(1, "Roxanne", paths.END),       # how it ended, only
                                           paths.gym_image(2, "Brawly", paths.START),
                                           paths.gym_image(None, "Elite Four", paths.END)]  # Wattson has none
 

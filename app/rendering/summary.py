@@ -28,10 +28,11 @@ from .title import draw_title
 
 
 def gym_images(config: Config) -> list[str]:
-    """The gym images of this run, in the order the leaders are fought: how each gym ended (gym_finish), or else its
-    team (gym_start), if it wasn't finished. A leader without either is left out."""
+    """The gym images of this run, in the order the leaders are fought: its defeats, then how each gym ended
+    (gym_finish), or else its team (gym_start), if it wasn't finished. A leader without any is left out."""
     images = []
     for number, name in run_config.leader_order(config):
+        images += paths.defeat_images(number, name)
         found = [path for path in (paths.gym_image(number, name, stage) for stage in (paths.END, paths.START))
                  if os.path.exists(path)]
         images += found[:1]

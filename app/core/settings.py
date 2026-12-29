@@ -92,6 +92,8 @@ UNOWN_IMG = STATIC_IMAGES["unown"]           # Unown "?": Pokémon not known yet
 WINNER_IMG = STATIC_IMAGES["winner"]         # drawn above the nickname of a pair that has won a gym
 MISSED_IMG = STATIC_IMAGES["missed"]         # both Pokémon cells of a missed encounter
 OVERDRIVE_IMG = STATIC_IMAGES["soul_overdrive"]   # drawn above the nickname of a soul overdrive pair
+CRACKED_IMG = STATIC_IMAGES["cracked_pokeball"]   # over the medal of a gym lost (gym_finish)
+LAUREL_IMG = STATIC_IMAGES["laurel"]         # around the leader who won (gym_finish, a gym lost)
 
 # ---------- download sources ----------
 _urls = CONFIG["urls"]

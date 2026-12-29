@@ -7,12 +7,15 @@ import math
 from PIL import Image, ImageDraw
 
 from ..core.naming import ordinal
-from ..imaging import Color, fit_in_circle, fit_sprite, greyscale, vertical_gradient
+from ..core.settings import CRACKED_IMG, LAUREL_IMG
+from ..core.static import static_image
+from ..imaging import Color, fit, fit_in_circle, fit_sprite, greyscale, vertical_gradient
 from .style import CUT_YELLOW, EMBLEM_COLORS, MEDAL_SIZE
 from .text import load_font
 
 EMBLEM = MEDAL_SIZE + 70       # diameter of the medal's emblem
-GET_READY, VICTORY = "Get Ready!", "Victory!"
+GET_READY, VICTORY, DEFEAT = "Get Ready!", "Victory!", "Defeat!"
+DEFEAT_SILVER = (255, 255, 255), (140, 150, 170)     # "Defeat!", top and bottom
 VS_GRADIENT = ((255, 250, 170), (255, 150, 20))
 VICTORY_FILL = (255, 205, 40)  # solid, so it reads well over the leader
 SHEAR = 0.22                   # how much the power letters lean
@@ -87,6 +90,15 @@ def pokeball_cover() -> Image.Image:
     return disc.resize((EMBLEM, EMBLEM), Image.LANCZOS)
 
 
+def static_picture(name: str, max_w: int, max_h: int) -> Image.Image | None:
+    """An image of app/static/images as big as fits in max_w x max_h, or None if it's missing."""
+    path = static_image(name)
+    if not path:
+        return None
+    with Image.open(path) as im:
+        return fit(im.convert("RGBA"), max_w, max_h)
+
+
 def medal_emblem(medal: Image.Image) -> Image.Image:
     """The medal on a dark disc with the same white and yellow outline as the cut."""
     k = 4                       # drawn bigger and scaled down, so the edges are smooth
@@ -104,10 +116,12 @@ def medal_emblem(medal: Image.Image) -> Image.Image:
 
 def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_img: Image.Image | None, leader_name: str,
                    number: int | None, medal: Image.Image | None = None, won: bool = False,
-                   ready: bool = True) -> None:
+                   ready: bool = True, defeat: bool = False) -> None:
     """number = None for the Elite Four. medal = image drawn as an emblem on the cut between both sides, or None.
     won = after the gym (gym_finish): the leader in greyscale with "Victory!" across it; before it, "Get Ready!"
-    under the VS. ready=False leaves "Get Ready!" out (gym_finish, when the gym was lost)."""
+    under the VS. ready=False leaves "Get Ready!" out (gym_finish, when the run is wiped).
+    defeat = the gym was lost (gym_finish): "Defeat!" under the VS, a broken Poké Ball over the medal and the laurel
+    of the winner around the leader."""
     m = 8
     x1, y1 = x0 + w - m, y0 + h - m
     x0, y0 = x0 + m, y0 + m
@@ -152,14 +166,15 @@ def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_im
     img.alpha_composite(vs, (int(x0 + vs_cx - vs.width / 2), int(y0 + vs_cy - vs.height / 2)))
     if ready and not won:           # under the VS, in the part left of the cut at the bottom
         bottom_cut = split - slant
-        ready = fitted_power_text(GET_READY, 96, bottom_cut - 50, *VS_GRADIENT)
+        ready = fitted_power_text(DEFEAT, 96, bottom_cut - 50, *DEFEAT_SILVER) if defeat else \
+            fitted_power_text(GET_READY, 96, bottom_cut - 50, *VS_GRADIENT)
         box = ready.getbbox()
         img.alpha_composite(ready, (int(x0 + bottom_cut / 2 - (box[0] + box[2]) / 2),
                                     int(y1 - 30 - box[3])))
 
     # on the cut: the medal won, or before the gym a Poké Ball covering it (the Elite Four has no medal)
     emblem = (medal_emblem(medal) if medal is not None else None) if won else \
-        (pokeball_cover() if number is not None else None)
+        (static_picture(CRACKED_IMG, EMBLEM, EMBLEM) if defeat else pokeball_cover()) if number is not None else None
     if emblem is not None:
         img.alpha_composite(emblem, (int(x0 + split - EMBLEM / 2), int(y0 + bh / 2 - EMBLEM / 2)))
 
@@ -180,6 +195,10 @@ def draw_vs_banner(img: Image.Image, x0: int, y0: int, w: int, h: int, leader_im
         if won:
             sp = greyscale(sp)
         img.alpha_composite(sp, (int(cx - sp.width / 2), int(gcy - sp.height / 2)))
+    if defeat:                      # the winner's laurel, from the top of the circle down to the name
+        laurel = static_picture(LAUREL_IMG, right_w, bh - 120)
+        if laurel is not None:
+            img.alpha_composite(laurel, (int(cx - laurel.width / 2), int(gcy - r - 10)))
     if won:                         # across the leader, readable over the image
         victory = fitted_power_text(VICTORY, 150, right_w - 30, VICTORY_FILL, VICTORY_FILL)
         box = victory.getbbox()

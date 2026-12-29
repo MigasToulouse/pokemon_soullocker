@@ -156,7 +156,7 @@ def draw_placeholder(d: ImageDraw.ImageDraw, cx: float, cy: float, name: str) ->
 
 def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw_unknown: bool = True,
            level_cap: int | None = None, notes: list[str] | None = None, won: bool = False,
-           heading: str | None = None, slots: int = 0, wiped: bool = False) -> None:
+           heading: str | None = None, slots: int = 0, wiped: bool = False, defeat: bool = False) -> None:
     """Draws rows in blocks of ROWS_PER_BLOCK, BLOCKS_PER_ROW blocks side by side and then a new
     row of blocks below, and saves them as output_name.
     leader = (number, name) adds the VS banner below. The Elite Four has no number (None).
@@ -169,7 +169,9 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     won = the gym was won (gym_finish): the banner says "Victory!" instead of "Get Ready!".
     slots = the least rows the table has: the ones without a pair are left empty (the gyms: always GYM_SIZE).
     wiped = no pair can fight any more (gym_finish): every image in grey, and the VS banner grey, without
-    "Get Ready!" and with the wiped stamp across it."""
+    "Get Ready!" and with the wiped stamp across it.
+    defeat = the gym was lost (gym_finish): the banner says "Defeat!", with a broken Poké Ball over the medal and
+    the laurel of the winner around the leader."""
     run = run_config.load()
     line = heading or (f"Lvl cap {level_cap}" if level_cap else None)
     places = list(rows) + [None] * (slots - len(rows))     # None = an empty row
@@ -303,7 +305,8 @@ def render(rows: list[Row], output_name: str, leader: Leader | None = None, draw
     if leader:
         number, name = leader
         draw_vs_banner(img, 0, rows_h, W, VS_H, get_leader_image(number, name, run), name, number,
-                       get_medal(run["game"], number, name), won=won and not wiped, ready=not wiped)
+                       get_medal(run["game"], number, name), won=won and not wiped, ready=not wiped,
+                       defeat=defeat)
         if wiped:
             draw_wiped(img, 0, rows_h, W, VS_H)
     if notes:

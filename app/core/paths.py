@@ -124,15 +124,28 @@ def use(name: str) -> None:
     SUMMARY_IMAGE = os.path.join(IMAGES, _outputs["summary"])
 
 
-START, END = "start", "end"         # the stages of a gym image: made by gym_start and by gym_finish
+START, END, DEFEAT = "start", "end", "defeat"   # the stages of a gym image: made by gym_start and by gym_finish
 
 
 def gym_image(number: int | None, name: str, stage: str) -> str:
     """The image of a gym: gym<number>_<name>_<stage>.png, or the Elite Four's (number None), <name>_<stage>.png.
-    stage = START (gym_start: the team) or END (gym_finish: how it ended)."""
+    stage = START (gym_start: the team), END (gym_finish: how it ended) or DEFEAT (gym_finish: the gym was lost,
+    to be fought again)."""
     if number is None:
         return ELITE_FOUR_IMAGE.format(name=safe_filename(name).lower(), stage=stage)
     return GYM_IMAGE.format(number=number, name=safe_filename(name), stage=stage)
+
+
+def defeat_images(number: int | None, name: str, new: bool = False) -> list[str]:
+    """The defeat images of a gym, in the order they were lost: DEFEAT, then DEFEAT2, DEFEAT3...; with new, the path of
+    the next one is added at the end."""
+    found, count = [], 1
+    while True:
+        path = gym_image(number, name, DEFEAT + (str(count) if count > 1 else ""))
+        if not os.path.exists(path):
+            return found + [path] * new
+        found.append(path)
+        count += 1
 
 
 # without an active run, a folder that doesn't exist: its files are just not found

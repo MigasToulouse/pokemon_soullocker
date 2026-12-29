@@ -129,6 +129,16 @@ def ask_shared() -> bool:
 
 
 # ---------- end_run ----------
+def offer(reason: str) -> bool:
+    """Says why the run can't go on (gym_start, gym_finish) and asks whether to end it now. True if end_run ran."""
+    print(f"\n{reason}")
+    if not ask_yes_no("Do you want to end the run now? (yes / no, Enter = no): ", default=False):
+        print("The run isn't ended: use end_run when you want to.")
+        return False
+    run()
+    return True
+
+
 def run() -> None:
     if not paths.runs():
         print("There's no run to end.")

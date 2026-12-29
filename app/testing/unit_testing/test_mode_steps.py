@@ -2,6 +2,7 @@
 which puts them together, is tested by integration_testing."""
 import json
 import os
+import re
 from datetime import date
 
 import pytest
@@ -104,6 +105,46 @@ def test_a_soul_overdrive_pair_drawn_is_a_joker(answers, monkeypatch, capsys):
     assert "Soul overdrive! The draw fell on Bird. Two souls, one blazing heart!" in capsys.readouterr().out
 
 
+def plain(text):
+    return re.sub(r"\033\[[0-9;]*[mAJ]", "", text)
+
+
+@pytest.mark.parametrize(("drawn", "fireworks"), [("Bird", True), ("Mud", False)])
+def test_fireworks_only_for_a_joker_in_a_terminal(monkeypatch, capsys, drawn, fireworks):
+    """The draw in a terminal: fireworks if it falls on Bird, in soul overdrive, none on Mud, a random tribute."""
+    config = {"rules": {"soul_overdrive": True}, "players": [{"name": "Ana"}, {"name": "Beto"}]}
+    team = [("Onix", "Onyx", "Machop", "Starter", "Roxanne"), ("Pidgey", "Bird", "Pidgey", "Route 1", "Roxanne"),
+            ("Mudkip", "Mud", "Lotad", "Route 2", "Roxanne"), ("Geodude", "Rock", "Onix", "Route 3", "Roxanne")]
+    monkeypatch.setattr(gym_finish, "draw", lambda pool: drawn)
+    monkeypatch.setattr(gym_finish, "sleep", lambda seconds: None)
+    monkeypatch.setattr(gym_finish.sys.stdout, "isatty", lambda: True)
+    gym_finish.decide_tributes(config, team, ["Onyx", "Rock"], ["Bird"])               # 2 deaths: only the draw
+    shown = capsys.readouterr().out
+    assert (f"\033[{gym_finish.SKY_H}A\033[J" in shown) == fireworks
+
+
+def test_fireworks_climb_burst_and_fade(monkeypatch, capsys):
+    """The fireworks in a terminal: every rocket climbs, bursts in its colour and fades, and the sky ends empty."""
+    waits = []
+    monkeypatch.setattr(gym_finish, "sleep", waits.append)
+    monkeypatch.setattr(gym_finish.sys.stdout, "isatty", lambda: True)
+    gym_finish.fireworks()
+    shown = capsys.readouterr().out
+    assert len(waits) == gym_finish.FIREWORK_FRAMES
+    assert shown.count(f"\033[{gym_finish.SKY_H}A") == gym_finish.FIREWORK_FRAMES          # redrawn in place
+    for *_, color in gym_finish.BURSTS:
+        assert f"\033[{color}m|" in shown and f"\033[{color}m@" in shown and f"\033[{color}m." in shown
+    frames = [plain("\n".join(gym_finish.sky(frame))) for frame in range(gym_finish.FIREWORK_FRAMES)]
+    assert all(len(line) == gym_finish.LINE for frame in frames for line in frame.split("\n"))
+    assert not frames[-1].strip()                                                    # all faded
+
+
+def test_no_fireworks_when_piped(capsys):
+    """The fireworks when piped: nothing."""
+    gym_finish.fireworks()
+    assert capsys.readouterr().out == ""
+
+
 def test_ask_whose(answers, capsys):
     """Whose Pokémon died: by name, number or both."""
     left = answers("4", "beto", "1", "BOTH", "3")
@@ -114,23 +155,27 @@ def test_ask_whose(answers, capsys):
 
 
 def test_the_draw_is_a_roulette_in_a_terminal(monkeypatch, capsys):
-    """The draw in a terminal: a roulette that slows down."""
+    """The draw in a terminal: a roulette that slows down, each name always in its own colour."""
     waits = []
     monkeypatch.setattr(gym_finish, "sleep", waits.append)
     monkeypatch.setattr(gym_finish.sys.stdout, "isatty", lambda: True)
     gym_finish.reveal(["Onyx", "Bird", "Mud"], "Mud")
     shown = capsys.readouterr().out
-    assert "THE DRAW" in shown and "In the draw: Onyx, Bird, Mud" in shown
+    onyx, bird, mud = (gym_finish.colored(name, i) for i, name in enumerate(["Onyx", "Bird", "Mud"]))
+    assert len({onyx[:-len("Onyx" + gym_finish.RESET)], bird[:-len("Bird" + gym_finish.RESET)]}) == 2
+    assert "THE DRAW" in shown and f"In the draw: {onyx}, {bird}, {mud}" in shown
     spins = [part.strip() for part in shown.split("\r")[1:]]
-    assert len(spins) == gym_finish.DRAW_STEPS + 1 and spins[-1] == ">>>  Mud  <<<"     # it stops on the drawn one
+    assert len(spins) == gym_finish.DRAW_STEPS + 1 and spins[-1] == f">>>  {mud}  <<<"   # it stops on the drawn one
+    assert all(spin in (f">>>  {name}  <<<" for name in (onyx, bird, mud)) for spin in spins)
     assert waits == sorted(waits) and len(waits) == gym_finish.DRAW_STEPS + 2         # slower and slower
 
 
 def test_the_draw_is_plain_text_when_piped(monkeypatch, capsys):
-    """The draw when piped: plain text."""
+    """The draw when piped: plain text, without colours."""
     monkeypatch.setattr(gym_finish, "sleep", lambda seconds: pytest.fail("no waiting when piped"))
     gym_finish.reveal(["Onyx", "Bird"], "Bird")
-    assert "\r" not in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    assert "\r" not in shown and "\033" not in shown and "In the draw: Onyx, Bird" in shown
 
 
 def test_tribute_notes_say_who_tributed_each_pair():

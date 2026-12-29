@@ -92,7 +92,7 @@ With the [tributes clause](rules.md#the-tributes-clause) the team is always full
 
 | Leader | Image of gym_start | Image of gym_finish |
 |---|---|---|
-| A gym leader | `images/gyms/gym<number>_<name>_start.png` | `images/gyms/gym<number>_<name>_end.png` |
+| A gym leader | `images/gyms/gym<number>_<name>_start.png` | `images/gyms/gym<number>_<name>_end.png`, or `_defeat.png` if the gym was lost |
 | The Elite Four | `images/gyms/elite_four_start.png` | `images/gyms/elite_four_end.png` |
 | The Champion Cup (Sword/Shield) | `images/gyms/champion_cup_start.png` | `images/gyms/champion_cup_end.png` |
 
@@ -142,7 +142,7 @@ Only with the [tributes clause](rules.md#the-tributes-clause), which says how ma
 Whose Pokémon died? Name or number: 2
 ```
 
-Before each choice, the pairs that can be chosen are shown numbered again, so each player types a nickname or a number. The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.
+Before each choice, the pairs that can be chosen are shown numbered again, so each player types a nickname or a number. The chosen ones must be pairs of the team that are still alive; a wrong one is asked again. The draw is among the living pairs of the team that weren't chosen. In a terminal it's a roulette that slows down until it stops on the drawn pair, with each name always in its own colour; if it stops on a pair in soul overdrive (a joker, so no random tribute), fireworks go off above the result. Piped, it's plain text. With a small team there may be fewer: a team of 1 gives only the pair chosen by the first player.
 
 The random draw takes a moment: in the terminal, the names of the pool go round, slower and slower, until it stops on one.
 
@@ -176,11 +176,15 @@ Random: Rocky
 
 With one death, there's only the line of the player who chose (`Xenir: Ruby`), or `Both players: Ruby` if both Pokémon died. If the random draw falls on a pair in soul overdrive, its line is `Random: Mud, soul overdrive. No tribute!`, or `Random: Onyx, the childhood friend. No tribute!` for the starter. If no pair was tributed, the band has only **No tributes!**, underlined. Without the clause there's no band.
 
+**Defeat!** If the whole team died, the leader won. The image is gym_start's, with **Defeat!** under the VS, a broken Poké Ball over the medal and a laurel with **VICTORY** around the leader, and the band only says **Retry with a new team!**. No tributes are asked. It's saved in `images/gyms/` as `gym<number>_<name>_defeat.png` (a second defeat against the same leader as `_defeat2.png`, and so on: none is replaced), the leader's team is emptied in `gym_list.xlsx` and the level cap stays, so gym_start offers the same leader again, for a new team. The deaths are marked as always.
+
 **Wiped!** If, after this gym's deaths and tributes, no pair in `pokemon_list.xlsx` can fight any more (they're all dead, tributed, `MISSED`, missing a Pokémon or shinies kept apart), the image is the one of a lost run:
 
 - every image in it is grey: the players, the Poké Ball, the Pokémon Center and the Pokémon;
 - the VS banner is grey too, without **Get Ready!** or **Victory!**, and a red stamp, **WIPED! GAME OVER**, leans across it;
 - the band at the bottom only says **You ran out of Pokémon!**, without the tributes.
+
+Then gym_finish asks whether to end the run: yes starts [end_run](end_run.md); Enter (no) leaves it, to be ended later. gym_start does the same when no pair can be chosen for a team: it warns, asks, and stops.
 
 gym_finish ends with `You ran out of Pokémon! No pair can fight any more: game over.`. A pair left out of the team that can still fight means it isn't a wipe.
 
