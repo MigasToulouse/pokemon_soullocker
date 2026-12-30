@@ -1,0 +1,26 @@
+# Code guide
+
+The detail of how {{ project }} is built and the conventions it relies on, module by module, for programmers and AI
+agents. `CLAUDE.md` holds the rules and points here: read the section of what you're about to change. The decisions
+behind it are in the [ADRs](ADR.md).
+
+## Running and trying by hand
+
+[[How to run each command, how to drive interactive parts with piped input, and where to try things without touching
+real data.]]
+
+## Code style
+
+[[The style rules and the tools that check them, with their commands. Shared types and where they live.]]
+
+## Tests
+
+[[The types of test, where they are, how to run them, the fixtures and what they fake (internet, files, programs),
+and what isn't tested and is tried by hand.]]
+
+## Architecture
+
+- **[[Entry point]]:** [[what starts the program and what it does first.]]
+- **[[Configuration]]:** [[the single source of settings and the module that reads it.]]
+- **Layout:** [[which packages may import which.]]
+- **[[Package or module]]:** [[what it holds, its main functions, the conventions it relies on.]]

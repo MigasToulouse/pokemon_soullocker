@@ -34,6 +34,7 @@ They're in `pyproject.toml`, under `[tool.ruff]`. It's also told that the code h
 
 - In a line, with `# noqa: <rule> (reason)`, such as the random numbers of the grass, which only have to give the same pattern every time.
 - For a whole file, in `[tool.ruff.lint.per-file-ignores]`: starting programs in the three files that do it (always a list, never with a shell, which the [security tests](tests.md) check too), and `assert` in the tests, as it's how pytest checks.
+- Ruff also checks the scripts of the skills (`.claude/skills/`) and of the templates (`doc/templates/`; `check.py.jinja` only once rendered, as the templates' README says). Starting git, uv and Python is what they're for, always from fixed lists, so `S603` and `S607` are off for them (and `assert` in the skills, which check that a scratch copy runs its own `app/`). Vulture only looks at `app/`.
 
 ## Type hints
 

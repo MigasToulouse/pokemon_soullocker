@@ -23,10 +23,22 @@ ROOT_IMAGES = re.compile(r"^[^/]+\.(png|jpe?g)$", re.I)
 # a folder of a user written in full (the reports and the site use aliases such as [user], [home], [project])
 USER_PATH = re.compile(r"(?i)(\b[a-z]:(\\{1,4}|/)users(\\{1,4}|/)|(^|[\s'\"(=])/(home|users)/)(?!\[)[a-z0-9._-]{2,}")
 DOCS = re.compile(r"^(doc/(README\.md|sw_description/|doc_site/(mkdocs\.yml|hooks\.py|extra\.css))|readme\.md$)")
+# git's empty tree: what a repository with no commits yet is compared with
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+
+
+def base() -> str:
+    """HEAD, or the empty tree before the first commit (so the first commit is checked too)."""
+    return "HEAD" if git("rev-parse", "--verify", "-q", "HEAD").strip() else EMPTY_TREE
+
+
+def names(output: str) -> list[str]:
+    """File names from git's -z output: exact, with spaces and accents, never quoted."""
+    return [name for name in output.split("\0") if name]
 
 
 def private_words() -> list[str]:
@@ -37,7 +49,7 @@ def private_words() -> list[str]:
 
 
 def added_text(untracked: list[str]) -> list[str]:
-    lines = [line[1:] for line in git("diff", "HEAD", "--no-color", "-U0").splitlines()
+    lines = [line[1:] for line in git("diff", base(), "--no-color", "-U0").splitlines()
              if line.startswith("+") and not line.startswith("+++")]
     for path in untracked:
         try:
@@ -55,8 +67,8 @@ def examples_out_of_date() -> list[str]:
 
 
 def main() -> int:
-    changed = git("diff", "HEAD", "--name-only").split()
-    untracked = git("ls-files", "--others", "--exclude-standard").split()
+    changed = names(git("diff", base(), "--name-only", "-z"))
+    untracked = names(git("ls-files", "-z", "--others", "--exclude-standard"))
     files = changed + untracked
     if not files:
         print("Nothing to commit.")

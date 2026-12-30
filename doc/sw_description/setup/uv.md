@@ -26,7 +26,7 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 | Terminal | Activate |
 |---|---|
 | PowerShell or cmd | `.venv\Scripts\activate` |
-| Linux, macOS | `source .venv/bin/activate` |
+| Linux | `source .venv/bin/activate` |
 
 - **`.venv` has to be there:** open a launcher, or use `uv run init`, before.
 - **The names only exist in that terminal.** `deactivate`, or closing it, removes them. Nothing is installed in the system.
@@ -39,7 +39,7 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 | Terminal | File |
 |---|---|
 | PowerShell | `profile.ps1`, in `PowerShell` and `WindowsPowerShell` of your Documents: one for version 7 and one for the version in Windows |
-| bash | `~/.bashrc` on Linux, `~/.bash_profile` on macOS |
+| bash | `~/.bashrc` |
 | zsh | `~/.zshrc` |
 
 - **It's a personal setting, outside the project.** Each person chooses, and Enter means no. To add it later, use `init` again.

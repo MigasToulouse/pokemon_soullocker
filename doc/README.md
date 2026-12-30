@@ -133,4 +133,4 @@ How the program is checked, and how it went the last time.
 
 [Q&A](sw_description/functional/questions.md): what to do when a file doesn't open, a word isn't known in the terminal, a pair isn't in the image or can't go to a gym, you caught something outside the encounters, an image is missing, and other usual problems while playing.
 
-[To do](ToDo.md) is the list of things to come.
+[To do](ToDo.md) is the list of things to come, and [templates](templates/README.md) has generic templates of these documents, agents and skills, to reuse in other projects.

@@ -6,7 +6,7 @@ you're about to change before changing it.
 
 ## What this is
 
-A Python CLI (package `app/` + one launcher per system) that renders PNG tables for a two-player Pokémon Soul Link
+A Python CLI (package `app/` + one launcher each for Windows and Linux, the only systems supported: ADR-14) that renders PNG tables for a two-player Pokémon Soul Link
 Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Pokémon 2 | Location`.
 
 | Where | What |
@@ -20,6 +20,7 @@ Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Poké
 | `doc/examples/` | The example images, made with the program (how: code guide, *Documents and example images*) |
 | `doc/doc_site/` | The website, made with MkDocs; its output `site/` is committed: rebuild it with every documentation change and after the tests. A new page goes in the `nav` of `mkdocs.yml` |
 | `doc/ToDo.md` | Planned work |
+| `doc/templates/` | A Copier template of CLAUDE.md, the design pages, agents and skills for other projects (`uvx copier copy doc/templates <folder>`, ADR-15): keep it free of anything of this project |
 
 Keep the documents in step with the code.
 
@@ -96,7 +97,7 @@ copy (the `scratch` skill), never in the owner's runs (`*_run_generated/`).
 - **Procedures are scripts (ADR-13):** anything done the same way more than once (a fixed procedure, or commands
   needed a second time) becomes a skill in `.claude/skills/<name>/`: a script that does the work and prints only a
   short summary, and a `SKILL.md` with a one-line description and the command. Scripts use the standard library or
-  the project's `.venv` (`uv run python`), work on every system, never hold personal paths (relative, or worked out
+  the project's `.venv` (`uv run python`), work on Windows and Linux, never hold personal paths (relative, or worked out
   when they run; `%TEMP%` in messages), and are tried before use, once where they must fail. A skill acting outside
   the computer or needing the owner's yes is typed-only (`disable-model-invocation`). Typing the same commands twice
   in a session: stop and propose a skill. One-off investigations stay commands.

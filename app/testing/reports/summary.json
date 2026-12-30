@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29 07:52",
+  "date": "2026-12-30 20:32",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -10,9 +10,9 @@
       "tests": 569,
       "failed": 0,
       "findings": 0,
-      "seconds": 21,
+      "seconds": 22,
       "functions": "308/331",
-      "coverage": 82.51366120218579
+      "coverage": 82.50888220825362
     },
     {
       "name": "integration_testing",
@@ -21,9 +21,9 @@
       "tests": 96,
       "failed": 0,
       "findings": 0,
-      "seconds": 83,
+      "seconds": 89,
       "functions": "314/331",
-      "coverage": 88.33333333333333
+      "coverage": 88.33014484831921
     },
     {
       "name": "errorhandling_testing",
@@ -32,23 +32,23 @@
       "tests": 152,
       "failed": 0,
       "findings": 0,
-      "seconds": 34,
+      "seconds": 37,
       "functions": "254/331",
-      "coverage": 75.0
+      "coverage": 74.9931675321126
     },
     {
       "name": "security_testing",
       "about": "The program only changes its own files, and can't be made to reach the rest of the computer",
       "passed": true,
-      "tests": 339,
+      "tests": 338,
       "failed": 0,
       "findings": 0,
-      "seconds": 47,
+      "seconds": 53,
       "functions": "252/331",
-      "coverage": 73.36065573770492
+      "coverage": 73.35337523913637
     }
   ],
-  "coverage": 99.97267759562841,
+  "coverage": 99.9726701284504,
   "findings": [],
   "failed": [],
   "below_goal": [

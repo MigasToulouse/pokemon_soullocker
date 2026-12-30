@@ -1957,6 +1957,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-14-windows-and-linux-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-14. Windows and Linux only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-15-the-templates-for-other-projects-are-a-copier-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-15. The templates for other projects are a Copier template
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2431,6 +2453,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-14-windows-and-linux-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-14. Windows and Linux only
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-15-the-templates-for-other-projects-are-a-copier-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-15. The templates for other projects are a Copier template
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2653,6 +2697,42 @@ never rewrite an accepted record.</p>
 <li><strong>Consequences:</strong> fewer tokens (a summary instead of logs, one line instead of a command block) and the same steps
   every time. The scripts have to be kept working when the program changes (init_run's answers in <code>scratch</code>, the
   rows in <code>examples.json</code>). The code reviewer reports long command sequences that should be scripts.</li>
+</ul>
+<h2 id="adr-14-windows-and-linux-only">ADR-14. Windows and Linux only<a class="headerlink" href="#adr-14-windows-and-linux-only" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Context:</strong> the program had a launcher, documentation and code for Windows, Linux and macOS, but was only ever
+  tried on Windows, and macOS needs its own care (a launcher the system blocks after a download, <code>.bash_profile</code>
+  instead of <code>.bashrc</code>, other fonts).</li>
+<li><strong>Options considered:</strong><ol>
+<li>Windows and Linux only: no macOS launcher, code or documentation.</li>
+<li>The three systems, tested in GitHub Actions.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1, decided by the owner.</li>
+<li><strong>Consequences:</strong> less to maintain and test; GitHub Actions will run on Windows and Linux. A macOS user can still try
+  <code>python -m app</code> by hand, without support. <code>[tool.uv] environments</code> in <code>pyproject.toml</code> limits <code>uv.lock</code> to
+  Windows and Linux, so it holds no macOS packages.</li>
+</ul>
+<h2 id="adr-15-the-templates-for-other-projects-are-a-copier-template">ADR-15. The templates for other projects are a Copier template<a class="headerlink" href="#adr-15-the-templates-for-other-projects-are-a-copier-template" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Context:</strong> <code>doc/templates/</code> holds generic copies of this project's CLAUDE.md, design documents, agents and skills,
+  to start other projects with. Copied by hand, every placeholder has to be found and replaced, and a project made
+  from them never gets the templates' later improvements.</li>
+<li><strong>Options considered:</strong><ol>
+<li><a href="https://copier.readthedocs.io">Copier</a>, run with <code>uvx</code> (not a package of this project): it asks questions
+   and fills them in with Jinja, and <code>copier update</code> brings later template changes into projects made from it.</li>
+<li>Cookiecutter: also Jinja, more common, but it can't update a project once made.</li>
+<li>A skill script with the standard library: no new tool, but no updates, and conditions written by hand.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1. The files are in <code>doc/templates/project/</code> (<code>_subdirectory</code>), <code>{{ name }}</code> is filled by
+  Copier and <code>[[...]]</code> is left to write by hand. The <code>.claude</code> folder is named <code>{{ '.claude' }}</code> so that Claude Code
+  doesn't load the templates' agents and skills as this project's own.</li>
+<li><strong>Consequences:</strong> a new project takes one command (<code>uvx copier copy doc/templates &lt;folder&gt;</code>). <code>copier update</code> needs
+  the templates in a git repository of their own with version tags; until then only <code>copier copy</code> works. Template
+  scripts with Jinja (<code>check.py.jinja</code>) can only be linted once rendered.</li>
 </ul>
 
 

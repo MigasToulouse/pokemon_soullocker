@@ -1,0 +1,26 @@
+# Quality goals and risks
+
+What {{ project }} must be good at, how it's checked, and what could go wrong: sections 10 and 11 of
+[arc42](https://arc42.org).
+
+## Quality goals
+
+In order: when two goals clash, the first wins.
+
+| Goal | What it means | How it's checked |
+|---|---|---|
+| **The users' data is safe** | [[Never lost or half-written; removing only touches what it should.]] | [[Atomic writes, error-handling tests.]] |
+| **Safe with any input** | [[Names and text never choose a path, a program or an address.]] | [[Security tests, the linter's security rules.]] |
+| **Private** | [[No personal data in what's committed or published.]] | [[A precommit check, cleaned reports.]] |
+| **Correct** | [[The results follow the rules of the domain.]] | [[Unit and integration tests, one per case.]] |
+| **Easy to use** | [[Plain questions with defaults, messages that say what to do next.]] | [[Tests of typed answers, a Q&A page.]] |
+| **Runs on its systems** | [[The supported systems and versions.]] | [[CI on each of them.]] |
+| **Easy to change** | [[Readable code, one source for every setting, no dead code.]] | [[Linters, coverage, the ADRs.]] |
+
+## Risks and technical debt
+
+| Risk or debt | What could happen | What's done, or planned |
+|---|---|---|
+| **[[External sources change]]** | [[Downloads or APIs fail.]] | [[Caches, committed copies, fallbacks.]] |
+| **[[Not tested on every system]]** | [[It works on one and fails on another.]] | [[CI on each system.]] |
+| **[[Documentation drifts]]** | [[A page describes something that changed.]] | [[A documentation agent after each feature; the reviewer reports it.]] |

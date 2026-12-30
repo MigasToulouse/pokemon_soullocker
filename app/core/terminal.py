@@ -1,6 +1,6 @@
 """Activates .venv by itself in the terminals opened in the project folder, so the modes work with just their name.
 It adds a few lines to the end of the settings file of the user's shell: PowerShell on Windows, and bash or zsh on
-Linux and macOS. It's outside the project, so init asks first, and clean_project asks before removing them.
+Linux. It's outside the project, so init asks first, and clean_project asks before removing them.
 Standard library only."""
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import os
 import shlex
 import shutil
 import subprocess
-import sys
 
 from .prompts import ask_yes_no
 from .settings import ROOT, VENV
@@ -102,7 +101,7 @@ def _files(to_add: bool = True) -> list[tuple[str, str]]:
     if os.name == "nt":
         return _powershells() if to_add else _profiles([name for name in ENCODINGS if shutil.which(name)])
     shell = os.path.basename(os.environ.get("SHELL", ""))
-    names = {"zsh": ".zshrc", "bash": ".bash_profile" if sys.platform == "darwin" else ".bashrc"}
+    names = {"zsh": ".zshrc", "bash": ".bashrc"}
     return [(os.path.join(os.path.expanduser("~"), names[shell]), "utf-8")] if shell in names else []
 
 

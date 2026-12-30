@@ -1,0 +1,63 @@
+"""Quick check while working: the tests in parts at the same time, then the linters, in a short summary.
+
+    uv run python .claude/skills/check/check.py                 # everything
+    uv run python .claude/skills/check/check.py <pytest args>   # only those tests, no linters
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+
+PROJECT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+os.chdir(PROJECT)
+
+TESTS = "{{ tests_folder }}"
+# [[split slow test folders or files into parts that take about the same time]]
+PARTS = {"all": [TESTS]}
+PYTEST = {{ (test_command ~ " -q -p no:cacheprovider").split() | tojson }}
+LINT = {
+{%- for command in lint_commands.split(",") if command.strip() %}
+    {{ command.strip() | tojson }}: {{ command.split() | tojson }},
+{%- endfor %}
+}
+
+
+def start(command: list[str]) -> subprocess.Popen:
+    return subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                            errors="replace")
+
+
+def summary(output: str) -> tuple[str, list[str]]:
+    """The result line, and the FAILED, ERROR and E lines (at most 20)."""
+    lines = output.splitlines()
+    wanted = [line for line in lines if line.startswith(("FAILED", "ERROR", "E  "))][:20]
+    result = next((line for line in reversed(lines) if " passed" in line or " failed" in line or " error" in line),
+                  lines[-1] if lines else "(no output)")
+    return result.strip("= "), wanted
+
+
+def main(args: list[str]) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    begin = time.perf_counter()
+    running = {name: start(PYTEST + extra) for name, extra in ({"selected": args} if args else PARTS).items()}
+    ok = True
+    for name, process in running.items():
+        result, wanted = summary(process.communicate()[0])
+        ok &= process.returncode == 0
+        print(f"{'PASS' if process.returncode == 0 else 'FAIL'}  {name:14} {result}")
+        for line in wanted:
+            print(f"      {line}")
+    for name, command in ({} if args else LINT).items():
+        process = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        ok &= process.returncode == 0
+        print(f"{'PASS' if process.returncode == 0 else 'FAIL'}  {name}")
+        for line in (process.stdout + process.stderr).splitlines()[:20]:
+            print(f"      {line}")
+    print(f"\n{'All passed' if ok else 'Something failed'} in {time.perf_counter() - begin:.0f} s")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

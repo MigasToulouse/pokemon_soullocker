@@ -46,7 +46,7 @@ Tests, in `app/testing/`: `uv run --group test python app/testing/run_tests.py [
 
 ## Architecture
 
-- **Launchers (project root):** `soullocker_windows.bat` (Windows), `soullocker_linux` and `soullocker_macos` (sh, executable in git, LF) only go to the project folder, find Python and run `python -m app --launcher` with their arguments. With `--launcher`, `cli.main` runs `init` first unless `.venv/` works and has the required packages (`environment.ready`), and with no arguments it goes to `init_run` if there's no run, or to the menu.
+- **Launchers (project root):** `soullocker_windows.bat` (Windows) and `soullocker_linux` (sh, executable in git, LF) only go to the project folder, find Python and run `python -m app --launcher` with their arguments. With `--launcher`, `cli.main` runs `init` first unless `.venv/` works and has the required packages (`environment.ready`), and with no arguments it goes to `init_run` if there's no run, or to the menu.
 - **`app/__main__.py`** is the entry point they share: checks for Python 3.8+, calls `app.cli.main()`, shows errors instead of losing them and, when started without a mode (menu or double-click), pauses before closing.
 
 - **`app/config.json`** is the single source of every path, file name, URL, dependency, generation count, limit and render style value. The games are in `app/static/data/games.json`.

@@ -4,7 +4,7 @@ What you need before using the program.
 
 | You need | Notes |
 |---|---|
-| A computer with Windows, macOS or Linux | |
+| A computer with Windows or Linux | |
 | [Python](https://www.python.org/downloads/) 3.8 or newer | It's free. See below how to install it. |
 | A program for `.xlsx` files | Excel, or a free one such as LibreOffice. |
 | Internet | To get the program ready and to set up each run. Later, only for images it doesn't have yet. |
@@ -14,7 +14,6 @@ Everything else is installed by the program itself the first time you open it, i
 ## Install Python
 
 - **Windows:** download it from [python.org](https://www.python.org/downloads/) and open the file. Before you click Install, tick **Add python.exe to PATH**: without it, the program can't find Python.
-- **macOS:** download it from [python.org](https://www.python.org/downloads/) and open the file.
 - **Linux:** you probably have it. On Ubuntu and Debian, type `sudo apt install python3 python3-venv` in a terminal to make sure nothing is missing.
 
 ## What's optional

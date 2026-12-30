@@ -37,7 +37,7 @@ def outputs(name: str, item: dict) -> list[str]:
 
 def fingerprint() -> str:
     """A hash of the inputs: the files of INPUTS that git knows or would add, and parts of config.json. The same on
-    every system (paths with /, line endings ignored)."""
+    Windows and Linux (paths with /, line endings ignored)."""
     listed = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", *INPUTS],
                             cwd=PROJECT, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     digest = hashlib.sha256()

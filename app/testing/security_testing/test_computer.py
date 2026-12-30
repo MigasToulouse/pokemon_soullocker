@@ -237,13 +237,11 @@ def test_a_profile_that_cannot_be_changed_is_left_as_it_is(computer, answers, ca
         os.chmod(profile, stat.S_IWRITE | stat.S_IREAD)
 
 
-# ---------- Linux and macOS ----------
-@pytest.mark.parametrize("shell, platform, name", [("/bin/bash", "linux", ".bashrc"), ("/bin/zsh", "darwin", ".zshrc"),
-                                                    ("/bin/bash", "darwin", ".bash_profile")])
-def test_linux_and_macos_get_the_lines_in_their_shell(monkeypatch, tmp_path, answers, watch, shell, platform, name):
-    """Linux and macOS: the lines go to the shell's own settings file."""
+# ---------- Linux ----------
+@pytest.mark.parametrize("shell, name", [("/bin/bash", ".bashrc"), ("/bin/zsh", ".zshrc")])
+def test_linux_gets_the_lines_in_its_shell(monkeypatch, tmp_path, answers, watch, shell, name):
+    """Linux, bash or zsh: the lines go to the shell's own settings file."""
     monkeypatch.setattr(terminal.os, "name", "posix")
-    monkeypatch.setattr(terminal.sys, "platform", platform)
     monkeypatch.setenv("SHELL", shell)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))

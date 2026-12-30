@@ -12,7 +12,8 @@ EXTRA_FILES = {"README.md": "doc/README.md", "player_guide.md": "readme.md",
 # text in those files -> what it is in the site: links, and the title of the guide
 LINKS = {"README.md": {"](sw_description/": "](", "](../readme.md)": "](player_guide.md)", "](../readme.md#": "](player_guide.md#",
                        "](../app/testing/reports/index.html)": "](test_results.md)",
-                       "\n[To do](ToDo.md) is the list of things to come.\n": ""},     # only in the repository
+                       "\n[To do](ToDo.md) is the list of things to come, and [templates](templates/README.md) has generic templates of "
+                       "these documents, agents and skills, to reuse in other projects.\n": ""},     # only in the repository
          "player_guide.md": {"](doc/sw_description/": "](", "](doc/": "](", 'src="doc/': 'src="', "](LICENSE)": "](LICENSE.txt)",
                              "# Pokémon Soullocker\n": "# Player guide\n"}}
 

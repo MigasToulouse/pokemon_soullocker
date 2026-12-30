@@ -2282,7 +2282,7 @@
 </table>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
-    launcher(["soullocker_windows.bat,&lt;br/&gt;soullocker_linux, soullocker_macos"]) --&gt; ready{"Was init&lt;br/&gt;already done?"}
+    launcher(["soullocker_windows.bat,&lt;br/&gt;soullocker_linux"]) --&gt; ready{"Was init&lt;br/&gt;already done?"}
     ready --&gt;|no| init["init&lt;br/&gt;creates .venv and&lt;br/&gt;installs the packages"]
     ready --&gt;|yes| named{"Opened with&lt;br/&gt;a name?"}
     init --&gt; named

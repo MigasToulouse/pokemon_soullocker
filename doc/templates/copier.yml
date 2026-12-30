@@ -1,0 +1,44 @@
+# Copier template (https://copier.readthedocs.io): uvx copier copy <this folder> <new project folder>
+# {{ name }} in the files is filled from these answers; [[...]] is left for you to write by hand.
+_subdirectory: project
+_templates_suffix: .jinja
+
+project:
+  type: str
+  help: Name of the project (folder or package)
+one_line:
+  type: str
+  help: What it is, in one line, starting in lower case (it follows "X is ...")
+docs_folder:
+  type: str
+  default: doc
+  help: Folder of the design documents (ADRs, specs, code guide)
+tests_folder:
+  type: str
+  default: tests
+  help: Folder of the tests
+run_command:
+  type: str
+  default: uv run python -m {{ project }}
+  help: Command that runs the program
+test_command:
+  type: str
+  default: uv run --group test python -m pytest
+  help: Command that runs the tests (pytest)
+lint_commands:
+  type: str
+  default: uv run --group lint ruff check, uv run --group lint vulture
+  help: Commands of the linters, separated by commas
+config_file:
+  type: str
+  default: config.json
+  help: The single file that holds every setting
+website:
+  type: bool
+  default: true
+  help: Does the project have a documentation website? (adds the docs-writer agent)
+docs_build:
+  type: str
+  default: uv run --group docs mkdocs build --strict
+  when: "{{ website }}"
+  help: Command that builds the website, failing on any warning

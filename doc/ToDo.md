@@ -39,7 +39,7 @@ Only the tools that find problems the others can't. Each step is useful by itsel
 
 1. **Ruff:** done, with its security rules (`S`), which make Bandit unnecessary.
 2. **pytest:** done. Four types of test, with reports and coverage, in `app/testing` (see `setup/tests.md`).
-3. **GitHub Actions:** run everything on each push, also on Linux and macOS, where the program hasn't been tested.
+3. **GitHub Actions:** run everything on each push, on Windows and Linux (the program hasn't been tested on Linux).
 4. **Pyright:** start with its `basic` level. The type hints are already in every function, checked by Ruff (`ANN`, `FA`).
 
 - **Vulture:** done, it finds dead code.

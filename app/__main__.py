@@ -1,5 +1,5 @@
 """Entry point: "python -m app [mode or dev command]", from the project folder. The launchers in the project folder
-(soullocker_windows.bat, soullocker_linux, soullocker_macos) run it after finding Python.
+(soullocker_windows.bat, soullocker_linux) run it after finding Python.
 Any Python can start it: cli.main runs the mode or dev command with the one in .venv.
 With --launcher, which they add, init and init_run start by themselves if they're needed.
 "uv run <mode or dev command>" comes in through script().

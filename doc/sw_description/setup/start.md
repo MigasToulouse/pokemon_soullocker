@@ -7,7 +7,7 @@ All of them do the same and can be mixed. `box` stands for any mode or dev comma
 | Just the name | `box` | `.venv` active, which `init` offers to do by itself. Only for modes: see [Just the name of the mode](uv.md#just-the-name-of-the-mode). |
 | `soullocker` and the name | `soullocker install_dependencies` | The same, but it also works with dev commands. Without a name, it opens the menu. |
 | Double-click the launcher | `soullocker_windows.bat` | Python |
-| The launcher, from a terminal | `.\soullocker_windows box`, `./soullocker_linux box`, `./soullocker_macos box` | Python |
+| The launcher, from a terminal | `.\soullocker_windows box`, `./soullocker_linux box` | Python |
 | uv | `uv run box`, or `uv run soullocker` for the menu | [uv](uv.md) and being in the project folder |
 | Python | `python -m app box` | Python, `init` done before and being in the project folder |
 

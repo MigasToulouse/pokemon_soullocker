@@ -27,6 +27,8 @@ change: `git diff` and `git status`, unless the request names it.
   the code relies on.
 - `doc/sw_description/technical/glossary.md`: the terms of the game and of the program.
 - `doc/ToDo.md`: planned work. Remove what the change finished, add what it left.
+- `doc/templates/`: generic templates for other projects. When a document, agent or skill of this project gets a
+  better structure, offer to bring the template in step; never put anything of this project in them.
 - `doc/sw_description/technical/ADR.md`: the design decisions (Architecture Decision Records). Add one only
   when the request says the owner decided it; never rewrite an accepted one (see the page).
 - `doc/sw_description/specs/`: specs of features (see its `overview.md`); a new spec goes in the `nav` too.

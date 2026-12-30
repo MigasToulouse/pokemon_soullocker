@@ -11,14 +11,12 @@ Font = Union[ImageFont.FreeTypeFont, ImageFont.ImageFont]
 
 
 def load_font(size: int, bold: bool = True) -> Font:
-    """The first of the usual fonts of Windows, Linux and macOS that there is."""
-    candidates = (["DejaVuSans-Bold.ttf", "arialbd.ttf", "Arial Bold.ttf",
+    """The first of the usual fonts of Windows and Linux that there is."""
+    candidates = (["DejaVuSans-Bold.ttf", "arialbd.ttf",
                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-                   "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
                    "C:/Windows/Fonts/arialbd.ttf"] if bold else
                   ["DejaVuSans.ttf", "arial.ttf",
                    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-                   "/System/Library/Fonts/Supplemental/Arial.ttf",
                    "C:/Windows/Fonts/arial.ttf"])
     for c in candidates:
         try:

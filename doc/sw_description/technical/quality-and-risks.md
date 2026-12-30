@@ -14,7 +14,7 @@ In order: when two goals clash, the first wins.
 | **Private** | No personal data (user names, the computer's folders, emails) in what's committed or published | `run_tests.clean` replaces the folders in the reports; the `precommit` skill blocks them in a commit |
 | **Correct rules** | The images and marks follow the Nuzlocke, Soul Link and clause rules | Unit and integration tests, one per case, each with its case in its docstring |
 | **Easy to use** | Plain questions with a default for Enter, messages that say what to do next, nothing to install by hand | Typed-answer tests; the [Q&A](../functional/questions.md) |
-| **Runs everywhere** | Windows, Linux and macOS, Python 3.8 and later | Type hints that work in 3.8 (`from __future__ import annotations`); launchers per system, tried by hand |
+| **Runs on its systems** | Windows and Linux, Python 3.8 and later (macOS isn't supported, ADR-14) | Type hints that work in 3.8 (`from __future__ import annotations`); launchers per system, tried by hand |
 | **Easy to change** | Readable code, one source for every setting, no dead code | Ruff, Vulture, 100% coverage, `config.json`, the [ADRs](ADR.md) |
 
 ## Risks and technical debt
@@ -24,7 +24,7 @@ In order: when two goals clash, the first wins.
 | **The sources change or block programs** | Showdown, PokeAPI or Serebii change their addresses or files, and sprites, leaders or maps can't be downloaded | Everything downloaded is cached; `app/static/data` is committed and rebuilt identical by `static_data.py`; Bulbagarden already blocks programs |
 | **Data of the games is wrong** | Wrong levels, places or encounters | `level_fixes` and `milestone_fixes` in `games.json`. ToDo: the encounters until Morty, in Heart & Soul |
 | **Excel keeps the lists locked** | A mode can't write while the list is open | It asks to close the file and retries (ADR-7) |
-| **Only tested on one system** | Something works on Windows and fails on Linux or macOS | ToDo: GitHub Actions on the three systems |
+| **Only tested on one system** | Something works on Windows and fails on Linux | ToDo: GitHub Actions on both systems |
 | **No type checker** | Type hints that are wrong go unnoticed | ToDo: Pyright, in GitHub Actions |
 | **Packages with known flaws** | A dependency has a security problem | Versions locked in `uv.lock`; planned: pip-audit in GitHub Actions |
 | **The launchers and real downloads aren't tested** | They break without a failing test | Tried by hand, as the [code guide](code-guide.md#tests) says |

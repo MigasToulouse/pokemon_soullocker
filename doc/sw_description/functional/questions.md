@@ -2,9 +2,9 @@
 
 The usual questions and problems while playing, and how to solve them. The [player guide](../../../readme.md) explains how to use the program.
 
-## The file doesn't open on macOS or Linux
+## The file doesn't open on Linux
 
-Open a terminal in the folder (see [Use the terminal](../../../readme.md#use-the-terminal)) and type `sh soullocker_macos` or `sh soullocker_linux`. The first time, macOS may block it because it was downloaded: allow it in System Settings, Privacy & Security.
+Open a terminal in the folder (see [Use the terminal](../../../readme.md#use-the-terminal)) and type `sh soullocker_linux`.
 
 ## The terminal says it doesn't know `box` or the other words
 

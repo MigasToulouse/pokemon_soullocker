@@ -48,7 +48,7 @@ Each one is from a run of a different game:
 You only do this once:
 
 1. **Download it.** On GitHub, click **Code**, then **Download ZIP**, and unzip it wherever you like.
-2. **Open it** with a double-click on the file for your system: `soullocker_windows.bat`, `soullocker_macos` or `soullocker_linux`.
+2. **Open it** with a double-click on the file for your system: `soullocker_windows.bat` or `soullocker_linux`.
 3. **Let it get ready.** It can take a few minutes. It asks if you want some extras, and you can press Enter to skip any of them. We recommend saying `yes` to **starting the modes with just their name**: it's the easiest way to use the program, and the one in this guide. On Windows it may ask first to allow scripts, a security setting that this needs. The question explains it, and it only changes it for your user. Without it, you can do everything from the menu.
 
 When it's ready, it goes straight on to your first run.
@@ -73,7 +73,6 @@ Everything else is done by typing one word in a terminal, the window where you w
 1. **Open the folder** of the program, the one with the file you double-clicked.
 2. **Open a terminal there:**
    - **Windows:** right-click an empty space in the folder and choose **Open in Terminal**. In Windows 10, hold Shift while you right-click and choose **Open PowerShell window here**.
-   - **macOS:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
    - **Linux:** right-click an empty space in the folder and choose **Open in Terminal**.
 3. **Type what you want,** such as `box`, and press Enter. Answer its questions, and the image is ready.
 

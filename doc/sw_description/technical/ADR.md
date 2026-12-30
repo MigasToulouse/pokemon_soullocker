@@ -180,3 +180,35 @@ never rewrite an accepted record.
 - **Consequences:** fewer tokens (a summary instead of logs, one line instead of a command block) and the same steps
   every time. The scripts have to be kept working when the program changes (init_run's answers in `scratch`, the
   rows in `examples.json`). The code reviewer reports long command sequences that should be scripts.
+
+## ADR-14. Windows and Linux only
+
+- **Status:** Accepted, 2026-12-30.
+- **Context:** the program had a launcher, documentation and code for Windows, Linux and macOS, but was only ever
+  tried on Windows, and macOS needs its own care (a launcher the system blocks after a download, `.bash_profile`
+  instead of `.bashrc`, other fonts).
+- **Options considered:**
+    1. Windows and Linux only: no macOS launcher, code or documentation.
+    2. The three systems, tested in GitHub Actions.
+- **Decision:** option 1, decided by the owner.
+- **Consequences:** less to maintain and test; GitHub Actions will run on Windows and Linux. A macOS user can still try
+  `python -m app` by hand, without support. `[tool.uv] environments` in `pyproject.toml` limits `uv.lock` to
+  Windows and Linux, so it holds no macOS packages.
+
+## ADR-15. The templates for other projects are a Copier template
+
+- **Status:** Accepted, 2026-12-30.
+- **Context:** `doc/templates/` holds generic copies of this project's CLAUDE.md, design documents, agents and skills,
+  to start other projects with. Copied by hand, every placeholder has to be found and replaced, and a project made
+  from them never gets the templates' later improvements.
+- **Options considered:**
+    1. [Copier](https://copier.readthedocs.io), run with `uvx` (not a package of this project): it asks questions
+       and fills them in with Jinja, and `copier update` brings later template changes into projects made from it.
+    2. Cookiecutter: also Jinja, more common, but it can't update a project once made.
+    3. A skill script with the standard library: no new tool, but no updates, and conditions written by hand.
+- **Decision:** option 1. The files are in `doc/templates/project/` (`_subdirectory`), `{{ name }}` is filled by
+  Copier and `[[...]]` is left to write by hand. The `.claude` folder is named `{{ '.claude' }}` so that Claude Code
+  doesn't load the templates' agents and skills as this project's own.
+- **Consequences:** a new project takes one command (`uvx copier copy doc/templates <folder>`). `copier update` needs
+  the templates in a git repository of their own with version tags; until then only `copier copy` works. Template
+  scripts with Jinja (`check.py.jinja`) can only be linted once rendered.

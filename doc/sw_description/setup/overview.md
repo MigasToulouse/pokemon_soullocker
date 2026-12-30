@@ -16,7 +16,7 @@ What the project needs to run, and how it gets it. To only play, the [requiremen
 
 ```mermaid
 flowchart TD
-    launcher(["soullocker_windows.bat,<br/>soullocker_linux, soullocker_macos"]) --> ready{"Was init<br/>already done?"}
+    launcher(["soullocker_windows.bat,<br/>soullocker_linux"]) --> ready{"Was init<br/>already done?"}
     ready -->|no| init["init<br/>creates .venv and<br/>installs the packages"]
     ready -->|yes| named{"Opened with<br/>a name?"}
     init --> named
