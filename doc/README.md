@@ -114,7 +114,10 @@ How the program is built.
 | [config.json](sw_description/technical/config.md) | The settings. |
 | [Game data](sw_description/technical/game-data.md) | `games.json`, `leaders_levels.json`, `location_encounters.json`, `encounters_milestones.json`, `pokemon_forms.json` and `region_maps.json`. |
 | [run_config.json](sw_description/technical/run-config.md) | The file that records a run. |
+| [Code guide](sw_description/technical/code-guide.md) | The detail of the code, module by module, and its conventions. |
+| [Quality goals and risks](sw_description/technical/quality-and-risks.md) | What the program must be good at, and what could go wrong. |
 | [Architecture Decision Records](sw_description/technical/ADR.md) | What was chosen and why, so it isn't undone without knowing. |
+| [Glossary](sw_description/technical/glossary.md) | The words of the game and of the program. |
 | [Specs](sw_description/specs/overview.md) | The features being designed: what they must do, approved before they're built. |
 
 ## Tests

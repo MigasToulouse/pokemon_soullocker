@@ -3,18 +3,22 @@
     uv run python .claude/skills/backup-run/backup_run.py                    # run_data and images
     uv run python .claude/skills/backup-run/backup_run.py images/gyms/gym5_Chuck_end.png resources/run_data
 """
+from __future__ import annotations
+
 import os
 import shutil
 import sys
 import time
 
-sys.path.insert(0, os.getcwd())
+PROJECT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+os.chdir(PROJECT)                   # the commands below are relative to the project folder
+sys.path.insert(0, PROJECT)
 from app.core import paths  # noqa: E402  (after the path, so it's this project's)
 
 DEFAULT = ["resources/run_data", "images"]
 
 
-def main(wanted):
+def main(wanted: list[str]) -> int:
     run = paths.active_run()
     if not run:
         print("No active run: there's none, or several and none chosen (switch_run).")

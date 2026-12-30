@@ -16,10 +16,11 @@ it before any code is written.
 2. Fill it in; the questions still open go in its last section. Mock-ups go in a scratch folder, never in the project
    root.
 3. The owner reads it, answers the questions and says yes: status **Approved**. Only then is the code written.
-4. Every acceptance criterion becomes at least one test, whose docstring is the criterion. The code reviewer checks
+4. The entries of its *Examples* section go into `examples.json`, and `make-examples` draws them once the code
+   works. Every acceptance criterion becomes at least one test, whose docstring is the criterion. The code reviewer checks
    the change against the spec.
 5. When it's merged, status **Done**: what it explains goes into `doc/sw_description/` (what the players see) and
-   `CLAUDE.md` (what the code relies on), and the design choices into
+   the [code guide](../technical/code-guide.md) (what the code relies on), and the design choices into
    [Architecture Decision Records](../technical/ADR.md). The spec stays as history and isn't kept up to date: the
    documentation is.
 

@@ -108,7 +108,10 @@ nav:
       - technical/config.md
       - technical/game-data.md
       - technical/run-config.md
+      - technical/code-guide.md
+      - technical/quality-and-risks.md
       - technical/ADR.md
+      - technical/glossary.md
       - Specs:
           - Overview: specs/overview.md
           - specs/template.md

@@ -6,18 +6,22 @@ already with its attribution lines.
     ...
     MSG
 """
+from __future__ import annotations
+
 import os
 import subprocess
 import sys
 
+PROJECT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+os.chdir(PROJECT)                   # the commands below are relative to the project folder
 PRECOMMIT = os.path.join(os.path.dirname(__file__), "..", "precommit", "precommit.py")
 
 
-def run(*command, **options):
+def run(*command: str, **options: object) -> subprocess.CompletedProcess:
     return subprocess.run(command, text=True, encoding="utf-8", errors="replace", **options)
 
 
-def main():
+def main() -> int:
     message = sys.stdin.read().strip()
     if not message:
         print("No commit message: pass it on standard input.")

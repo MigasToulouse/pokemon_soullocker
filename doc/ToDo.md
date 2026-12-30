@@ -18,8 +18,7 @@
 - Pyright and GitHub Actions, from the [plan](#plan)
 - Start front-end
 - Best moments, based on videos.
-- Make `doc/examples/summary.png` again from a whole run of X: its gym images still have the old banner, without Get Ready!, the Poké Ball over the medal or the end images of gym_finish, and fewer than six rows when the team is smaller
-- Review the content and the images of the website: some example images don't show every case they explain, and there are none yet of a defeat or a wipe
+- Example images of a defeat and a wipe: entries in `.claude/skills/make-examples/examples.json` (`options`: `defeat`, `wiped`), shown in the gym page and the readme
 - Run states diagram to vertical view
 - Review the encounters list: the Pokémon that can be caught until the Ecruteak City gym (Morty) aren't right
 

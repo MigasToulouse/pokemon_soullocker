@@ -17,22 +17,40 @@ What the players do and see, one line each.
 
 ## Rules
 
-What the program does, numbered so tests and questions can name them. Messages exactly as the program will print
-them.
+What the program does, numbered (R-1, R-2...) so tests and questions can name them, each in one of the
+[EARS](https://alistairmavin.com/ears/) patterns (Easy Approach to Requirements Syntax). Messages exactly as the
+program will print them.
 
-1. ...
+| Pattern | Wording | Example |
+|---|---|---|
+| Always | The [mode] shall [do]. | gym_start shall draw six rows. |
+| Event | When [something happens], the [mode] shall [do]. | When every Pokémon of the team died, gym_finish shall draw the next `_defeat` image. |
+| State | While [a state], the [mode] shall [do]. | While a gym is started, box shall remind the players to use gym_finish. |
+| Option | Where [a clause or setting is on], the [mode] shall [do]. | Where the tributes clause is on, gym_start shall take six pairs. |
+| Unwanted | If [something wrong], then the [mode] shall [do]. | If pokemon_list.xlsx is open, then box shall ask to close it and retry. |
+
+- **R-1:** ...
 
 ## Acceptance criteria
 
-Each one becomes a test (its docstring). Given / when / then, with real names and numbers.
+Each one becomes a test (its docstring). Given / when / then (the Gherkin form), with real names and numbers, and
+the rules it checks.
 
-- **AC-1:** Given [run state], when [the user types or does], then [files, image, message].
+- **AC-1:** Given [run state], when [the user types or does], then [files, image, message]. (R-1)
 
 ## Edge cases
 
 Limits (0, 1, 6 pairs; the Elite Four, with no number or medal), the clauses (tributes, soul overdrive, childhood
 friend), repeats, typed answers (Enter, a number, nonsense), files (missing, locked, edited by hand), older runs
 without the new keys.
+
+- ...
+
+## Examples
+
+The images of `doc/examples/` this feature adds or changes, as entries of `.claude/skills/make-examples/examples.json`
+(`game`, `kind`, `rows` with their marks, `leader`, `level_cap`, `options` passed to `render` such as `notes`, `won`,
+`defeat`, `wiped`), with the caption and the pages that show it. "None" if no image changes.
 
 - ...
 

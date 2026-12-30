@@ -1,0 +1,2484 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="run-config.html">
+      
+      
+        <link rel="next" href="quality-and-risks.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Code guide - Pokémon Soullocker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../assets/external/unpkg.com/iframe-worker@1.0.4/shim/index.js"></script>
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="red">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#code-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="Pokémon Soullocker" class="md-header__button md-logo" aria-label="Pokémon Soullocker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2c-4.08 0-7.45 3.05-7.94 7h4.07c.44-1.73 2.01-3 3.87-3s3.43 1.27 3.87 3h4.07c-.49-3.95-3.86-7-7.94-7m0 16c4.08 0 7.45-3.05 7.94-7h-4.07c-.44 1.73-2.01 3-3.87 3s-3.43-1.27-3.87-3H4.06c.49 3.95 3.86 7 7.94 7m0-10a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pokémon Soullocker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Code guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="red"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="green" data-md-color-accent="red"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../player_guide.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Player guide
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../functional/rules.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Rules and clauses
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../functional/overview.html" class="md-tabs__link">
+          
+  
+  
+  How this app works
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../setup/requirements.html" class="md-tabs__link">
+          
+  
+  
+  Project setup
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="system-context.html" class="md-tabs__link">
+          
+  
+  
+  System design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../setup/tests.html" class="md-tabs__link">
+          
+  
+  
+  Tests
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../functional/questions.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Q&A
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="Pokémon Soullocker" class="md-nav__button md-logo" aria-label="Pokémon Soullocker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2c-4.08 0-7.45 3.05-7.94 7h4.07c.44-1.73 2.01-3 3.87-3s3.43 1.27 3.87 3h4.07c-.49-3.95-3.86-7-7.94-7m0 16c4.08 0 7.45-3.05 7.94-7h-4.07c-.44 1.73-2.01 3-3.87 3s-3.43-1.27-3.87-3H4.06c.49 3.95 3.86 7 7.94 7m0-10a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2"/></svg>
+
+    </a>
+    Pokémon Soullocker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../player_guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rules and clauses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How this app works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How this app works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/lists.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Excel lists
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/init_run.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init_run mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/box.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Box mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/gym.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gym_start and gym_finish
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/encounters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encounters mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/switch_run.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    switch_run mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/end_run.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    end_run mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dev commands
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dev commands
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/dev-commands.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/init.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/install_dependencies.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    install_dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/build_docsite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    build_docsite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/clean_project.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    clean_project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/images.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/games.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Games
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/errors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors and warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project setup
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project setup
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/requirements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the program gets ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ways to start the program
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/uv.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using uv
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/packages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/code-style.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/docsite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    This documentation as a website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="system-context.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="modules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-flow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="run-states.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run states
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="rendering.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="launcher.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Launchers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="folders.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Folders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings: app/config.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="run-config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The run: run_config.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code guide
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="code-guide.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#documents-and-example-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents and example images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-and-trying-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running and trying by hand
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-style" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code style
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quality-and-risks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality goals and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ADR.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture Decision Records (ADR)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_15" id="__nav_6_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/overview.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/template.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    [Feature name]
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tests
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../test_results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functional/questions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Q&A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#documents-and-example-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documents and example images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-and-trying-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running and trying by hand
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-style" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code style
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="code-guide">Code guide<a class="headerlink" href="#code-guide" title="Permanent link">&para;</a></h1>
+<p>The detail of how the code is built and the conventions it relies on, module by module, for programmers and AI
+agents. <code>CLAUDE.md</code> holds the rules and points here: read the section of what you're about to change. The other pages
+of System design explain the same with diagrams; the decisions behind it are in the
+<a href="ADR.html">Architecture Decision Records</a>.</p>
+<h2 id="documents-and-example-images">Documents and example images<a class="headerlink" href="#documents-and-example-images" title="Permanent link">&para;</a></h2>
+<p>The example images are made by the <code>make-examples</code> skill (<code>.claude/skills/make-examples/</code>), from the rows of its
+<code>examples.json</code>, in scratch runs: change the rows there, not by hand.</p>
+<p>A Python CLI (package <code>app/</code> + one launcher per system) that renders PNG tables for a two-player Pokémon Soul Link Nuzlocke ("Soullocke"): each row is a linked pair <code>Pokémon 1 | Nickname | Pokémon 2 | Location</code>. <code>readme.md</code> is the guide for players (no requirements there: they are in <code>setup/requirements.md</code>; its questions and problems are in <code>functional/questions.md</code>, the Q&amp;A tab of the website). Its example images are in <code>doc/examples/</code>, made with the program: make them again if the design changes. <code>summary.png</code> is a whole run of X: <code>make-examples</code> draws the end image of every leader and then calls <code>render_summary</code>, as <code>end_run.make_summary</code> does. <code>rules.png</code> (in <code>doc/sw_description/functional/rules.md</code>, the basic rules and the clauses, and in the readme's clauses) is <code>render</code> of thirteen made-up rows in that run, through <code>box_order</code>, scaled to 1700 px high: every kind of pair (soul overdrive, alive, shiny, dead, missed, tributed, not caught yet, two static encounters, one on a place with its encounter, and two shinies kept apart). The tables are all 1700 px high and shown at the same height (the <code>width</code> of each in the readme). <code>encounters_map.png</code> is 1700 px wide and comes from the same list as <code>encounters.png</code>, so make both together; they're shown in one box, as the mode always makes both. <code>doc/README.md</code> is the home of the website: what a Soullocke is and an index of every section, without long explanations: <code>doc/sw_description/</code> holds <code>setup/</code> (uv, <code>.venv</code>, packages, tests), <code>functional/</code> (what each mode does, one file per topic) and <code>technical/</code> (architecture, launcher, folders, config and data files: the System design tab of the website), with Mermaid diagrams in the document they explain. Keep them in step with the code. <code>technical/ADR.md</code> holds the design decisions, and <code>specs/</code> the specs of features before they're built (the Specs section of System design). <code>doc/doc_site/</code> makes their HTML version with MkDocs (<code>build_docsite</code>; output in <code>doc/doc_site/site/</code>, which is committed so <code>documentation.html</code> in the root works after a download: build it again and commit it with every change to the documentation, and after the tests: <code>hooks.py</code> makes its Test results page from <code>app/testing/reports/summary.json</code>); a new document has to be added to the <code>nav</code> of its <code>mkdocs.yml</code>.</p>
+<h2 id="running-and-trying-by-hand">Running and trying by hand<a class="headerlink" href="#running-and-trying-by-hand" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>init_run<span class="w">   </span><span class="c1"># interactive: game, generation, both players</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>box<span class="w">    </span><span class="c1"># interactive: level cap; all rows -&gt; &lt;run&gt;/images/box.png</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>gym_start<span class="w">   </span><span class="c1"># interactive: leader, then 1-6 nicknames -&gt; gym_list.xlsx + &lt;run&gt;/images/gyms/gym&lt;n&gt;_&lt;Leader&gt;_start.png</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>gym_finish<span class="w">  </span><span class="c1"># interactive: deaths, then the tributes (tributes clause) -&gt; &lt;run&gt;/images/gyms/gym&lt;n&gt;_&lt;Leader&gt;_end.png, then + and # after the nicknames in pokemon_list.xlsx</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>encounters<span class="w">  </span><span class="c1"># rows missing a Pokémon, reachable before the next leader -&gt; &lt;run&gt;/images/encounters_left.png + encounters_map.png</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>switch_run<span class="w"> </span><span class="o">[</span>name<span class="o">]</span><span class="w">  </span><span class="c1"># interactive without a name: changes the active run</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>end_run<span class="w">  </span><span class="c1"># interactive: &lt;run&gt;/images/summary.png, then deletes &lt;run&gt;/, optionally keeping run_data/ and images/ in history/</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>init<span class="w">                  </span><span class="c1"># dev command: creates .venv/ and installs the packages (first time)</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>install_dependencies<span class="w">  </span><span class="c1"># dev command: only the packages; asks before the optional and docs ones</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>build_docsite<span class="w">         </span><span class="c1"># dev command: HTML of the documentation, with MkDocs</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>clean_project<span class="w">         </span><span class="c1"># dev command: deletes every run, shared_sprites/, history/ and the log (not .venv/), and offers to remove init's terminal lines</span>
+</code></pre></div>
+<p>With uv: <code>uv run &lt;mode or dev command&gt;</code>, and <code>uv run soullocker</code> for the menu. They are the <code>[project.scripts]</code> of <code>pyproject.toml</code>, all calling <code>app.__main__.script</code>: add new modes and dev commands there too. <code>uv run</code> creates <code>.venv/</code> and installs the required packages and the project (editable) by itself. With <code>.venv/</code> activated, the modes and <code>soullocker</code> also work as bare names; <code>script</code> refuses dev commands there (no <code>UV</code> variable), on purpose.</p>
+<p>There's no build step or offline mode: every mode can download.</p>
+<ul>
+<li><code>box</code>, <code>gym_start</code>, <code>gym_finish</code> and <code>encounters</code> exit unless <code>&lt;run&gt;/resources/run_data/run_config.json</code> exists. <code>&lt;run&gt;</code> is <code>{romhack or base game}_run_generated</code>, in the project folder.</li>
+<li>There can be several <code>*_run_generated/</code>. The modes work on the active one (<code>paths.active_run</code>: the only one, or the one in <code>.active_run</code>, written by <code>init_run</code> and <code>switch_run</code>); <code>cli.check_active</code> stops if there are several and none is chosen.</li>
+<li><code>init_run</code>, <code>box</code> (level cap), <code>gym_start</code>, <code>gym_finish</code>, <code>end_run</code>, <code>clean_project</code>, and running with no mode read from stdin, so drive them with piped input. For example, <code>printf 'Emerald\n\n1\nmax\nno\n\nboy\nA\ngirl\nB\n' | python -m app init_run</code>. Generation 1 keeps the sprite download short. Always give the mode as an argument when piping: from the menu, the first process may swallow the answers meant for the one in <code>.venv/</code>.</li>
+<li>Try things by hand in a scratch folder holding a copy of <code>app/</code>, and run it from there. All paths resolve from the package's parent folder, so the copy gets its own run.</li>
+</ul>
+<h2 id="code-style">Code style<a class="headerlink" href="#code-style" title="Permanent link">&para;</a></h2>
+<p>Code style: PEP 8 with lines of up to 120 characters, checked with Ruff (rules in <code>pyproject.toml</code>, explained in <code>doc/sw_description/setup/code-style.md</code>). Run <code>uv run --group lint ruff check</code> (with the security rules <code>S</code>) and <code>uv run --group lint vulture</code> (dead code; <code>[tool.vulture]</code>, whose <code>ignore_names</code> only holds names that libraries read) when the full checks run (see <code>CLAUDE.md</code>, <em>Decisions, specs and agents</em>); both must pass. Type hints (PEP 484) in every function except the tests, with <code>from __future__ import annotations</code> so they work in Python 3.8, except <code>__main__.py</code>, which checks the version first (Ruff's <code>ANN</code> and <code>FA</code> rules). Shared types: <code>Row</code> (<code>core/pairs</code>), <code>Config</code> and <code>Leader</code> (<code>run/run_config</code>), <code>Color</code> and <code>Point</code> (<code>imaging</code>), <code>Font</code> (<code>rendering/text</code>); aliases are made with <code>typing</code> (<code>Tuple</code>, <code>Dict</code>...), as they're evaluated. No automatic formatting (<code>ruff format</code>). Docstrings only where the name doesn't explain the function.</p>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<p>Tests, in <code>app/testing/</code>: <code>uv run --group test python app/testing/run_tests.py [type ...]</code> runs <code>unit_testing</code>, <code>integration_testing</code>, <code>errorhandling_testing</code> and <code>security_testing</code> at the same time (about 35 s) and makes the HTML reports in <code>app/testing/reports/</code>, committed as evidence with the code they tested (<code>run_tests.clean</code> replaces the folders of the computer, which include the user name): <code>index.html</code> is the summary, with the coverage (goal: 100%, every type together) and the findings. Explained in <code>doc/sw_description/setup/tests.md</code>. They run with the full checks (see <code>CLAUDE.md</code>, <em>Decisions, specs and agents</em>) and must pass. Every test starts with a docstring whose first paragraph is its case, short (the input and what's expected): <code>conftest</code> shows it in the Case column of <code>report.html</code>. Add tests with every new feature, in the folder of their type, and with every bug fixed one that fails without the fix. A problem found and not fixed yet is a test marked <code>xfail(strict=True, reason="Finding: ...")</code>. <code>app/testing/conftest.py</code> copies <code>app/</code> (without <code>testing/</code>) to a temporary folder and imports it from there, blocks internet, other programs and unexpected questions, and has the fixtures: <code>answers</code> (what the user types), <code>internet</code> (a made-up image at every address; <code>internet.answers[part] = bytes or exception</code>), <code>new_run</code>, <code>game</code>, <code>draw</code>, <code>watch</code> (every file written and program started, through an audit hook) and <code>computer</code> (pretend Python, uv, pip, PowerShell and MkDocs that answer from its state: <code>.venv</code>, packages, uv version, internet, policies), plus <code>nuzlocke_files()</code> (the Nuzlocke Tracker files, made from the committed data). Tests replicate real cases, never forcing a line: a line no real case reaches is dead code. Test file names must be unique across the folders. They don't cover the launchers or the real downloads: try those by hand.</p>
+<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Launchers (project root):</strong> <code>soullocker_windows.bat</code> (Windows), <code>soullocker_linux</code> and <code>soullocker_macos</code> (sh, executable in git, LF) only go to the project folder, find Python and run <code>python -m app --launcher</code> with their arguments. With <code>--launcher</code>, <code>cli.main</code> runs <code>init</code> first unless <code>.venv/</code> works and has the required packages (<code>environment.ready</code>), and with no arguments it goes to <code>init_run</code> if there's no run, or to the menu.</li>
+<li>
+<p><strong><code>app/__main__.py</code></strong> is the entry point they share: checks for Python 3.8+, calls <code>app.cli.main()</code>, shows errors instead of losing them and, when started without a mode (menu or double-click), pauses before closing.</p>
+</li>
+<li>
+<p><strong><code>app/config.json</code></strong> is the single source of every path, file name, URL, dependency, generation count, limit and render style value. The games are in <code>app/static/data/games.json</code>.</p>
+<ul>
+<li><code>app/core/settings.py</code> loads both with the stdlib only and exposes constants. Other modules import those constants and never read the JSON directly.</li>
+<li>Keys starting with <code>_</code> are comments.</li>
+<li>Each game entry holds:<ul>
+<li>the trainer characters, plus their Showdown <code>trainer_tags</code>, which are sprite variants and not generations, and <code>renders</code> (3D renders instead of sprites);</li>
+<li><code>generation</code>, the default offered by <code>init_run</code>: the generation of the Pokémon that can be caught, so remakes have the original game's (FireRed = 1);</li>
+<li><code>gyms</code>, <code>elite_four</code> and <code>champion</code>, plus <code>elite_four_after</code> when the Elite Four isn't last (the Johto games) and <code>elite_four_name</code> when the game calls it something else (Champion Cup in Sword/Shield). Runs use the name saved in <code>run_config.json</code> (the leader whose <code>number</code> is <code>null</code>); code comments say Elite Four for all.</li>
+</ul>
+</li>
+<li>A gym entry is <code>{"name", "medal"}</code>, plus <code>"sprites": [...]</code> when several leaders are composed into one image.</li>
+<li>Paired versions use <code>same_as</code> (e.g. Blue = Red) and only hold what differs; <code>settings.GAMES</code> has them completed.</li>
+</ul>
+</li>
+<li><strong><code>app/static/</code></strong> comes with the program. <code>core/static.py</code> reads it. Only <code>init_run</code> writes there, and only <code>leaders_levels.json</code>, <code>location_encounters.json</code>, <code>pokemon_forms.json</code> or <code>encounters_milestones.json</code> when missing (<code>games.json</code> and <code>region_maps.json</code> can't be rebuilt): <code>downloads/static_data.py</code> makes it again for every game, identical to the committed one (check this after changing either).<ul>
+<li><code>images/</code>: <code>config.static_images</code>.</li>
+<li><code>maps/</code>: the region maps of encounters mode, from Serebii (Paldea's joined from 16 pieces). Never downloaded.</li>
+<li><code>data/leaders_levels.json</code>: <code>{game: {leader: {min, max}}}</code>, with the Elite Four as one leader. The names must match the game's <code>gyms</code> and <code>elite_four_name</code>.</li>
+<li><code>data/encounters_milestones.json</code>: <code>{game: {leader: {gym, locations}}}</code>, every leader in fight order (<code>{}</code> for Scarlet/Violet, <code>static_data.OPEN_GAMES</code>): <code>gym</code> is shown as <code>Encounters until {gym} is cleared</code>, <code>locations</code> every location where Pokémon can be caught before that leader is beaten (cumulative, in play order). Made by <code>static_data.create_milestones</code> from the route files (a location belongs to the first leader whose battle line comes after it; a leader not found takes the next one's place) plus <code>milestone_gyms</code> and <code>milestone_fixes</code> ({location: leader or null}) of <code>games.json</code>. Encounters reads only this: <code>next_milestone</code> (the entry of <code>lists.next_leader</code>, None if <code>rules.encounters_until_gym</code> is false; missing = on unless it's a romhack; init_run asks it, Enter = no in a romhack) keeps the rows whose location is in it or isn't the game's (added by the players), with <code>render(heading=...)</code> and <code>render_map(..., heading)</code>, the line of <code>title.draw_title</code> that box uses for the level cap.</li>
+<li><code>data/pokemon_forms.json</code>: <code>{gender: [species whose female looks different], regions: {species: [regions of its forms]}}</code>, from PokeAPI. <code>static.form_names</code> gives a species' other forms, and <code>static.regional_forms(game, romhack)</code> the regions the game has (<code>regional_forms</code> in <code>games.json</code>; all with a romhack). init_run downloads them after the species (<code>prefetch_sprites</code>), and box asks for the missing ones (<code>modes/forms.py</code>).</li>
+<li><code>data/location_encounters.json</code>: <code>{game: [locations where Pokémon can be obtained, in play order]}</code>.</li>
+<li><code>data/region_maps.json</code>: where the locations are on the region maps of encounters mode: <code>areas</code> (pixels of the image) and <code>inside</code> (caves and buildings -&gt; the place of their entrance; <code>hints</code> adds a line below the map for the ones that aren't really there). A game's <code>maps</code> in <code>games.json</code> says which it uses, <code>map_places</code> what changes in it, and <code>map_grey</code> what the game doesn't have (drawn in grey, with the games of <code>only_in</code> named below), so games share maps. Alola's is the game's overworld map from FrontierNav, joined from its level 4 tiles (its robots.txt asks for 10 seconds between requests) with the four islands packed in one image; the areas were placed by hand with Serebii's lists of exits. Bulbagarden blocks programs. Paldea's areas were drawn by hand around Serebii's trainers; Galar's too, on the game's map (Serebii's <code>pokearth/galar.jpg</code>).</li>
+<li>A new game in <code>games.json</code> needs an entry in both other files, plus <code>route_file</code> and <code>league_file</code> (and <code>level_fixes</code> where the source is wrong). <code>init_run</code> looks them up after the questions.</li>
+</ul>
+</li>
+<li><strong>Layout:</strong> imports go one way, <code>core &lt;- run, imaging &lt;- downloads &lt;- rendering &lt;- modes &lt;- cli</code>, and <code>core &lt;- dev_commands &lt;- cli</code>.</li>
+<li><strong><code>.venv/</code> (<code>core/environment.py</code>):</strong> everything runs with its Python. <code>cli.main</code> picks the mode or dev command with any Python and runs it again in <code>.venv/</code>. In the program, only the dev command <code>init</code> creates it (<code>uv run</code> does too); anything else stops and points to <code>init</code>. So a test copy needs its own (<code>init</code>), or a copy of one.</li>
+<li><strong><code>core/terminal.py</code>:</strong> at the end of <code>init</code>, offers to add two lines to the user's shell settings (PowerShell profiles, <code>.bashrc</code>, <code>.zshrc</code>...) that activate <code>.venv/</code> in terminals opened in the project. Only with a yes, only appending. If a PowerShell has the default <code>Restricted</code> policy, it first asks to set <code>RemoteSigned</code> for the current user; a policy set on purpose is never changed. <code>remove()</code>, from <code>clean_project</code>, asks and removes exactly the lines of this project folder (never another copy's), and only explains how to undo the policy. Never test it on the real files: replace <code>_powershell</code>/<code>_files</code> with fakes, or use the <code>computer</code> fixture.</li>
+<li><strong>Packages are managed with uv:</strong> <code>pyproject.toml</code> (required ones, and the groups <code>optional</code>, <code>docs</code>, <code>lint</code> and <code>test</code>, the last two only for development and never offered) and <code>uv.lock</code>, installed with <code>uv sync --frozen --inexact</code> (<code>environment.sync</code>). uv is the system's, if it's in <code>required-version</code> (<code>pyproject.toml</code>), or a copy of exactly <code>config.dependencies.uv_version</code> put in <code>.venv/</code>: change both and the <code>uv_build</code> range together. <code>config.dependencies</code> repeats the names with their modules, for the checks: change both, then <code>uv lock</code>. The root <code>readme.md</code> must not mention uv.</li>
+<li><strong>Dependency bootstrap:</strong> <code>cli.main</code> then calls <code>core.dependencies.check()</code> with the packages needed (<code>config.dependencies</code>: <code>required</code> for every mode, <code>cli.DEV_COMMAND_PACKAGES</code> for dev commands), which stops and points to <code>install_dependencies</code> if any is missing. Only <code>init</code> and <code>install_dependencies</code> install packages. Only after that does it import <code>modes.&lt;name&gt;</code> or <code>dev_commands.&lt;name&gt;</code> and call its <code>run()</code>. <code>dev_commands/init.py</code>, <code>install_dependencies.py</code> and <code>clean_project.py</code> must stay standard-library only too. Everything in <code>core/</code> and <code>cli.py</code>'s imports must stay standard-library only.</li>
+<li><strong><code>core/paths.py</code>:</strong> every path of the run. They depend on its name, so use <code>paths.X</code> through the module and never import the names: <code>init_run</code> sets them with <code>paths.use(name)</code> after the questions. When the program starts they point to the <code>*_run_generated/</code> there is, or to a folder that doesn't exist.</li>
+<li><strong><code>core/</code></strong> (standard library only): <code>settings</code>, <code>paths</code>, <code>environment</code>, <code>terminal</code>, <code>dependencies</code>, <code>naming</code>, <code>prompts</code> (yes/no questions, lists in columns), <code>progress</code>, <code>web</code> (makes all HTTP requests), <code>files</code> (<code>rel</code> for paths in messages; <code>retry_if_locked</code> asks the user to close a locked file or folder and retries, used for the lists, the output image and end_run's moves; <code>check_removable</code> refuses to remove the project, anything outside it or the folders of <code>PROTECTED</code> (<code>app/</code>, <code>.venv/</code>, <code>.git/</code>, <code>.claude/</code>), and <code>remove_folder</code> uses it) <code>pairs</code> and <code>static</code> (the files in <code>app/static</code>).</li>
+<li><strong><code>core/log.py</code>:</strong> <code>soullocker.log</code>, in the project folder, for finding the cause of an error (explained in <code>functional/errors.md</code>). <code>cli.main</code> starts it once in <code>.venv</code>, as two processes can't share it on Windows; <code>--debug</code> adds every download; <code>stop_log</code> closes it so that <code>clean_project</code> can delete it. It doesn't replace the printed messages. <code>web.py</code> and <code>Progress.fail</code> log every failed download, and <code>__main__.run</code> the stops and the unexpected errors. When code catches an exception without saying why, log it: <code>from ..core.log import log</code>.</li>
+<li><strong><code>core/pairs.py</code></strong> holds the nickname-column conventions: a trailing <code>+</code> means dead, a trailing <code>#</code> tributed, a trailing <code>^</code> soul overdrive (it nullifies <code>#</code>), a trailing <code>~</code> (<code>SHINY_MARK</code>, <code>is_shiny</code>) a shiny kept apart, drawn in box only (not in gym_start, encounters or soul overdrive) until the players remove it to replace a living pair: <code>render</code> draws its Pokémon shiny (<code>as_shiny</code>), an empty cell blank and the nickname in rainbow letters (style <code>shiny_rainbow</code>), and box puts it last (<code>box_order</code>, the image only, after the static encounters: a trailing <code>|</code>, <code>STATIC_MARK</code>, <code>is_static</code>, never an encounter left, its nickname drawn on a see-through silver plate with screws by <code>table.draw_plate</code>, styles <code>static_plate</code>, <code>static_plate_screw</code> and <code>static_plate_opacity</code>), and <code>MISSED</code> means a missed encounter (drawn with <code>missed.png</code>). An empty or <code>?</code> Pokémon cell is drawn as Unown "?" (blank in encounters mode), while <code>Unown</code> is a normal sprite. Rendering treats a <code>*</code> suffix as shiny and adds stars (<code>rendering/sparkles.py</code>). Before it, <code>-f</code>/<code>-m</code> is the gender (<code>split_gender</code>): female = the female's own form on PokeAPI (<code>meowstic-female</code>), or else the species with its female image tried first (<code>pokemon_female_sprites</code>); male = the species. <code>nidoran-f</code>/<code>nidoran-m</code> are species (<code>SPECIES_WITH_MARK</code>). Before the gender, <code>-a</code>/<code>-g</code>/<code>-h</code>/<code>-p</code> is the regional form (<code>split_region</code>, <code>REGIONS</code>): <code>species-region</code> on <code>/pokemon/</code>, or else the first of the species' <code>varieties</code> starting with it (<code>tauros-paldea-combat-breed</code>). The drop-down list only has species. A name that <code>/pokemon/</code> doesn't have is looked up as a species (Aegislash).</li>
+<li><strong><code>dev_commands/</code></strong> (<code>init</code>, <code>install_dependencies</code>, <code>build_docsite</code>, <code>clean_project</code>) looks after the project. Same shape as <code>modes/</code>: one module each, with <code>run()</code>. <code>cli.MODES</code> and <code>cli.DEV_COMMANDS</code> list them for the menu. Only <code>clean_project</code> touches the runs: it deletes what <code>.gitignore</code> lists as made by the program (every run, <code>.active_run</code>, <code>shared_sprites/</code>, <code>history/</code>, <code>soullocker.log*</code>) after a typed confirmation, offers to remove the terminal lines of <code>init</code> (<code>terminal.remove</code>), and tells the user to delete <code>.venv/</code> by hand, as the program runs from it.</li>
+<li><strong><code>modes/</code></strong> has one module per mode, each exposing <code>run()</code>.<ul>
+<li><code>init_run.py</code> is the ordered <code>init_run</code> flow, documented in its module docstring and in <code>doc/sw_description/functional/init_run.md</code>. It asks every question first (section 3 is <em>Clauses</em>, one subsection per question), then creates the folders and downloads unattended: don't add questions after that point. <code>run_config.json</code> is written last and holds everything later modes need: base game, <code>romhack_name</code> (or <code>null</code>), generations, players, <code>rules</code> (<code>tributes</code>; <code>soul_overdrive</code>; <code>childhood_friend</code>; <code>upper_cap</code>: cap = max or min; <code>encounters_until_gym</code>), <code>progress</code> (<code>level_cap</code> from box, and the next leader's from gym_finish; <code>custom_cap</code>; <code>started</code>: the leader whose gym is started; <code>overdrive</code>: the nicknames that have had <code>^</code>) and <code>leaders</code> in the order they're fought, each with <code>number</code>, <code>name</code>, <code>levels</code> ({min, max}) and <code>image</code>. The Elite Four is the leader with <code>number: null</code>, plus <code>members</code> and <code>champion</code>. <code>run_config.load</code> refuses files without this structure.</li>
+<li><code>overdrive.py</code> isn't a mode: <code>overdrive.check(config)</code>, called first by box, gym_start and gym_finish, adds <code>^</code> (soul overdrive) to the pairs whose Pokémon are the same or of the same evolution line (<code>rules.soul_overdrive</code>; <code>downloads.pokemon.same_line</code>, regional forms are another line, <code>None</code> without internet = checked next time) and to the starter (<code>rules.childhood_friend</code>), prints why (<code>OVERDRIVE</code>, <code>FRIEND</code>) and keeps every nickname that has had <code>^</code>, by hand too, in <code>progress.overdrive</code>, so it's never added again: only the players remove it.</li>
+<li><code>forms.py</code> isn't a mode: <code>forms.check(config)</code>, called by box after <code>overdrive.check</code>, asks the gender of a Pokémon cell whose species is in <code>gender</code> without <code>-f</code>/<code>-m</code>, and its regional form when the game has one and the cell has no region mark (<code>ask_region</code>: Enter = the original, kept in <code>progress.original_forms</code> as <code>[nickname, 1 or 2, species]</code>, as it has no mark), and writes the answers in <code>pokemon_list.xlsx</code> (<code>lists.pokemon_cells</code>, <code>lists.set_pokemon</code>). The male's sprite is the species' (<code>sprite_path</code>).</li>
+<li><code>box.py</code> and <code>gym_start.py</code> load the run config and the list, then call <code>rendering.render</code>. <code>box.py</code> asks for the level cap (default: the user's own if <code>progress.custom_cap</code>, else <code>lists.leader_cap</code>: <code>levels</code> of <code>lists.next_leader</code> by <code>upper_cap</code>, else the saved cap), keeps it as <code>progress.level_cap</code> in <code>run_config.json</code>, with <code>custom_cap</code> true if it isn't the leader's, and passes it as <code>render(level_cap=...)</code>. At the end of gym_finish, <code>gym_finish.next_cap</code> sets the cap to the next leader's and <code>custom_cap</code> to false.</li>
+<li>A gym is two modes. <code>progress.started</code> in <code>run_config.json</code> is the leader whose gym is started: gym_start writes it, gym_finish clears it. <code>lists.next_leader(order, teams, started)</code> = the started one, else the first without a saved team. Only one is started at a time, and the other modes still work: box and encounters (<code>lists.remind_started</code>) and the menu (<code>run_config.started_gym</code>, which never stops) remind the players to use gym_finish.</li>
+<li><code>gym_start.py</code> asks for the leader first (default: <code>lists.next_leader</code>; with none left it warns and stops; another leader while one is started stops), then the team (<code>ask_team</code> numbers the available nicknames; every numbered list of options uses <code>prompts.numbered</code>, <code>prompts.pick</code> (a name, compared by <code>key</code>, e.g. <code>gym_start.nick_key</code>, or else its number) and <code>prompts.from_number</code>: gym_start, gym_finish and switch_run; a name of digits wins over a number): <code>why_not</code> refuses dead (<code>+</code>), tributed (<code>#</code>), <code>MISSED</code> and incomplete pairs; with the tributes clause, <code>ask_team(full=True)</code> wants <code>GYM_SIZE</code> pairs, or every one available if there are fewer. It saves the team and <code>progress.started</code> before rendering. No tributes and no level cap change here. <code>run_config.leader_order</code> gives the order; the Elite Four is the entry whose number is <code>None</code>.</li>
+<li><code>gym_finish.py</code> works on the started gym (with its team emptied by hand, it clears <code>started</code> and stops): asks the deaths (Enter = none; pairs of the team already dead in <code>pokemon_list.xlsx</code> count without asking), then, with the tributes clause, <code>decide_tributes</code> (given <code>in_overdrive</code>: the team's <code>^</code> pairs, which can't be chosen and are jokers in the draw): <code>tribute_counts</code> (3 tributes, deaths first: 2 chosen, one per player, then 1 chosen by the player whose Pokémon didn't die, asked with <code>ask_whose</code> (<code>both</code> = both of the pair died: chosen together), then only the draw), <code>ask_tributes</code> and <code>draw</code> (<code>secrets.choice</code> among the living pairs not chosen; tests replace <code>draw</code>), shown by <code>reveal</code>: a roulette that slows down (<code>sleep</code>) only when stdout is a terminal. A drawn <code>^</code> pair is a joker: no tribute (<code>Tributes.joker</code> = <code>FRIEND</code> for the starter with the childhood friend clause, else <code>OVERDRIVE</code>). <code>decide_tributes</code> returns <code>Tributes</code> (who chose each, the drawn pair, why it was a joker), which <code>tribute_notes</code> turns into the lines below the end image. Before writing anything, it renders <code>paths.gym_image(number, name, paths.END)</code> with <code>final_rows</code> (the team with <code>^</code>, <code>+</code> and <code>#</code>) and <code>render(notes=...)</code>; gym_start's image is <code>paths.START</code>, and the summary takes each gym's end image, else its start one. If the whole team died (<code>defeated</code>), no tributes are asked and, unless it's a wipe, it renders the next of <code>paths.defeat_images</code> (<code>_defeat.png</code>, <code>_defeat2.png</code>..., none replaced; the summary shows them before the gym's end image) with <code>defeat=True</code> (<code>vs_banner</code>: "Defeat!", <code>cracked_pokeball.png</code> over the medal, <code>laurel.png</code> around the leader, both cut from the user's <code>effects.jpeg</code>) and the note <code>RETRY</code>, empties the leader's team (<code>save_team(leader, [])</code>) so <code>next_leader</code> offers it again, and keeps the level cap. If <code>gym_finish.wiped(rows, marks)</code> (no pair of the list can fight once the marks are written, by <code>gym_start.why_not</code>), it renders with <code>wiped=True</code> (every image grey; the banner grey, <code>ready=False</code>, with <code>rendering/wiped.py</code>'s stamp, styles <code>wiped</code>, <code>wiped_tilt</code> and <code>wiped_plate_opacity</code>) and only the note <code>WIPED</code>, then asks whether to end the run (<code>end_run.offer</code>, also used by gym_start when no pair can be chosen). Then <code>lists.mark</code> writes <code>+</code> (dead) and <code>#</code> (tributed) after the nicknames in <code>pokemon_list.xlsx</code>, the only file with these signals; then it clears <code>started</code> and calls <code>next_cap</code>.</li>
+<li><code>encounters.py</code> draws the rows where either Pokémon cell is empty or <code>?</code>, with or without a nickname (<code>load_rows(need_nickname=False)</code>), except <code>MISSED</code> ones, only those reachable before the next leader (<code>encounters_milestones.json</code>). Missing Pokémon are left blank (<code>render(draw_unknown=False)</code>). With none left it makes no image. Then <code>render_map</code> draws their locations on the map of the region (<code>encounters_map.png</code>).</li>
+<li><code>switch_run.py</code> shows the runs and changes the active one; its <code>run(*words)</code> takes the run's name from the command line. It isn't called <code>switch</code> because that's a PowerShell keyword.</li>
+<li><code>end_run.py</code> first makes <code>&lt;run&gt;/images/summary.png</code> (<code>rendering.render_summary</code>), then removes only the folder of the active run (and <code>.active_run</code> if it names it), and <code>shared_sprites/</code> if the user asks, after a typed confirmation. The optional copy in <code>history/</code> (<code>{date}_{name}_history</code>, by default with the run's name; not called a backup, so nobody expects to play from it) keeps <code>run_data</code>, <code>images</code>, <code>videos</code> (<code>paths.VIDEOS</code>, made empty by init_run for the players' recordings of their gyms; end_run counts them and names them in its warning) and anything the user put in that folder, as a record of the run; restoring it isn't supported. <code>check_folder</code> (<code>files.check_removable</code> plus <code>history/</code>) refuses paths that would remove the program, the history or anything outside the project.</li>
+</ul>
+</li>
+<li><strong><code>run/</code></strong> holds the run's own files: <code>lists.py</code> (both Excel lists; <code>gym_list.xlsx</code> has <code>GYM_SIZE</code> rows per leader, added by <code>init_run</code> only and found by the Leader column; gym_start and gym_finish stop if any are missing; <code>pokemon_list.xlsx</code> has a drop-down list in the Pokémon cells, fed by the hidden sheet <code>Pokemon</code>, so the list itself must stay the first sheet; nothing in a run is protected or read-only, as the players fill and change its files) and <code>run_config.py</code> (<code>run_config.json</code>).</li>
+<li><strong><code>downloads/</code></strong> holds everything fetched from outside and cached in <code>&lt;run&gt;/resources/</code>, or in <code>shared_sprites/</code> the Pokémon, which every run uses and <code>end_run</code> only deletes if asked. Save cached files with <code>files.save_whole</code>, so an interruption never leaves half a file:<ul>
+<li><code>pokemon.py</code>: Pokémon sprites, saved by species slug (shinies in <code>shared_sprites/shiny</code> as <code>&lt;slug&gt;_shiny.png</code>) with ids cached in <code>shared_sprites/pokemon/pokedex.json</code> (falling back to the PokeAPI <code>/pokemon/</code> endpoint for forms), plus greyscale sprites of dead Pokémon, made once and cached in <code>shared_sprites/cemetery</code>;</li>
+<li><code>trainers.py</code>: <code>download_trainer(game, name, dest)</code>. Games with <code>renders: true</code> (X/Y on) use Serebii's Pokémon Masters 3D renders, with the sprite as fallback. Sprites are Showdown's, picked from Showdown's sprite index: the game's tags first, then the bare name, then any variant;</li>
+<li><code>leaders.py</code>: gym leaders and the Elite Four composite;</li>
+<li><code>medals.py</code>: each gym's medal (<code>medal</code> of the gym in <code>games.json</code>), drawn as an emblem on the cut of the VS banner;</li>
+<li><code>static_data.py</code>: fallback for missing files in <code>app/static/data</code>.</li>
+</ul>
+</li>
+<li><strong>Tributes:</strong> the "tributes clause" (<code>rules.tributes</code>) is an optional rule made up for this program, off by default; the "soul overdrive clause" (<code>rules.soul_overdrive</code>, only asked with it) puts <code>^</code> (<code>pairs.OVERDRIVE_MARK</code>, <code>is_overdrive</code>) on pairs of the same Pokémon or evolution line: never tributed, unchoosable and a joker in the draw, though they can still die (<code>^+</code>) and the death counts; <code>^</code> nullifies <code>#</code> (<code>is_tribute("Rocky^#")</code> is false, so it can fight and isn't drawn in gold); the "childhood friend clause" (<code>rules.childhood_friend</code>, only asked with soul overdrive; older runs may have it alone) puts <code>^</code> on the starter pair (<code>pairs.is_starter</code>: location <code>Starter</code>); the documentation must not present them as part of every run. A tributed pair has <code>#</code> after its nickname (<code>pairs.TRIBUTE_MARK</code>, <code>is_tribute</code>; <code>split_marks</code> takes <code>+</code> and <code>#</code> off in any order, <code>Rocky#+</code> = tributed and dead). <code>render</code> draws a <code>#</code> pair in gold (<code>get_winner_sprite</code>, cached in <code>shared_sprites/winners</code>) with <code>winner.png</code> above the nickname, in any image, as the mark only exists with the clause, and a <code>^</code> pair with <code>souloverdrive.png</code> above a violet nickname and <code>imaging.outline</code> around each Pokémon (style <code>overdrive_outline</code>, 0 = none; blue / magenta), drawn before the shiny stars. Dead wins over both. Runs made before this have <code>rules.winners_banned</code>, <code>progress.winners</code> or <code>progress.tributes</code>, which aren't read, and maybe a Banned column in <code>gym_list.xlsx</code>, which isn't read either.</li>
+<li><strong><code>imaging.py</code></strong> holds the image operations shared by <code>downloads</code> and <code>rendering</code>: background removal, <code>fit</code>, <code>compose_row</code> (gyms with several leaders) and <code>compose_wheel</code> (Elite Four around the champion; the square result is drawn exactly over the circle of the VS banner, which is its outer circle). <code>fit_in_circle</code> keeps a leader's image strictly inside that circle. It stays at the top level because <code>rendering</code> imports <code>downloads</code>.</li>
+<li><strong><code>rendering/</code>:</strong> <code>table.render(rows, output_name, leader=None, draw_unknown=True, level_cap=None, notes=None, won=False)</code> draws the box, gym_start, gym_finish and encounters images (<code>slots</code> = the least rows drawn, the rest left empty: the gym modes pass <code>GYM_SIZE</code>, so every gym image has six rows; notes = lines in a band at the bottom, the first an underlined heading: <code>Tributes</code> with <code>Player: nickname</code> and <code>Random: nickname</code> below, or only <code>No tributes!</code>), always with the name of the game on top (<code>run_config.game_name</code>: the romhack's, else the base game's), and the gym modes add <code>vs_banner</code>: "Get Ready!" under the VS and <code>pokeball_cover</code> where the medal goes (none for the Elite Four) for gym_start, and with <code>won</code> (gym_finish) the leader in greyscale with a solid "Victory!" across it, both made by <code>vs_banner.power_text</code>, the style of the VS. <code>region_map.render_map(locations, output)</code> draws the map of encounters mode, and <code>summary.render_summary(config, output)</code> the summary of end_run: the gym images (<code>paths.gym_image</code>) in the order fought, in rows; future statistics of a run go there. All use <code>title.draw_title</code>. Style values come from <code>config.json</code>.</li>
+<li><code>shared_sprites/</code>, <code>.active_run</code>, <code>soullocker.log*</code>, <code>*_run_generated/</code> (the run, with its rendered <code>images/</code>) and <code>history/</code> (old runs) are runtime output and are gitignored.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="run-config.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: The run: run_config.json">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                The run: run_config.json
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="quality-and-risks.html" class="md-footer__link md-footer__link--next" aria-label="Next: Quality goals and risks">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quality goals and risks
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.footer", "navigation.top", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/external/unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
+      
+        <script src="../assets/external/unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,96 +1,182 @@
 # Architecture Decision Records (ADR)
 
 The design decisions of the project and why they were made, so that nobody (a person or an AI agent) undoes them
-without knowing. Read this before changing a design. The details of how things work are in the other pages: this one
-only says what was chosen, and what it rules out.
+without knowing. Read this before changing a design. How things work is in the other pages: this one says what was
+chosen, what else was considered, and what follows from it.
 
-Each record (ADR-1, ADR-2...) has a number that is never reused, a status and a date:
+The records follow the [MADR](https://adr.github.io/madr/) format (Markdown Architectural Decision Records), short:
 
-- **Accepted:** decided by the owner of the project. Follow it.
-- **Proposed:** recommended, waiting for the owner. Don't build against it until it's accepted.
-- **Replaced by ADR-n:** a later decision changed it. It stays here as history.
+- **Status:** Proposed (recommended, waiting for the owner: don't build against it), Accepted (decided by the owner:
+  follow it) or Replaced by ADR-n (a later record changed it; it stays as history). With the date.
+- **Context:** the situation and the problem.
+- **Options considered:** the choices there were; the chosen one first.
+- **Decision:** what was chosen.
+- **Consequences:** what follows, good and bad, and what it rules out.
 
-A new decision gets the next number at the end. To change one, add a new decision and mark the old one as replaced:
-never rewrite an accepted decision.
+A new record gets the next number at the end. To change one, add a new record and mark the old one as replaced:
+never rewrite an accepted record.
 
 ## ADR-1. Rendering stays in the modes
 
 - **Status:** Accepted, 2026-12-24.
-- **Decision:** each mode calls `rendering.render` itself, with its own rows and options. There's no shared layer
-  between the modes and the rendering.
-- **Reason:** the refactor that moved it into helpers was tried and reverted: the modes read better top to bottom.
-- **Rules out:** moving code around only for structure, or a helper for something used once.
+- **Context:** box, gym_start, gym_finish and encounters each prepare their rows and call `rendering.render`, with
+  some repetition between them.
+- **Options considered:**
+    1. Each mode calls `render` itself, with its own rows and options.
+    2. A shared layer of helpers or classes between the modes and the rendering. It was built, with flowcharts of the
+       old and new logic, and reverted.
+- **Decision:** option 1.
+- **Consequences:** each mode reads top to bottom, with a little repetition. Rules out moving code around only for
+  structure, and helpers for something used once.
 
 ## ADR-2. Every gym image has six rows
 
 - **Status:** Accepted, 2026-12-24.
-- **Decision:** gym_start and gym_finish draw `GYM_SIZE` rows, the missing ones left empty.
-- **Reason:** every gym image has the same height, so they line up in the summary and side by side.
+- **Context:** a gym team can have 1 to 6 pairs, and the images had different heights.
+- **Options considered:**
+    1. Always `GYM_SIZE` rows, the missing ones left empty.
+    2. As many rows as pairs.
+- **Decision:** option 1.
+- **Consequences:** every gym image has the same height, so they line up in the summary and side by side; a small
+  team leaves empty rows.
 
 ## ADR-3. With the tributes clause, gym_start takes six pairs
 
 - **Status:** Accepted, 2026-12-24.
-- **Decision:** with the tributes clause, the team is six pairs, or every pair available if there are fewer. Without
-  it, 1 to 6.
-- **Reason:** with tributes, a smaller team would avoid giving tributes.
+- **Context:** with the tributes clause, every gym costs three pairs, so a smaller team would be a way to avoid them.
+- **Options considered:**
+    1. Six pairs with the clause, or every pair available if there are fewer; 1 to 6 without it.
+    2. 1 to 6 pairs always.
+- **Decision:** option 1.
+- **Consequences:** `ask_team(full=True)` with the clause. Runs without the clause don't change.
 
 ## ADR-4. A defeat keeps the level cap and gets its own image
 
 - **Status:** Accepted, 2026-12-29.
-- **Decision:** when the whole team dies and other pairs can still fight, gym_finish draws a new numbered
-  `_defeat` image (Defeat!, the cracked Poké Ball and the laurel), never replacing an earlier one, empties the
-  leader's team and keeps the level cap. No tributes are asked. The program checks for itself whether every Pokémon
-  died, without asking.
-- **Reason:** the players retry the same leader; every defeat stays as a record for the summary.
+- **Context:** the whole team can die while other pairs can still fight, and the players retry the same leader.
+- **Options considered:**
+    1. A new numbered `_defeat` image (Defeat!, the cracked Poké Ball and the laurel), never replacing an earlier one;
+       the leader's team emptied; the level cap kept; no tributes. The program checks for itself whether every
+       Pokémon died.
+    2. Asking the players whether it was a defeat.
+    3. Replacing the start image.
+- **Decision:** option 1.
+- **Consequences:** every defeat stays as a record for the summary (ADR-6); gym_start offers the same leader again.
+  The cracked Poké Ball and the laurel were cut from the owner's own image (ADR-8).
 
 ## ADR-5. The program never ends a run by itself
 
 - **Status:** Accepted, 2026-12-29.
-- **Decision:** after a wipe, or when gym_start has no pair left, the program warns and asks whether to end the run
-  (Enter = no).
-- **Reason:** the players decide: they may want to fix the list by hand first.
+- **Context:** after a wipe, or when gym_start has no pair left, the run can't go on.
+- **Options considered:**
+    1. Warn and ask whether to end the run (Enter = no).
+    2. End it automatically.
+    3. Only warn.
+- **Decision:** option 1, with `end_run.offer` in gym_finish and gym_start.
+- **Consequences:** the players can fix the list by hand first. With no, nothing else changes.
 
 ## ADR-6. The summary is the gym images in order
 
 - **Status:** Accepted, 2026-12-29.
-- **Decision:** end_run's summary takes the images of `images/gyms/` in the order fought: each gym's defeats, then its
-  end image, or else its start image. It doesn't need to know which images are defeats.
-- **Reason:** simple, and it shows whatever happened.
+- **Context:** end_run makes a summary of the run, and a gym can have defeats as well as its end image.
+- **Options considered:**
+    1. The images of `images/gyms/` in the order fought: each gym's defeats, then its end image, or else its start
+       image.
+    2. A summary drawn from the data, knowing which gyms were defeats.
+- **Decision:** option 1.
+- **Consequences:** simple, and it shows whatever happened. Future statistics of a run go below it (ToDo).
 
 ## ADR-7. Box doesn't copy an open pokemon_list.xlsx
 
 - **Status:** Accepted, 2026-12-29.
-- **Decision:** when the list is locked (open in Excel), the program asks the user to close it and retries
-  (`files.retry_if_locked`). It doesn't work on a temporary copy.
-- **Reason:** tried and reverted: a copy can drift from what the players are editing.
+- **Context:** when the list is open in Excel, Windows locks it.
+- **Options considered:**
+    1. Ask the user to close it and retry (`files.retry_if_locked`).
+    2. Work on a temporary copy and remove it at the end. It was built and reverted.
+- **Decision:** option 1.
+- **Consequences:** the players close Excel once; a copy could have drifted from what they're editing.
 
 ## ADR-8. Images from others aren't put in the program
 
 - **Status:** Accepted, 2026-12-29.
-- **Decision:** images with a watermark or from a third party (such as a reference picture) are only references.
-  What goes in `app/static/images/` is made for the project or cut from the owner's own files.
-- **Reason:** licences and credit.
+- **Context:** reference images found online (with watermarks, or from third parties) are useful as models.
+- **Options considered:**
+    1. Only as references. What goes in `app/static/images/` is made for the project or cut from the owner's own
+       files.
+    2. Using them directly.
+- **Decision:** option 1.
+- **Consequences:** no licence or credit problems; some effects are drawn by code instead.
 
 ## ADR-9. No unofficial WhatsApp servers
 
 - **Status:** Accepted, 2026-12-29.
-- **Decision:** to share an image, the program can copy it to the clipboard or open its folder. Sending through
-  WhatsApp Web needs the user's confirmation for every message. No unofficial WhatsApp MCP servers or libraries.
-- **Reason:** they break WhatsApp's terms (the account can be banned) and would read every chat.
+- **Context:** the players want to send the box image through WhatsApp.
+- **Options considered:**
+    1. Copy the image to the clipboard or open its folder; sending through WhatsApp Web only with the user's
+       confirmation for every message.
+    2. An unofficial WhatsApp MCP server or library.
+- **Decision:** option 1.
+- **Consequences:** a click more for the players. Option 2 breaks WhatsApp's terms (the account can be banned) and
+  would read every chat.
 
 ## ADR-10. Images are rendered whole, every time
 
 - **Status:** Accepted, 2026-12-30.
-- **Decision:** box, gym and encounters draw the whole image each time, with no templates or stitched pieces.
-- **Reason:** measured: a gym image takes about 0.36 s, and templates would save about 0.1 s; box takes 0.24 s with 6
-  rows and 0.72 s with 42, and about 40% of that is saving the PNG. The design stays easy to change.
-- **Rules out:** templates of static pieces (backgrounds, headers, banners) made once and reused; that ToDo item was
-  removed. If speed ever matters, measure first: saving the PNG is the biggest share.
+- **Context:** templates of static pieces could make the images faster. Measured: a gym image takes about 0.36 s and
+  templates would save about 0.1 s; box takes 0.24 s with 6 rows and 0.72 s with 42; the encounters map 0.16 s;
+  about 40% of the time is saving the PNG.
+- **Options considered:**
+    1. Draw the whole image each time.
+    2. Templates of static pieces (backgrounds, headers, banners) made once and reused.
+    3. Rows drawn as separate pieces and stitched.
+- **Decision:** option 1.
+- **Consequences:** the design stays easy to change. The ToDo item for templates was removed. If speed ever matters,
+  measure first: saving the PNG is the biggest share.
 
 ## ADR-11. The CLI stays when the web service comes
 
 - **Status:** Accepted, 2026-12-30.
-- **Decision:** the web service and the CLI share one service layer: the logic of each mode, split from its questions.
-  The CLI asks in the terminal, the web through forms; both call the same functions and the same `render`. Images
-  are cached by a hash of their rows and options.
-- **Reason:** one set of logic and tests for both.
+- **Context:** a web service is planned, with images on demand, an interactive Pokémon list, databases and users.
+- **Options considered:**
+    1. One service layer, the logic of each mode split from its questions, used by both the CLI (questions in the
+       terminal) and the web (forms). Both call the same functions and the same `render`; images are cached by a hash
+       of their rows and options.
+    2. A separate web program.
+    3. Replacing the CLI with the web.
+- **Decision:** option 1.
+- **Consequences:** one set of logic and tests for both. The first job of the web service is splitting each mode;
+  the CLI must work the same afterwards. The interactive box (the table as a background, rows added on top) uses it.
+
+## ADR-12. Models by kind of work
+
+- **Status:** Accepted, 2026-12-30.
+- **Context:** the work is done by the main session and by agents, on models of different depth and cost. On the API,
+  Fable 5.2 costs twice Opus 5.6, Sonnet 5.6 half of Opus, Haiku 5.5 about a fortieth; on a subscription the same
+  ratios decide how fast the limits are used.
+- **Options considered:**
+    1. A model per kind of work: Opus for building and reviews, Fable only for hard named tasks (big specs,
+       architecture, security, a bug Opus failed twice), Sonnet for tests and documentation, Haiku for searching,
+       summarising and mechanical edits. Start with the cheapest that fits and go up one after two failed attempts
+       or when the players' data, security or an accepted ADR is involved.
+    2. The same model for everything.
+    3. The cheapest model for everything, going up only on failure.
+- **Decision:** option 1, the table in `CLAUDE.md` (*Models*).
+- **Consequences:** depth where mistakes cost most, and less use of the limits elsewhere. The agent files use the
+  aliases (`opus`, `sonnet`, `haiku`, `fable`), so they follow newer versions. A security reviewer on Fable comes with
+  the web service.
+
+## ADR-13. Procedures are scripts
+
+- **Status:** Accepted, 2026-12-30.
+- **Context:** the AI agents typed the same commands again and again (running the tests in parts, the checks before
+  a commit, reading the lists, scratch runs, the example images), which costs tokens every time and brings
+  mistakes (a wrong flag, a path that doesn't work on Windows).
+- **Options considered:**
+    1. Anything done the same way more than once is a skill: a script that does the work and prints a short
+       summary, with a one-line `SKILL.md`.
+    2. Commands written in the agent files and `CLAUDE.md`, copied each time.
+    3. Commands made up each time.
+- **Decision:** option 1, the rule in `CLAUDE.md` (*Decisions, specs and agents*).
+- **Consequences:** fewer tokens (a summary instead of logs, one line instead of a command block) and the same steps
+  every time. The scripts have to be kept working when the program changes (init_run's answers in `scratch`, the
+  rows in `examples.json`). The code reviewer reports long command sequences that should be scripts.

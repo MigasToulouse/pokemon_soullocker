@@ -1,0 +1,47 @@
+{
+  "_comment": "The example images of doc/examples, made in scratch runs. rows: [pokemon 1, nickname with its marks, pokemon 2, location]. height/width: the size of the file in doc/examples.",
+  "box": {
+    "game": "x", "kind": "table", "height": 1700, "level_cap": 30, "box_order": true,
+    "rows": [["Delphox", "Duo", "Greninja", "Starter"], ["Talonflame", "Breeze", "Diggersby", "Route 2"],
+             ["Raichu*", "Spark", "Simisear", "Santalune Forest"], ["Pangoro", "Buddy+", "Gothorita", "Route 5"],
+             ["", "MISSED", "", "Route 7"], ["Doublade", "Blade#", "Meowstic", "Route 6"],
+             ["Absol", "Omen", "?", "Route 8"], ["Heliolisk", "Volt", "Tyrantrum", "Route 10"]]
+  },
+  "gym": {
+    "game": "x", "kind": "table", "height": 1700, "leader": "Valerie",
+    "rows": [["Delphox", "Duo", "Greninja", "Starter"], ["Talonflame", "Breeze", "Diggersby", "Route 2"],
+             ["Raichu*", "Spark", "Simisear", "Santalune Forest"], ["Pangoro", "Buddy", "Gothorita", "Route 5"],
+             ["Doublade", "Blade", "Meowstic", "Route 6"], ["Absol*", "Omen", "Shelgon", "Route 8"]]
+  },
+  "elite_four": {
+    "game": "sword", "kind": "table", "height": 1700, "leader": "Elite Four",
+    "rows": [["Cinderace", "Blaze", "Inteleon", "Starter"], ["Corviknight", "Raven", "Boltund", "Route 1"],
+             ["Dubwool", "Wooly", "Greedent", "Route 2"], ["Centiskorch", "Ember", "Coalossal", "Route 3"],
+             ["Toxtricity", "Riff", "Grimmsnarl", "Route 4"], ["Dragapult", "Ghost", "Duraludon", "Route 9"]]
+  },
+  "encounters": {
+    "game": "heartgold", "kind": "encounters", "height": 1700, "map_width": 1700, "leader": "Whitney",
+    "rows": [["Sentret", "Tail", "", "Route 29"], ["", "", "Hoothoot", "Route 30"], ["", "", "", "Route 31"],
+             ["Geodude", "", "", "Dark Cave"], ["", "", "Gastly", "Sprout Tower"], ["", "", "", "Route 32"],
+             ["Unown", "Glyph", "", "Ruins of Alph"], ["", "", "", "Union Cave"]]
+  },
+  "rules": {
+    "game": "x", "kind": "table", "height": 1700, "level_cap": 30, "box_order": true,
+    "rows": [["Delphox", "Duo^", "Greninja", "Starter"], ["Talonflame", "Breeze", "Diggersby", "Route 2"],
+             ["Pichu", "Spark^", "Pikachu*", "Santalune Forest"], ["Zigzagoon*", "Dash", "Fletchling", "Route 3"],
+             ["Pangoro", "Buddy+", "Gothorita", "Route 4"], ["", "MISSED", "", "Route 5"],
+             ["Doublade", "Blade#", "Meowstic", "Route 6"], ["Pyroar", "Mane", "Furfrou", "Route 7"],
+             ["Espurr", "Nova", "?", "Route 8"], ["Snorlax", "Zzz|", "Snorlax", "Route 7"],
+             ["Lapras", "Wave|^", "Lapras", "Azure Bay"], ["Eevee", "Gleam~", "", "Route 10"],
+             ["", "Glint~", "Absol", "Route 8"]]
+  },
+  "summary": {
+    "game": "x", "kind": "summary", "height": 2100,
+    "pool": [["Delphox", "Duo", "Greninja", "Starter"], ["Talonflame", "Breeze", "Diggersby", "Route 2"],
+             ["Raichu*", "Spark", "Simisear", "Santalune Forest"], ["Pangoro", "Buddy", "Gothorita", "Route 5"],
+             ["Doublade", "Blade", "Meowstic", "Route 6"], ["Absol*", "Omen", "Shelgon", "Route 8"],
+             ["Heliolisk", "Volt", "Tyrantrum", "Route 10"], ["Aurorus", "Frost", "Amoonguss", "Route 12"],
+             ["Florges", "Petal", "Gogoat", "Route 14"], ["Noivern", "Echo", "Goodra", "Route 15"]],
+    "deaths": {"Grant": ["Breeze"], "Ramos": ["Buddy"], "Olympia": ["Spark"], "Elite Four": ["Blade"]}
+  }
+}

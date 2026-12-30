@@ -3,9 +3,15 @@
     uv run python .claude/skills/check/check.py                 # everything
     uv run python .claude/skills/check/check.py <pytest args>   # only those tests (paths, -k ...), no lint
 """
+from __future__ import annotations
+
+import os
 import subprocess
 import sys
 import time
+
+PROJECT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+os.chdir(PROJECT)                   # the commands below are relative to the project folder
 
 T = "app/testing"
 W = f"{T}/integration_testing/test_workflow.py"
@@ -20,12 +26,12 @@ LINT = {"ruff": ["uv", "run", "--group", "lint", "ruff", "check", "-q"],
         "vulture": ["uv", "run", "--group", "lint", "vulture"]}
 
 
-def start(command):
+def start(command: list[str]) -> subprocess.Popen:
     return subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                             errors="replace")
 
 
-def summary(output):
+def summary(output: str) -> tuple[str, list[str]]:
     """The result line, the FAILED/ERROR lines and the E lines, short."""
     lines = output.splitlines()
     wanted = [line for line in lines if line.startswith(("FAILED", "ERROR", "E  "))][:20]
@@ -34,7 +40,7 @@ def summary(output):
     return result.strip("= "), wanted
 
 
-def main(args):
+def main(args: list[str]) -> int:
     begin = time.perf_counter()
     parts = {"selected": args} if args else PARTS
     running = {name: start(PYTEST + extra) for name, extra in parts.items()}

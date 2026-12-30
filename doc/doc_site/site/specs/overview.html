@@ -9,7 +9,7 @@
       
       
       
-        <link rel="prev" href="../technical/ADR.html">
+        <link rel="prev" href="../technical/glossary.html">
       
       
         <link rel="next" href="template.html">
@@ -1699,6 +1699,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../technical/code-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../technical/quality-and-risks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality goals and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../technical/ADR.html" class="md-nav__link">
         
   
@@ -1707,6 +1763,34 @@
     
   
     Architecture Decision Records (ADR)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../technical/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
   
 
     
@@ -1745,10 +1829,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_12" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_15" checked>
         
           
-          <label class="md-nav__link" for="__nav_6_12" id="__nav_6_12_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_15" id="__nav_6_15_label" tabindex="">
             
   
   
@@ -1766,8 +1850,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_12_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_6_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_15_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2140,10 +2224,11 @@ it before any code is written.</p>
 <li>Fill it in; the questions still open go in its last section. Mock-ups go in a scratch folder, never in the project
    root.</li>
 <li>The owner reads it, answers the questions and says yes: status <strong>Approved</strong>. Only then is the code written.</li>
-<li>Every acceptance criterion becomes at least one test, whose docstring is the criterion. The code reviewer checks
+<li>The entries of its <em>Examples</em> section go into <code>examples.json</code>, and <code>make-examples</code> draws them once the code
+   works. Every acceptance criterion becomes at least one test, whose docstring is the criterion. The code reviewer checks
    the change against the spec.</li>
 <li>When it's merged, status <strong>Done</strong>: what it explains goes into <code>doc/sw_description/</code> (what the players see) and
-   <code>CLAUDE.md</code> (what the code relies on), and the design choices into
+   the <a href="../technical/code-guide.html">code guide</a> (what the code relies on), and the design choices into
    <a href="../technical/ADR.html">Architecture Decision Records</a>. The spec stays as history and isn't kept up to date: the
    documentation is.</li>
 </ol>
@@ -2183,7 +2268,7 @@ it before any code is written.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../technical/ADR.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture Decision Records (ADR)">
+          <a href="../technical/glossary.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Glossary">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2193,7 +2278,7 @@ it before any code is written.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Architecture Decision Records (ADR)
+                Glossary
               </div>
             </div>
           </a>

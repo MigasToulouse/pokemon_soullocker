@@ -9,10 +9,10 @@
       
       
       
-        <link rel="prev" href="run-config.html">
+        <link rel="prev" href="quality-and-risks.html">
       
       
-        <link rel="next" href="../specs/overview.html">
+        <link rel="next" href="glossary.html">
       
       
         
@@ -1696,6 +1696,62 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="code-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quality-and-risks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality goals and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1879,10 +1935,60 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-12-models-by-kind-of-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-12. Models by kind of work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-13-procedures-are-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-13. Procedures are scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1911,10 +2017,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_15" >
         
           
-          <label class="md-nav__link" for="__nav_6_12" id="__nav_6_12_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_15" id="__nav_6_15_label" tabindex="">
             
   
   
@@ -1932,8 +2038,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2303,6 +2409,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-12-models-by-kind-of-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-12. Models by kind of work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-13-procedures-are-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-13. Procedures are scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2322,97 +2450,209 @@
 
 <h1 id="architecture-decision-records-adr">Architecture Decision Records (ADR)<a class="headerlink" href="#architecture-decision-records-adr" title="Permanent link">&para;</a></h1>
 <p>The design decisions of the project and why they were made, so that nobody (a person or an AI agent) undoes them
-without knowing. Read this before changing a design. The details of how things work are in the other pages: this one
-only says what was chosen, and what it rules out.</p>
-<p>Each record (ADR-1, ADR-2...) has a number that is never reused, a status and a date:</p>
+without knowing. Read this before changing a design. How things work is in the other pages: this one says what was
+chosen, what else was considered, and what follows from it.</p>
+<p>The records follow the <a href="https://adr.github.io/madr/">MADR</a> format (Markdown Architectural Decision Records), short:</p>
 <ul>
-<li><strong>Accepted:</strong> decided by the owner of the project. Follow it.</li>
-<li><strong>Proposed:</strong> recommended, waiting for the owner. Don't build against it until it's accepted.</li>
-<li><strong>Replaced by ADR-n:</strong> a later decision changed it. It stays here as history.</li>
+<li><strong>Status:</strong> Proposed (recommended, waiting for the owner: don't build against it), Accepted (decided by the owner:
+  follow it) or Replaced by ADR-n (a later record changed it; it stays as history). With the date.</li>
+<li><strong>Context:</strong> the situation and the problem.</li>
+<li><strong>Options considered:</strong> the choices there were; the chosen one first.</li>
+<li><strong>Decision:</strong> what was chosen.</li>
+<li><strong>Consequences:</strong> what follows, good and bad, and what it rules out.</li>
 </ul>
-<p>A new decision gets the next number at the end. To change one, add a new decision and mark the old one as replaced:
-never rewrite an accepted decision.</p>
+<p>A new record gets the next number at the end. To change one, add a new record and mark the old one as replaced:
+never rewrite an accepted record.</p>
 <h2 id="adr-1-rendering-stays-in-the-modes">ADR-1. Rendering stays in the modes<a class="headerlink" href="#adr-1-rendering-stays-in-the-modes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-24.</li>
-<li><strong>Decision:</strong> each mode calls <code>rendering.render</code> itself, with its own rows and options. There's no shared layer
-  between the modes and the rendering.</li>
-<li><strong>Reason:</strong> the refactor that moved it into helpers was tried and reverted: the modes read better top to bottom.</li>
-<li><strong>Rules out:</strong> moving code around only for structure, or a helper for something used once.</li>
+<li><strong>Context:</strong> box, gym_start, gym_finish and encounters each prepare their rows and call <code>rendering.render</code>, with
+  some repetition between them.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Each mode calls <code>render</code> itself, with its own rows and options.</li>
+<li>A shared layer of helpers or classes between the modes and the rendering. It was built, with flowcharts of the
+   old and new logic, and reverted.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> each mode reads top to bottom, with a little repetition. Rules out moving code around only for
+  structure, and helpers for something used once.</li>
 </ul>
 <h2 id="adr-2-every-gym-image-has-six-rows">ADR-2. Every gym image has six rows<a class="headerlink" href="#adr-2-every-gym-image-has-six-rows" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-24.</li>
-<li><strong>Decision:</strong> gym_start and gym_finish draw <code>GYM_SIZE</code> rows, the missing ones left empty.</li>
-<li><strong>Reason:</strong> every gym image has the same height, so they line up in the summary and side by side.</li>
+<li><strong>Context:</strong> a gym team can have 1 to 6 pairs, and the images had different heights.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Always <code>GYM_SIZE</code> rows, the missing ones left empty.</li>
+<li>As many rows as pairs.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> every gym image has the same height, so they line up in the summary and side by side; a small
+  team leaves empty rows.</li>
 </ul>
 <h2 id="adr-3-with-the-tributes-clause-gym_start-takes-six-pairs">ADR-3. With the tributes clause, gym_start takes six pairs<a class="headerlink" href="#adr-3-with-the-tributes-clause-gym_start-takes-six-pairs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-24.</li>
-<li><strong>Decision:</strong> with the tributes clause, the team is six pairs, or every pair available if there are fewer. Without
-  it, 1 to 6.</li>
-<li><strong>Reason:</strong> with tributes, a smaller team would avoid giving tributes.</li>
+<li><strong>Context:</strong> with the tributes clause, every gym costs three pairs, so a smaller team would be a way to avoid them.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Six pairs with the clause, or every pair available if there are fewer; 1 to 6 without it.</li>
+<li>1 to 6 pairs always.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> <code>ask_team(full=True)</code> with the clause. Runs without the clause don't change.</li>
 </ul>
 <h2 id="adr-4-a-defeat-keeps-the-level-cap-and-gets-its-own-image">ADR-4. A defeat keeps the level cap and gets its own image<a class="headerlink" href="#adr-4-a-defeat-keeps-the-level-cap-and-gets-its-own-image" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-29.</li>
-<li><strong>Decision:</strong> when the whole team dies and other pairs can still fight, gym_finish draws a new numbered
-  <code>_defeat</code> image (Defeat!, the cracked Poké Ball and the laurel), never replacing an earlier one, empties the
-  leader's team and keeps the level cap. No tributes are asked. The program checks for itself whether every Pokémon
-  died, without asking.</li>
-<li><strong>Reason:</strong> the players retry the same leader; every defeat stays as a record for the summary.</li>
+<li><strong>Context:</strong> the whole team can die while other pairs can still fight, and the players retry the same leader.</li>
+<li><strong>Options considered:</strong><ol>
+<li>A new numbered <code>_defeat</code> image (Defeat!, the cracked Poké Ball and the laurel), never replacing an earlier one;
+   the leader's team emptied; the level cap kept; no tributes. The program checks for itself whether every
+   Pokémon died.</li>
+<li>Asking the players whether it was a defeat.</li>
+<li>Replacing the start image.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> every defeat stays as a record for the summary (ADR-6); gym_start offers the same leader again.
+  The cracked Poké Ball and the laurel were cut from the owner's own image (ADR-8).</li>
 </ul>
 <h2 id="adr-5-the-program-never-ends-a-run-by-itself">ADR-5. The program never ends a run by itself<a class="headerlink" href="#adr-5-the-program-never-ends-a-run-by-itself" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-29.</li>
-<li><strong>Decision:</strong> after a wipe, or when gym_start has no pair left, the program warns and asks whether to end the run
-  (Enter = no).</li>
-<li><strong>Reason:</strong> the players decide: they may want to fix the list by hand first.</li>
+<li><strong>Context:</strong> after a wipe, or when gym_start has no pair left, the run can't go on.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Warn and ask whether to end the run (Enter = no).</li>
+<li>End it automatically.</li>
+<li>Only warn.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1, with <code>end_run.offer</code> in gym_finish and gym_start.</li>
+<li><strong>Consequences:</strong> the players can fix the list by hand first. With no, nothing else changes.</li>
 </ul>
 <h2 id="adr-6-the-summary-is-the-gym-images-in-order">ADR-6. The summary is the gym images in order<a class="headerlink" href="#adr-6-the-summary-is-the-gym-images-in-order" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-29.</li>
-<li><strong>Decision:</strong> end_run's summary takes the images of <code>images/gyms/</code> in the order fought: each gym's defeats, then its
-  end image, or else its start image. It doesn't need to know which images are defeats.</li>
-<li><strong>Reason:</strong> simple, and it shows whatever happened.</li>
+<li><strong>Context:</strong> end_run makes a summary of the run, and a gym can have defeats as well as its end image.</li>
+<li><strong>Options considered:</strong><ol>
+<li>The images of <code>images/gyms/</code> in the order fought: each gym's defeats, then its end image, or else its start
+   image.</li>
+<li>A summary drawn from the data, knowing which gyms were defeats.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> simple, and it shows whatever happened. Future statistics of a run go below it (ToDo).</li>
 </ul>
 <h2 id="adr-7-box-doesnt-copy-an-open-pokemon_listxlsx">ADR-7. Box doesn't copy an open pokemon_list.xlsx<a class="headerlink" href="#adr-7-box-doesnt-copy-an-open-pokemon_listxlsx" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-29.</li>
-<li><strong>Decision:</strong> when the list is locked (open in Excel), the program asks the user to close it and retries
-  (<code>files.retry_if_locked</code>). It doesn't work on a temporary copy.</li>
-<li><strong>Reason:</strong> tried and reverted: a copy can drift from what the players are editing.</li>
+<li><strong>Context:</strong> when the list is open in Excel, Windows locks it.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Ask the user to close it and retry (<code>files.retry_if_locked</code>).</li>
+<li>Work on a temporary copy and remove it at the end. It was built and reverted.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> the players close Excel once; a copy could have drifted from what they're editing.</li>
 </ul>
 <h2 id="adr-8-images-from-others-arent-put-in-the-program">ADR-8. Images from others aren't put in the program<a class="headerlink" href="#adr-8-images-from-others-arent-put-in-the-program" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-29.</li>
-<li><strong>Decision:</strong> images with a watermark or from a third party (such as a reference picture) are only references.
-  What goes in <code>app/static/images/</code> is made for the project or cut from the owner's own files.</li>
-<li><strong>Reason:</strong> licences and credit.</li>
+<li><strong>Context:</strong> reference images found online (with watermarks, or from third parties) are useful as models.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Only as references. What goes in <code>app/static/images/</code> is made for the project or cut from the owner's own
+   files.</li>
+<li>Using them directly.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> no licence or credit problems; some effects are drawn by code instead.</li>
 </ul>
 <h2 id="adr-9-no-unofficial-whatsapp-servers">ADR-9. No unofficial WhatsApp servers<a class="headerlink" href="#adr-9-no-unofficial-whatsapp-servers" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-29.</li>
-<li><strong>Decision:</strong> to share an image, the program can copy it to the clipboard or open its folder. Sending through
-  WhatsApp Web needs the user's confirmation for every message. No unofficial WhatsApp MCP servers or libraries.</li>
-<li><strong>Reason:</strong> they break WhatsApp's terms (the account can be banned) and would read every chat.</li>
+<li><strong>Context:</strong> the players want to send the box image through WhatsApp.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Copy the image to the clipboard or open its folder; sending through WhatsApp Web only with the user's
+   confirmation for every message.</li>
+<li>An unofficial WhatsApp MCP server or library.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> a click more for the players. Option 2 breaks WhatsApp's terms (the account can be banned) and
+  would read every chat.</li>
 </ul>
 <h2 id="adr-10-images-are-rendered-whole-every-time">ADR-10. Images are rendered whole, every time<a class="headerlink" href="#adr-10-images-are-rendered-whole-every-time" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-30.</li>
-<li><strong>Decision:</strong> box, gym and encounters draw the whole image each time, with no templates or stitched pieces.</li>
-<li><strong>Reason:</strong> measured: a gym image takes about 0.36 s, and templates would save about 0.1 s; box takes 0.24 s with 6
-  rows and 0.72 s with 42, and about 40% of that is saving the PNG. The design stays easy to change.</li>
-<li><strong>Rules out:</strong> templates of static pieces (backgrounds, headers, banners) made once and reused; that ToDo item was
-  removed. If speed ever matters, measure first: saving the PNG is the biggest share.</li>
+<li><strong>Context:</strong> templates of static pieces could make the images faster. Measured: a gym image takes about 0.36 s and
+  templates would save about 0.1 s; box takes 0.24 s with 6 rows and 0.72 s with 42; the encounters map 0.16 s;
+  about 40% of the time is saving the PNG.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Draw the whole image each time.</li>
+<li>Templates of static pieces (backgrounds, headers, banners) made once and reused.</li>
+<li>Rows drawn as separate pieces and stitched.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> the design stays easy to change. The ToDo item for templates was removed. If speed ever matters,
+  measure first: saving the PNG is the biggest share.</li>
 </ul>
 <h2 id="adr-11-the-cli-stays-when-the-web-service-comes">ADR-11. The CLI stays when the web service comes<a class="headerlink" href="#adr-11-the-cli-stays-when-the-web-service-comes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Status:</strong> Accepted, 2026-12-30.</li>
-<li><strong>Decision:</strong> the web service and the CLI share one service layer: the logic of each mode, split from its questions.
-  The CLI asks in the terminal, the web through forms; both call the same functions and the same <code>render</code>. Images
-  are cached by a hash of their rows and options.</li>
-<li><strong>Reason:</strong> one set of logic and tests for both.</li>
+<li><strong>Context:</strong> a web service is planned, with images on demand, an interactive Pokémon list, databases and users.</li>
+<li><strong>Options considered:</strong><ol>
+<li>One service layer, the logic of each mode split from its questions, used by both the CLI (questions in the
+   terminal) and the web (forms). Both call the same functions and the same <code>render</code>; images are cached by a hash
+   of their rows and options.</li>
+<li>A separate web program.</li>
+<li>Replacing the CLI with the web.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.</li>
+<li><strong>Consequences:</strong> one set of logic and tests for both. The first job of the web service is splitting each mode;
+  the CLI must work the same afterwards. The interactive box (the table as a background, rows added on top) uses it.</li>
+</ul>
+<h2 id="adr-12-models-by-kind-of-work">ADR-12. Models by kind of work<a class="headerlink" href="#adr-12-models-by-kind-of-work" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Context:</strong> the work is done by the main session and by agents, on models of different depth and cost. On the API,
+  Fable 5.2 costs twice Opus 5.6, Sonnet 5.6 half of Opus, Haiku 5.5 about a fortieth; on a subscription the same
+  ratios decide how fast the limits are used.</li>
+<li><strong>Options considered:</strong><ol>
+<li>A model per kind of work: Opus for building and reviews, Fable only for hard named tasks (big specs,
+   architecture, security, a bug Opus failed twice), Sonnet for tests and documentation, Haiku for searching,
+   summarising and mechanical edits. Start with the cheapest that fits and go up one after two failed attempts
+   or when the players' data, security or an accepted ADR is involved.</li>
+<li>The same model for everything.</li>
+<li>The cheapest model for everything, going up only on failure.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1, the table in <code>CLAUDE.md</code> (<em>Models</em>).</li>
+<li><strong>Consequences:</strong> depth where mistakes cost most, and less use of the limits elsewhere. The agent files use the
+  aliases (<code>opus</code>, <code>sonnet</code>, <code>haiku</code>, <code>fable</code>), so they follow newer versions. A security reviewer on Fable comes with
+  the web service.</li>
+</ul>
+<h2 id="adr-13-procedures-are-scripts">ADR-13. Procedures are scripts<a class="headerlink" href="#adr-13-procedures-are-scripts" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Context:</strong> the AI agents typed the same commands again and again (running the tests in parts, the checks before
+  a commit, reading the lists, scratch runs, the example images), which costs tokens every time and brings
+  mistakes (a wrong flag, a path that doesn't work on Windows).</li>
+<li><strong>Options considered:</strong><ol>
+<li>Anything done the same way more than once is a skill: a script that does the work and prints a short
+   summary, with a one-line <code>SKILL.md</code>.</li>
+<li>Commands written in the agent files and <code>CLAUDE.md</code>, copied each time.</li>
+<li>Commands made up each time.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1, the rule in <code>CLAUDE.md</code> (<em>Decisions, specs and agents</em>).</li>
+<li><strong>Consequences:</strong> fewer tokens (a summary instead of logs, one line instead of a command block) and the same steps
+  every time. The scripts have to be kept working when the program changes (init_run's answers in <code>scratch</code>, the
+  rows in <code>examples.json</code>). The code reviewer reports long command sequences that should be scripts.</li>
 </ul>
 
 
@@ -2449,7 +2689,7 @@ never rewrite an accepted decision.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="run-config.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: The run: run_config.json">
+          <a href="quality-and-risks.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Quality goals and risks">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2459,20 +2699,20 @@ never rewrite an accepted decision.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                The run: run_config.json
+                Quality goals and risks
               </div>
             </div>
           </a>
         
         
           
-          <a href="../specs/overview.html" class="md-footer__link md-footer__link--next" aria-label="Next: Overview">
+          <a href="glossary.html" class="md-footer__link md-footer__link--next" aria-label="Next: Glossary">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Overview
+                Glossary
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -1699,6 +1699,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../technical/code-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../technical/quality-and-risks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quality goals and risks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../technical/ADR.html" class="md-nav__link">
         
   
@@ -1707,6 +1763,34 @@
     
   
     Architecture Decision Records (ADR)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../technical/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
   
 
     
@@ -1745,10 +1829,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_12" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_15" checked>
         
           
-          <label class="md-nav__link" for="__nav_6_12" id="__nav_6_12_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_15" id="__nav_6_15_label" tabindex="">
             
   
   
@@ -1766,8 +1850,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_12_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_6_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_15_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1920,6 +2004,17 @@
     <span class="md-ellipsis">
       
         Edge cases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Examples
       
     </span>
   </a>
@@ -2207,6 +2302,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#out-of-scope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2271,20 +2377,65 @@
 <li>As players, when [situation], we [do something] and see [result].</li>
 </ul>
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
-<p>What the program does, numbered so tests and questions can name them. Messages exactly as the program will print
-them.</p>
-<ol>
-<li>...</li>
-</ol>
-<h2 id="acceptance-criteria">Acceptance criteria<a class="headerlink" href="#acceptance-criteria" title="Permanent link">&para;</a></h2>
-<p>Each one becomes a test (its docstring). Given / when / then, with real names and numbers.</p>
+<p>What the program does, numbered (R-1, R-2...) so tests and questions can name them, each in one of the
+<a href="https://alistairmavin.com/ears/">EARS</a> patterns (Easy Approach to Requirements Syntax). Messages exactly as the
+program will print them.</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Wording</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always</td>
+<td>The [mode] shall [do].</td>
+<td>gym_start shall draw six rows.</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>When [something happens], the [mode] shall [do].</td>
+<td>When every Pokémon of the team died, gym_finish shall draw the next <code>_defeat</code> image.</td>
+</tr>
+<tr>
+<td>State</td>
+<td>While [a state], the [mode] shall [do].</td>
+<td>While a gym is started, box shall remind the players to use gym_finish.</td>
+</tr>
+<tr>
+<td>Option</td>
+<td>Where [a clause or setting is on], the [mode] shall [do].</td>
+<td>Where the tributes clause is on, gym_start shall take six pairs.</td>
+</tr>
+<tr>
+<td>Unwanted</td>
+<td>If [something wrong], then the [mode] shall [do].</td>
+<td>If pokemon_list.xlsx is open, then box shall ask to close it and retry.</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>AC-1:</strong> Given [run state], when [the user types or does], then [files, image, message].</li>
+<li><strong>R-1:</strong> ...</li>
+</ul>
+<h2 id="acceptance-criteria">Acceptance criteria<a class="headerlink" href="#acceptance-criteria" title="Permanent link">&para;</a></h2>
+<p>Each one becomes a test (its docstring). Given / when / then (the Gherkin form), with real names and numbers, and
+the rules it checks.</p>
+<ul>
+<li><strong>AC-1:</strong> Given [run state], when [the user types or does], then [files, image, message]. (R-1)</li>
 </ul>
 <h2 id="edge-cases">Edge cases<a class="headerlink" href="#edge-cases" title="Permanent link">&para;</a></h2>
 <p>Limits (0, 1, 6 pairs; the Elite Four, with no number or medal), the clauses (tributes, soul overdrive, childhood
 friend), repeats, typed answers (Enter, a number, nonsense), files (missing, locked, edited by hand), older runs
 without the new keys.</p>
+<ul>
+<li>...</li>
+</ul>
+<h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
+<p>The images of <code>doc/examples/</code> this feature adds or changes, as entries of <code>.claude/skills/make-examples/examples.json</code>
+(<code>game</code>, <code>kind</code>, <code>rows</code> with their marks, <code>leader</code>, <code>level_cap</code>, <code>options</code> passed to <code>render</code> such as <code>notes</code>, <code>won</code>,
+<code>defeat</code>, <code>wiped</code>), with the caption and the pages that show it. "None" if no image changes.</p>
 <ul>
 <li>...</li>
 </ul>
