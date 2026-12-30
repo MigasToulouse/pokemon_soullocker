@@ -108,6 +108,10 @@ nav:
       - technical/config.md
       - technical/game-data.md
       - technical/run-config.md
+      - technical/ADR.md
+      - Specs:
+          - Overview: specs/overview.md
+          - specs/template.md
   - Tests:
       - setup/tests.md
       - Test results: test_results.md

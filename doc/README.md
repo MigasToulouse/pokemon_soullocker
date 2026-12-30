@@ -114,6 +114,8 @@ How the program is built.
 | [config.json](sw_description/technical/config.md) | The settings. |
 | [Game data](sw_description/technical/game-data.md) | `games.json`, `leaders_levels.json`, `location_encounters.json`, `encounters_milestones.json`, `pokemon_forms.json` and `region_maps.json`. |
 | [run_config.json](sw_description/technical/run-config.md) | The file that records a run. |
+| [Architecture Decision Records](sw_description/technical/ADR.md) | What was chosen and why, so it isn't undone without knowing. |
+| [Specs](sw_description/specs/overview.md) | The features being designed: what they must do, approved before they're built. |
 
 ## Tests
 

@@ -16,8 +16,6 @@
   - Defeats: how many, and against which leaders
   - Average Pokémon per gym
 - Pyright and GitHub Actions, from the [plan](#plan)
-- Improve efficiency
-  - Make static images (backgrounds, headers, banners...) once and reuse them, so the modes do less work when they output images
 - Start front-end
 - Best moments, based on videos.
 - Make `doc/examples/summary.png` again from a whole run of X: its gym images still have the old banner, without Get Ready!, the Poké Ball over the medal or the end images of gym_finish, and fewer than six rows when the team is smaller
