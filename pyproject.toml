@@ -51,7 +51,7 @@ module-root = ""
 [tool.ruff]
 line-length = 120
 target-version = "py38"
-include = ["app/**/*.py", ".claude/skills/**/*.py", "doc/templates/**/*.py"]
+include = ["app/**/*.py", ".claude/skills/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "B", "S", "ANN", "FA"]
@@ -69,8 +69,6 @@ ignore = ["ANN401"]         # Any is allowed: the JSON files can hold anything
 # the skills' scripts (ADR-13) start git, uv and the project's Python on purpose, from fixed lists; asserts check that
 # a scratch copy runs its own app/
 ".claude/skills/**/*.py" = ["S603", "S607", "S101"]
-# the templates of skill scripts, for other projects: the same reasons
-"doc/templates/**/*.py" = ["S603", "S607"]
 
 # dead code: "uv run --group lint vulture". The tests are left out (pytest finds them by their name), and so are the
 # attributes the libraries read by themselves (log, openpyxl)

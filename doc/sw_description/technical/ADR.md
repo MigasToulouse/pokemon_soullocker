@@ -7,7 +7,8 @@ chosen, what else was considered, and what follows from it.
 The records follow the [MADR](https://adr.github.io/madr/) format (Markdown Architectural Decision Records), short:
 
 - **Status:** Proposed (recommended, waiting for the owner: don't build against it), Accepted (decided by the owner:
-  follow it) or Replaced by ADR-n (a later record changed it; it stays as history). With the date.
+  follow it) or Replaced by ADR-n (a later record changed it; it stays as history; when only a part changed, the status says which). With the
+  date.
 - **Context:** the situation and the problem.
 - **Options considered:** the choices there were; the chosen one first.
 - **Decision:** what was chosen.
@@ -197,7 +198,7 @@ never rewrite an accepted record.
 
 ## ADR-15. The templates for other projects are a Copier template
 
-- **Status:** Accepted, 2026-12-30.
+- **Status:** Accepted, 2026-12-30. Where the files live: replaced by ADR-16.
 - **Context:** `doc/templates/` holds generic copies of this project's CLAUDE.md, design documents, agents and skills,
   to start other projects with. Copied by hand, every placeholder has to be found and replaced, and a project made
   from them never gets the templates' later improvements.
@@ -212,3 +213,21 @@ never rewrite an accepted record.
 - **Consequences:** a new project takes one command (`uvx copier copy doc/templates <folder>`). `copier update` needs
   the templates in a git repository of their own with version tags; until then only `copier copy` works. Template
   scripts with Jinja (`check.py.jinja`) can only be linted once rendered.
+
+## ADR-16. The templates live in their own private repository
+
+- **Status:** Accepted, 2026-12-30.
+- **Context:** the Copier template of ADR-15 was in `doc/templates/` of this public repository. `copier update`
+  needs it in a repository of its own with version tags, and the owner wants it private, while this one is public.
+- **Options considered:**
+    1. Only in the private repository `claudeAI-project-template`; removed from here.
+    2. A copy in both: two copies that drift apart, and the private templates stay public here.
+    3. A git submodule in `doc/templates/`: anyone else cloning this public repository gets an empty folder or an
+       error, as they can't read the private one.
+    4. A git subtree in `doc/templates/`: it publishes the private repository's content here.
+    5. This project made from the template, with `copier update`: its files are much richer than the templates, so
+       every update would conflict.
+- **Decision:** option 1. Projects are made with `uvx copier copy gh:<owner>/claudeAI-project-template <folder>`.
+- **Consequences:** one source for the templates, and this repository is smaller. Improving a template is done in
+  that repository (cloned when needed), then tagged as a new version. This project names it, without a link, as
+  visitors can't open it. If the templates become public one day, a subtree (option 4) is worth a new look.

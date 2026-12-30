@@ -20,7 +20,6 @@ Nuzlocke ("Soullocke"): each row is a linked pair `Pokémon 1 | Nickname | Poké
 | `doc/examples/` | The example images, made with the program (how: code guide, *Documents and example images*) |
 | `doc/doc_site/` | The website, made with MkDocs; its output `site/` is committed: rebuild it with every documentation change and after the tests. A new page goes in the `nav` of `mkdocs.yml` |
 | `doc/ToDo.md` | Planned work |
-| `doc/templates/` | A Copier template of CLAUDE.md, the design pages, agents and skills for other projects (`uvx copier copy doc/templates <folder>`, ADR-15): keep it free of anything of this project |
 
 Keep the documents in step with the code.
 
@@ -135,6 +134,12 @@ copy (the `scratch` skill), never in the owner's runs (`*_run_generated/`).
 Start with the cheapest that fits; go one up after two failed attempts or when the work touches the players' data,
 security or an accepted ADR. Never below Opus to review a commit that changes `app/`. Fable, xhigh and max only for a
 named task or when the owner asks, never as an agent's default.
+
+## Templates for other projects
+
+The generic CLAUDE.md, design pages, agents and skills are a Copier template in the owner's private repository
+`claudeAI-project-template` (ADR-15, ADR-16), not in this one. When something here gets a better structure, tell the
+owner so the template can follow.
 
 ## Planned direction
 

@@ -1979,6 +1979,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-16-the-templates-live-in-their-own-private-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-16. The templates live in their own private repository
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2475,6 +2486,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-16-the-templates-live-in-their-own-private-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-16. The templates live in their own private repository
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2499,7 +2521,8 @@ chosen, what else was considered, and what follows from it.</p>
 <p>The records follow the <a href="https://adr.github.io/madr/">MADR</a> format (Markdown Architectural Decision Records), short:</p>
 <ul>
 <li><strong>Status:</strong> Proposed (recommended, waiting for the owner: don't build against it), Accepted (decided by the owner:
-  follow it) or Replaced by ADR-n (a later record changed it; it stays as history). With the date.</li>
+  follow it) or Replaced by ADR-n (a later record changed it; it stays as history; when only a part changed, the status says which). With the
+  date.</li>
 <li><strong>Context:</strong> the situation and the problem.</li>
 <li><strong>Options considered:</strong> the choices there were; the chosen one first.</li>
 <li><strong>Decision:</strong> what was chosen.</li>
@@ -2716,7 +2739,7 @@ never rewrite an accepted record.</p>
 </ul>
 <h2 id="adr-15-the-templates-for-other-projects-are-a-copier-template">ADR-15. The templates for other projects are a Copier template<a class="headerlink" href="#adr-15-the-templates-for-other-projects-are-a-copier-template" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Status:</strong> Accepted, 2026-12-30. Where the files live: replaced by ADR-16.</li>
 <li><strong>Context:</strong> <code>doc/templates/</code> holds generic copies of this project's CLAUDE.md, design documents, agents and skills,
   to start other projects with. Copied by hand, every placeholder has to be found and replaced, and a project made
   from them never gets the templates' later improvements.</li>
@@ -2733,6 +2756,26 @@ never rewrite an accepted record.</p>
 <li><strong>Consequences:</strong> a new project takes one command (<code>uvx copier copy doc/templates &lt;folder&gt;</code>). <code>copier update</code> needs
   the templates in a git repository of their own with version tags; until then only <code>copier copy</code> works. Template
   scripts with Jinja (<code>check.py.jinja</code>) can only be linted once rendered.</li>
+</ul>
+<h2 id="adr-16-the-templates-live-in-their-own-private-repository">ADR-16. The templates live in their own private repository<a class="headerlink" href="#adr-16-the-templates-live-in-their-own-private-repository" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Context:</strong> the Copier template of ADR-15 was in <code>doc/templates/</code> of this public repository. <code>copier update</code>
+  needs it in a repository of its own with version tags, and the owner wants it private, while this one is public.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Only in the private repository <code>claudeAI-project-template</code>; removed from here.</li>
+<li>A copy in both: two copies that drift apart, and the private templates stay public here.</li>
+<li>A git submodule in <code>doc/templates/</code>: anyone else cloning this public repository gets an empty folder or an
+   error, as they can't read the private one.</li>
+<li>A git subtree in <code>doc/templates/</code>: it publishes the private repository's content here.</li>
+<li>This project made from the template, with <code>copier update</code>: its files are much richer than the templates, so
+   every update would conflict.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1. Projects are made with <code>uvx copier copy gh:&lt;owner&gt;/claudeAI-project-template &lt;folder&gt;</code>.</li>
+<li><strong>Consequences:</strong> one source for the templates, and this repository is smaller. Improving a template is done in
+  that repository (cloned when needed), then tagged as a new version. This project names it, without a link, as
+  visitors can't open it. If the templates become public one day, a subtree (option 4) is worth a new look.</li>
 </ul>
 
 

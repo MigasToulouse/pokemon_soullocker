@@ -3,8 +3,7 @@
 ```
 soullocker_windows.bat              opens the program on Windows
 soullocker_linux                    open it on Linux
-readme.md, LICENSE, doc/            documentation and licence; doc/examples/ has the images of the readme, doc/templates/
-                                    generic templates to reuse in other projects
+readme.md, LICENSE, doc/            documentation and licence; doc/examples/ has the images of the readme
 documentation.html                  opens the website of the documentation
 pyproject.toml, uv.lock             the Python packages and their exact versions, for uv, and the rules of the code style
 app/                                the program
