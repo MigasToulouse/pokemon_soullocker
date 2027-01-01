@@ -285,3 +285,22 @@ never rewrite an accepted record.
   too. `git commit
   --no-verify` still lets the owner skip the git layer on purpose. The hook needs `uvx pre-commit install` once per
   clone.
+
+## ADR-18. Security standards come before the ADRs
+
+- **Status:** Accepted, 2027-01-01.
+- **Context:** the ADRs record the owner's design choices, and some of them touch security (ADR-17 maps the
+  guardrails to the OWASP Top 10 for Agentic Applications). A decision written here could be read as permission to do
+  less than a security standard asks, for instance to accept more commands in a guard to avoid false alarms.
+- **Options considered:**
+    1. The security standards always come first: the
+       [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/)
+       and the [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/). Only the owner can set one
+       aside, by asking for it in words.
+    2. The ADRs come first, as the owner's decisions.
+- **Decision:** option 1 (the owner's choice).
+- **Consequences:** an ADR, a spec or a skill never overrides a security standard. When a change would, Claude says
+  which standard and asks the owner; when the owner sets one aside, a new ADR records it (the standard, the date and
+  the reason), and the status of the one concerned says which part it replaces. Where a standard leaves a choice
+  open, as with false alarms, it is resolved on the safe side: block and ask. The cost: Claude asks the owner more
+  often, and the guards stop more harmless commands.

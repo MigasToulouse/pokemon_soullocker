@@ -2029,6 +2029,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-18-security-standards-come-before-the-adrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-18. Security standards come before the ADRs
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2575,6 +2586,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-18-security-standards-come-before-the-adrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-18. Security standards come before the ADRs
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2952,6 +2974,27 @@ never rewrite an accepted record.</p>
   --no-verify</code> still lets the owner skip the git layer on purpose. The hook needs <code>uvx pre-commit install</code> once per
   clone.</p>
 </li>
+</ul>
+<h2 id="adr-18-security-standards-come-before-the-adrs">ADR-18. Security standards come before the ADRs<a class="headerlink" href="#adr-18-security-standards-come-before-the-adrs" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2027-01-01.</li>
+<li><strong>Context:</strong> the ADRs record the owner's design choices, and some of them touch security (ADR-17 maps the
+  guardrails to the OWASP Top 10 for Agentic Applications). A decision written here could be read as permission to do
+  less than a security standard asks, for instance to accept more commands in a guard to avoid false alarms.</li>
+<li><strong>Options considered:</strong><ol>
+<li>The security standards always come first: the
+   <a href="https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/">OWASP Top 10 for Agentic Applications 2026</a>
+   and the <a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications</a>. Only the owner can set one
+   aside, by asking for it in words.</li>
+<li>The ADRs come first, as the owner's decisions.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1 (the owner's choice).</li>
+<li><strong>Consequences:</strong> an ADR, a spec or a skill never overrides a security standard. When a change would, Claude says
+  which standard and asks the owner; when the owner sets one aside, a new ADR records it (the standard, the date and
+  the reason), and the status of the one concerned says which part it replaces. Where a standard leaves a choice
+  open, as with false alarms, it is resolved on the safe side: block and ask. The cost: Claude asks the owner more
+  often, and the guards stop more harmless commands.</li>
 </ul>
 
 

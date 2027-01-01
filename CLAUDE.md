@@ -81,8 +81,9 @@ copy (the `scratch` skill), never in the owner's runs (`*_run_generated/`).
 
 - `doc/sw_description/technical/ADR.md` (Architecture Decision Records) holds the owner's design decisions (ADR-1,
   ADR-2...), with their context and consequences. Read it before changing a design, and don't go against an accepted
-  one: say so and ask. When the owner decides something new about the design, add it there (Accepted, with the date);
-  a recommendation the owner hasn't decided on is Proposed.
+  one: say so and ask. No ADR, spec or skill overrides a security standard: only the owner can set one aside
+  (ADR-18). When the owner decides something new about the design, add it there (Accepted, with the date); a
+  recommendation the owner hasn't decided on is Proposed.
 - A feature that changes what a mode does or adds a mode, dev command, clause or kind of image starts with a spec in
   `doc/sw_description/specs/` (copy `template.md`; how in its `overview.md`), approved by the owner before any code.
   Fixes, wording, colours, regenerating images and run data don't need one.
