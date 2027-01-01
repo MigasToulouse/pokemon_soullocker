@@ -17,6 +17,8 @@ If `init_run` says `There's already a run called ...`, type another name for the
 | The Pokédex isn't available during `init_run` | There are no drop-down lists, and Pokémon are downloaded when they're first drawn. |
 | An image that comes with the program is missing | The table is drawn without it. If it's a map, only the list of encounters is made. |
 | No level cap has been saved (gym_start) | The image is made without it. |
+| `Git hook: not installed` (init, install_dependencies; developers only) | Everything else is ready. Install it later with `uvx pre-commit install`. |
+| `belongs to another tool, so it wasn't changed` | Your copy already has a git hook of another tool: it's left as it is. |
 
 ## It stops
 

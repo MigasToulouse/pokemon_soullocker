@@ -70,6 +70,11 @@ def _system_uv() -> str | None:
     return None
 
 
+def find_uv() -> str | None:
+    """The uv to use: the system's if its version is accepted, else the copy in .venv. None if neither works."""
+    return _system_uv() or _own_uv()
+
+
 def _own_uv() -> str | None:
     """The copy of uv in .venv, always UV_VERSION. It's installed the first time. None if it can't be."""
     def right() -> bool:
@@ -89,7 +94,7 @@ def sync(*groups: str) -> bool:
     """Installs in .venv the project itself (linked, for the names of its scripts), the required packages and
     those of the groups of pyproject.toml, with the versions in uv.lock. The ones of other groups are kept if they
     were there. Returns whether it worked."""
-    uv = _system_uv() or _own_uv()
+    uv = find_uv()
     if not uv:
         return False
     command = [uv, "sync", "--frozen", "--inexact"] + [option for g in groups for option in ("--group", g)]

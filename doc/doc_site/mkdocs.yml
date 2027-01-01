@@ -96,6 +96,7 @@ nav:
       - setup/uv.md
       - setup/packages.md
       - setup/code-style.md
+      - setup/checks.md
       - setup/docsite.md
   - System design:
       - technical/system-context.md
@@ -115,6 +116,7 @@ nav:
       - Specs:
           - Overview: specs/overview.md
           - specs/template.md
+          - specs/init-git-hook.md
   - Tests:
       - setup/tests.md
       - Test results: test_results.md

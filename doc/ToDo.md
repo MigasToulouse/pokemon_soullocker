@@ -1,5 +1,6 @@
 # ToDo List
 
+- Review if specs for the features should be created at this point.
 - Elite four team full description by reading images
 - Run statistics
   - Top 3 most powerful Pokémon, by their base stat total (BST)
@@ -20,6 +21,7 @@
 - Best moments, based on videos.
 - Example images of a defeat and a wipe: entries in `.claude/skills/make-examples/examples.json` (`options`: `defeat`, `wiped`), shown in the gym page and the readme
 - Run states diagram to vertical view
+- Elite Four comeback: a roulette and a choice. Decide whether it goes in an existing mode or a new one (needs a spec)
 - Review the encounters list: the Pokémon that can be caught until the Ecruteak City gym (Morty) aren't right
 
 ## Maps of encounters mode
@@ -44,7 +46,8 @@ Only the tools that find problems the others can't. Each step is useful by itsel
 
 - **Vulture:** done, it finds dead code.
 - **Now and then:** pip-audit.
-- **Not needed:** a formatter, which would rewrite almost every file, and pre-commit, as GitHub Actions does its job.
+- **pre-commit:** done, checks every commit (ADR-17, `setup/checks.md`).
+- **Not needed:** a formatter, which would rewrite almost every file.
 
 ### Tools to choose from
 
@@ -58,7 +61,7 @@ The ones most used in professional Python projects:
 | Tests | Run the tests and measure how much of the code they go through | pytest, pytest-cov | unittest, coverage.py | pytest, pytest-cov, pytest-html |
 | Security | Finds risky code, or packages with known problems | Bandit (Ruff has many of its rules), pip-audit | Semgrep, CodeQL | Ruff's `S` rules |
 | Dead code | Finds functions nobody uses | Vulture | | Vulture |
-| Automation | Runs all of these by itself | pre-commit, GitHub Actions | | No |
+| Automation | Runs all of these by itself | pre-commit, GitHub Actions | | pre-commit |
 
 ### Standards
 

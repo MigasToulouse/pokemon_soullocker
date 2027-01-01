@@ -1327,6 +1327,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1803,6 +1831,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#guardrails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guardrails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2004,6 +2043,34 @@
     
   
     [Feature name]
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
   
 
     
@@ -2245,6 +2312,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#guardrails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guardrails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2289,8 +2367,8 @@ python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </sp
 python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>encounters<span class="w">  </span><span class="c1"># rows missing a Pokémon, reachable before the next leader -&gt; &lt;run&gt;/images/encounters_left.png + encounters_map.png</span>
 python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>switch_run<span class="w"> </span><span class="o">[</span>name<span class="o">]</span><span class="w">  </span><span class="c1"># interactive without a name: changes the active run</span>
 python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>end_run<span class="w">  </span><span class="c1"># interactive: &lt;run&gt;/images/summary.png, then deletes &lt;run&gt;/, optionally keeping run_data/ and images/ in history/</span>
-python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>init<span class="w">                  </span><span class="c1"># dev command: creates .venv/ and installs the packages (first time)</span>
-python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>install_dependencies<span class="w">  </span><span class="c1"># dev command: only the packages; asks before the optional and docs ones</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>init<span class="w">                  </span><span class="c1"># dev command: creates .venv/ and installs the packages (first time); offers the git hook</span>
+python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>install_dependencies<span class="w">  </span><span class="c1"># dev command: only the packages; asks before the optional and docs ones; offers the git hook</span>
 python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>build_docsite<span class="w">         </span><span class="c1"># dev command: HTML of the documentation, with MkDocs</span>
 python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>clean_project<span class="w">         </span><span class="c1"># dev command: deletes every run, shared_sprites/, history/ and the log (not .venv/), and offers to remove init's terminal lines</span>
 </code></pre></div>
@@ -2306,6 +2384,16 @@ python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </sp
 <p>Code style: PEP 8 with lines of up to 120 characters, checked with Ruff (rules in <code>pyproject.toml</code>, explained in <code>doc/sw_description/setup/code-style.md</code>). Run <code>uv run --group lint ruff check</code> (with the security rules <code>S</code>) and <code>uv run --group lint vulture</code> (dead code; <code>[tool.vulture]</code>, whose <code>ignore_names</code> only holds names that libraries read) when the full checks run (see <code>CLAUDE.md</code>, <em>Decisions, specs and agents</em>); both must pass. Type hints (PEP 484) in every function except the tests, with <code>from __future__ import annotations</code> so they work in Python 3.8, except <code>__main__.py</code>, which checks the version first (Ruff's <code>ANN</code> and <code>FA</code> rules). Shared types: <code>Row</code> (<code>core/pairs</code>), <code>Config</code> and <code>Leader</code> (<code>run/run_config</code>), <code>Color</code> and <code>Point</code> (<code>imaging</code>), <code>Font</code> (<code>rendering/text</code>); aliases are made with <code>typing</code> (<code>Tuple</code>, <code>Dict</code>...), as they're evaluated. No automatic formatting (<code>ruff format</code>). Docstrings only where the name doesn't explain the function.</p>
 <h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
 <p>Tests, in <code>app/testing/</code>: <code>uv run --group test python app/testing/run_tests.py [type ...]</code> runs <code>unit_testing</code>, <code>integration_testing</code>, <code>errorhandling_testing</code> and <code>security_testing</code> at the same time (about 35 s) and makes the HTML reports in <code>app/testing/reports/</code>, committed as evidence with the code they tested (<code>run_tests.clean</code> replaces the folders of the computer, which include the user name): <code>index.html</code> is the summary, with the coverage (goal: 100%, every type together) and the findings. Explained in <code>doc/sw_description/setup/tests.md</code>. They run with the full checks (see <code>CLAUDE.md</code>, <em>Decisions, specs and agents</em>) and must pass. Every test starts with a docstring whose first paragraph is its case, short (the input and what's expected): <code>conftest</code> shows it in the Case column of <code>report.html</code>. Add tests with every new feature, in the folder of their type, and with every bug fixed one that fails without the fix. A problem found and not fixed yet is a test marked <code>xfail(strict=True, reason="Finding: ...")</code>. <code>app/testing/conftest.py</code> copies <code>app/</code> (without <code>testing/</code>) to a temporary folder and imports it from there, blocks internet, other programs and unexpected questions, and has the fixtures: <code>answers</code> (what the user types), <code>internet</code> (a made-up image at every address; <code>internet.answers[part] = bytes or exception</code>), <code>new_run</code>, <code>game</code>, <code>draw</code>, <code>watch</code> (every file written and program started, through an audit hook) and <code>computer</code> (pretend Python, uv, pip, PowerShell and MkDocs that answer from its state: <code>.venv</code>, packages, uv version, internet, policies), plus <code>nuzlocke_files()</code> (the Nuzlocke Tracker files, made from the committed data). Tests replicate real cases, never forcing a line: a line no real case reaches is dead code. Test file names must be unique across the folders. They don't cover the launchers or the real downloads: try those by hand.</p>
+<h2 id="guardrails">Guardrails<a class="headerlink" href="#guardrails" title="Permanent link">&para;</a></h2>
+<p>ADR-17; what a developer sees is in <code>doc/sw_description/setup/checks.md</code>.</p>
+<ul>
+<li><strong><code>.pre-commit-config.yaml</code>:</strong> gitleaks at a fixed <code>rev</code>, then two local hooks with pre-commit's own Python (<code>language: python</code>, so a commit doesn't need uv): <code>precommit.py --staged</code> (always) and <code>ruff check</code> from <code>additional_dependencies</code>, in the lint group's range (when a Python file is staged; it checks what <code>pyproject.toml</code> includes, not the files given). <code>test_data.py</code> checks the two ranges are the same.</li>
+<li><strong><code>.claude/skills/precommit/precommit.py</code>:</strong> without arguments, every uncommitted change, untracked files included; with <code>--staged</code>, only what's staged.</li>
+<li><strong><code>.claude/settings.json</code>:</strong> the shared permissions (<code>allow</code>, <code>ask</code>, <code>deny</code>) and hooks. <code>settings.local.json</code> holds no approvals.</li>
+<li><strong><code>.claude/hooks/run_guard.py</code></strong> (PreToolUse: edits, Bash and PowerShell): <code>touches_a_run</code> is true for an edit whose path has <code>_run_generated</code>; a command that names a run, or a glob that could (<code>globbed</code>); a command whose working folder is inside a run (<code>run_of</code>, from the hook's <code>cwd</code>); <code>git clean -X</code> or <code>git stash --all</code> (<code>GIT_IGNORED</code>); or one that runs a mode, <code>clean_project</code> or Python importing <code>app</code> in the project folder (<code>MODES</code>). Not for read-only commands (<code>READ_ONLY</code>, unless <code>UNSAFE</code> finds more in them), nor a command that is only one of the free skills, <code>backup-run</code>, <code>show-run</code>, <code>scratch</code> or <code>make-examples</code> (<code>SKILL</code>, <code>free_skill</code>). Paths of scratch copies are left out, and so is the text of a quoted heredoc that writes a file or is the push skill's message (<code>FILE_HEREDOC</code>). <code>decide</code> answers <code>deny</code>, naming the runs without a backup, or <code>ask</code> when every run it changes has a copy in its <code>backups/</code> of the last <code>BACKUP_MINUTES</code> (30). A glob counts only where the shell would expand it (<code>shell_globs</code>: not in single quotes, escaped or in a quoted heredoc). Outside the runs, <code>decide</code> also answers on <code>rm</code> (the <code>Bash(rm *)</code> ask rule is here, because a hook's <code>allow</code> can't lift an ask rule): <code>allow</code> when the command is only an <code>rm</code>, maybe after a <code>cd</code>, of paths all inside <code>TEMP_FOLDERS</code> (<code>%TEMP%/claude/</code> and the scratch copies: <code>temp_removal</code>), <code>ask</code> for any other. A new mode goes in <code>_NAMES</code>; every way found past it, in <code>test_run_guard.py</code>.</li>
+<li><strong><code>.claude/hooks/lint_after_edit.py</code></strong> (PostToolUse: edits): Ruff on the edited file, if it's in <code>app/</code>, <code>.claude/skills/</code> or <code>.claude/hooks/</code>; shows at most <code>LINES</code> (15) findings.</li>
+<li>The hooks run with <code>uv run --no-project</code>, standard library only, and start programs only from fixed lists.</li>
+</ul>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Launchers (project root):</strong> <code>soullocker_windows.bat</code> (Windows) and <code>soullocker_linux</code> (sh, executable in git, LF) only go to the project folder, find Python and run <code>python -m app --launcher</code> with their arguments. With <code>--launcher</code>, <code>cli.main</code> runs <code>init</code> first unless <code>.venv/</code> works and has the required packages (<code>environment.ready</code>), and with no arguments it goes to <code>init_run</code> if there's no run, or to the menu.</li>
@@ -2341,10 +2429,11 @@ python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </sp
 <li><strong>Layout:</strong> imports go one way, <code>core &lt;- run, imaging &lt;- downloads &lt;- rendering &lt;- modes &lt;- cli</code>, and <code>core &lt;- dev_commands &lt;- cli</code>.</li>
 <li><strong><code>.venv/</code> (<code>core/environment.py</code>):</strong> everything runs with its Python. <code>cli.main</code> picks the mode or dev command with any Python and runs it again in <code>.venv/</code>. In the program, only the dev command <code>init</code> creates it (<code>uv run</code> does too); anything else stops and points to <code>init</code>. So a test copy needs its own (<code>init</code>), or a copy of one.</li>
 <li><strong><code>core/terminal.py</code>:</strong> at the end of <code>init</code>, offers to add two lines to the user's shell settings (PowerShell profiles, <code>.bashrc</code>, <code>.zshrc</code>...) that activate <code>.venv/</code> in terminals opened in the project. Only with a yes, only appending. If a PowerShell has the default <code>Restricted</code> policy, it first asks to set <code>RemoteSigned</code> for the current user; a policy set on purpose is never changed. <code>remove()</code>, from <code>clean_project</code>, asks and removes exactly the lines of this project folder (never another copy's), and only explains how to undo the policy. Never test it on the real files: replace <code>_powershell</code>/<code>_files</code> with fakes, or use the <code>computer</code> fixture.</li>
-<li><strong>Packages are managed with uv:</strong> <code>pyproject.toml</code> (required ones, and the groups <code>optional</code>, <code>docs</code>, <code>lint</code> and <code>test</code>, the last two only for development and never offered) and <code>uv.lock</code>, installed with <code>uv sync --frozen --inexact</code> (<code>environment.sync</code>). uv is the system's, if it's in <code>required-version</code> (<code>pyproject.toml</code>), or a copy of exactly <code>config.dependencies.uv_version</code> put in <code>.venv/</code>: change both and the <code>uv_build</code> range together. <code>config.dependencies</code> repeats the names with their modules, for the checks: change both, then <code>uv lock</code>. The root <code>readme.md</code> must not mention uv.</li>
+<li><strong>Packages are managed with uv:</strong> <code>pyproject.toml</code> (required ones, and the groups <code>optional</code>, <code>docs</code>, <code>lint</code> and <code>test</code>, the last two only for development and never offered) and <code>uv.lock</code>, installed with <code>uv sync --frozen --inexact</code> (<code>environment.sync</code>). uv is the system's, if it's in <code>required-version</code> (<code>pyproject.toml</code>), or a copy of exactly <code>config.dependencies.uv_version</code> put in <code>.venv/</code>: change both and the <code>uv_build</code> range together. <code>config.dependencies</code> repeats the names with their modules, for the checks: change both, then <code>uv lock</code>. <code>environment.find_uv()</code> is that choice (<code>None</code> if neither works), used by <code>sync</code> and <code>git_hook</code>. The root <code>readme.md</code> must not mention uv.</li>
+<li><strong><code>core/git_hook.py</code>:</strong> <code>offer()</code>, called by <code>init</code> (after the packages, before <code>terminal.offer</code>) and <code>install_dependencies</code>, only in a git copy: <code>settings.GIT_FOLDER</code> exists (a folder, or the file of a worktree) and <code>HOOK_CONFIG</code> is there. A hook whose first 1000 characters have <code>HOOK_MARKER</code> is pre-commit's (<code>Git hook: ready</code>); another one is left alone. Otherwise it asks (Enter = no) and runs <code>[find_uv(), *HOOK_COMMAND]</code> in <code>ROOT</code>, as a list. A failure or Ctrl+C prints why and how to install it later (<code>LATER</code>) and never stops the command: the program doesn't need the hook. All its paths are in <code>config.json</code>, <code>git_hook</code>.</li>
 <li><strong>Dependency bootstrap:</strong> <code>cli.main</code> then calls <code>core.dependencies.check()</code> with the packages needed (<code>config.dependencies</code>: <code>required</code> for every mode, <code>cli.DEV_COMMAND_PACKAGES</code> for dev commands), which stops and points to <code>install_dependencies</code> if any is missing. Only <code>init</code> and <code>install_dependencies</code> install packages. Only after that does it import <code>modes.&lt;name&gt;</code> or <code>dev_commands.&lt;name&gt;</code> and call its <code>run()</code>. <code>dev_commands/init.py</code>, <code>install_dependencies.py</code> and <code>clean_project.py</code> must stay standard-library only too. Everything in <code>core/</code> and <code>cli.py</code>'s imports must stay standard-library only.</li>
 <li><strong><code>core/paths.py</code>:</strong> every path of the run. They depend on its name, so use <code>paths.X</code> through the module and never import the names: <code>init_run</code> sets them with <code>paths.use(name)</code> after the questions. When the program starts they point to the <code>*_run_generated/</code> there is, or to a folder that doesn't exist.</li>
-<li><strong><code>core/</code></strong> (standard library only): <code>settings</code>, <code>paths</code>, <code>environment</code>, <code>terminal</code>, <code>dependencies</code>, <code>naming</code>, <code>prompts</code> (yes/no questions, lists in columns), <code>progress</code>, <code>web</code> (makes all HTTP requests), <code>files</code> (<code>rel</code> for paths in messages; <code>retry_if_locked</code> asks the user to close a locked file or folder and retries, used for the lists, the output image and end_run's moves; <code>check_removable</code> refuses to remove the project, anything outside it or the folders of <code>PROTECTED</code> (<code>app/</code>, <code>.venv/</code>, <code>.git/</code>, <code>.claude/</code>), and <code>remove_folder</code> uses it) <code>pairs</code> and <code>static</code> (the files in <code>app/static</code>).</li>
+<li><strong><code>core/</code></strong> (standard library only): <code>settings</code>, <code>paths</code>, <code>environment</code>, <code>terminal</code>, <code>git_hook</code>, <code>dependencies</code>, <code>naming</code>, <code>prompts</code> (yes/no questions, lists in columns), <code>progress</code>, <code>web</code> (makes all HTTP requests), <code>files</code> (<code>rel</code> for paths in messages; <code>retry_if_locked</code> asks the user to close a locked file or folder and retries, used for the lists, the output image and end_run's moves; <code>check_removable</code> refuses to remove the project, anything outside it or the folders of <code>PROTECTED</code> (<code>app/</code>, <code>.venv/</code>, <code>.git/</code>, <code>.claude/</code>), and <code>remove_folder</code> uses it) <code>pairs</code> and <code>static</code> (the files in <code>app/static</code>).</li>
 <li><strong><code>core/log.py</code>:</strong> <code>soullocker.log</code>, in the project folder, for finding the cause of an error (explained in <code>functional/errors.md</code>). <code>cli.main</code> starts it once in <code>.venv</code>, as two processes can't share it on Windows; <code>--debug</code> adds every download; <code>stop_log</code> closes it so that <code>clean_project</code> can delete it. It doesn't replace the printed messages. <code>web.py</code> and <code>Progress.fail</code> log every failed download, and <code>__main__.run</code> the stops and the unexpected errors. When code catches an exception without saying why, log it: <code>from ..core.log import log</code>.</li>
 <li><strong><code>core/pairs.py</code></strong> holds the nickname-column conventions: a trailing <code>+</code> means dead, a trailing <code>#</code> tributed, a trailing <code>^</code> soul overdrive (it nullifies <code>#</code>), a trailing <code>~</code> (<code>SHINY_MARK</code>, <code>is_shiny</code>) a shiny kept apart, drawn in box only (not in gym_start, encounters or soul overdrive) until the players remove it to replace a living pair: <code>render</code> draws its Pokémon shiny (<code>as_shiny</code>), an empty cell blank and the nickname in rainbow letters (style <code>shiny_rainbow</code>), and box puts it last (<code>box_order</code>, the image only, after the static encounters: a trailing <code>|</code>, <code>STATIC_MARK</code>, <code>is_static</code>, never an encounter left, its nickname drawn on a see-through silver plate with screws by <code>table.draw_plate</code>, styles <code>static_plate</code>, <code>static_plate_screw</code> and <code>static_plate_opacity</code>), and <code>MISSED</code> means a missed encounter (drawn with <code>missed.png</code>). An empty or <code>?</code> Pokémon cell is drawn as Unown "?" (blank in encounters mode), while <code>Unown</code> is a normal sprite. Rendering treats a <code>*</code> suffix as shiny and adds stars (<code>rendering/sparkles.py</code>). Before it, <code>-f</code>/<code>-m</code> is the gender (<code>split_gender</code>): female = the female's own form on PokeAPI (<code>meowstic-female</code>), or else the species with its female image tried first (<code>pokemon_female_sprites</code>); male = the species. <code>nidoran-f</code>/<code>nidoran-m</code> are species (<code>SPECIES_WITH_MARK</code>). Before the gender, <code>-a</code>/<code>-g</code>/<code>-h</code>/<code>-p</code> is the regional form (<code>split_region</code>, <code>REGIONS</code>): <code>species-region</code> on <code>/pokemon/</code>, or else the first of the species' <code>varieties</code> starting with it (<code>tauros-paldea-combat-breed</code>). The drop-down list only has species. A name that <code>/pokemon/</code> doesn't have is looked up as a species (Aegislash).</li>
 <li><strong><code>dev_commands/</code></strong> (<code>init</code>, <code>install_dependencies</code>, <code>build_docsite</code>, <code>clean_project</code>) looks after the project. Same shape as <code>modes/</code>: one module each, with <code>run()</code>. <code>cli.MODES</code> and <code>cli.DEV_COMMANDS</code> list them for the menu. Only <code>clean_project</code> touches the runs: it deletes what <code>.gitignore</code> lists as made by the program (every run, <code>.active_run</code>, <code>shared_sprites/</code>, <code>history/</code>, <code>soullocker.log*</code>) after a typed confirmation, offers to remove the terminal lines of <code>init</code> (<code>terminal.remove</code>), and tells the user to delete <code>.venv/</code> by hand, as the program runs from it.</li>

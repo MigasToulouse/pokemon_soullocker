@@ -169,3 +169,10 @@ def test_uv_version_is_in_the_range():
     limits = re.search(r'required-version = ">=([\d.]+),<([\d.]+)"', _pyproject()).groups()
     low, version, high = (tuple(map(int, v.split("."))) for v in (limits[0], settings.UV_VERSION, limits[1]))
     assert low <= version < high
+
+
+def test_the_git_hook_uses_the_ruff_range_of_pyproject():
+    """.pre-commit-config.yaml installs Ruff on its own: its range is the one of the lint group of pyproject.toml."""
+    with open(os.path.join(PROJECT, ".pre-commit-config.yaml"), encoding="utf-8") as f:
+        hook = re.findall(r'"(ruff[<>=!~][^"]*)"', f.read())
+    assert hook == re.findall(r'"(ruff[<>=!~][^"]*)"', _pyproject())

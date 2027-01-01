@@ -1327,6 +1327,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1925,6 +1953,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2156,6 +2212,10 @@
 <tr>
 <td><code>dependencies</code></td>
 <td>Python packages, as <code>required</code>, <code>optional</code> and <code>docs</code> (the website of the documentation) lists. Each entry maps the package to the module it provides, to check if it's there. Their versions are in <code>pyproject.toml</code> (see <a href="../setup/packages.html">Packages</a>).</td>
+</tr>
+<tr>
+<td><code>git_hook</code></td>
+<td>The git hook that <code>init</code> and <code>install_dependencies</code> offer: the <code>.git</code> folder, <code>.pre-commit-config.yaml</code>, the hook's path, the text that tells it's pre-commit's (<code>marker</code>) and the command run after uv (see <a href="../setup/checks.html">Checks before a commit</a>).</td>
 </tr>
 <tr>
 <td><code>static_images</code></td>

@@ -8,8 +8,8 @@
 |---|---|
 | `uv run soullocker` | Opens the menu |
 | `uv run init_run`, `box`, `gym_start`, `gym_finish`, `encounters`, `switch_run`, `end_run` | Starts that mode. `uv run switch_run emerald` goes straight to that run. |
-| `uv run init` | Gets the program ready, and offers the optional packages |
-| `uv run install_dependencies` | Installs the packages that are missing, and offers the optional ones |
+| `uv run init` | Gets the program ready, and offers the optional packages and, in a git copy, the [git hook](checks.md) |
+| `uv run install_dependencies` | Installs the packages that are missing, and offers the optional ones and, in a git copy, the [git hook](checks.md) |
 | `uv run build_docsite` | Builds the website of the documentation |
 
 - **They don't need `init` first.** uv creates `.venv` and installs the required packages by itself if they aren't there. The optional ones still need `init` or `install_dependencies`.
@@ -63,6 +63,7 @@ With `.venv` active in the terminal, a mode starts with its name alone, from any
 | `uv tree` | Shows the packages and what each one needs |
 | `uv run --group lint ruff check` | Checks the [style of the code](code-style.md) |
 | `uv run --group test python app/testing/run_tests.py` | Runs the [tests](tests.md) and makes their reports |
+| `uvx pre-commit run --all-files` | Runs the [checks before a commit](checks.md#run-it-by-hand) |
 | `uv lock --check` | Says whether `uv.lock` matches `pyproject.toml` |
 
 Without `--inexact`, `uv sync` removes the optional packages you had installed. To add, remove or update packages, see [Packages](packages.md#changing-them).

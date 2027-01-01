@@ -6,6 +6,11 @@ soullocker_linux                    open it on Linux
 readme.md, LICENSE, doc/            documentation and licence; doc/examples/ has the images of the readme
 documentation.html                  opens the website of the documentation
 pyproject.toml, uv.lock             the Python packages and their exact versions, for uv, and the rules of the code style
+.pre-commit-config.yaml             the checks git runs before every commit, for developers
+.claude/                            for Claude Code
+    settings.json                   what it may do without asking, must ask and can't; its hooks
+    hooks/                          run_guard.py (protects the runs) and lint_after_edit.py (Ruff after an edit)
+    skills/ agents/                 the project's procedures, as scripts, and its agents
 app/                                the program
     config.json                     settings
     static/                         files that come with the program
@@ -33,6 +38,7 @@ app/                                the program
         encounters_left.png
         encounters_map.png
         gyms/                       gym<n>_<leader>_start.png (gym_start) and _end.png (gym_finish); elite_four_ or champion_cup_ for the last fight
+    backups/<date and time>/        copies made by the backup-run skill, before changing a run by hand
     videos/                         empty: the players put the recordings of their gyms here; kept in the history
 
 shared_sprites/                     the Pokémon, shared by every run; filled by init_run, deleted by end_run only if you ask, and by clean_project

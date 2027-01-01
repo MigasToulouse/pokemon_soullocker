@@ -83,6 +83,15 @@ REQUIRED_DEPENDENCIES: dict[str, str] = CONFIG["dependencies"]["required"]
 OPTIONAL_DEPENDENCIES: dict[str, str] = CONFIG["dependencies"]["optional"]
 DOCS_DEPENDENCIES: dict[str, str] = CONFIG["dependencies"]["docs"]     # to build the website of the documentation
 
+# ---------- the git hook of the checks, for developers (core/git_hook.py) ----------
+_git_hook = CONFIG["git_hook"]
+GIT_FOLDER = os.path.join(ROOT, _git_hook["git"])
+HOOK_CONFIG = os.path.join(ROOT, _git_hook["config"])
+GIT_HOOK = os.path.join(ROOT, *_git_hook["hook"].split("/"))
+HOOK_MARKER: str = _git_hook["marker"]
+HOOK_MARKER_WITHIN: int = _git_hook["marker_within"]          # characters
+HOOK_COMMAND: list[str] = _git_hook["command"]
+
 # ---------- static images (paths.static_images) ----------
 STATIC_IMAGES = _public(CONFIG["static_images"])
 POKEBALL_IMG = STATIC_IMAGES["pokeball"]

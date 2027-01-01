@@ -1327,6 +1327,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1984,6 +2012,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2359,6 +2415,22 @@
 <tr>
 <td><strong>Scratch folder</strong></td>
 <td>A copy of <code>app/</code> somewhere else, to try things without touching the real runs.</td>
+</tr>
+<tr>
+<td><strong>pre-commit</strong></td>
+<td>The <a href="https://pre-commit.com">framework</a> that runs the checks of <code>.pre-commit-config.yaml</code> before a commit. Not the same as the <code>precommit</code> skill, which is one of those checks.</td>
+</tr>
+<tr>
+<td><strong>Git hook</strong></td>
+<td>A script git runs by itself at some step, here before each commit. <code>init</code> and <code>install_dependencies</code> offer to install it (<a href="../setup/checks.html">Checks before a commit</a>).</td>
+</tr>
+<tr>
+<td><strong>Guardrail</strong></td>
+<td>A rule that's checked by a program, not just written: the git hook, and Claude Code's permissions and hooks (ADR-17).</td>
+</tr>
+<tr>
+<td><strong>Run guard</strong></td>
+<td>The Claude Code hook <code>run_guard.py</code>, which stops Claude from changing the owner's runs without a backup and a yes.</td>
 </tr>
 <tr>
 <td><strong>ADR</strong></td>

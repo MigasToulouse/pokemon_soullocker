@@ -1423,6 +1423,34 @@
   
   
     <li class="md-nav__item">
+      <a href="checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="docsite.html" class="md-nav__link">
         
   
@@ -2003,6 +2031,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2294,6 +2350,7 @@
     sync --&gt; mode</code></pre>
 <ul>
 <li><strong><code>init</code> counts as done</strong> if <code>.venv</code> works and has the required packages. Otherwise the launcher starts it again, for example if it was interrupted.</li>
+<li><strong>In a copy made with git,</strong> <code>init</code> also offers developers the <a href="checks.html">git hook of the checks</a> (Enter = no).</li>
 <li><strong>With <code>init</code> or <code>install_dependencies</code> as the name,</strong> it goes straight to them.</li>
 <li><strong>If <code>init</code> fails or is cancelled,</strong> the launcher stops there.</li>
 <li><strong>A run counts as existing</strong> if there's a <code>&lt;name&gt;_run_generated</code> folder, even if it wasn't finished. When the last one is removed with <code>end_run</code> or <code>clean_project</code>, the launcher starts <code>init_run</code> again.</li>

@@ -135,6 +135,15 @@ Start with the cheapest that fits; go one up after two failed attempts or when t
 security or an accepted ADR. Never below Opus to review a commit that changes `app/`. Fable, xhigh and max only for a
 named task or when the owner asks, never as an agent's default.
 
+## Guardrails (ADR-17)
+
+- Git checks every commit with `.pre-commit-config.yaml` (gitleaks, `precommit.py --staged`, Ruff); by hand, on
+  what's staged: `uvx pre-commit run`. Never skip it (`--no-verify` is denied).
+- `.claude/settings.json` (shared) allows read-only git and the linters (the skills allow their own scripts), asks for commits, pushes and
+  deletions, and denies secrets. Approvals go there, reviewed, not in `settings.local.json`.
+- `.claude/hooks/run_guard.py` blocks changes to the owner's runs: run `backup-run` first, then the owner approves.
+  `lint_after_edit.py` shows Ruff's findings after a Python edit: fix them.
+
 ## Templates for other projects
 
 The generic CLAUDE.md, design pages, agents and skills are a Copier template in the owner's private repository

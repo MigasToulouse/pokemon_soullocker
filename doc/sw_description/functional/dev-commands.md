@@ -4,8 +4,8 @@ Modes work on the run. Dev commands look after the project: they can be used at 
 
 | Dev command | What it does | When |
 |---|---|---|
-| [init](init.md) | Creates the Python environment and installs the packages | The first time |
-| [install_dependencies](install_dependencies.md) | Installs the packages that are missing | To add an optional one, or if a mode asks for it |
+| [init](init.md) | Creates the Python environment and installs the packages. Offers developers the [git hook](../setup/checks.md) | The first time |
+| [install_dependencies](install_dependencies.md) | Installs the packages that are missing. Offers developers the [git hook](../setup/checks.md) | To add an optional one, or if a mode asks for it |
 | [build_docsite](build_docsite.md) | Builds the website of the documentation | After changing a document, or running the tests |
 | [clean_project](clean_project.md) | Removes every run, the history and the downloads, and offers to remove what `init` added to the terminal | To test the program from scratch |
 

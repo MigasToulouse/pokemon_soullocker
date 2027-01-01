@@ -1429,6 +1429,34 @@
   
   
     <li class="md-nav__item">
+      <a href="checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="docsite.html" class="md-nav__link">
         
   
@@ -2009,6 +2037,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2280,11 +2336,11 @@
 </tr>
 <tr>
 <td><code>uv run init</code></td>
-<td>Gets the program ready, and offers the optional packages</td>
+<td>Gets the program ready, and offers the optional packages and, in a git copy, the <a href="checks.html">git hook</a></td>
 </tr>
 <tr>
 <td><code>uv run install_dependencies</code></td>
-<td>Installs the packages that are missing, and offers the optional ones</td>
+<td>Installs the packages that are missing, and offers the optional ones and, in a git copy, the <a href="checks.html">git hook</a></td>
 </tr>
 <tr>
 <td><code>uv run build_docsite</code></td>
@@ -2388,6 +2444,10 @@
 <tr>
 <td><code>uv run --group test python app/testing/run_tests.py</code></td>
 <td>Runs the <a href="tests.html">tests</a> and makes their reports</td>
+</tr>
+<tr>
+<td><code>uvx pre-commit run --all-files</code></td>
+<td>Runs the <a href="checks.html#run-it-by-hand">checks before a commit</a></td>
 </tr>
 <tr>
 <td><code>uv lock --check</code></td>

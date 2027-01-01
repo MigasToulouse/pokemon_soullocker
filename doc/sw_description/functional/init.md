@@ -4,7 +4,16 @@ Gets the program ready to be used. The launchers start it by themselves the firs
 
 1. **Creates `.venv`,** a Python environment inside the project. The program always runs in it. Your system's Python is only used to create it.
 2. **Installs the packages** in `.venv`, as `install_dependencies` does.
-3. **Offers to activate `.venv` by itself** in the terminals opened in the project folder, to start the modes with just their name. It changes your terminal's settings, so it only does it if you say yes (Enter = no). If Windows doesn't let PowerShell run scripts, which this needs, it asks before if you want to allow them for your user. See [Using uv](../setup/uv.md#by-itself).
+3. **Offers the git hook of the checks,** only to developers: in a copy made with git (not a ZIP), it says `Git hook for developers: checks every commit for personal data, secrets and code style.` and asks `Install? (yes / no, Enter = no):`. See [Checks before a commit](../setup/checks.md). The program works the same without it.
+
+    | What it finds | What it says |
+    |---|---|
+    | A yes, and it works | `Git hook: installed. git commit runs the checks from now on.` |
+    | The hook is already there | `Git hook: ready`, without asking |
+    | Another tool's hook | `Git hook: .git/hooks/pre-commit belongs to another tool, so it wasn't changed.`, without asking |
+    | It can't be installed, or Ctrl+C | `Git hook: not installed (<reason>). Install it later with: uvx pre-commit install`, and it goes on |
+
+4. **Offers to activate `.venv` by itself** in the terminals opened in the project folder, to start the modes with just their name. It changes your terminal's settings, so it only does it if you say yes (Enter = no). If Windows doesn't let PowerShell run scripts, which this needs, it asks before if you want to allow them for your user. See [Using uv](../setup/uv.md#by-itself).
 
 The packages are managed with [uv](https://docs.astral.sh/uv/). If you have it, the program uses it. If not, or if its version is too old or too new, `init` puts a copy in `.venv`.
 

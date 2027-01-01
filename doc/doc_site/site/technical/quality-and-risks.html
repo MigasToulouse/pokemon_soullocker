@@ -1327,6 +1327,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1984,6 +2012,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2223,7 +2279,7 @@
 <tr>
 <td><strong>The players' data is safe</strong></td>
 <td>A mode never loses or half-writes the lists, <code>run_config.json</code> or the images. Removing only touches what it should</td>
-<td><code>files.save_whole</code>, <code>retry_if_locked</code>, <code>check_removable</code>; errorhandling tests with locked, missing and broken files</td>
+<td><code>files.save_whole</code>, <code>retry_if_locked</code>, <code>check_removable</code>; errorhandling tests with locked, missing and broken files. Against Claude: the run guard (<code>.claude/hooks/run_guard.py</code>)</td>
 </tr>
 <tr>
 <td><strong>Safe with any name</strong></td>
@@ -2233,7 +2289,7 @@
 <tr>
 <td><strong>Private</strong></td>
 <td>No personal data (user names, the computer's folders, emails) in what's committed or published</td>
-<td><code>run_tests.clean</code> replaces the folders in the reports; the <code>precommit</code> skill blocks them in a commit</td>
+<td><code>run_tests.clean</code> replaces the folders in the reports; the <code>precommit</code> checks block them, and gitleaks blocks keys and tokens, in the <a href="../setup/checks.html">git hook</a> of every commit</td>
 </tr>
 <tr>
 <td><strong>Correct rules</strong></td>
@@ -2311,6 +2367,11 @@
 <td><strong>Old example images</strong></td>
 <td>The website shows images of an older design</td>
 <td><code>make-examples</code> draws them from <code>examples.json</code>; <code>precommit</code> warns when what they're drawn from changed. ToDo: examples of a defeat and a wipe</td>
+</tr>
+<tr>
+<td><strong>The guardrails are skipped</strong></td>
+<td>A clone without the git hook, <code>--no-verify</code>, or a command the run guard doesn't recognise (it reads its text)</td>
+<td><code>init</code> and <code>install_dependencies</code> offer the hook; Claude can't use <code>--no-verify</code>; the runs are also protected by the rules of <code>CLAUDE.md</code>. ToDo: GitHub Actions</td>
 </tr>
 <tr>
 <td><strong>The web service</strong></td>

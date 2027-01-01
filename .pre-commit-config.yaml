@@ -1,0 +1,25 @@
+# The checks git runs before every commit (ADR-17), made or typed by anyone: init and install_dependencies offer
+# to install them (uvx pre-commit install). By hand: uvx pre-commit run (gitleaks and precommit look at what's
+# staged, also with --all-files; Ruff checks the whole project). They run with pre-commit's own Python, so a commit
+# doesn't need uv in the system
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks                 # keys, tokens and passwords, with gitleaks' own patterns
+  - repo: local
+    hooks:
+      - id: precommit
+        name: personal data, user folders, secret files and root images
+        entry: python .claude/skills/precommit/precommit.py --staged    # standard library only
+        language: python
+        pass_filenames: false
+        always_run: true
+        verbose: true                # shows its warnings, which don't block
+      - id: ruff
+        name: ruff (the project's range)
+        entry: ruff check            # the files pyproject.toml includes, not those given
+        language: python
+        additional_dependencies: ["ruff>=0.17,<0.18"]    # the same as the lint group of pyproject.toml (a test checks)
+        types: [python]              # only when a Python file is in the commit
+        pass_filenames: false

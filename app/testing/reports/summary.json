@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-30 20:32",
+  "date": "2027-01-01 13:34",
   "python": "3.12.9",
   "goal": 100,
   "types": [
@@ -7,48 +7,48 @@
       "name": "unit_testing",
       "about": "Every function works in normal conditions",
       "passed": true,
-      "tests": 569,
+      "tests": 579,
       "failed": 0,
       "findings": 0,
       "seconds": 22,
-      "functions": "308/331",
-      "coverage": 82.50888220825362
+      "functions": "310/335",
+      "coverage": 81.92090395480226
     },
     {
       "name": "integration_testing",
       "about": "The player's workflow, from init_run to end_run",
       "passed": true,
-      "tests": 96,
+      "tests": 120,
       "failed": 0,
       "findings": 0,
-      "seconds": 89,
-      "functions": "314/331",
-      "coverage": 88.33014484831921
+      "seconds": 96,
+      "functions": "317/335",
+      "coverage": 88.21630347054077
     },
     {
       "name": "errorhandling_testing",
       "about": "Wrong answers and broken or missing files: the program recovers, or stops saying why",
       "passed": true,
-      "tests": 152,
+      "tests": 166,
       "failed": 0,
       "findings": 0,
       "seconds": 37,
-      "functions": "254/331",
-      "coverage": 74.9931675321126
+      "functions": "259/335",
+      "coverage": 75.49098735539414
     },
     {
       "name": "security_testing",
       "about": "The program only changes its own files, and can't be made to reach the rest of the computer",
       "passed": true,
-      "tests": 338,
+      "tests": 459,
       "failed": 0,
       "findings": 0,
-      "seconds": 53,
-      "functions": "252/331",
-      "coverage": 73.35337523913637
+      "seconds": 54,
+      "functions": "254/335",
+      "coverage": 73.2041969330105
     }
   ],
-  "coverage": 99.9726701284504,
+  "coverage": 99.97309658326607,
   "findings": [],
   "failed": [],
   "below_goal": [

@@ -1350,6 +1350,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1930,6 +1958,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2127,7 +2183,38 @@
 <ol>
 <li><strong>Creates <code>.venv</code>,</strong> a Python environment inside the project. The program always runs in it. Your system's Python is only used to create it.</li>
 <li><strong>Installs the packages</strong> in <code>.venv</code>, as <code>install_dependencies</code> does.</li>
-<li><strong>Offers to activate <code>.venv</code> by itself</strong> in the terminals opened in the project folder, to start the modes with just their name. It changes your terminal's settings, so it only does it if you say yes (Enter = no). If Windows doesn't let PowerShell run scripts, which this needs, it asks before if you want to allow them for your user. See <a href="../setup/uv.html#by-itself">Using uv</a>.</li>
+<li>
+<p><strong>Offers the git hook of the checks,</strong> only to developers: in a copy made with git (not a ZIP), it says <code>Git hook for developers: checks every commit for personal data, secrets and code style.</code> and asks <code>Install? (yes / no, Enter = no):</code>. See <a href="../setup/checks.html">Checks before a commit</a>. The program works the same without it.</p>
+<table>
+<thead>
+<tr>
+<th>What it finds</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A yes, and it works</td>
+<td><code>Git hook: installed. git commit runs the checks from now on.</code></td>
+</tr>
+<tr>
+<td>The hook is already there</td>
+<td><code>Git hook: ready</code>, without asking</td>
+</tr>
+<tr>
+<td>Another tool's hook</td>
+<td><code>Git hook: .git/hooks/pre-commit belongs to another tool, so it wasn't changed.</code>, without asking</td>
+</tr>
+<tr>
+<td>It can't be installed, or Ctrl+C</td>
+<td><code>Git hook: not installed (&lt;reason&gt;). Install it later with: uvx pre-commit install</code>, and it goes on</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Offers to activate <code>.venv</code> by itself</strong> in the terminals opened in the project folder, to start the modes with just their name. It changes your terminal's settings, so it only does it if you say yes (Enter = no). If Windows doesn't let PowerShell run scripts, which this needs, it asks before if you want to allow them for your user. See <a href="../setup/uv.html#by-itself">Using uv</a>.</p>
+</li>
 </ol>
 <p>The packages are managed with <a href="https://docs.astral.sh/uv/">uv</a>. If you have it, the program uses it. If not, or if its version is too old or too new, <code>init</code> puts a copy in <code>.venv</code>.</p>
 <p>It can be used again without any harm: what's already there is left as it is. If <code>.venv</code> no longer works, for example because the Python it was made with was removed, it's created again. To remove everything it installed, delete the <code>.venv</code> folder. The lines in your terminal's settings, if you accepted them, are removed by <code>clean_project</code>, after asking.</p>

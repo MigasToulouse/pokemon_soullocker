@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(uv run --group lint ruff check*)",
+      "Bash(uv run --group lint vulture*)",
+      "Bash(uvx pre-commit run*)"
+    ],
+    "ask": [
+      "Bash(git commit*)",
+      "Bash(git push*)",
+      "Bash(git rm *)",
+      "PowerShell(Remove-Item*)",
+      "PowerShell(rm *)",
+      "PowerShell(del *)",
+      "PowerShell(ri *)",
+      "PowerShell(rd *)",
+      "PowerShell(rmdir *)",
+      "PowerShell(erase *)",
+      "Bash(git reset*)",
+      "Bash(git checkout -- *)",
+      "Bash(git clean*)",
+      "PowerShell(git commit*)",
+      "PowerShell(git push*)",
+      "PowerShell(git rm *)",
+      "PowerShell(git reset*)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git clean*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.pre-commit-config.yaml)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.pfx)",
+      "Read(**/credentials*.json)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Bash(* --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(*core.hooksPath*)",
+      "Bash(*hookspath*)",
+      "Bash(*HOOKSPATH*)",
+      "Bash(*--no-veri*)",
+      "Bash(*SKIP=*)",
+      "Bash(*pre-commit uninstall*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git reset --hard*)",
+      "PowerShell(* --no-verify*)",
+      "PowerShell(*--no-veri*)",
+      "PowerShell(git commit -n*)",
+      "PowerShell(git commit * -n*)",
+      "PowerShell(*core.hooksPath*)",
+      "PowerShell(*hookspath*)",
+      "PowerShell(*HOOKSPATH*)",
+      "PowerShell(*SKIP=*)",
+      "PowerShell(*env:SKIP*)",
+      "PowerShell(*pre-commit uninstall*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git reset --hard*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [{"type": "command", "command": "uv run --no-project --quiet python \"$CLAUDE_PROJECT_DIR/.claude/hooks/run_guard.py\" || { echo \"run_guard could not run, so the action is blocked\" >&2; exit 2; }"}]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{"type": "command", "command": "uv run --no-project --quiet python \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint_after_edit.py\" || { echo \"lint_after_edit could not run\" >&2; exit 2; }"}]
+      }
+    ]
+  }
+}

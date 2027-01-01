@@ -1,4 +1,5 @@
-"""Checks the uncommitted changes before a commit, without staging anything:
+"""Checks the uncommitted changes before a commit, without staging anything (with --staged, only what's staged:
+that's how the git hook of .pre-commit-config.yaml runs it, on every commit):
 
 - no personal data in the added lines: the email of git (and its name and domain), the user's folder name, and
   any user's folder written in full (C:\\Users\\[name], /home/[name], /Users/[name]);
@@ -6,7 +7,8 @@
 - the test reports remade when the program changed, the site built when the documentation changed, and the
   example images remade when what they're drawn from changed (a warning only: make-examples --stale).
 
-    uv run python .claude/skills/precommit/precommit.py      # exit 1 if something is wrong
+    uv run python .claude/skills/precommit/precommit.py              # exit 1 if something is wrong
+    uv run python .claude/skills/precommit/precommit.py --staged     # only the staged changes (the git hook)
 """
 from __future__ import annotations
 
@@ -25,6 +27,8 @@ USER_PATH = re.compile(r"(?i)(\b[a-z]:(\\{1,4}|/)users(\\{1,4}|/)|(^|[\s'\"(=])/
 DOCS = re.compile(r"^(doc/(README\.md|sw_description/|doc_site/(mkdocs\.yml|hooks\.py|extra\.css))|readme\.md$)")
 # git's empty tree: what a repository with no commits yet is compared with
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+STAGED = "--staged" in sys.argv[1:]     # only the staged changes: new files are in them, nothing is untracked
+CACHED = ["--cached"] if STAGED else []
 
 
 def git(*args: str) -> str:
@@ -49,7 +53,7 @@ def private_words() -> list[str]:
 
 
 def added_text(untracked: list[str]) -> list[str]:
-    lines = [line[1:] for line in git("diff", base(), "--no-color", "-U0").splitlines()
+    lines = [line[1:] for line in git("diff", *CACHED, base(), "--no-color", "-U0").splitlines()
              if line.startswith("+") and not line.startswith("+++")]
     for path in untracked:
         try:
@@ -67,8 +71,9 @@ def examples_out_of_date() -> list[str]:
 
 
 def main() -> int:
-    changed = names(git("diff", base(), "--name-only", "-z"))
-    untracked = names(git("ls-files", "-z", "--others", "--exclude-standard"))
+    # deleted files left out: removing a root image or a secret file is what's wanted
+    changed = names(git("diff", *CACHED, base(), "--name-only", "--diff-filter=d", "-z"))
+    untracked = [] if STAGED else names(git("ls-files", "-z", "--others", "--exclude-standard"))
     files = changed + untracked
     if not files:
         print("Nothing to commit.")

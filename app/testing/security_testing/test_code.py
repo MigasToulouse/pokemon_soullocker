@@ -13,6 +13,7 @@ assert FILES and not [name for name in FILES if name.startswith("testing/")]    
 # the only modules that may start another program, and why
 PROGRAMS = {"core/environment.py": "creates .venv and installs the packages with uv",
             "core/terminal.py": "asks PowerShell where its settings are",
+            "core/git_hook.py": "installs the git hook of the checks with uv (pre-commit)",
             "dev_commands/build_docsite.py": "runs MkDocs"}
 BUILT_INS = {"eval", "exec", "compile", "__import__"}         # called by their name, not re.compile
 OS_CALLS = {"system", "popen", "startfile", "execv", "execl", "spawnv", "spawnl"}

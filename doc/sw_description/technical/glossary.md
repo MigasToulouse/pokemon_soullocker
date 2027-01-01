@@ -44,5 +44,9 @@ The words of the game and of the program, as the code, the messages and these pa
 | **History** | Copies of ended runs kept in `history/`, as a record; they can't be played again. |
 | **Shared sprites** | The Pokémon images every run uses, in `shared_sprites/`. |
 | **Scratch folder** | A copy of `app/` somewhere else, to try things without touching the real runs. |
+| **pre-commit** | The [framework](https://pre-commit.com) that runs the checks of `.pre-commit-config.yaml` before a commit. Not the same as the `precommit` skill, which is one of those checks. |
+| **Git hook** | A script git runs by itself at some step, here before each commit. `init` and `install_dependencies` offer to install it ([Checks before a commit](../setup/checks.md)). |
+| **Guardrail** | A rule that's checked by a program, not just written: the git hook, and Claude Code's permissions and hooks (ADR-17). |
+| **Run guard** | The Claude Code hook `run_guard.py`, which stops Claude from changing the owner's runs without a backup and a yes. |
 | **ADR** | Architecture Decision Record: a design decision and why ([ADR](ADR.md)). |
 | **Spec** | What a feature has to do, approved before it's built ([Specs](../specs/overview.md)). |

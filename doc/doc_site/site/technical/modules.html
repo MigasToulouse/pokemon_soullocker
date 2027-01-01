@@ -1327,6 +1327,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1973,6 +2001,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2196,7 +2252,7 @@
     downloads["downloads/&lt;br/&gt;pokemon, trainers, leaders,&lt;br/&gt;medals, static_data"]
     imaging["imaging.py&lt;br/&gt;image operations"]
     run["run/&lt;br/&gt;lists, run_config"]
-    core["core/&lt;br/&gt;settings, paths, environment, terminal, dependencies, naming,&lt;br/&gt;pairs, prompts, progress, files, static, web, log"]
+    core["core/&lt;br/&gt;settings, paths, environment, terminal, dependencies, naming,&lt;br/&gt;pairs, prompts, progress, files, static, web, log, git_hook"]
     data[("app/config.json&lt;br/&gt;app/static/")]
 
     launcher --&gt;|"python -m app"| main
@@ -2227,7 +2283,7 @@
 <li><strong>Only <code>core/settings.py</code> reads <code>config.json</code> and <code>games.json</code>.</strong> The rest import its constants.</li>
 <li><strong>The paths of the run are only in <code>core/paths.py</code>.</strong> They depend on the name of its folder, so the other modules use <code>paths.X</code> each time instead of importing them.</li>
 <li><strong><code>init_run</code> writes <code>run_config.json</code> last.</strong> The other modes need it, so an interrupted <code>init_run</code> can never pass for a finished one.</li>
-<li><strong>Every download goes through <code>core/web.py</code>,</strong> except the packages, which uv installs (<code>core/environment.py</code>).</li>
+<li><strong>Every download goes through <code>core/web.py</code>,</strong> except the packages, which uv installs (<code>core/environment.py</code>), and pre-commit, which uv downloads for the git hook (<code>core/git_hook.py</code>).</li>
 </ul>
 <table>
 <thead>

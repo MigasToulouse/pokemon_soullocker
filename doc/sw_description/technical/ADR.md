@@ -231,3 +231,57 @@ never rewrite an accepted record.
 - **Consequences:** one source for the templates, and this repository is smaller. Improving a template is done in
   that repository (cloned when needed), then tagged as a new version. This project names it, without a link, as
   visitors can't open it. If the templates become public one day, a subtree (option 4) is worth a new look.
+
+## ADR-17. Guardrails are enforced by hooks, in two layers
+
+- **Status:** Accepted, 2026-12-30.
+- **Context:** the rules for Claude (no personal data in commits, never touch the owner's runs, no secrets, ask before
+  commits and pushes) were only written in `CLAUDE.md`: followed by trust. There's no shared standard for the hooks
+  of AI coding tools; the [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/)
+  lists the risks, around the principle of **least agency** (an agent gets only the autonomy each task needs), and
+  the [pre-commit](https://pre-commit.com) framework is the usual way to check every commit.
+- **Options considered:**
+    1. Two layers: git's (pre-commit framework: every commit, made by anyone) and Claude's (`.claude/settings.json`:
+       permissions and hooks, for what Claude does before anything is committed).
+    2. Only Claude hooks: they don't see the owner's own commits, and catch `git commit` only by its wording.
+    3. Only written rules, as before: nothing stops a mistake.
+- **Decision:** option 1.
+    - **Git layer** (`.pre-commit-config.yaml`, installed by `init` or `install_dependencies` when the owner says
+      yes: spec `init-git-hook.md`): gitleaks (keys and tokens), `precommit.py --staged` (personal data, user
+      folders, secret files, root images) and Ruff, in the project's range. They run with pre-commit's own Python, so a commit
+      doesn't need uv in the system.
+    - **Claude layer** (`.claude/settings.json`, committed): permissions that allow read-only git and the linters
+      (each skill allows its own script), ask for commits, pushes, deletions and edits of the guardrails (`.claude/settings.json`,
+      `.claude/hooks/`, `.pre-commit-config.yaml`, with the edit tools), and deny secret files, skipping the git hook
+      (`--no-verify`, `-n`, `SKIP=`, `core.hooksPath`), force pushes and `git reset --hard`; the hook
+      `run_guard.py`, which **blocks** any change to a `*_run_generated/` folder (an edit, a command naming it or run
+      inside it, a mode or Python importing the program run in the project folder) unless `backup-run` made a copy
+      of that run in the last 30 minutes, and then asks the owner; and `lint_after_edit.py`, which shows Ruff's
+      findings in a Python file just edited. Both hooks block when they can't run (fail closed). `run_guard.py` also
+      asks before any `rm`, except one whose every path is in Claude's own temporary folders (`%TEMP%/claude/`, the
+      scratch copies), which needs no question (the owner's choice, 2027-01-01). The git and delete rules are
+      written for both the Bash and the PowerShell tools (PowerShell's `rm`, `del`, `ri`, `rd`, `rmdir` and `erase`
+      ask too).
+    - The personal `.claude/settings.local.json` holds no approvals: what's allowed is shared and reviewed.
+- **The OWASP risks:**
+
+    | Risk | Covered by |
+    |---|---|
+    | ASI01 Agent Goal Hijack | Ask before commits, pushes and deletions, whatever a downloaded page or file says |
+    | ASI02 Tool Misuse and Exploitation | `run_guard.py`; ask on `rm` and `git rm`; deny `reset --hard` and force pushes |
+    | ASI03 Identity and Privilege Abuse | Deny reading keys and `.env`; gitleaks; no approvals in the local settings |
+    | ASI04 Agentic Supply Chain Vulnerabilities | `uv.lock` with fixed versions; gitleaks at a fixed `rev`; pip-audit and GitHub Actions planned (ToDo) |
+    | ASI05 Unexpected Code Execution | The security tests (no shell, no text run as code); the skills and hooks start programs only from fixed lists |
+    | ASI06 Memory & Context Poisoning | The agents' memory is local and holds no instructions from outside; recalled memory is checked before use |
+    | ASI07 Insecure Inter-Agent Communication | Not applicable: the agents only report to the main session, which checks them |
+    | ASI08 Cascading Failures | The code reviewer before every commit; the full checks only with the owner's yes |
+    | ASI09 Human-Agent Trust Exploitation | Reports say what failed or was skipped; the owner approves specs, ADRs and pushes |
+    | ASI10 Rogue Agents | Each agent has only the tools it needs (the reviewer can't edit) |
+
+- **Consequences:** the rules are checked, not just trusted, also on the owner's own commits. Claude is asked more
+  often (commits, deletions, run changes). The permission patterns and the guard read the command's text, so
+  they're a net for mistakes, not a wall: another spelling can get past them (every one found is a test), and a
+  command that only mentions a run or a mode, outside a heredoc that writes a file or the push message, is stopped
+  too. `git commit
+  --no-verify` still lets the owner skip the git layer on purpose. The hook needs `uvx pre-commit install` once per
+  clone.

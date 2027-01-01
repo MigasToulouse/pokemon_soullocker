@@ -21,6 +21,8 @@ The Python packages are managed with [uv](uv.md) and installed in `.venv`, insid
 
 `uv run` does all this on its own, with the required packages.
 
+The [git hook of the checks](checks.md) is installed with the same uv (`uv tool run pre-commit install`). pre-commit isn't a package of the project: uv downloads it apart, so it isn't in `uv.lock`.
+
 ## The same for everyone
 
 | What | Fixed in |

@@ -96,6 +96,7 @@ What you need first, how the program gets the rest, and the other ways to use it
 | [Using uv](sw_description/setup/uv.md) | The uv commands, and starting a mode with just its name. |
 | [Packages](sw_description/setup/packages.md) | How the Python packages are managed, and how to change them. |
 | [Code style](sw_description/setup/code-style.md) | The standard of the code, and how to check it. |
+| [Checks before a commit](sw_description/setup/checks.md) | The git hook and Claude Code's guardrails, for those who change the project. |
 | [This documentation as a website](sw_description/setup/docsite.md) | How to build it and add documents. |
 
 ## System design

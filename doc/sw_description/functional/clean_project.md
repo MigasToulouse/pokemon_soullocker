@@ -17,4 +17,6 @@ Takes the project back to how it was before any `init_run`, to test the program 
 5. **Tells you how to undo the PowerShell setting** that lets your user run scripts, if it's on: `init` may have turned it on, but other programs may need it now, so it never changes it back.
 6. **Reminds you to delete `.venv` by hand** to finish: the program runs from it, so it can't delete it. The launcher, or `init`, makes it again.
 
+It doesn't remove the [git hook](../setup/checks.md): to remove it, use `uvx pre-commit uninstall`.
+
 If there's nothing to delete, it says so and only does the last three steps. If the paths in `config.json` have been edited so that it would delete the program, `.venv`, `.git`, `.claude` or something outside the project, it refuses and deletes nothing.

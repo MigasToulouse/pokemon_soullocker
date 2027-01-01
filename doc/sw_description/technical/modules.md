@@ -13,7 +13,7 @@ flowchart TD
     downloads["downloads/<br/>pokemon, trainers, leaders,<br/>medals, static_data"]
     imaging["imaging.py<br/>image operations"]
     run["run/<br/>lists, run_config"]
-    core["core/<br/>settings, paths, environment, terminal, dependencies, naming,<br/>pairs, prompts, progress, files, static, web, log"]
+    core["core/<br/>settings, paths, environment, terminal, dependencies, naming,<br/>pairs, prompts, progress, files, static, web, log, git_hook"]
     data[("app/config.json<br/>app/static/")]
 
     launcher -->|"python -m app"| main
@@ -46,7 +46,7 @@ flowchart TD
 - **Only `core/settings.py` reads `config.json` and `games.json`.** The rest import its constants.
 - **The paths of the run are only in `core/paths.py`.** They depend on the name of its folder, so the other modules use `paths.X` each time instead of importing them.
 - **`init_run` writes `run_config.json` last.** The other modes need it, so an interrupted `init_run` can never pass for a finished one.
-- **Every download goes through `core/web.py`,** except the packages, which uv installs (`core/environment.py`).
+- **Every download goes through `core/web.py`,** except the packages, which uv installs (`core/environment.py`), and pre-commit, which uv downloads for the git hook (`core/git_hook.py`).
 
 | Package | Responsibility | Outside libraries |
 |---|---|---|

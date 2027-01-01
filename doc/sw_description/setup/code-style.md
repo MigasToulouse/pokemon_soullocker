@@ -13,7 +13,7 @@ Only for changing the program's code. The code follows [PEP 8](https://peps.pyth
 | Fix what Ruff can fix by itself | `uv run --group lint ruff check --fix` |
 | Know more about a rule, such as `E501` | `uv run --group lint ruff rule E501` |
 
-The first time, uv installs Ruff in `.venv`. If everything is right, it says `All checks passed!`. Otherwise it shows each problem, with its file, line and rule. Do it after every change, before the commit.
+The first time, uv installs Ruff in `.venv`. If everything is right, it says `All checks passed!`. Otherwise it shows each problem, with its file, line and rule. Do it after every change, before the commit. The [git hook](checks.md) also runs Ruff (not Vulture) on every commit with a Python file, and Claude Code runs it on each Python file it edits.
 
 ## What it checks
 
@@ -33,8 +33,8 @@ They're in `pyproject.toml`, under `[tool.ruff]`. It's also told that the code h
 **Exceptions:** some security rules warn about code that's safe here. Each exception says why:
 
 - In a line, with `# noqa: <rule> (reason)`, such as the random numbers of the grass, which only have to give the same pattern every time.
-- For a whole file, in `[tool.ruff.lint.per-file-ignores]`: starting programs in the three files that do it (always a list, never with a shell, which the [security tests](tests.md) check too), and `assert` in the tests, as it's how pytest checks.
-- Ruff also checks the scripts of the skills (`.claude/skills/`). Starting git, uv and Python is what they're for, always from fixed lists, so `S603` and `S607` are off for them (and `assert` in the skills, which check that a scratch copy runs its own `app/`). Vulture only looks at `app/`.
+- For a whole file, in `[tool.ruff.lint.per-file-ignores]`: starting programs in the four files that do it (always a list, never with a shell, which the [security tests](tests.md) check too), and `assert` in the tests, as it's how pytest checks.
+- Ruff also checks the scripts of the skills (`.claude/skills/`) and the hooks (`.claude/hooks/`). Starting git, uv and Python is what they're for, always from fixed lists, so `S603` and `S607` are off for them (and `assert` in the skills, which check that a scratch copy runs its own `app/`). Vulture only looks at `app/`.
 
 ## Type hints
 

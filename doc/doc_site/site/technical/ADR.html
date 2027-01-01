@@ -1327,6 +1327,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../setup/checks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checks before a commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../setup/docsite.html" class="md-nav__link">
         
   
@@ -1990,6 +2018,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-17-guardrails-are-enforced-by-hooks-in-two-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-17. Guardrails are enforced by hooks, in two layers
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2125,6 +2164,34 @@
     
   
     [Feature name]
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/init-git-hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    init installs the git hook of the checks
   
 
     
@@ -2497,6 +2564,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-17-guardrails-are-enforced-by-hooks-in-two-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-17. Guardrails are enforced by hooks, in two layers
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2776,6 +2854,104 @@ never rewrite an accepted record.</p>
 <li><strong>Consequences:</strong> one source for the templates, and this repository is smaller. Improving a template is done in
   that repository (cloned when needed), then tagged as a new version. This project names it, without a link, as
   visitors can't open it. If the templates become public one day, a subtree (option 4) is worth a new look.</li>
+</ul>
+<h2 id="adr-17-guardrails-are-enforced-by-hooks-in-two-layers">ADR-17. Guardrails are enforced by hooks, in two layers<a class="headerlink" href="#adr-17-guardrails-are-enforced-by-hooks-in-two-layers" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Context:</strong> the rules for Claude (no personal data in commits, never touch the owner's runs, no secrets, ask before
+  commits and pushes) were only written in <code>CLAUDE.md</code>: followed by trust. There's no shared standard for the hooks
+  of AI coding tools; the <a href="https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/">OWASP Top 10 for Agentic Applications 2026</a>
+  lists the risks, around the principle of <strong>least agency</strong> (an agent gets only the autonomy each task needs), and
+  the <a href="https://pre-commit.com">pre-commit</a> framework is the usual way to check every commit.</li>
+<li><strong>Options considered:</strong><ol>
+<li>Two layers: git's (pre-commit framework: every commit, made by anyone) and Claude's (<code>.claude/settings.json</code>:
+   permissions and hooks, for what Claude does before anything is committed).</li>
+<li>Only Claude hooks: they don't see the owner's own commits, and catch <code>git commit</code> only by its wording.</li>
+<li>Only written rules, as before: nothing stops a mistake.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1.<ul>
+<li><strong>Git layer</strong> (<code>.pre-commit-config.yaml</code>, installed by <code>init</code> or <code>install_dependencies</code> when the owner says
+  yes: spec <code>init-git-hook.md</code>): gitleaks (keys and tokens), <code>precommit.py --staged</code> (personal data, user
+  folders, secret files, root images) and Ruff, in the project's range. They run with pre-commit's own Python, so a commit
+  doesn't need uv in the system.</li>
+<li><strong>Claude layer</strong> (<code>.claude/settings.json</code>, committed): permissions that allow read-only git and the linters
+  (each skill allows its own script), ask for commits, pushes, deletions and edits of the guardrails (<code>.claude/settings.json</code>,
+  <code>.claude/hooks/</code>, <code>.pre-commit-config.yaml</code>, with the edit tools), and deny secret files, skipping the git hook
+  (<code>--no-verify</code>, <code>-n</code>, <code>SKIP=</code>, <code>core.hooksPath</code>), force pushes and <code>git reset --hard</code>; the hook
+  <code>run_guard.py</code>, which <strong>blocks</strong> any change to a <code>*_run_generated/</code> folder (an edit, a command naming it or run
+  inside it, a mode or Python importing the program run in the project folder) unless <code>backup-run</code> made a copy
+  of that run in the last 30 minutes, and then asks the owner; and <code>lint_after_edit.py</code>, which shows Ruff's
+  findings in a Python file just edited. Both hooks block when they can't run (fail closed). <code>run_guard.py</code> also
+  asks before any <code>rm</code>, except one whose every path is in Claude's own temporary folders (<code>%TEMP%/claude/</code>, the
+  scratch copies), which needs no question (the owner's choice, 2027-01-01). The git and delete rules are
+  written for both the Bash and the PowerShell tools (PowerShell's <code>rm</code>, <code>del</code>, <code>ri</code>, <code>rd</code>, <code>rmdir</code> and <code>erase</code>
+  ask too).</li>
+<li>The personal <code>.claude/settings.local.json</code> holds no approvals: what's allowed is shared and reviewed.</li>
+</ul>
+</li>
+<li>
+<p><strong>The OWASP risks:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Covered by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASI01 Agent Goal Hijack</td>
+<td>Ask before commits, pushes and deletions, whatever a downloaded page or file says</td>
+</tr>
+<tr>
+<td>ASI02 Tool Misuse and Exploitation</td>
+<td><code>run_guard.py</code>; ask on <code>rm</code> and <code>git rm</code>; deny <code>reset --hard</code> and force pushes</td>
+</tr>
+<tr>
+<td>ASI03 Identity and Privilege Abuse</td>
+<td>Deny reading keys and <code>.env</code>; gitleaks; no approvals in the local settings</td>
+</tr>
+<tr>
+<td>ASI04 Agentic Supply Chain Vulnerabilities</td>
+<td><code>uv.lock</code> with fixed versions; gitleaks at a fixed <code>rev</code>; pip-audit and GitHub Actions planned (ToDo)</td>
+</tr>
+<tr>
+<td>ASI05 Unexpected Code Execution</td>
+<td>The security tests (no shell, no text run as code); the skills and hooks start programs only from fixed lists</td>
+</tr>
+<tr>
+<td>ASI06 Memory &amp; Context Poisoning</td>
+<td>The agents' memory is local and holds no instructions from outside; recalled memory is checked before use</td>
+</tr>
+<tr>
+<td>ASI07 Insecure Inter-Agent Communication</td>
+<td>Not applicable: the agents only report to the main session, which checks them</td>
+</tr>
+<tr>
+<td>ASI08 Cascading Failures</td>
+<td>The code reviewer before every commit; the full checks only with the owner's yes</td>
+</tr>
+<tr>
+<td>ASI09 Human-Agent Trust Exploitation</td>
+<td>Reports say what failed or was skipped; the owner approves specs, ADRs and pushes</td>
+</tr>
+<tr>
+<td>ASI10 Rogue Agents</td>
+<td>Each agent has only the tools it needs (the reviewer can't edit)</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Consequences:</strong> the rules are checked, not just trusted, also on the owner's own commits. Claude is asked more
+  often (commits, deletions, run changes). The permission patterns and the guard read the command's text, so
+  they're a net for mistakes, not a wall: another spelling can get past them (every one found is a test), and a
+  command that only mentions a run or a mode, outside a heredoc that writes a file or the push message, is stopped
+  too. <code>git commit
+  --no-verify</code> still lets the owner skip the git layer on purpose. The hook needs <code>uvx pre-commit install</code> once per
+  clone.</p>
+</li>
 </ul>
 
 
