@@ -2040,6 +2040,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-19-deleting-always-asked-except-claudes-own-temporary-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-19. Deleting: always asked, except Claude's own temporary files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-20-the-guardrails-cover-both-of-claudes-shells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-20. The guardrails cover both of Claude's shells
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2597,6 +2619,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#adr-19-deleting-always-asked-except-claudes-own-temporary-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-19. Deleting: always asked, except Claude's own temporary files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-20-the-guardrails-cover-both-of-claudes-shells" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-20. The guardrails cover both of Claude's shells
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2879,7 +2923,7 @@ never rewrite an accepted record.</p>
 </ul>
 <h2 id="adr-17-guardrails-are-enforced-by-hooks-in-two-layers">ADR-17. Guardrails are enforced by hooks, in two layers<a class="headerlink" href="#adr-17-guardrails-are-enforced-by-hooks-in-two-layers" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Status:</strong> Accepted, 2026-12-30.</li>
+<li><strong>Status:</strong> Accepted, 2026-12-30. The rm rule: replaced by ADR-19; the PowerShell tool: added by ADR-20.</li>
 <li><strong>Context:</strong> the rules for Claude (no personal data in commits, never touch the owner's runs, no secrets, ask before
   commits and pushes) were only written in <code>CLAUDE.md</code>: followed by trust. There's no shared standard for the hooks
   of AI coding tools; the <a href="https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/">OWASP Top 10 for Agentic Applications 2026</a>
@@ -2905,10 +2949,7 @@ never rewrite an accepted record.</p>
   inside it, a mode or Python importing the program run in the project folder) unless <code>backup-run</code> made a copy
   of that run in the last 30 minutes, and then asks the owner; and <code>lint_after_edit.py</code>, which shows Ruff's
   findings in a Python file just edited. Both hooks block when they can't run (fail closed). <code>run_guard.py</code> also
-  asks before any <code>rm</code>, except one whose every path is in Claude's own temporary folders (<code>%TEMP%/claude/</code>, the
-  scratch copies), which needs no question (the owner's choice, 2027-01-01). The git and delete rules are
-  written for both the Bash and the PowerShell tools (PowerShell's <code>rm</code>, <code>del</code>, <code>ri</code>, <code>rd</code>, <code>rmdir</code> and <code>erase</code>
-  ask too).</li>
+  decides on deleting (ADR-19).</li>
 <li>The personal <code>.claude/settings.local.json</code> holds no approvals: what's allowed is shared and reviewed.</li>
 </ul>
 </li>
@@ -2928,7 +2969,7 @@ never rewrite an accepted record.</p>
 </tr>
 <tr>
 <td>ASI02 Tool Misuse and Exploitation</td>
-<td><code>run_guard.py</code>; ask on <code>rm</code> and <code>git rm</code>; deny <code>reset --hard</code> and force pushes</td>
+<td><code>run_guard.py</code>; ask on <code>rm</code> (ADR-19) and <code>git rm</code>; deny <code>reset --hard</code> and force pushes</td>
 </tr>
 <tr>
 <td>ASI03 Identity and Privilege Abuse</td>
@@ -2995,6 +3036,48 @@ never rewrite an accepted record.</p>
   the reason), and the status of the one concerned says which part it replaces. Where a standard leaves a choice
   open, as with false alarms, it is resolved on the safe side: block and ask. The cost: Claude asks the owner more
   often, and the guards stop more harmless commands.</li>
+</ul>
+<h2 id="adr-19-deleting-always-asked-except-claudes-own-temporary-files">ADR-19. Deleting: always asked, except Claude's own temporary files<a class="headerlink" href="#adr-19-deleting-always-asked-except-claudes-own-temporary-files" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2027-01-01. Replaces the rm rule of ADR-17.</li>
+<li><strong>Context:</strong> ADR-17 asked before every <code>rm</code>. Claude makes throwaway files (test projects, probe scripts,
+  renders) in its scratchpad (<code>%TEMP%/claude/</code>) and in the scratch copies (<code>%TEMP%/soullocker_scratch/</code>), so
+  cleaning them up asked the owner every time. A hook's "allow" can't lift an ask rule, so an exception needs the
+  hook to do the asking. The standard concerned is least agency (OWASP ASI02 Tool Misuse and Exploitation): an
+  agent gets only the autonomy each task needs.</li>
+<li><strong>Options considered:</strong><ol>
+<li><code>run_guard.py</code> asks before every <code>rm</code> in the Bash tool, in any form (<code>sudo rm</code>, <code>xargs rm</code>, <code>find
+   -delete</code>...), except one, maybe after a <code>cd</code>, that deletes only paths inside those two folders, with nothing
+   else in the command; <code>Bash(rm *)</code> is removed.</li>
+<li>Keep <code>Bash(rm *)</code>: every deletion asks, the clean-up too.</li>
+<li>Allow <code>rm</code> anywhere in <code>%TEMP%</code>: it holds real work (the template repository's clone).</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1 (the owner's choice). It doesn't set ASI02 aside: the folders belong to Claude's own
+  work, hold nothing of the owner's, and anything else still asks. PowerShell's <code>rm</code>, <code>del</code>, <code>ri</code>, <code>rd</code>, <code>rmdir</code>
+  and <code>erase</code> ask, with no exception (ADR-20).</li>
+<li><strong>Consequences:</strong> clean-up needs no question. The exception rests on reading the command's text, so every way
+  found past it (a pipe after the <code>rm</code>, <code>%TEMP%</code> in Bash, <code>cd -</code>, <code>--</code>) is a case in <code>test_run_guard.py</code>; a symbolic
+  link inside those folders would not be followed (none are made). A mistake there could delete what Claude made,
+  never the owner's files outside them.</li>
+</ul>
+<h2 id="adr-20-the-guardrails-cover-both-of-claudes-shells">ADR-20. The guardrails cover both of Claude's shells<a class="headerlink" href="#adr-20-the-guardrails-cover-both-of-claudes-shells" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Accepted, 2027-01-01. Adds the PowerShell tool to ADR-17.</li>
+<li><strong>Context:</strong> on Windows Claude has two shells, the Bash and the PowerShell tools. The permission rules of ADR-17
+  were first written for Bash only (its draft of 2026-12-30), so a commit, a push, a <code>git reset --hard</code> or a skipped git hook typed in PowerShell
+  wasn't asked or denied.</li>
+<li><strong>Options considered:</strong><ol>
+<li>A PowerShell copy of every git ask and deny rule, and ask on PowerShell's delete commands (<code>Remove-Item</code> and
+   its aliases <code>rm</code>, <code>del</code>, <code>ri</code>, <code>rd</code>, <code>rmdir</code>, <code>erase</code>).</li>
+<li>Deny the PowerShell tool: Claude Code uses it on Windows for ordinary work.</li>
+<li>Leave it to the written rules: nothing stops a mistake.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong> option 1 (the owner's choice).</li>
+<li><strong>Consequences:</strong> the same git command asks or is denied in either shell; deleting asks in both, with ADR-19's
+  exception only in Bash (in PowerShell the rules match only the start of the command). The rules are kept in pairs, so a new git
+  rule needs its PowerShell copy too. They still read the command's text: a net, not a wall (ADR-17).</li>
 </ul>
 
 

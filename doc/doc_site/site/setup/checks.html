@@ -2361,7 +2361,9 @@
 
 <h1 id="checks-before-a-commit">Checks before a commit<a class="headerlink" href="#checks-before-a-commit" title="Permanent link">&para;</a></h1>
 <p>Only for changing the project. To play, there's nothing to do here. The decision behind these checks is
-<a href="../technical/ADR.html#adr-17-guardrails-are-enforced-by-hooks-in-two-layers">ADR-17</a>. They're in two layers:</p>
+<a href="../technical/ADR.html#adr-17-guardrails-are-enforced-by-hooks-in-two-layers">ADR-17</a>, with
+<a href="../technical/ADR.html#adr-19-deleting-always-asked-except-claudes-own-temporary-files">ADR-19</a> (deleting) and
+<a href="../technical/ADR.html#adr-20-the-guardrails-cover-both-of-claudes-shells">ADR-20</a> (both shells). They're in two layers:</p>
 <pre class="mermaid"><code>flowchart TD
     claude(["Claude Code"]) --&gt; perms["Permissions and hooks&lt;br/&gt;.claude/settings.json"]
     perms --&gt; change["Changes in the project"]
@@ -2430,7 +2432,7 @@ first.</p>
 </tr>
 <tr>
 <td>Asks first</td>
-<td>Commits, pushes, deleting files (except its own temporary files: <code>rm</code> in <code>%TEMP%/claude/</code> and the scratch copies), <code>git reset</code>, <code>git checkout --</code>, <code>git clean</code>, and editing its own guardrails with the edit tools (<code>.claude/settings.json</code>, <code>.claude/hooks/</code>, <code>.pre-commit-config.yaml</code>)</td>
+<td>Commits, pushes, deleting files (except its own temporary files, in Bash: <code>rm</code> in <code>%TEMP%/claude/</code> and the scratch copies), <code>git reset</code>, <code>git checkout --</code>, <code>git clean</code>, and editing its own guardrails with the edit tools (<code>.claude/settings.json</code>, <code>.claude/hooks/</code>, <code>.pre-commit-config.yaml</code>)</td>
 </tr>
 <tr>
 <td>Can't</td>

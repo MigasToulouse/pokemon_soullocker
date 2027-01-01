@@ -234,7 +234,7 @@ never rewrite an accepted record.
 
 ## ADR-17. Guardrails are enforced by hooks, in two layers
 
-- **Status:** Accepted, 2026-12-30.
+- **Status:** Accepted, 2026-12-30. The rm rule: replaced by ADR-19; the PowerShell tool: added by ADR-20.
 - **Context:** the rules for Claude (no personal data in commits, never touch the owner's runs, no secrets, ask before
   commits and pushes) were only written in `CLAUDE.md`: followed by trust. There's no shared standard for the hooks
   of AI coding tools; the [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/)
@@ -258,17 +258,14 @@ never rewrite an accepted record.
       inside it, a mode or Python importing the program run in the project folder) unless `backup-run` made a copy
       of that run in the last 30 minutes, and then asks the owner; and `lint_after_edit.py`, which shows Ruff's
       findings in a Python file just edited. Both hooks block when they can't run (fail closed). `run_guard.py` also
-      asks before any `rm`, except one whose every path is in Claude's own temporary folders (`%TEMP%/claude/`, the
-      scratch copies), which needs no question (the owner's choice, 2027-01-01). The git and delete rules are
-      written for both the Bash and the PowerShell tools (PowerShell's `rm`, `del`, `ri`, `rd`, `rmdir` and `erase`
-      ask too).
+      decides on deleting (ADR-19).
     - The personal `.claude/settings.local.json` holds no approvals: what's allowed is shared and reviewed.
 - **The OWASP risks:**
 
     | Risk | Covered by |
     |---|---|
     | ASI01 Agent Goal Hijack | Ask before commits, pushes and deletions, whatever a downloaded page or file says |
-    | ASI02 Tool Misuse and Exploitation | `run_guard.py`; ask on `rm` and `git rm`; deny `reset --hard` and force pushes |
+    | ASI02 Tool Misuse and Exploitation | `run_guard.py`; ask on `rm` (ADR-19) and `git rm`; deny `reset --hard` and force pushes |
     | ASI03 Identity and Privilege Abuse | Deny reading keys and `.env`; gitleaks; no approvals in the local settings |
     | ASI04 Agentic Supply Chain Vulnerabilities | `uv.lock` with fixed versions; gitleaks at a fixed `rev`; pip-audit and GitHub Actions planned (ToDo) |
     | ASI05 Unexpected Code Execution | The security tests (no shell, no text run as code); the skills and hooks start programs only from fixed lists |
@@ -304,3 +301,41 @@ never rewrite an accepted record.
   the reason), and the status of the one concerned says which part it replaces. Where a standard leaves a choice
   open, as with false alarms, it is resolved on the safe side: block and ask. The cost: Claude asks the owner more
   often, and the guards stop more harmless commands.
+
+## ADR-19. Deleting: always asked, except Claude's own temporary files
+
+- **Status:** Accepted, 2027-01-01. Replaces the rm rule of ADR-17.
+- **Context:** ADR-17 asked before every `rm`. Claude makes throwaway files (test projects, probe scripts,
+  renders) in its scratchpad (`%TEMP%/claude/`) and in the scratch copies (`%TEMP%/soullocker_scratch/`), so
+  cleaning them up asked the owner every time. A hook's "allow" can't lift an ask rule, so an exception needs the
+  hook to do the asking. The standard concerned is least agency (OWASP ASI02 Tool Misuse and Exploitation): an
+  agent gets only the autonomy each task needs.
+- **Options considered:**
+    1. `run_guard.py` asks before every `rm` in the Bash tool, in any form (`sudo rm`, `xargs rm`, `find
+       -delete`...), except one, maybe after a `cd`, that deletes only paths inside those two folders, with nothing
+       else in the command; `Bash(rm *)` is removed.
+    2. Keep `Bash(rm *)`: every deletion asks, the clean-up too.
+    3. Allow `rm` anywhere in `%TEMP%`: it holds real work (the template repository's clone).
+- **Decision:** option 1 (the owner's choice). It doesn't set ASI02 aside: the folders belong to Claude's own
+  work, hold nothing of the owner's, and anything else still asks. PowerShell's `rm`, `del`, `ri`, `rd`, `rmdir`
+  and `erase` ask, with no exception (ADR-20).
+- **Consequences:** clean-up needs no question. The exception rests on reading the command's text, so every way
+  found past it (a pipe after the `rm`, `%TEMP%` in Bash, `cd -`, `--`) is a case in `test_run_guard.py`; a symbolic
+  link inside those folders would not be followed (none are made). A mistake there could delete what Claude made,
+  never the owner's files outside them.
+
+## ADR-20. The guardrails cover both of Claude's shells
+
+- **Status:** Accepted, 2027-01-01. Adds the PowerShell tool to ADR-17.
+- **Context:** on Windows Claude has two shells, the Bash and the PowerShell tools. The permission rules of ADR-17
+  were first written for Bash only (its draft of 2026-12-30), so a commit, a push, a `git reset --hard` or a skipped git hook typed in PowerShell
+  wasn't asked or denied.
+- **Options considered:**
+    1. A PowerShell copy of every git ask and deny rule, and ask on PowerShell's delete commands (`Remove-Item` and
+       its aliases `rm`, `del`, `ri`, `rd`, `rmdir`, `erase`).
+    2. Deny the PowerShell tool: Claude Code uses it on Windows for ordinary work.
+    3. Leave it to the written rules: nothing stops a mistake.
+- **Decision:** option 1 (the owner's choice).
+- **Consequences:** the same git command asks or is denied in either shell; deleting asks in both, with ADR-19's
+  exception only in Bash (in PowerShell the rules match only the start of the command). The rules are kept in pairs, so a new git
+  rule needs its PowerShell copy too. They still read the command's text: a net, not a wall (ADR-17).

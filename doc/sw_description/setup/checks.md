@@ -1,7 +1,9 @@
 # Checks before a commit
 
 Only for changing the project. To play, there's nothing to do here. The decision behind these checks is
-[ADR-17](../technical/ADR.md#adr-17-guardrails-are-enforced-by-hooks-in-two-layers). They're in two layers:
+[ADR-17](../technical/ADR.md#adr-17-guardrails-are-enforced-by-hooks-in-two-layers), with
+[ADR-19](../technical/ADR.md#adr-19-deleting-always-asked-except-claudes-own-temporary-files) (deleting) and
+[ADR-20](../technical/ADR.md#adr-20-the-guardrails-cover-both-of-claudes-shells) (both shells). They're in two layers:
 
 ```mermaid
 flowchart TD
@@ -62,7 +64,7 @@ For what Claude does before there's a commit. `.claude/settings.json` is committ
 | Claude... | Such as |
 |---|---|
 | Does it without asking | `git status`, `git diff`, `git log`, `git show`, Ruff, Vulture and `uvx pre-commit run` |
-| Asks first | Commits, pushes, deleting files (except its own temporary files: `rm` in `%TEMP%/claude/` and the scratch copies), `git reset`, `git checkout --`, `git clean`, and editing its own guardrails with the edit tools (`.claude/settings.json`, `.claude/hooks/`, `.pre-commit-config.yaml`) |
+| Asks first | Commits, pushes, deleting files (except its own temporary files, in Bash: `rm` in `%TEMP%/claude/` and the scratch copies), `git reset`, `git checkout --`, `git clean`, and editing its own guardrails with the edit tools (`.claude/settings.json`, `.claude/hooks/`, `.pre-commit-config.yaml`) |
 | Can't | Read secret files (`.env`, keys, `credentials*.json`), edit `.env`, skip the git hook (`--no-verify`, `-n`, `SKIP=`, `core.hooksPath`, `pre-commit uninstall`), force a push or `git reset --hard` |
 
 The git and delete rules are written for both of Claude's shells, Bash and PowerShell. They match the text of each

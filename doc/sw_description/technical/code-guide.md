@@ -46,7 +46,7 @@ Tests, in `app/testing/`: `uv run --group test python app/testing/run_tests.py [
 
 ## Guardrails
 
-ADR-17; what a developer sees is in `doc/sw_description/setup/checks.md`.
+ADR-17, with ADR-19 (deleting) and ADR-20 (both shells); what a developer sees is in `doc/sw_description/setup/checks.md`.
 
 - **`.pre-commit-config.yaml`:** gitleaks at a fixed `rev`, then two local hooks with pre-commit's own Python (`language: python`, so a commit doesn't need uv): `precommit.py --staged` (always) and `ruff check` from `additional_dependencies`, in the lint group's range (when a Python file is staged; it checks what `pyproject.toml` includes, not the files given). `test_data.py` checks the two ranges are the same.
 - **`.claude/skills/precommit/precommit.py`:** without arguments, every uncommitted change, untracked files included; with `--staged`, only what's staged.
